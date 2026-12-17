@@ -337,6 +337,10 @@ class TeXeedWindow: NSWindow {
         return false
     }
 
+    func awaitingReadingChord(on surface: any ReadingDragSurface) -> Bool {
+        readingDrag?.tracksNativeLeftPress == true && readingDrag?.belongs(to: surface) == true
+    }
+
     var readingDragOwnsRelease: Bool { readingDrag?.ownsRelease == true }
     func finishReadingDragTracking() { readingDrag?.nativeLeftPressFinished() }
 

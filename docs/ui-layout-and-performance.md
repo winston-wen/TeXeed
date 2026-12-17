@@ -4262,3 +4262,15 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 | [源码](../tests/performance-baselines/macos-markdown-pan-selection-20261218/source.json) | 376.46 → 379.46 | 825456 → 817824 | 0.05 → 0.65 | 124.20 → 126.01 | −43616 → −55904 | 0 → 84 |
 
 源码同步增加 0.60 ms，旧版没有滚动，现包含 12 次裁剪区移动和滚动条同步。源码首显净堆配对差 +21216 B，范围 −63824 至 +109712 B。即时编辑拖动净堆第一轮七对均增加，配对差 +11312 B。[另七对复测](../tests/performance-baselines/macos-markdown-pan-selection-20261218/repeat.json)配对差为 0 B，同步耗时配对差 +0.04 ms，含等待 +0.06 ms。此路径沿用原有片段滚动，未增加视图，净堆差未稳定复现。
+
+### Markdown 宽表格与双键拖动（macOS 0.7.37）
+
+列宽按 Windows `MarkdownTableEditor.DefaultMinimum` 和公式实际宽度计算。没有超宽公式时均分列宽。有超宽公式时先留足该列，再均分剩余空间。只在有效栏宽不足时启用横向滚动。双键拖动沿用阅读区手势，第二键先于拖动或松开时撤下待处理的单击。保留滚动横坐标用于公式异步返回后的重排。
+
+运行 `markdown_newline_native/run.py --cells --control pan-table`。14 列含分式和长公式，窗口宽 760 点。按 Windows 0.7.12 的两种按键顺序连续横拖各 46 点。离屏窗口负责手势识别，普通左键事件由测试转给表格的原生鼠标处理函数。核对第三列表头屏幕坐标、正文选区与焦点。长公式排好后检查整张表的宽度和 92 点横移，再单击分式格校验 TeX 源码。
+
+[与 50ec4b35 交替测量七对](../tests/performance-baselines/macos-markdown-table-pan-20261218/pan.json)。首显含 250 ms 等待，时间中位数 642.94 → 641.17 ms，净堆 577472 → 546304 B。左键先按的首次拖动，同步处理 5.67 → 0.49 ms，含 120 ms 等待及显示 128.06 → 126.55 ms，净堆 684640 → −44480 B，可见控件 9 → 3。旧版七次都进入单元格且位移为零，新版七次均横移 46 点，省去误开的编辑器和工具栏。净堆为在用字节差，包含异步回收。
+
+双表焦点测试 `markdown_cell_focus_native` 需要写回尚未完成的编辑。用不带同目录 MarkdownEdit 动态库的桥接入口验证 Esc 后留在正文、Esc 后进第二张表、Return 后点正文，均保留新位置与未保存草稿。正式版同步编辑路径另由表格换行、粘贴、选区、结构和撤销测试覆盖。
+
+同场景对照[0.7.34 的表格工具栏](../tests/performance-baselines/macos-markdown-table-tools-20261218/tools.json)，该版首显 361.90 ms，八次换格 6.17 ms，复用后 3.31 ms。此次与其他回归并行，[首次换格](../tests/performance-baselines/macos-markdown-table-pan-20261218/tools.json)首显 392.90 → 395.92 ms、净堆 1796944 → 1818640 B，八次换格 6.33 → 6.55 ms、净堆 837872 → 830992 B。换格净堆配对差中位数 +375040 B，范围 −1112720 至 +401696 B。[复用后](../tests/performance-baselines/macos-markdown-table-pan-20261218/warm.json)首显 393.47 → 396.75 ms、净堆 1781952 → 1816384 B，换格 3.14 → 3.39 ms、净堆 568992 → 546496 B，换格净堆配对差 −3968 B。两次均为六个工具按钮。换格重排时需保留活动列宽，并核对各列最小宽度，只有公式超过均分宽度才排序。同步换格耗时配对差分别为 +0.31 和 +0.16 ms，净堆增加未稳定复现。

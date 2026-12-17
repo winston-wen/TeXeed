@@ -76,6 +76,10 @@ private final class AIAnswerTextTable: NSTextTable {
     private(set) var preferredHeight: CGFloat = 0
     private var viewportWidth: CGFloat = 0
     private var rows: [[Cell]] = []
+    var markdownMinimums: [CGFloat] {
+        get { columnWidths }
+        set { columnWidths = newValue }
+    }
     private var columnWidths: [CGFloat] = []
     private var formCellWidths: [Int: CGFloat] = [:]
     private var initialFeedbackWidths: [Int: CGFloat] = [:]
@@ -174,7 +178,7 @@ private final class AIAnswerTextTable: NSTextTable {
         let columns = rows.map(\.count).max() ?? 0
         formCellWidths.removeAll(keepingCapacity: true)
         if equalColumns {
-            columnWidths = [CGFloat](repeating: 20, count: columns)
+            if columnWidths.count != columns { columnWidths = [CGFloat](repeating: 20, count: columns) }
             return
         }
         var hasPracticeFields = false
@@ -226,7 +230,23 @@ private final class AIAnswerTextTable: NSTextTable {
         let ordinary = ordinaryRows
         let formTable = !formCellWidths.isEmpty
         let keepsCellGeometry = ordinary || formTable
-        let widths = columnWidths.map { $0 * scale }
+        let widths: [CGFloat]
+        if equalColumns && minimumWidth < documentWidth {
+            // Reserve each wide formula first, then split the rest evenly.
+            var remaining = documentWidth
+            var count = columnWidths.count
+            var share = remaining / CGFloat(count)
+            if columnWidths.contains(where: { $0 > share }) {
+                for width in columnWidths.sorted(by: >) where width > share && count > 1 {
+                    remaining -= width
+                    count -= 1
+                    share = remaining / CGFloat(count)
+                }
+            }
+            widths = columnWidths.map { max(share, $0) }
+        } else {
+            widths = columnWidths.map { $0 * scale }
+        }
         // WPF rounds each column to its 1/300 DIP text layout grid before
         // positioning the cells and deciding whether their text will fit.
         let layoutWidths = formTable ? widths.map { ($0 * 300).rounded(.toNearestOrEven) / 300 } : widths

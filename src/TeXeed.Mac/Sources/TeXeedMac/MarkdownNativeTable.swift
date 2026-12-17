@@ -2,7 +2,7 @@ import AppKit
 
 /// A read-only TextKit table with one editable cell backed by the document's undo manager.
 @MainActor
-final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu {
+final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu, ReadingDragSurface {
     var captureSourceSelection: (() -> MarkdownTableSelection?)?
     var onApplyEdit: ((Int, String, NSRange, String, String, MarkdownTableSelection?) -> Bool)?
     var onReturn: ((Int, Bool) -> Void)?
@@ -368,13 +368,44 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         return max(0, min(range.length - 1, surface.characterIndexForInsertion(at: point) - range.location))
     }
 
-    fileprivate func beginMouse(_ event: NSEvent) -> Bool {
-        guard !input.isComposing else { return false }
+    private var pendingPress: (point: NSPoint, shift: Bool)?
+
+    func dragScrollTarget(at point: NSPoint, hit: NSView) -> ReadingDragGesture.Target? {
+        guard hit === surface || (active != nil && hit === input),
+              active == nil || !input.isComposing, let outer = body?.enclosingScrollView else { return nil }
+        return .init(surface: self, vertical: outer, horizontal: table.hasHorizontalScroller ? table : nil, text: nil)
+    }
+
+    func readingDragDidMove(finished: Bool) {
+        // A late TeX result can relayout the table after the pointer stops.
+        if finished, table.hasHorizontalScroller { table.scrollHorizontally(to: table.contentView.bounds.minX) }
+    }
+
+    func readingDragDidStart() {
+        pendingPress = nil
         gesture = nil
-        return beginPointer(surface.convert(event.locationInWindow, from: nil), shift: event.modifierFlags.contains(.shift))
+        presentation?.cancelPasteReveal()
+    }
+
+    fileprivate func beginMouse(_ event: NSEvent) -> Bool {
+        pendingPress = nil
+        guard active == nil || !input.isComposing else { return false }
+        gesture = nil
+        let point = surface.convert(event.locationInWindow, from: nil)
+        let shift = event.modifierFlags.contains(.shift)
+        // A second button can turn this press into a pan before a cell opens.
+        if (window as? TeXeedWindow)?.awaitingReadingChord(on: self) == true, address(at: point) != nil {
+            pendingPress = (point, shift)
+            return true
+        }
+        return beginPointer(point, shift: shift)
     }
 
     fileprivate func followMouse(_ event: NSEvent, finished: Bool) -> Bool {
+        if let press = pendingPress {
+            pendingPress = nil
+            guard beginPointer(press.point, shift: press.shift) else { return true }
+        }
         guard gesture != nil else { return false }
         trackPointer(surface.convert(event.locationInWindow, from: nil), finished: finished)
         return true
@@ -655,6 +686,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     func retire() {
+        pendingPress = nil
         if active != nil { input.removeFromSuperview() }
         clearSpan(redraw: false)
         active = nil
@@ -1156,10 +1188,12 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private func render() {
         guard let model, availableWidth > 0 else { return }
-        let cellWidth = max(1, availableWidth / CGFloat(max(1, model.columns.count)) - 18)
+        let minimum = sourceFont.pointSize * 6 + 18
+        let cellWidth = max(minimum - 18, availableWidth / CGFloat(max(1, model.columns.count)) - 18)
         // The active input can grow a row without contributing its width to the table.
         for _ in 0..<2 {
             let text = NSMutableAttributedString()
+            var widths = Array(repeating: minimum, count: model.columns.count)
             var newRanges: [[NSRange]] = []
             var specs: [AIMathSpec] = []
             hasMedia = false
@@ -1169,6 +1203,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                     let start = text.length
                     let attributes = cellAttributes(header: row == 0)
                     if active == Address(row: row, column: column) {
+                        if table.markdownMinimums.indices.contains(column) {
+                            widths[column] = max(widths[column], table.markdownMinimums[column])
+                        }
                         if reservedHeight > 0 {
                             let spacer = NSTextAttachment()
                             spacer.image = NSImage(size: NSSize(width: 1, height: reservedHeight))
@@ -1179,7 +1216,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                         text.append(NSAttributedString(string: cell.editingText.replacingOccurrences(of: "\n", with: "\u{2028}"),
                                                        attributes: attributes))
                     } else {
-                        text.append(renderCell(cell, attributes: attributes, width: cellWidth, specs: &specs))
+                        text.append(renderCell(cell, attributes: attributes, width: cellWidth, minimum: &widths[column], specs: &specs))
                     }
                     text.append(NSAttributedString(string: "\n", attributes: attributes))
                     let range = NSRange(location: start, length: text.length - start)
@@ -1202,6 +1239,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                     AIReadingTable.Cell(range: range, alignment: model.columns[column])
                 }
             }
+            table.markdownMinimums = widths
             table.install(content: text, rows: cells, originalSource: model.source, viewportWidth: availableWidth, palette: palette)
             math.request(specs)
             if !positionInput() { break }
@@ -1256,7 +1294,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private func renderCell(_ cell: MarkdownEditorLayout.Table.Cell, attributes: [NSAttributedString.Key: Any], width: CGFloat,
-                            specs: inout [AIMathSpec]) -> NSAttributedString {
+                            minimum: inout CGFloat, specs: inout [AIMathSpec]) -> NSAttributedString {
         guard !cell.inlines.isEmpty else { return NSAttributedString(string: cell.text, attributes: attributes) }
         let result = NSMutableAttributedString(string: cell.markdown, attributes: attributes)
         let valid = cell.inlines.filter { $0.length > 0 && $0.start >= 0 && NSMaxRange($0.range) <= result.length }
@@ -1314,7 +1352,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 let spec = AIMathSpec(source: source, display: false)
                 specs.append(spec)
                 hasMedia = true
-                attachment = math.attachment(spec, color: palette.ink, maximumWidth: width, fontSize: sourceFont.pointSize)
+                attachment = math.attachment(spec, color: palette.ink, maximumWidth: .greatestFiniteMagnitude, fontSize: sourceFont.pointSize)
+                if let attachment { minimum = max(minimum, ceil(attachment.bounds.width) + 18) }
             case (.image, let source?):
                 hasMedia = true
                 if let image = loadImage?(source), image.size.width > 0, image.size.height > 0 {

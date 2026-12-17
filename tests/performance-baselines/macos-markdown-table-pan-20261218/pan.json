@@ -1,0 +1,186 @@
+{
+  "beforeRevision": "50ec4b35",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.62225,
+      "milliseconds": 635.447709,
+      "netLiveMallocBytes": 533168,
+      "typeBytes": 682352,
+      "typeMS": 127.734458
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.667958,
+      "milliseconds": 626.055875,
+      "netLiveMallocBytes": 566128,
+      "typeBytes": 691088,
+      "typeMS": 130.323291
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 6.068542,
+      "milliseconds": 645.383375,
+      "netLiveMallocBytes": 593328,
+      "typeBytes": 703312,
+      "typeMS": 127.57775
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.60375,
+      "milliseconds": 657.005875,
+      "netLiveMallocBytes": 616656,
+      "typeBytes": 684640,
+      "typeMS": 128.063
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.912208,
+      "milliseconds": 642.938416,
+      "netLiveMallocBytes": 577472,
+      "typeBytes": 677456,
+      "typeMS": 130.423208
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.790167,
+      "milliseconds": 637.886959,
+      "netLiveMallocBytes": 615728,
+      "typeBytes": 682864,
+      "typeMS": 126.98925
+    },
+    {
+      "controls": 9,
+      "distance": 0,
+      "editing": true,
+      "immediateMS": 5.585917,
+      "milliseconds": 653.310583,
+      "netLiveMallocBytes": 527216,
+      "typeBytes": 688448,
+      "typeMS": 130.181209
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.406833,
+      "milliseconds": 654.050041,
+      "netLiveMallocBytes": 568640,
+      "typeBytes": -43680,
+      "typeMS": 126.478458
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.4625,
+      "milliseconds": 636.36675,
+      "netLiveMallocBytes": 552448,
+      "typeBytes": -44848,
+      "typeMS": 126.778583
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 1.539125,
+      "milliseconds": 626.571541,
+      "netLiveMallocBytes": 569376,
+      "typeBytes": -44480,
+      "typeMS": 130.138333
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.441542,
+      "milliseconds": 651.091625,
+      "netLiveMallocBytes": 546304,
+      "typeBytes": -44096,
+      "typeMS": 123.819583
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.491625,
+      "milliseconds": 632.392125,
+      "netLiveMallocBytes": 477136,
+      "typeBytes": -45056,
+      "typeMS": 126.549083
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.533542,
+      "milliseconds": 641.605208,
+      "netLiveMallocBytes": 485680,
+      "typeBytes": -39632,
+      "typeMS": 130.642334
+    },
+    {
+      "controls": 3,
+      "distance": 46,
+      "editing": false,
+      "immediateMS": 0.507041,
+      "milliseconds": 641.172541,
+      "netLiveMallocBytes": 524512,
+      "typeBytes": -44704,
+      "typeMS": 125.868625
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 642.938416,
+      "candidateMedian": 641.172541,
+      "pairedDeltaMedian": -5.9142499999999245
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 577472,
+      "candidateMedian": 546304,
+      "pairedDeltaMedian": -23952
+    },
+    "controls": {
+      "beforeMedian": 9,
+      "candidateMedian": 3,
+      "pairedDeltaMedian": -6
+    },
+    "typeMS": {
+      "beforeMedian": 128.063,
+      "candidateMedian": 126.549083,
+      "pairedDeltaMedian": -3.544708000000014
+    },
+    "typeBytes": {
+      "beforeMedian": 684640,
+      "candidateMedian": -44480,
+      "pairedDeltaMedian": -728736
+    },
+    "immediateMS": {
+      "beforeMedian": 5.667958,
+      "candidateMedian": 0.491625,
+      "pairedDeltaMedian": -5.205457999999999
+    },
+    "distance": {
+      "beforeMedian": 0,
+      "candidateMedian": 46,
+      "pairedDeltaMedian": 46
+    }
+  },
+  "control": "pan-table"
+}

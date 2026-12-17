@@ -76,7 +76,7 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
         }
-        if CommandLine.arguments.contains("--pan-selection") || CommandLine.arguments.contains("--pan-source") || CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-pan") || CommandLine.arguments.contains("--menu-nested") || CommandLine.arguments.contains("--menu-indent") {
+        if CommandLine.arguments.contains("--pan-table") || CommandLine.arguments.contains("--pan-selection") || CommandLine.arguments.contains("--pan-source") || CommandLine.arguments.contains("--menu") || CommandLine.arguments.contains("--menu-pan") || CommandLine.arguments.contains("--menu-nested") || CommandLine.arguments.contains("--menu-indent") {
             return try await codeMenu(baseline: baseline)
         }
         if CommandLine.arguments.contains("--colors") || CommandLine.arguments.contains("--colors-warm") {
@@ -3892,6 +3892,99 @@ private final class EquationWheelEvent: NSEvent {
             menu.performActionForItem(at: menu.index(of: item))
         }
         func selected(_ view: NSTextView) -> String { (view.string as NSString).substring(with: view.selectedRange()) }
+        if CommandLine.arguments.contains("--pan-table") {
+            let atom = #"$\frac{a}{b}$"#
+            let header = (0..<14).map { "H\($0)" }.joined(separator: " | ")
+            let source = "Intro\n\n| " + header + " |\n|" + String(repeating: " --- |", count: 14) +
+                         "\n| Alpha | Beta | " + atom + " |" + String(repeating: " text |", count: 10) + " $a+b+c+d+e+f+g+h+i+j+k+l$ |\n\nEnd"
+            let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(source)
+            let grid: MarkdownNativeTable = try await until("wide table") {
+                views(editor).compactMap { $0 as? MarkdownNativeTable }.first { !$0.visibleRect.isEmpty }
+            }
+            let scroll = try need(views(grid).compactMap { $0 as? AIReadingTable }.first, "No table scroll")
+            let surface = try need(scroll.documentView as? NSTextView, "No table surface")
+            try await Task.sleep(for: .milliseconds(250))
+            editor.layoutSubtreeIfNeeded()
+            editor.probeSelect(1, 4)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - bytes
+            try check(baseline || scroll.hasHorizontalScroller, "Table fits \(scroll.contentView.documentRect)")
+            func point(_ label: String) throws -> NSPoint {
+                let range = (surface.string as NSString).range(of: label)
+                try check(range.location != NSNotFound, "Missing \(label) \(surface.string)")
+                let rect = surface.firstRect(forCharacterRange: range, actualRange: nil)
+                let row = surface.firstRect(forCharacterRange: (surface.string as NSString).range(of: "Beta"), actualRange: nil)
+                return window.convertPoint(fromScreen: NSPoint(x: rect.midX, y: row.midY))
+            }
+            var data = [String: Any]()
+            for right in [false, true] {
+                let initialX = scroll.contentView.bounds.minX
+                var p = try point("H2")
+                func send(_ type: NSEvent.EventType, _ dx: CGFloat = 0) throws {
+                    let event = try need(NSEvent.mouseEvent(with: type, location: NSPoint(x: p.x - dx, y: p.y),
+                        modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Table pan")
+                    // The offscreen window does not dispatch ordinary left clicks to AppKit views.
+                    if type == .leftMouseDown || type == .leftMouseUp {
+                        if window.handleReadingDrag(event) { return }
+                        if type == .leftMouseDown { surface.mouseDown(with: event) }
+                        else { surface.mouseUp(with: event) }
+                    } else {
+                        window.sendEvent(event)
+                    }
+                }
+                let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                try send(right ? .rightMouseDown : .leftMouseDown)
+                try send(right ? .leftMouseDown : .rightMouseDown)
+                let claimed = window.readingDragOwnsRelease
+                if claimed {
+                    try check(!grid.isEditing, "Pan exposed formula source")
+                    for i in 1...4 { try send(right ? .leftMouseDragged : .rightMouseDragged, CGFloat(i) * 11.5) }
+                    try send(.leftMouseUp, 46)
+                    try send(.rightMouseUp, 46)
+                } else if baseline {
+                    window.cancelReadingDrag()
+                }
+                let movedX = scroll.contentView.bounds.minX
+                let sync = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                try await Task.sleep(for: .milliseconds(120))
+                editor.displayIfNeeded()
+                let distance = p.x - (try point("H2")).x
+                let total = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                let net = mallocBytes() - heap
+                if data.isEmpty {
+                    let count = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                    data = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": count, "typeMS": total,
+                            "typeBytes": net, "immediateMS": sync, "distance": distance, "editing": grid.isEditing]
+                }
+                if baseline { return data }
+                try check(claimed && abs(distance - 46) < 1 && !grid.isEditing && window.firstResponder === view &&
+                          selected(view) == "ntr" && exact(view.string, source),
+                          "Table pan x=\(initialX)→\(movedX)→\(scroll.contentView.bounds.minX) right=\(right) claimed=\(claimed) p=\(p) distance=\(distance) editing=\(grid.isEditing) selection=\(view.selectedRange())")
+                if CommandLine.arguments.contains("--measure") { return data }
+                if right {
+                    _ = try await until("wide formula column") {
+                        guard let storage = surface.textStorage else { return nil as Bool? }
+                        var found = false
+                        storage.enumerateAttribute(.attachment, in: NSRange(location: 0, length: storage.length)) { value, _, _ in
+                            if let formula = value as? NSTextAttachment, formula.bounds.width > 180 {
+                                found = scroll.documentWidth >= 13 * 108 + formula.bounds.width + 18
+                            }
+                        }
+                        return found ? true : nil
+                    }
+                    try check(abs(scroll.contentView.bounds.minX - 92) < 1, "Scrolled back after TeX")
+                    p = try point("H2")
+                    try send(.leftMouseDown)
+                    try send(.leftMouseUp)
+                    let input = window.firstResponder as? NSTextView
+                    try check(grid.isEditing && input?.string == atom, "Formula click \(String(describing: input?.string))")
+                }
+            }
+            return data
+        }
+
         if CommandLine.arguments.contains("--pan-selection") || CommandLine.arguments.contains("--pan-source") {
             let source = String(repeating: "相邻文字 abcdef\r\n\r\n", count: 40)
             let measuring = CommandLine.arguments.contains("--measure")
