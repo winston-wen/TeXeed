@@ -10,6 +10,7 @@ internal sealed record CellPatch(MarkdownTableEdit Edit, MarkdownLiveCell Cell);
 
 internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows, int? Caret = null, TableTextRange? Selection = null);
 
+[JsonSerializable(typeof(MarkdownHtmlClipboard.Fragment))]
 [JsonSerializable(typeof(MarkdownEmphasis))]
 [JsonSerializable(typeof(TableSnapshot))]
 [JsonSerializable(typeof(CellPatch))]
@@ -57,6 +58,21 @@ internal static class NativeMarkdownTable
     private static TableSnapshot Snapshot(MarkdownTableLayout table, int row, int column, int? caret = null) =>
         new(table.Source, row, column, table.Columns.Select(value => value?.ToString().ToLowerInvariant()).ToArray(),
             table.Rows.Select(r => r.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray(), caret);
+
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_read_html")]
+    public static unsafe nint ReadHtml(ushort* source, int length, int hasText, int* outputLength)
+    {
+        try
+        {
+            if (length is <= 0 or > 4_000_000) return Fail(outputLength, -2);
+            var fragment = MarkdownHtmlClipboard.Parse(new string((char*)source, 0, length), hasText != 0);
+            return Encode(fragment, Json.Fragment, outputLength);
+        }
+        catch (Exception)
+        {
+            return Fail(outputLength, -2);
+        }
+    }
 
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_format_line")]
     public static unsafe nint FormatLine(ushort* source, int length, int start, int end, int operation,

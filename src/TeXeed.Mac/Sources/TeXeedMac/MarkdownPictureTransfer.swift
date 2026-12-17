@@ -1,7 +1,7 @@
 import AppKit
 
 @MainActor enum MarkdownPictureTransfer {
-    static let types: [NSPasteboard.PasteboardType] = [.fileURL, .png, .tiff]
+    static let types: [NSPasteboard.PasteboardType] = [.fileURL, .html, .png, .tiff]
     static let dragTypes: [NSPasteboard.PasteboardType] = [.fileURL, .texeedProjectFile]
 
     static func files(_ board: NSPasteboard) -> [URL]? {
@@ -63,7 +63,7 @@ import AppKit
 }
 
 extension MarkdownEditorLayout {
-    func allowsPictures(_ selection: NSRange, source: NSString, dropping: Bool) -> Bool {
+    func allowsRichPaste(_ selection: NSRange, source: NSString, dropping: Bool) -> Bool {
         let lines = source.lineRange(for: selection)
         for block in blocks where [.code, .math, .table, .thematicBreak, .image].contains(block.kind) {
             if NSIntersectionRange(lines, block.range).length > 0 ||

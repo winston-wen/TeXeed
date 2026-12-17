@@ -2211,7 +2211,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         menu.addItem(.separator())
         item("剪切", #selector(cut(_:)), enabled: canCutSourceLine || isEditable && !selection.isEmpty, key: "x")
         item("复制", #selector(copy(_:)), enabled: canCopySourceLine || !selection.isEmpty, key: "c")
-        item("粘贴", #selector(paste(_:)), enabled: isEditable && (sourcePasteboard.availableType(from: [.string]) != nil || (canPastePicture && sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil)), key: "v")
+        item("粘贴", #selector(paste(_:)), enabled: isEditable && (sourcePasteboard.availableType(from: [.string]) != nil || (canPasteRichMarkdown && sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil)), key: "v")
         item("全选", markdownHistory == nil ? #selector(selectAll(_:)) : #selector(selectEntireDocument(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
         let commands: [(String, SourceContextCommand)] = [
@@ -2596,18 +2596,18 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         editAdditionalCarets(.insert("", pair: false))
     }
 
-    private var canPastePicture: Bool {
+    private var canPasteRichMarkdown: Bool {
         markdownHistory != nil && isEditable && !hasMarkedText() && !isProvisionalComposition &&
             !hasAdditionalCarets && window?.firstResponder === self
     }
 
-    private func pastePicture(_ board: NSPasteboard) -> Bool {
-        guard canPastePicture, board.availableType(from: MarkdownPictureTransfer.types) != nil,
+    private func pasteRichMarkdown(_ board: NSPasteboard) -> Bool {
+        guard canPasteRichMarkdown, board.availableType(from: MarkdownPictureTransfer.types) != nil,
               let presentation = markdownHistory, let layout = presentation.verifiedLayout else { return false }
         let range = selectedRange(), version = codeRevision, path = presentation.sourcePath
-        guard path.hasPrefix("/"), layout.allowsPictures(range, source: string as NSString, dropping: false) else { return false }
+        guard path.hasPrefix("/"), layout.allowsRichPaste(range, source: string as NSString, dropping: false) else { return false }
         func current() -> Bool {
-            canPastePicture && markdownHistory === presentation && presentation.sourcePath == path &&
+            canPasteRichMarkdown && markdownHistory === presentation && presentation.sourcePath == path &&
                 codeRevision == version && selectedRange() == range
         }
         do {
@@ -2617,7 +2617,27 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
                       let refs = MarkdownPictureTransfer.references(files) else { return false }
                 markdown = refs.joined()
             } else {
-                if board.availableType(from: [.html]) != nil && board.availableType(from: [.string]) != nil { return false }
+                if board.availableType(from: [.html]) != nil {
+                    let hasText = board.availableType(from: [.string]) != nil
+                    let html = board.string(forType: .html) ?? ""
+                    let fragment = try? presentation.codeEditor?.importHTML(html, hasText: hasText)
+                    guard current() else { return true }
+                    if let text = fragment?.text {
+                        guard let edit = markdownPosition()?.htmlPaste(text, edges: fragment?.blocks, layout: layout) else {
+                            return false
+                        }
+                        let caret = NSRange(location: edit.caret, length: 0)
+                        return withSeparateUndoGroup(isolateEvent: true) {
+                            replaceSourceRange(edit.range, with: edit.text, selection: caret, historySelections: (range, caret))
+                        }
+                    }
+                    if hasText { return false }
+                    if fragment?.mixed != false {
+                        presentation.onError?("无法完整粘贴这段图文。请分开复制文字和图片。")
+                        return true
+                    }
+                    if board.availableType(from: [.png, .tiff]) == nil { return false }
+                }
                 guard let data = board.data(forType: .png) ?? board.data(forType: .tiff),
                       let image = NSBitmapImageRep(data: data),
                       let png = image.representation(using: .png, properties: [:]) else {
@@ -2692,7 +2712,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         let source = string as NSString
         let offset = characterIndexForInsertion(at: point)
         let range = NSRange(location: offset, length: 0)
-        guard offset <= source.length, layout?.allowsPictures(range, source: source, dropping: true) != false else {
+        guard offset <= source.length, layout?.allowsRichPaste(range, source: source, dropping: true) != false else {
             dropCaret = nil
             return []
         }
@@ -2721,7 +2741,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func paste(_ sender: Any?) {
-        if pastePicture(sourcePasteboard) { return }
+        if pasteRichMarkdown(sourcePasteboard) { return }
         guard hasAdditionalCarets else {
             if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
                !value.isEmpty, performMarkdownEdit({ $0.inlineInput(value, inlines: layout.inlines) }) { return }
@@ -2734,7 +2754,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
-        if item.action == #selector(paste(_:)), canPastePicture, sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil { return true }
+        if item.action == #selector(paste(_:)), canPasteRichMarkdown, sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil { return true }
         if item.action == #selector(undo(_:)) { return canUndoDocumentEdit }
         if item.action == #selector(redo(_:)) { return canRedoDocumentEdit }
         if item.action == #selector(copy(_:)), canCopySourceLine { return true }

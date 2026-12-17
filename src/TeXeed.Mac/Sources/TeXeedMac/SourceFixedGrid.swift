@@ -50,6 +50,34 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
         clipCode { super.drawBackground(forGlyphRange: glyphsToShow, at: origin) }
     }
 
+    // A picture or its editing preview may make one line much taller than
+    // its text. Keep inline code shading on the baseline, leaving selection
+    // and search highlights at their normal TextKit dimensions.
+    override func fillBackgroundRectArray(_ rects: UnsafePointer<NSRect>, count: Int,
+                                          forCharacterRange range: NSRange, color: NSColor) {
+        guard delegate is MarkdownTextPresentation, count > 0,
+              UnsafeBufferPointer(start: rects, count: count).contains(where: { $0.height > 27 }),
+              let storage = textStorage, range.location < storage.length,
+              storage.attribute(.backgroundColor, at: range.location, effectiveRange: nil) as? NSColor == color,
+              let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont,
+              let view = firstTextView, let container = view.textContainer else {
+            super.fillBackgroundRectArray(rects, count: count, forCharacterRange: range, color: color)
+            return
+        }
+        let origin = view.textContainerOrigin
+        let height = max(27, defaultLineHeight(for: font))
+        color.setFill()
+        for rect in UnsafeBufferPointer(start: rects, count: count) {
+            guard rect.height > height else { rect.fill(); continue }
+            let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
+            let glyph = glyphIndex(for: point, in: container)
+            guard isValidGlyphIndex(glyph) else { rect.fill(); continue }
+            let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
+            let top = baseline - (height + font.ascender + font.descender) / 2
+            NSRect(x: rect.minX, y: min(rect.maxY - height, max(rect.minY, top)), width: rect.width, height: height).fill()
+        }
+    }
+
     override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
         clipCode { super.drawGlyphs(forGlyphRange: glyphsToShow, at: origin) }
     }

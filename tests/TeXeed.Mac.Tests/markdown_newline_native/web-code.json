@@ -1,0 +1,242 @@
+[
+  {
+    "input": "甲|换|乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "甲|乙\n\n```python\ndef f(x):\n    return x + 1\n```",
+    "resume": false
+  },
+  {
+    "input": "甲|换|乙",
+    "html": "<pre><!--<li>-->one\ntwo</pre>",
+    "result": "甲|乙\n\n```\none\ntwo\n```",
+    "resume": false
+  },
+  {
+    "input": "||甲乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "```python\ndef f(x):\n    return x + 1\n```\n\n|甲乙",
+    "resume": false
+  },
+  {
+    "input": "甲乙||",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "甲乙|\n\n```python\ndef f(x):\n    return x + 1\n```",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre><code class='language-c++'>int a;</code></pre>",
+    "result": "甲int a;|乙",
+    "resume": false
+  },
+  {
+    "input": "||甲乙",
+    "html": "<pre><code class='language-c++'>int a;</code></pre>",
+    "result": "```c++\nint a;\n```\n\n|甲乙",
+    "resume": false
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<pre><code class='language-c++'>int a;</code></pre>",
+    "result": "```|c++\nint a;\n```",
+    "resume": false
+  },
+  {
+    "input": "||",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "```|python\ndef f(x):\n    return x + 1\n```",
+    "resume": false
+  },
+  {
+    "input": "甲|换|乙",
+    "html": "<p>头</p><pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre><p>尾</p>",
+    "result": "甲头\n\n```python\ndef f(x):\n    return x + 1\n```\n\n尾|乙",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre><code class='lang-md'>```rust\nx\n```</code></pre>",
+    "result": "甲|乙\n\n~~~md\n```rust\nx\n```\n~~~",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre class='language-js'>a &lt; b &amp;&amp; <span>b</span> &gt; c<br>\trun();</pre>",
+    "result": "甲|乙\n\n```js\na < b && b > c\n\trun();\n```",
+    "resume": false
+  },
+  {
+    "input": "> 甲|换|乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "> 甲|乙\n>\n> ```python\n> def f(x):\n>     return x + 1\n> ```",
+    "resume": false
+  },
+  {
+    "input": "- 甲|换|乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "- 甲\n\n- ```python\n  def f(x):\n      return x + 1\n  ```\n\n- |乙",
+    "resume": false
+  },
+  {
+    "input": "9. 甲||乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "9. 甲\n\n10. ```python\n    def f(x):\n        return x + 1\n    ```\n\n11. |乙",
+    "resume": false
+  },
+  {
+    "input": "- [x] 甲||乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "- [x] 甲\n\n- ```python\n  def f(x):\n      return x + 1\n  ```\n\n- [ ] |乙",
+    "resume": false
+  },
+  {
+    "input": "- [x] ||甲",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "- ```python\n  def f(x):\n      return x + 1\n  ```\n\n- [x] |甲",
+    "resume": false
+  },
+  {
+    "input": "- [x] |甲|",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "- [x] \n  ```|python\n  def f(x):\n      return x + 1\n  ```",
+    "resume": false
+  },
+  {
+    "input": "- 甲||",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "- 甲\n\n- ```|python\n  def f(x):\n      return x + 1\n  ```",
+    "resume": false
+  },
+  {
+    "input": "## ||标题",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "```python\ndef f(x):\n    return x + 1\n```\n\n## |标题",
+    "resume": false
+  },
+  {
+    "input": "## |标题|",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "```|python\ndef f(x):\n    return x + 1\n```",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre><code class='lang-js'>one</code></pre>\n<pre><code>two</code></pre>",
+    "result": "甲|乙\n\n```js\none\ntwo\n```",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre><code>~~~\n```</code></pre>",
+    "result": "甲|乙\n\n~~~~\n~~~\n```\n~~~~",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre><p>结论</p>",
+    "result": "甲\n\n```python\ndef f(x):\n    return x + 1\n```\n\n结论|乙",
+    "resume": false
+  },
+  {
+    "input": "甲||乙",
+    "html": "<p>示例</p><pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "甲示例\n\n```python\ndef f(x):\n    return x + 1\n```\n\n|乙",
+    "resume": false
+  },
+  {
+    "input": "> > 甲||乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "> > 甲|乙\n> >\n> > ```python\n> > def f(x):\n> >     return x + 1\n> > ```",
+    "resume": false
+  },
+  {
+    "input": "> - 甲||乙",
+    "html": "<pre><code class='hljs language-python'><span>def</span> f(x):\n    return x + 1\n</code></pre>",
+    "result": "> - 甲\n>\n> - ```python\n>   def f(x):\n>       return x + 1\n>   ```\n>\n> - |乙",
+    "resume": false
+  },
+  {
+    "input": "甲|换|乙",
+    "html": "<blockquote><p>引甲</p><p>引乙</p></blockquote>",
+    "result": "甲引甲|乙\n\n> 引乙",
+    "resume": true
+  },
+  {
+    "input": "||甲乙",
+    "html": "<blockquote><p>引甲</p><p>引乙</p></blockquote>",
+    "result": "> 引甲\n>\n> 引乙|甲乙",
+    "resume": true
+  },
+  {
+    "input": "甲||",
+    "html": "<blockquote>行一<br>行二</blockquote>",
+    "result": "甲行一\n行二|",
+    "resume": true
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<blockquote>外层<blockquote>内部</blockquote>小结</blockquote>",
+    "result": "> 外层\n>\n> > 内部\n>\n> 小结|",
+    "resume": true
+  },
+  {
+    "input": "甲|换|乙",
+    "html": "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>",
+    "result": "甲|乙\n\n- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查",
+    "resume": true
+  },
+  {
+    "input": "||甲乙",
+    "html": "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>",
+    "result": "- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查|\n\n甲乙",
+    "resume": true
+  },
+  {
+    "input": "甲||",
+    "html": "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>",
+    "result": "甲|\n\n- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查",
+    "resume": true
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>",
+    "result": "- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查|",
+    "resume": true
+  },
+  {
+    "input": "甲||乙",
+    "html": "<ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul><p>小结</p>",
+    "result": "甲\n\n- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查\n\n小结|乙",
+    "resume": true
+  },
+  {
+    "input": "甲||乙",
+    "html": "<p>步骤</p><ul><li>配置<ol start='3'><li>读</li><li>运行 <code>f()</code></li></ol></li><li>检查</li></ul>",
+    "result": "甲步骤\n\n- 配置\n  1. 读\n  2. 运行 `f()`\n- 检查|\n\n乙",
+    "resume": true
+  },
+  {
+    "input": "甲||乙",
+    "html": "<h3>小节</h3><p>内容</p>",
+    "result": "甲小节\n\n内容|乙",
+    "resume": true
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<div><h2>小节</h2><blockquote>见 <a href='demo.md'>说明</a></blockquote><ol><li>打开<ul><li>编辑</li></ul></li><li><b>保存</b></li></ol></div>",
+    "result": "## 小节\n\n> 见 [说明](demo.md)\n\n1. 打开\n   - 编辑\n2. **保存**|",
+    "resume": true
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<ul><li><p>一</p><p>二</p></li><li>三</li></ul>",
+    "result": "- 一\n\n  二\n\n- 三|",
+    "resume": true
+  },
+  {
+    "input": "|甲乙|",
+    "html": "<h2>代码</h2><pre>one\n\ntwo</pre>",
+    "result": "## 代码\n\n```|\none\n\ntwo\n```",
+    "resume": false
+  }
+]

@@ -76,6 +76,33 @@ struct MarkdownCellEditor {
         }
     }
 
+    struct HTML: Decodable {
+        struct Blocks: Decodable {
+            struct Web: Decodable {
+                let first, last: String
+                let codeLength, codeBreaks: Int
+            }
+            let first, last, only: Bool
+            let singleLine: String?
+            let web: Web?
+        }
+        let text: String?
+        let mixed: Bool
+        let blocks: Blocks?
+    }
+
+    private typealias ReadHTML = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private let readHTML: ReadHTML?
+
+    func importHTML(_ html: String, hasText: Bool) throws -> HTML? {
+        guard let readHTML, !html.isEmpty, html.utf16.count <= 4_000_000 else { return nil }
+        var count: Int32 = 0
+        let result = Array(html.utf16).withUnsafeBufferPointer {
+            readHTML($0.baseAddress, Int32($0.count), hasText ? 1 : 0, &count)
+        }
+        return try decode(result, count: count, as: HTML.self)
+    }
+
     struct Format: Decodable { let text: String; let start, end: Int }
     private typealias FormatLine = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32,
                                                     UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
@@ -143,6 +170,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }
         self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
         self.indent = dlsym(library, "texeed_markdown_code_indent").map { unsafeBitCast($0, to: Indent.self) }
         self.rangeEdit = dlsym(library, "texeed_markdown_table_range").map { unsafeBitCast($0, to: RangeEdit.self) }

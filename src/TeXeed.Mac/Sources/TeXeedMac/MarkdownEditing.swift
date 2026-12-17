@@ -722,3 +722,113 @@ extension MarkdownEditing {
                             caret: start + line.utf16.count)
     }
 }
+
+// Block pastes preserve the unselected suffix. A standalone listing can sit
+// after that suffix while the insertion point stays in the original sentence.
+extension MarkdownEditing {
+    func htmlPaste(_ text: String, edges: MarkdownCellEditor.HTML.Blocks?, layout: MarkdownEditorLayout) -> MarkdownEdit? {
+        let value = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\n", with: newline)
+        guard let edges else { return insertBesideFence(value) ?? MarkdownEdit(selection, value) }
+        let start = selection.location, end = NSMaxRange(selection)
+        let last = Row(source, end)
+        let suffix = source.substring(with: NSRange(location: end, length: last.end - end))
+        let right = end < last.end
+        let gap = newline + newline
+        func throughEnd(_ offset: Int) -> NSRange { NSRange(location: offset, length: last.end - offset) }
+        func fenceWidth(_ code: String) -> Int {
+            guard let first = code.utf8.first else { return 0 }
+            return code.utf8.prefix(while: { $0 == first }).count
+        }
+        if let web = edges.web {
+            guard !layout.blocks.contains(where: {
+                [.listItem, .quote, .heading].contains($0.kind) &&
+                    (NSLocationInRange(start, $0.range) || NSLocationInRange(end, $0.range))
+            }) else { return nil }
+            var inline = value, detached: String?
+            if start > row.start {
+                if web.first.hasPrefix("h"), let level = Int(web.first.dropFirst()) {
+                    inline = String(value.dropFirst(level + 1))
+                } else if web.first == "blockquote" {
+                    let divider = newline + ">" + newline
+                    let boundary = [value.range(of: gap), value.range(of: divider)].compactMap { $0 }.min { $0.lowerBound < $1.lowerBound }
+                    let head = value[..<(boundary?.lowerBound ?? value.endIndex)].dropFirst(2)
+                    inline = head.replacingOccurrences(of: newline + "> ", with: newline)
+                    if let boundary {
+                        let rest = String(value[boundary.upperBound...])
+                        if edges.only && value[boundary] == divider { detached = rest }
+                        else { inline += gap + rest }
+                    }
+                } else if edges.first {
+                    if edges.only { inline = ""; detached = value }
+                    else { inline = gap + value }
+                }
+            }
+            var caret = start + inline.utf16.count
+            if let detached { return MarkdownEdit(throughEnd(start), inline + suffix + gap + detached, caret: caret) }
+            if right && edges.last { inline += gap }
+            if web.last == "pre" {
+                if right { caret += gap.utf16.count }
+                else {
+                    let size = web.codeLength + (newline.utf16.count - 1) * web.codeBreaks
+                    guard size <= inline.utf16.count else { return nil }
+                    caret -= size
+                    caret += fenceWidth((inline as NSString).substring(from: caret - start))
+                }
+            }
+            return MarkdownEdit(selection, inline, caret: caret)
+        }
+
+        let quote = start == row.start ? "" : Self.quotePrefix(row.text)
+        let content = (row.text as NSString).substring(from: quote.utf16.count)
+        let item = start == row.start ? nil : Item(content)
+        let from = row.start + quote.utf16.count + (item?.length ?? 0)
+        guard start >= from else { return nil }
+        var at = start, title = 0
+        if edges.only, start > from, row.start == last.start,
+           layout.blocks.contains(where: { $0.kind == .heading && NSLocationInRange(row.start, $0.range) }) {
+            let prefix = source.substring(with: NSRange(location: from, length: start - from))
+            if prefix.hasPrefix("#") && prefix.drop(while: { $0 == "#" }).allSatisfy({ $0 == " " || $0 == "\t" }) {
+                if !right { at = from } else { title = start - from }
+            }
+        }
+        let left = at > from + title
+        if edges.only, let one = edges.singleLine, left { return MarkdownEdit(selection, one) }
+        let prefix = quote.hasSuffix(">") ? quote + " " : quote
+        let separator = newline + (quote.lastIndex(of: ">").map { String(quote[...$0]) } ?? "") + newline
+        let width = fenceWidth(value)
+        func nested(_ indent: String) -> String? {
+            if indent.isEmpty { return value }
+            guard value.utf8.filter({ $0 == 10 }).count * indent.utf16.count <= 4_000_000 else { return nil }
+            return value.replacingOccurrences(of: newline, with: newline + indent)
+        }
+        if edges.only, let item, row.start == last.start {
+            let marker = left ? item.successor : item.marker
+            let opening = prefix + spaces(item.indent) + marker + " "
+            let continuation = prefix + spaces(item.indent + marker.count + 1)
+            guard var code = nested(continuation) else { return nil }
+            if left { code = separator + opening + code }
+            else if right { at = row.start; code = opening + code }
+            else if item.task { code = newline + continuation + code }
+            if right {
+                let tail: String
+                if item.ordered { tail = spaces(item.indent) + (Item(marker + " ")?.successor ?? marker) + " " }
+                else if left { tail = spaces(item.indent) + marker + (item.task ? " [ ] " : " ") }
+                else { tail = (content as NSString).substring(to: item.length) }
+                code += separator + prefix + tail
+            }
+            let header = left ? separator + opening : item.task ? newline + continuation : ""
+            return MarkdownEdit(NSRange(location: at, length: end - at), code,
+                                caret: at + (right ? code.utf16.count : header.utf16.count + width))
+        }
+        guard var code = nested(prefix) else { return nil }
+        if edges.only && (left || right) {
+            if left { return MarkdownEdit(throughEnd(at), suffix + separator + prefix + code, caret: at) }
+            let heading = source.substring(with: NSRange(location: at - title, length: title))
+            return MarkdownEdit(NSRange(location: at - title, length: end - at + title), code + separator + prefix + heading)
+        }
+        if edges.first && left { code = separator + prefix + code }
+        if edges.last && right { code += separator + prefix }
+        return MarkdownEdit(NSRange(location: at, length: end - at), code, caret: edges.only ? at + width : nil)
+    }
+}

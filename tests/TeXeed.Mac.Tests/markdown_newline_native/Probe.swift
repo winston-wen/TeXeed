@@ -47,7 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -928,6 +928,154 @@ import Darwin
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--web") }) {
+            struct WebCase: Decodable {
+                let input, html, result: String
+                let resume: Bool
+            }
+            let cases = try JSONDecoder().decode([WebCase].self, from: Data(contentsOf: folder.appendingPathComponent("web-code.json")))
+            try check(cases.count == 40, "Missing Windows web cases")
+            let clip = SourceEditor.menuBoard
+            defer { clip.releaseGlobally() }
+            let file = folder.appendingPathComponent("key.png").absoluteString
+            let image = "<img alt='图示' src='\(file)'>"
+            let reference = "![图示](\(file.replacingOccurrences(of: "(", with: "%28").replacingOccurrences(of: ")", with: "%29")))"
+            let rich = "<p>甲 <a href='#参考'>\(image)</a> 与 <code>x + y</code>。</p><p>乙<strong>重点</strong><br>见<a href='sub dir/a(1).md#图'>说明</a></p>"
+            let expected = "甲 [\(reference)](#参考) 与 \u{60}x + y\u{60}。\n\n乙**重点**\n见[说明](sub%20dir/a%281%29.md#图)"
+            func paste(_ target: NSTextView, _ html: String, plain: Bool = true, bounded: Bool = true, bitmap: Bool = false) {
+                clip.clearContents()
+                clip.setString(bounded ? "<html><!--StartFragment-->" + html + "<!--EndFragment--></html>" : html, forType: .html)
+                if plain { clip.setString("纯文本备选", forType: .string) }
+                if bitmap { clip.setData(pixels, forType: .png) }
+                target.paste(nil)
+            }
+            let code = CommandLine.arguments.contains("--web-code")
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let target = try await open("前文\n\n甲换乙\n\n后文", 5)
+            target.setSelectedRange(NSRange(location: 5, length: 1))
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            paste(target, code ? cases[0].html : rich)
+            let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: target)
+            let count = code ? editor.probeCodeCount : editor.probePictures.count
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let bytes = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            var data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": duration, "typeBytes": bytes, "immediateMS": immediate, "objects": count]
+            let body = baseline ? "甲纯文本备选乙" : code ? cases[0].result.replacingOccurrences(of: "|", with: "") : "甲" + expected + "乙"
+            try check(target.string == "前文\n\n" + body + "\n\n后文" && count == (baseline ? 0 : 1), "Web sample \(target.string), objects \(count)")
+            if CommandLine.arguments.contains("--web-series") {
+                var series = [[String: Any]]()
+                for kind in ["image", "text", "image"] {
+                    let fragment = kind == "image" ? rich : rich.replacingOccurrences(of: image, with: "图示")
+                    for _ in 0..<10 {
+                        target.undoManager?.undo()
+                        try await waitForMarkdownLayout(editor, view: target)
+                        try check(target.string == "前文\n\n甲换乙\n\n后文", "Series undo")
+                        let before = mallocBytes()
+                        paste(target, fragment)
+                        try await waitForMarkdownLayout(editor, view: target)
+                        let boxes = editor.probePictures.count
+                        let after = mallocBytes()
+                        try check(boxes == (kind == "image" ? 1 : 0) && target.string.contains("**重点**"), "Series paste")
+                        series.append(["kind": kind, "before": before, "after": after, "delta": after - before])
+                    }
+                }
+                data["series"] = series
+                return data
+            }
+            if CommandLine.arguments.contains("--measure") {
+                target.undoManager?.undo()
+                try await waitForMarkdownLayout(editor, view: target)
+                target.setSelectedRange(NSRange(location: 5, length: 1))
+                let before = mallocBytes(), again = DispatchTime.now().uptimeNanoseconds
+                paste(target, code ? cases[0].html : rich)
+                let second = Double(DispatchTime.now().uptimeNanoseconds - again) / 1_000_000
+                try await waitForMarkdownLayout(editor, view: target)
+                let objects = code ? editor.probeCodeCount : editor.probePictures.count
+                let total = Double(DispatchTime.now().uptimeNanoseconds - again) / 1_000_000
+                let net = mallocBytes() - before
+                try check(target.string == "前文\n\n" + body + "\n\n后文" && objects == count, "Warm web paste")
+                data["repeatMS"] = total
+                data["repeatBytes"] = net
+                data["repeatSyncMS"] = second
+                return data
+            }
+            if baseline { return data }
+            try capture(target, code ? "web-code" : "web")
+            if !code {
+                target.setSelectedRange((target.string as NSString).range(of: "x + y"))
+                try capture(target, "web-selection")
+            }
+            for nl in ["\n", "\r\n"] {
+                let head = "前文" + nl + nl, tail = nl + nl + "后文"
+                let runs = code ? cases : [
+                    WebCase(input: "甲|换|乙", html: rich, result: "甲" + expected + "|乙", resume: true),
+                    WebCase(input: "甲|换|乙", html: "<figure>\(image)<figcaption>图注</figcaption></figure>", result: "甲" + reference + "图注|乙", resume: false),
+                    WebCase(input: "甲|换|乙", html: "<p>按 <a href='#参考'>编号</a> 用 <code>a &#96; b</code></p>", result: "甲按 [编号](#参考) 用 \u{60}\u{60}a \u{60} b\u{60}\u{60}|乙", resume: false),
+                    WebCase(input: "甲|换|乙", html: "前文" + image + "后文", result: "甲前文" + reference + "后文|乙", resume: true)
+                ]
+                for (i, test) in runs.enumerated() {
+                    let input = test.input.components(separatedBy: "|")
+                    let source = head + input.joined() + tail
+                    let selection = NSRange(location: head.utf16.count + input[0].utf16.count, length: input[1].utf16.count)
+                    let result = test.result.replacingOccurrences(of: "\n", with: nl).components(separatedBy: "|")
+                    let changed = head + result.joined() + tail
+                    let caret = NSRange(location: head.utf16.count + result[0].utf16.count, length: 0)
+                    let view = try await open(source, selection.location)
+                    view.setSelectedRange(selection)
+                    paste(view, test.html, bounded: nl == "\n", bitmap: !code)
+                    try await waitForMarkdownLayout(editor, view: view)
+                    let label = "Web \(i+1) nl \(nl.utf16.count)"
+                    try check(exact(view.string, changed), "\(label) \(view.string.debugDescription) vs \(changed.debugDescription)")
+                    try check(view.selectedRange() == caret, "\(label) caret \(view.selectedRange()) vs \(caret)")
+                    let fenced = changed.contains(String(repeating: "\u{60}", count: 3)) || changed.contains("~~~")
+                    try check(editor.probeCodeCount == (fenced ? 1 : 0), "\(label) code panels \(editor.probeCodeCount)")
+                    if test.html.contains("<img") { try check(editor.probePictures.count == 1, "\(label) missing image") }
+                    view.undoManager?.undo()
+                    try check(exact(view.string, source) && view.selectedRange() == selection, "\(label) undo")
+                    view.undoManager?.redo()
+                    try check(exact(view.string, changed) && view.selectedRange() == caret, "\(label) redo")
+                    if test.resume {
+                        try await waitForMarkdownLayout(editor, view: view)
+                        view.insertText("Z", replacementRange: view.selectedRange())
+                        try check(exact(view.string, (changed as NSString).replacingCharacters(in: caret, with: "Z")), "\(label) resume")
+                        view.undoManager?.undo()
+                        try check(exact(view.string, changed), "\(label) typing undo")
+                    }
+                    view.undoManager?.undo()
+                    try check(exact(view.string, source), "\(label) final undo")
+                }
+            }
+            let deep = String(repeating: "<blockquote>", count: 33) + "深" + String(repeating: "</blockquote>", count: 33)
+            for invalid in ["前文\(image)<iframe></iframe>", "<b>断开</i>", "<a href='javascript:void(0)'>链接</a>",
+                            "<a href='file://server/private'>链接</a>", "<a href='//server/share'>链接</a>",
+                            "前文<img src='https://example.org/p.png'>", "<pre>open", "<pre><code>x</pre>", "<pre><img src='file:///bad'></pre>",
+                            "<pre><script>hidden</script></pre>", "<pre> </pre>", "<li>游离</li>", "<ol>漏项</ol>", "<ul><li>截断</ul>",
+                            "<blockquote><a href='javascript:test'>链接</a></blockquote>", "<div><h2>正文</h2><script>hidden</script></div>",
+                            "<h3>开头</h2>", deep] {
+                let view = try await open("甲乙", 1)
+                paste(view, invalid, bitmap: true)
+                try check(view.string == "甲纯文本备选乙", "Partial paste \(invalid)")
+            }
+            for source in ["甲\u{60}inline\u{60}乙", "甲$x+1$乙", "甲[示例](#目标)乙"] {
+                let view = try await open(source, 3)
+                paste(view, rich)
+                try check(view.string == (source as NSString).replacingCharacters(in: NSRange(location: 3, length: 0), with: "纯文本备选"), "Protected \(source)")
+            }
+            let safe = try await open("保留", 0)
+            let range = NSRange(location: 0, length: 2)
+            safe.setSelectedRange(range)
+            var problem = ""
+            editor.onMarkdownError = { problem = $0 }
+            paste(safe, "前文\(image)<table><tr><td>值</td></tr></table>", plain: false, bitmap: true)
+            try check(!problem.isEmpty && safe.string == "保留" && safe.selectedRange() == range &&
+                !FileManager.default.fileExists(atPath: folder.appendingPathComponent("assets").path), "Incomplete mixed fallback")
+            return data
         }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--transfer") }) {
             let clip = SourceEditor.menuBoard
