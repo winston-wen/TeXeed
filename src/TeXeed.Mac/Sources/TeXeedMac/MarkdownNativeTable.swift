@@ -85,8 +85,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 if input.textColor != palette.ink { input.textColor = palette.ink }
                 input.layer?.borderColor = palette.accent.cgColor
                 if verified, draft(at: active) == nil, retryDrafts[active] == nil,
-                   !input.string.utf16.elementsEqual(current.text.utf16) {
-                    setInput(current.text, preservingSelection: true)
+                   !input.string.utf16.elementsEqual(current.editingText.utf16) {
+                    setInput(current.editingText, preservingSelection: true)
                 }
             }
         } else if active != nil {
@@ -220,7 +220,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         guard let cell = cell(at: address) else { return false }
         active = address
         reservedHeight = 0
-        let value = draft(at: address) ?? retryDrafts[address] ?? cell.text
+        let value = draft(at: address) ?? retryDrafts[address] ?? cell.editingText
         input.font = address.row == 0 ? NSFont.systemFont(ofSize: sourceFont.pointSize, weight: .semibold) : sourceFont
         input.alignment = alignment(model?.columns[address.column])
         input.backgroundColor = palette.editor
@@ -298,10 +298,11 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private func stageInput() {
         guard let active, let existing = cell(at: active), !updatingInput, !input.isComposing else { return }
-        let value = input.string.replacingOccurrences(of: "\r\n", with: " ")
-            .replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
-            .trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
-        guard !value.utf16.elementsEqual((draft(at: active) ?? existing.text).utf16) else { return }
+        let value = input.sourceText.trimmingCharacters(in: CharacterSet(charactersIn: " \t"))
+        guard !value.utf16.elementsEqual((draft(at: active) ?? existing.text).utf16) else {
+            if draft(at: active) == nil { refreshBreaks(existing) }
+            return
+        }
         let selection = captureSourceSelection?()
         switch editingMode {
         case let .native(editor):
@@ -365,9 +366,35 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             throw BridgeError(message: "源文档已改变，单元格输入可重新打开继续。")
         }
         retryDrafts[address] = nil
+        if active == address { refreshBreaks(cell) }
         // The live field occupies this cell until Tab, Enter, or Escape redraws it.
         if active == address, case .native = editingMode { return }
         render()
+    }
+
+    private func refreshBreaks(_ cell: MarkdownEditorLayout.Table.Cell) {
+        guard !input.isComposing, cell.expandedText != nil || input.string.contains("\n"),
+              !input.string.utf16.elementsEqual(cell.editingText.utf16),
+              input.sourceText.utf16.elementsEqual(cell.text.utf16) else { return }
+        let selection = input.selectedRange()
+        let old = input.string as NSString
+        func project(_ index: Int) -> Int {
+            var remaining = old.substring(to: index).replacingOccurrences(of: "\n", with: "").utf16.count
+            var offset = 0
+            for unit in cell.editingText.utf16 {
+                if unit != 10 {
+                    if remaining == 0 { break }
+                    remaining -= 1
+                }
+                offset += 1
+            }
+            return offset
+        }
+        let start = project(selection.location)
+        let end = project(NSMaxRange(selection))
+        setInput(cell.editingText, preservingSelection: false)
+        input.setSelectedRange(NSRange(location: start, length: end - start))
+        if positionInput() { render() }
     }
 
     private func preserveDraft(_ value: String, at address: Address, error: Error) {
@@ -440,7 +467,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let frame = area.insetBy(dx: 1, dy: 1)
         if input.frame != frame { input.frame = frame }
         manager.ensureLayout(for: container)
-        let height = ceil(manager.usedRect(for: container).height)
+        let height = ceil(max(manager.usedRect(for: container).height, manager.extraLineFragmentUsedRect.maxY))
         let next = height > 23 ? height - 3 : 0
         guard abs(reservedHeight - next) > 0.5 else { return false }
         reservedHeight = next
@@ -502,6 +529,12 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         for inline in replacements.reversed() {
             let attachment: NSTextAttachment?
             switch (inline.kind, inline.value) {
+            case (.cellBreak, _):
+                let symbol = NSMutableAttributedString(string: "↵\u{2028}", attributes: attributes)
+                symbol.addAttributes([.font: NSFont.systemFont(ofSize: sourceFont.pointSize * 0.8),
+                                      .foregroundColor: NSColor.secondaryLabelColor], range: NSRange(location: 0, length: 1))
+                result.replaceCharacters(in: inline.range, with: symbol)
+                continue
             case (.math, let source?):
                 let spec = AIMathSpec(source: source, display: false)
                 specs.append(spec)
@@ -666,17 +699,57 @@ private final class MarkdownNativeCellInput: NSTextView {
     var undoSource: ((Bool) -> Void)?
     var committedInput: (() -> Void)?
     private var confirmingComposition = false
-    var isComposing: Bool { hasMarkedText() || confirmingComposition }
+    private var inserting = false
+    var isComposing: Bool { hasMarkedText() || confirmingComposition || inserting }
+
+    var sourceText: String {
+        string.contains("\n") ? string.replacingOccurrences(of: "\n", with: "") : string
+    }
+
+    private static let trailingBreak = #"(?i)<br[ \t]*/?>\z"#
+
+    private func removeBreak(backwards: Bool) -> Bool {
+        let caret = selectedRange()
+        let boundary = caret.location - (backwards ? 1 : 0)
+        let text = string as NSString
+        guard caret.length == 0, boundary >= 0, boundary < text.length, text.character(at: boundary) == 10,
+              let tag = text.substring(to: boundary).range(of: Self.trailingBreak, options: .regularExpression)
+        else { return false }
+        let length = NSRange(tag, in: text.substring(to: boundary)).length
+        insertText("", replacementRange: NSRange(location: boundary - length, length: length + 1))
+        return true
+    }
+
+    override func paste(_ sender: Any?) {
+        guard let text = NSPasteboard.general.string(forType: .string) else { super.paste(sender); return }
+        insertText(text, replacementRange: selectedRange())
+    }
 
     override func insertText(_ value: Any, replacementRange: NSRange) {
-        if hasMarkedText(), !confirmingComposition {
-            confirmingComposition = true
-            super.insertText(value, replacementRange: replacementRange)
-            confirmingComposition = false
-            if !hasMarkedText() { committedInput?() }
-        } else {
-            super.insertText(value, replacementRange: replacementRange)
+        // AppKit finishes updating its selection and spelling ranges after textDidChange.
+        // Apply the projected line breaks only once that insertion has returned.
+        let nested = inserting
+        inserting = true
+        defer {
+            inserting = nested
+            if !isComposing { committedInput?() }
         }
+        if let text = (value as? String) ?? (value as? NSAttributedString)?.string,
+           text.contains("\n") || text.contains("\r") || text.contains("\r\n") {
+            let rows = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+                .components(separatedBy: "\n")
+            var result = ""
+            for (index, row) in rows.enumerated() {
+                result += row
+                if index + 1 < rows.count {
+                    if row.range(of: Self.trailingBreak, options: .regularExpression) == nil { result += "<br />" }
+                    result += "\n"
+                }
+            }
+            super.insertText(result, replacementRange: replacementRange)
+            return
+        }
+        super.insertText(value, replacementRange: replacementRange)
     }
 
     override func unmarkText() {
@@ -700,7 +773,13 @@ private final class MarkdownNativeCellInput: NSTextView {
             case 48 where modifiers.isEmpty || modifiers == .shift:
                 navigate?(modifiers == .shift ? -1 : 1)
                 return
+            case 51, 117:
+                if modifiers.isEmpty && removeBreak(backwards: event.keyCode == 51) { return }
             case 36, 53, 76:
+                if modifiers == .shift && event.keyCode != 53 {
+                    insertText("\n", replacementRange: selectedRange())
+                    return
+                }
                 if modifiers.isEmpty { leave?(); return }
             default: break
             }

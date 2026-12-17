@@ -47,6 +47,9 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
+        if CommandLine.arguments.contains("--cells") {
+            return try await cellKeys(editor, window: window, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--code") {
             return try await codeKeys(editor, window: window, baseline: baseline)
         }
@@ -309,6 +312,78 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func cellKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let original = "| A | B |\n| --- | --- |\n| 纸笔 | 前<BR/>后 |\n| " + "\u{60}<br>\u{60}" + " | \\<br> |\n\n末行"
+        let bytes = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        editor.openDocument(path: "/fixture/cells.md", text: original)
+        let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing editor")
+        window.makeFirstResponder(view)
+        try await waitForMarkdownLayout(editor, view: view)
+        let table: MarkdownNativeTable = try await until("native table in the same project") {
+            views(editor).compactMap { $0 as? MarkdownNativeTable }.first
+        }
+        let tableText = try need(views(table).compactMap { $0 as? NSTextView }.first, "Missing read-only native table")
+        let cell = (tableText.string as NSString).range(of: "纸笔")
+        let screen = tableText.firstRect(forCharacterRange: cell, actualRange: nil)
+        let point = window.convertPoint(fromScreen: NSPoint(x: screen.midX, y: screen.midY))
+        let click = try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+            timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1),
+                             "Could not create the cell click")
+        tableText.mouseDown(with: click)
+        let input = try need(window.firstResponder as? NSTextView, "The cell did not focus its original native input")
+        try check(input.string == "纸笔", "Wrong cell \(input.string)")
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let live = mallocBytes() - bytes
+        let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let before = mallocBytes()
+        let typed = DispatchTime.now().uptimeNanoseconds
+        let literal = CommandLine.arguments.contains("--literal")
+        input.insertText(literal ? "甲|乙<br />丙" : "甲|乙\r\n丙", replacementRange: NSRange(location: 0, length: 2))
+        try await waitForMarkdownLayout(editor, view: view)
+        var data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+            "typeMS": Double(DispatchTime.now().uptimeNanoseconds - typed) / 1_000_000, "typeBytes": mallocBytes() - before,
+            "savedTag": view.string.contains("甲\\|乙<br />丙")]
+        if literal || CommandLine.arguments.contains("--repeat") {
+            let resident = mallocBytes()
+            let from = DispatchTime.now().uptimeNanoseconds
+            for i in 0..<8 {
+                input.insertText("甲|乙" + (literal ? "<br />" : "\r\n") + "\(i)",
+                                 replacementRange: NSRange(location: 0, length: input.string.utf16.count))
+                try await waitForMarkdownLayout(editor, view: view)
+            }
+            data["repeatMS"] = Double(DispatchTime.now().uptimeNanoseconds - from) / 1_000_000
+            data["repeatBytes"] = mallocBytes() - resident
+            try check(view.string.contains("甲\\|乙<br />7") || (baseline && !literal), "Repeated writes")
+            return data
+        }
+        if baseline { return data }
+        try check(view.string == original.replacingOccurrences(of: "纸笔", with: "甲\\|乙<br />丙"), "Paste \(view.string)")
+        try check(input.string == "甲|乙<br />\n丙", "Projected paste \(input.string)")
+        try check(input.performKeyEquivalent(with: key(6, "z", modifiers: .command, window: window)), "Undo")
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original && input.string == "纸笔", "Undo \(input.string) \(view.string)")
+        input.setSelectedRange(NSRange(location: 1, length: 0))
+        input.keyDown(with: try key(36, "\r", modifiers: .shift, window: window))
+        try check(input.string == "纸<br />\n笔" && input.selectedRange().location == 8, "Break \(input.string)")
+        input.keyDown(with: try key(51, "\u{7f}", window: window))
+        try check(input.string == "纸笔" && view.string == original, "Backspace \(input.string)")
+        input.insertText("<bR>", replacementRange: NSRange(location: 1, length: 0))
+        try check(input.string == "纸<bR>\n笔" && input.selectedRange().location == 6, "Typed tag \(input.string)")
+        input.setSelectedRange(NSRange(location: 5, length: 0))
+        input.keyDown(with: try key(117, "\u{f728}", window: window))
+        try check(input.string == "纸笔" && view.string == original, "Forward delete")
+        input.insertText("纸<br />\n墨笔", replacementRange: NSRange(location: 0, length: 2))
+        input.keyDown(with: try key(48, "\t", window: window))
+        try check(input.string == "前<BR/>\n后", "Tag spelling \(input.string)")
+        input.keyDown(with: try key(36, "\r", window: window))
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original.replacingOccurrences(of: "纸笔", with: "纸<br />墨笔"), "Exit \(view.string)")
+        try check(tableText.string.contains("纸↵\u{2028}墨笔") && tableText.string.filter { $0 == "↵" }.count == 2,
+                  "Table preview \(tableText.string)")
+        return data
     }
 
     private static func codeKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {

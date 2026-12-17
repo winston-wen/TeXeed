@@ -42,7 +42,7 @@ import AppKit
 
 struct MarkdownEditorLayout: Decodable {
     struct Inline: Decodable {
-        enum Kind: String, Decodable { case hidden, bold, italic, strike, code, link, math, image, marker, task }
+        enum Kind: String, Decodable { case hidden, bold, italic, strike, code, link, math, image, marker, task, cellBreak }
         let start: Int
         let length: Int
         let kind: Kind
@@ -53,7 +53,7 @@ struct MarkdownEditorLayout: Decodable {
         var range: NSRange { NSRange(location: start, length: length) }
         var isReplacement: Bool {
             switch kind {
-            case .hidden, .math, .image, .marker, .task: true
+            case .hidden, .math, .image, .marker, .task, .cellBreak: true
             case .bold, .italic, .strike, .code, .link: false
             }
         }
@@ -75,6 +75,8 @@ struct MarkdownEditorLayout: Decodable {
             let text: String
             let markdown: String
             let inlines: [Inline]
+            var expandedText: String? = nil
+            var editingText: String { expandedText ?? text }
         }
 
         let start: Int

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,7 +11,7 @@ using MdTable = Markdig.Extensions.Tables.Table;
 
 namespace TeXeed.App.Controls;
 
-internal enum MarkdownInlineKind { Hidden, Bold, Italic, Strike, Code, Link, Math, Image, Marker, Task }
+internal enum MarkdownInlineKind { Hidden, Bold, Italic, Strike, Code, Link, Math, Image, Marker, Task, CellBreak }
 internal enum MarkdownBlockKind { Heading, Quote, ListItem, ThematicBreak, Table, Code, Math, Image }
 
 internal readonly record struct MarkdownInlineDecoration(int Start, int Length, MarkdownInlineKind Kind,
@@ -18,7 +19,7 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 {
     internal int End => Start + Length;
     internal bool IsReplacement => Kind is MarkdownInlineKind.Hidden or MarkdownInlineKind.Marker or
-        MarkdownInlineKind.Task or MarkdownInlineKind.Math or MarkdownInlineKind.Image;
+        MarkdownInlineKind.Task or MarkdownInlineKind.CellBreak or MarkdownInlineKind.Math or MarkdownInlineKind.Image;
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
@@ -28,10 +29,12 @@ internal readonly record struct MarkdownBlockDecoration(int Start, int Length, M
 }
 
 internal readonly record struct MarkdownHeading(int Line, int Level, string Title);
-internal sealed record MarkdownLiveCell(string Text, string Markdown, MarkdownInlineDecoration[] Inlines);
+internal sealed record MarkdownLiveCell(string Text, string Markdown, MarkdownInlineDecoration[] Inlines,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? ExpandedText = null);
 
 /// <summary>Projects Markdown formatting onto the existing source offsets, without rewriting the document.</summary>
-internal sealed class MarkdownDocumentLayout
+internal sealed partial class MarkdownDocumentLayout
 {
     internal static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UsePreciseSourceLocation().EnableTrackTrivia().UsePipeTables().UseTaskLists()
@@ -56,6 +59,9 @@ internal sealed class MarkdownDocumentLayout
         return builder.Build();
     }
 
+    [GeneratedRegex(@"<br[ \t]*/?>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CellBreakTag();
+
     internal static MarkdownLiveCell BuildLiveCell(MarkdownTableCell cell)
     {
         if (cell.Markdown.IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '&', '\\']) < 0)
@@ -68,7 +74,33 @@ internal sealed class MarkdownDocumentLayout
             var kind = block.Kind == MarkdownBlockKind.Image ? MarkdownInlineKind.Image : MarkdownInlineKind.Math;
             inlines = inlines.Append(new(block.Start, block.Length, kind, block.Value)).OrderBy(item => item.Start).ToArray();
         }
-        return new(cell.Text, cell.Markdown, inlines);
+        var text = cell.Markdown;
+        if (!text.Contains("<br", StringComparison.OrdinalIgnoreCase)) return new(cell.Text, text, inlines);
+
+        // Parse inline so a leading block marker cannot hide a literal break.
+        // Decorations use source offsets, the editable text omits pipe escapes.
+        var parsed = Markdig.Markdown.Parse("x " + text, Pipeline);
+        StringBuilder? expanded = null;
+        var start = 0;
+        var spans = new List<MarkdownInlineDecoration>(inlines);
+        foreach (var literal in parsed.Descendants<LiteralInline>())
+        {
+            var span = literal.Span;
+            var left = Math.Max(0, span.Start - 2 + (literal.IsFirstCharacterEscaped ? 2 : 0));
+            var end = Math.Min(text.Length, span.End - 1);
+            if (end <= left) continue;
+            foreach (var match in CellBreakTag().EnumerateMatches(text.AsSpan(left, end - left)))
+            {
+                spans.Add(new(left + match.Index, match.Length, MarkdownInlineKind.CellBreak));
+                var after = left + match.Index + match.Length;
+                expanded ??= new StringBuilder(text.Length + 8);
+                expanded.Append(text, start, after - start).Append('\n');
+                start = after;
+            }
+        }
+        if (expanded == null) return new(cell.Text, text, inlines);
+        expanded.Append(text, start, text.Length - start);
+        return new(cell.Text, text, spans.ToArray(), MarkdownTableLayout.UnescapePipes(expanded.ToString()));
     }
 
     internal static IReadOnlyList<MarkdownHeading> ReadHeadings(string source)

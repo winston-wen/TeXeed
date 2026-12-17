@@ -261,7 +261,7 @@ internal sealed class MarkdownTableLayout
 
     private static bool IsPadding(char c) => c is ' ' or '\t';
 
-    private static string UnescapePipes(string text)
+    internal static string UnescapePipes(string text)
     {
         if (!text.Contains("\\|", StringComparison.Ordinal)) return text;
         var result = new StringBuilder(text.Length);

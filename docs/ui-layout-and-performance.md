@@ -3803,3 +3803,19 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 | 可见源码控件 | 0 | 0 | 0 |
 
 首显净堆七对均增加。用同一个 Swift 探针和旧桥接程序保留源码字体、关闭围栏容器，再切回新桥接程序，[五对中位数](../tests/performance-baselines/macos-markdown-code-20261218/container.json) 从 1046384 降至 979072 B。保留新桥接程序与容器，只把代码正文恢复为 402 的系统等宽字体与字号，[五对中位数](../tests/performance-baselines/macos-markdown-code-20261218/font.json) 从 913152 降至 536064 B。源码字体的首次排版和绘制是可复现的开销来源，不能据此将所有差额归于字体。行号和滚动条直接绘制，复用未改动代码片的相对行偏移，滚动只绘制可见行号。净在用堆包含框架缓存，不代表累计分配量。
+
+### Markdown 格内换行与连续覆盖
+
+用 [AppKit 原生探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 的 `--cells` 场景比较 0.7.3（`0f6423b0`）和 0.7.4。两端分别加载对应版本的桥接程序与单元格动态库，采用同一探针、1100 × 760 窗口和独立用户目录，交替先后次序，预热一对后取[七对样本](../tests/performance-baselines/macos-markdown-cells-20261218/cells.json)。首显从打开文稿到点击「纸笔」并取得输入焦点。输入通过原生 insertText 送入带竖线和 CRLF 的纯文本，计时包含等待后台解析和布局确认。0.7.3 将换行压成空格，0.7.4 保留格内换行。净堆为 malloc 在用字节差，包含异步任务，不计累计分配。控件数只统计可见 NSControl，不含 NSTextView。
+
+| 指标 | 0.7.3 中位数 | 0.7.4 中位数 | 配对差中位数 |
+| --- | ---: | ---: | ---: |
+| 首显至进格（ms） | 204.97 | 215.34 | +8.19 |
+| 首显净堆（B） | 1762320 | 2180032 | +400480 |
+| 首次多行输入（ms） | 202.94 | 210.94 | +10.71 |
+| 首次输入净堆（B） | 918480 | 2717936 | +1857968 |
+| 可见源码控件 | 0 | 0 | 0 |
+
+[直接输入标签](../tests/performance-baselines/macos-markdown-cells-20261218/literal.json)时两版生成相同源码，首次输入净堆配对差降为 +363888 B，用时差为 −3.54 ms。旧版直接输入标签也会进入 Markdown 解析路径。新版还要在含标签的单元格中识别字面量范围、建立编辑文本和换行标记，并重新测量行高。为兼容以块标记起头的单元格，当前会额外解析一次带普通前缀的格内文本，尚未分离这次解析和首次加载字体、运行库的各自开销。
+
+[首次多行输入后再覆盖八次](../tests/performance-baselines/macos-markdown-cells-20261218/repeat.json)，三对样本的八次合计净堆配对差为 −3216 B，用时差为 +10.21 ms。直接输入标签八次的对应差为 +41968 B 和 +25.66 ms。首笔多出的约 1.86 MB 在连续覆盖中未逐次重现。复测时分别给 `--cells` 加 `--control repeat` 和 `--control literal`，指定两版的 `--before-bridge`、`--bridge` 和 `--compare 0f6423b0`。

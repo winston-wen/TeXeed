@@ -53,7 +53,7 @@ def build(source, folder, jobs):
     return binary
 
 
-def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False, indent_only=False, code=False):
+def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False, indent_only=False, code=False, cells=False, control=None):
     source = directory / "原位.MARKDOWN"
     home = directory / "home"
     home.mkdir(parents=True)
@@ -61,6 +61,10 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--measure"] if measure else []
+    if cells:
+        flags.append("--cells")
+        if control:
+            flags.append("--" + control)
     if code:
         flags.append("--code")
     if paragraphs:
@@ -105,6 +109,8 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
+    parser.add_argument("--control", choices=["literal", "repeat"])
+    parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
     parser.add_argument("--before-indent-only", action="store_true", help="Compare with the pre-401 Return behavior")
@@ -154,19 +160,26 @@ def main():
         for label, binary in runs if index % 2 == 0 else list(reversed(runs)):
             runtime = args.before_bridge.resolve() if label == "before" and args.before_bridge else bridge
             row = replay(binary, runtime, run / f"{label}-{index}", baseline=label == "before", measure=bool(old),
-                         paragraphs=args.paragraphs, code=args.code, indent_only=label == "before" and args.before_indent_only)
+                         paragraphs=args.paragraphs, code=args.code, cells=args.cells, control=args.control, indent_only=label == "before" and args.before_indent_only)
             if index >= data["warmupPairs"]:
                 data[label].append(row)
-    if args.code:
+    if args.code or args.cells:
         data.pop("sourceSHA256")
         if old:
             data["measures"] = {}
-            for key in ("milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"):
+            metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
+            if args.control:
+                data["control"] = args.control
+                metrics.extend(["repeatMS", "repeatBytes"])
+            for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))
                 data["measures"][key] = dict(beforeMedian=median(a), candidateMedian=median(b),
                     pairedDeltaMedian=median(y - x for x, y in zip(a, b, strict=True)))
-        (run / "code.json").write_text(json.dumps(data, indent=2) + "\n")
-        print("PASS code layout, drag, caret, edit, undo and mode switch")
+        (run / ("cells.json" if args.cells else "code.json")).write_text(json.dumps(data, indent=2) + "\n")
+        if args.control:
+            print("PASS repeated table edits", args.control)
+            return
+        print("PASS table breaks, paste, preview and undo" if args.cells else "PASS code layout, drag, caret, edit, undo and mode switch")
         return
     if args.paragraphs:
         data.pop("sourceSHA256")
