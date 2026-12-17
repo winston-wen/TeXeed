@@ -8,6 +8,9 @@ namespace TeXeed.Mac.MarkdownEdit;
 
 internal sealed record CellPatch(MarkdownTableEdit Edit, MarkdownLiveCell Cell);
 
+internal sealed record TableSnapshot(string Source, int Row, int Column, string?[] Columns, MarkdownLiveCell[][] Rows);
+
+[JsonSerializable(typeof(TableSnapshot))]
 [JsonSerializable(typeof(CellPatch))]
 [JsonSerializable(typeof(MarkdownLiveCell[][]))]
 internal sealed partial class NativeMarkdownJson : JsonSerializerContext;
@@ -43,6 +46,36 @@ internal static class NativeMarkdownTable
             if (string.Equals(table.Source, next!.Source, StringComparison.Ordinal)) return Fail(outputLength, 0);
             var cell = MarkdownDocumentLayout.BuildLiveCell(next.Rows[row].Cells[column]);
             return Encode(new(edit, cell), Json.CellPatch, outputLength);
+        }
+        catch (Exception)
+        {
+            return Fail(outputLength, -2);
+        }
+    }
+
+    // A negative action reads the complete shape after undo or redo.
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_change")]
+    public static unsafe nint Change(ushort* source, int sourceLength, int action, int row, int column,
+        int target, int width, int* outputLength)
+    {
+        try
+        {
+            var table = MarkdownTableLayout.Parse(new string((char*)source, 0, sourceLength));
+            if (table is null) return Fail(outputLength, -1);
+            if (action >= 0)
+            {
+                if (table.Change((TableAction)action, row, column, target, width) is not { } change)
+                    return Fail(outputLength, -1);
+                if (change.Markdown.Length == 0)
+                    return Encode(new("", 0, 0, [], []), Json.TableSnapshot, outputLength);
+                table = MarkdownTableLayout.Parse(change.Markdown);
+                if (table == null) return Fail(outputLength, -1);
+                row = change.Row;
+                column = change.Column;
+            }
+            var columns = table.Columns.Select(value => value?.ToString().ToLowerInvariant()).ToArray();
+            var rows = table.Rows.Select(r => r.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray();
+            return Encode(new(table.Source, row, column, columns, rows), Json.TableSnapshot, outputLength);
         }
         catch (Exception)
         {

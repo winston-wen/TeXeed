@@ -190,7 +190,7 @@ struct MarkdownEditorLayout: Decodable {
     private var dark = false
     var captureTableSelection: (() -> MarkdownTableSelection?)?
     var applyRawTablePatch: ((Int, String, NSRange, String, MarkdownTableSelection?) -> Bool)?
-    var returnToDocument: ((Int) -> Void)?
+    var returnToDocument: ((Int, Bool) -> Void)?
     var onTableContextMenu: ((NSPoint) -> NSMenu?)?
     var onError: ((String) -> Void)?
     private var hidden = IndexSet()
@@ -317,15 +317,14 @@ struct MarkdownEditorLayout: Decodable {
             let updated = NSRange(location: retained.start, length: retained.range.length + delta)
             if NSMaxRange(updated) <= storage.length, updated.length > 0 {
                 let raw = (storage.string as NSString).substring(with: updated)
-                var rows = retained.rows
-                if applyingTableHistory, case let .native(editor) = cellEditing, let verified = editor.tableCells(raw) {
-                    rows = verified
+                let next: MarkdownEditorLayout.Table
+                if applyingTableHistory, case let .native(editor) = cellEditing, let verified = editor.restructure(raw) {
+                    next = verified.table(at: retained.start)
                     unverifiedTables.remove(retained.start)
                 } else {
+                    next = .init(start: retained.start, source: raw, columns: retained.columns, rows: retained.rows)
                     unverifiedTables.insert(retained.start)
                 }
-                let next = MarkdownEditorLayout.Table(start: retained.start, source: raw,
-                                                      columns: retained.columns, rows: rows)
                 layout = layout?.retainingTable(next)
             }
         }
@@ -564,7 +563,7 @@ struct MarkdownEditorLayout: Decodable {
                 defer { editingTable = nil }
                 return applyRawTablePatch?(start, expected, patch, replacement, selection) == true
             }
-            view.onReturn = { [weak self] end in self?.returnToDocument?(end) }
+            view.onReturn = { [weak self] end, before in self?.returnToDocument?(end, before) }
             view.onHistory = { [weak self] redo in _ = self?.performHistory(redo: redo, fromCell: true) }
             view.onDocumentContextMenu = { [weak self] point in self?.onTableContextMenu?(point) }
             view.onError = { [weak self] problem in self?.onError?(problem) }

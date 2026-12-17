@@ -5,7 +5,7 @@ import AppKit
 final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu {
     var captureSourceSelection: (() -> MarkdownTableSelection?)?
     var onApplyEdit: ((Int, String, NSRange, String, String, MarkdownTableSelection?) -> Bool)?
-    var onReturn: ((Int) -> Void)?
+    var onReturn: ((Int, Bool) -> Void)?
     var onDocumentContextMenu: ((NSPoint) -> NSMenu?)?
     var onHistory: ((Bool) -> Void)?
     var onSizeChanged: (() -> Void)?
@@ -119,7 +119,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             let inset = input.textContainerInset
             let field = input.bounds.insetBy(dx: inset.width, dy: inset.height)
             if window?.firstResponder === input, field.contains(input.convert(point, from: nil)) {
-                return TeXeedTextContextMenu.editing(input)
+                return cellMenu()
             }
             deactivate(returning: false)
         }
@@ -152,6 +152,11 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.layer?.borderWidth = 1
         input.isAutomaticQuoteSubstitutionEnabled = false
         input.isAutomaticDashSubstitutionEnabled = false
+        input.tableMenu = { [weak self] in self?.cellMenu() }
+        input.arrow = { [weak self] key, control in self?.move(key, control: control) }
+        input.structure = { [weak self] action, delta in
+            self?.change(action, delta: delta, firstColumn: action == .insertBelow)
+        }
         input.navigate = { [weak self] step in self?.navigate(step) }
         input.leave = { [weak self] in self?.deactivate(returning: true) }
         input.undoSource = { [weak self] redo in
@@ -243,6 +248,102 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         return true
     }
 
+    private typealias Action = MarkdownCellEditor.Action
+
+    private func move(_ key: UInt16, control: Bool) {
+        guard let active, let model else { return }
+        let columns = model.columns.count
+        let backwards = key == 123 || key == 126
+        let distance = control || key < 125 ? 1 : columns
+        let next = active.row * columns + active.column + (backwards ? -distance : distance)
+        guard (0..<(columns * model.rows.count)).contains(next) else {
+            deactivate(returning: true, before: backwards)
+            return
+        }
+        if activate(Address(row: next / columns, column: next % columns), selectAll: false), !backwards {
+            input.setSelectedRange(NSRange(location: 0, length: 0))
+        }
+    }
+
+    private func change(_ action: Action, delta: Int = 0, firstColumn: Bool = false) {
+        guard let address = active, !input.isComposing, case let .native(editor) = editingMode else { return }
+        stageInput()
+        guard let previous = model, retryDrafts.isEmpty else { return }
+        let target = (action == .moveRow ? address.row : address.column) + delta
+        if action == .moveRow && (address.row == 0 || target <= 0 || target >= previous.rows.count) { return }
+        if action == .moveColumn && !previous.columns.indices.contains(target) { return }
+        guard let next = editor.restructure(previous.source, action: action, row: address.row,
+                                            column: address.column, target: target) else {
+            onError?("无法安全调整表格，请检查源码中的分隔符。")
+            return
+        }
+        let selection = input.selectedRange()
+        let moving = action == .moveRow || action == .moveColumn
+        if next.source.utf16.elementsEqual(previous.source.utf16) {
+            guard moving else { return }
+        } else {
+            let range = NSRange(location: 0, length: previous.source.utf16.count)
+            // Keep the old shape until the document accepts the entire undoable replacement.
+            guard onApplyEdit?(previous.start, previous.source, range, next.source, next.source,
+                               captureSourceSelection?()) == true else {
+                onError?("源文档已改变，未调整表格。")
+                return
+            }
+        }
+        active = nil
+        if next.rows.isEmpty {
+            input.removeFromSuperview()
+            onReturn?(previous.start, false)
+            return
+        }
+        model = next.table(at: previous.start)
+        let destination = Address(row: next.row, column: firstColumn ? 0 : next.column)
+        if activate(destination, selectAll: false), moving, NSMaxRange(selection) <= input.string.utf16.count {
+            input.setSelectedRange(selection)
+        }
+    }
+
+    private func cellMenu() -> NSMenu {
+        let menu = TeXeedTextContextMenu.editing(input)
+        guard case .native = editingMode, let active, let model else { return menu }
+        let commands = NSMenu(title: "表格")
+        commands.autoenablesItems = false
+        func add(_ title: String, _ action: Action, _ delta: Int = 0, enabled: Bool = true) {
+            let item = commands.addItem(withTitle: title, action: #selector(performTableAction(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = Int(action.rawValue)
+            item.representedObject = delta
+            item.isEnabled = enabled
+        }
+        add("在上方插入行", .insertAbove, enabled: active.row > 0)
+        add("在下方插入行", .insertBelow)
+        add("上移行", .moveRow, -1, enabled: active.row > 1)
+        add("下移行", .moveRow, 1, enabled: active.row > 0 && active.row + 1 < model.rows.count)
+        add("删除行", .deleteRow, enabled: model.rows.count > 1)
+        commands.addItem(.separator())
+        add("在左侧插入列", .insertLeft)
+        add("在右侧插入列", .insertRight)
+        add("左移列", .moveColumn, -1, enabled: active.column > 0)
+        add("右移列", .moveColumn, 1, enabled: active.column + 1 < model.columns.count)
+        add("删除列", .deleteColumn, enabled: model.columns.count > 1)
+        commands.addItem(.separator())
+        add("左对齐", .alignLeft)
+        add("居中对齐", .alignCenter)
+        add("右对齐", .alignRight)
+        add("默认对齐", .alignDefault)
+        commands.addItem(.separator())
+        add("格式化表格源码", .format)
+        add("删除表格", .deleteTable)
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "表格", action: nil, keyEquivalent: "").submenu = commands
+        return menu
+    }
+
+    @objc private func performTableAction(_ sender: NSMenuItem) {
+        guard let action = Action(rawValue: Int32(sender.tag)) else { return }
+        change(action, delta: sender.representedObject as? Int ?? 0)
+    }
+
     private func navigate(_ step: Int) {
         guard let active, let model, !model.columns.isEmpty else { return }
         let columns = model.columns.count
@@ -250,11 +351,11 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         if (0..<(model.rows.count * columns)).contains(next) {
             _ = activate(Address(row: next / columns, column: next % columns), selectAll: true)
         } else {
-            deactivate(returning: true)
+            change(.insertBelow, firstColumn: true)
         }
     }
 
-    private func deactivate(returning: Bool) {
+    private func deactivate(returning: Bool, before: Bool = false) {
         guard active != nil else { return }
         if input.hasMarkedText() { input.unmarkText() }
         stageInput()
@@ -263,7 +364,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.removeFromSuperview()
         render()
         // The exit key returns focus immediately. A queued edit only changes the document text.
-        if returning, let model { onReturn?(NSMaxRange(model.range)) }
+        if returning, let model { onReturn?(before ? model.start : NSMaxRange(model.range), before) }
     }
 
     private func setInput(_ value: String, preservingSelection: Bool) {
@@ -694,6 +795,9 @@ private final class MarkdownTableSurface: NSTextView {
 
 @MainActor
 private final class MarkdownNativeCellInput: NSTextView {
+    var tableMenu: (() -> NSMenu?)?
+    var arrow: ((UInt16, Bool) -> Void)?
+    var structure: ((MarkdownCellEditor.Action, Int) -> Void)?
     var navigate: ((Int) -> Void)?
     var leave: (() -> Void)?
     var undoSource: ((Bool) -> Void)?
@@ -763,10 +867,38 @@ private final class MarkdownNativeCellInput: NSTextView {
         }
     }
 
+    private func atEdge(_ key: UInt16, control: Bool) -> Bool {
+        let caret = selectedRange()
+        guard caret.length == 0 else { return false }
+        let count = string.utf16.count
+        if key == 123 { return caret.location == 0 }
+        if key == 124 { return caret.location == count }
+        if control || count == 0 { return true }
+        guard let manager = layoutManager, let container = textContainer else { return false }
+        manager.ensureLayout(for: container)
+        // A trailing hard break has a separate, glyphless final line.
+        if caret.location == count && manager.extraLineFragmentTextContainer != nil { return key == 125 }
+        let glyph = manager.glyphIndexForCharacter(at: min(count - 1, caret.location))
+        var line = NSRange()
+        _ = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+        if key == 126 { return line.location == 0 }
+        return NSMaxRange(line) == manager.numberOfGlyphs && manager.extraLineFragmentTextContainer == nil
+    }
+
     override func keyDown(with event: NSEvent) {
         if !hasMarkedText() {
             let modifiers = event.modifierFlags.intersection([.control, .command, .option, .shift])
             switch event.keyCode {
+            case 123...126:
+                if modifiers == .option {
+                    structure?(event.keyCode < 125 ? .moveColumn : .moveRow,
+                               event.keyCode == 123 || event.keyCode == 126 ? -1 : 1)
+                    return
+                }
+                if (modifiers.isEmpty || modifiers == .control), atEdge(event.keyCode, control: modifiers == .control) {
+                    arrow?(event.keyCode, modifiers == .control)
+                    return
+                }
             case 0 where modifiers == .control:
                 selectAll(nil)
                 return
@@ -774,8 +906,16 @@ private final class MarkdownNativeCellInput: NSTextView {
                 navigate?(modifiers == .shift ? -1 : 1)
                 return
             case 51, 117:
+                if event.keyCode == 51 && modifiers == [.control, .shift] {
+                    structure?(.deleteRow, 0)
+                    return
+                }
                 if modifiers.isEmpty && removeBreak(backwards: event.keyCode == 51) { return }
             case 36, 53, 76:
+                if modifiers == .control && event.keyCode != 53 {
+                    structure?(.insertBelow, 0)
+                    return
+                }
                 if modifiers == .shift && event.keyCode != 53 {
                     insertText("\n", replacementRange: selectedRange())
                     return
@@ -806,5 +946,5 @@ private final class MarkdownNativeCellInput: NSTextView {
         return super.performKeyEquivalent(with: event)
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? { TeXeedTextContextMenu.editing(self) }
+    override func menu(for event: NSEvent) -> NSMenu? { tableMenu?() ?? TeXeedTextContextMenu.editing(self) }
 }

@@ -1206,7 +1206,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
                 return self?.replaceMarkdownRange(tableRange: tableRange, expectedTable: source, range: range,
                                                   replacement: replacement, originalSelection: selection?.range) == true
             }
-            presentation.returnToDocument = { [weak self] in self?.returnFromMarkdownTable(after: $0) }
+            presentation.returnToDocument = { [weak self] in self?.returnFromMarkdownTable(after: $0, before: $1) }
             presentation.onTableContextMenu = { [weak self] point in self?.textView.markdownTableContextMenu(at: point) }
             presentation.onError = { [weak self] in self?.markdownError?($0) }
             presentation.start(color: palette.foreground, dark: palette.dark, previous: previous)
@@ -1262,11 +1262,15 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         return NSRange(location: start, length: max(0, end - start))
     }
 
-    func returnFromMarkdownTable(after offset: Int) {
+    func returnFromMarkdownTable(after offset: Int, before: Bool = false) {
         let source = storage.string as NSString
         var end = min(max(0, offset), source.length)
-        if end < source.length, source.character(at: end) == 13 { end += 1 }
-        if end < source.length, source.character(at: end) == 10 { end += 1 }
+        if before {
+            while end > 0 && [10, 13].contains(source.character(at: end - 1)) { end -= 1 }
+        } else {
+            if end < source.length, source.character(at: end) == 13 { end += 1 }
+            if end < source.length, source.character(at: end) == 10 { end += 1 }
+        }
         let selection = NSRange(location: end, length: 0)
         textView.setSelectedRange(selection)
         textView.scrollRangeToVisible(selection)

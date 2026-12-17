@@ -3819,3 +3819,19 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [直接输入标签](../tests/performance-baselines/macos-markdown-cells-20261218/literal.json)时两版生成相同源码，首次输入净堆配对差降为 +363888 B，用时差为 −3.54 ms。旧版直接输入标签也会进入 Markdown 解析路径。新版还要在含标签的单元格中识别字面量范围、建立编辑文本和换行标记，并重新测量行高。为兼容以块标记起头的单元格，当前会额外解析一次带普通前缀的格内文本，尚未分离这次解析和首次加载字体、运行库的各自开销。
 
 [首次多行输入后再覆盖八次](../tests/performance-baselines/macos-markdown-cells-20261218/repeat.json)，三对样本的八次合计净堆配对差为 −3216 B，用时差为 +10.21 ms。直接输入标签八次的对应差为 +41968 B 和 +25.66 ms。首笔多出的约 1.86 MB 在连续覆盖中未逐次重现。复测时分别给 `--cells` 加 `--control repeat` 和 `--control literal`，指定两版的 `--before-bridge`、`--bridge` 和 `--compare 0f6423b0`。
+
+### Markdown 表格跨格导航和行列调整
+
+[结构操作探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 使用 `--cells --control structure`，表格与格内换行测试相同。两版都从「纸笔」开始，用 Tab 和 Shift+Tab 往返四次。新版本再用方向键跨过多行单元格，移动行列，插行后输入，检查插列撤销、重做、对齐、格式化、末尾追加及删除整表。行列改写复用 Windows `a6a468f2` 的 MarkdownTableStructure.cs。窗口 1100 × 760，独立 AppKit 进程先预热一对，再交替运行七对。耗时含布局确认，净堆为 malloc 在用字节差。
+
+| [各自版本运行库](../tests/performance-baselines/macos-markdown-structure-20261218/structure.json) | 0.7.4 中位数 | 0.7.5 中位数 | 配对差中位数 |
+| --- | ---: | ---: | ---: |
+| 打开至进格（ms） | 216.08 | 208.58 | −8.46 |
+| 首显净堆（B） | 2151328 | 2161664 | −50160 |
+| 八次跨格（ms） | 5.79 | 5.90 | +0.16 |
+| 跨格净堆（B） | 1082064 | 1131232 | +388848 |
+| 可见 NSControl | 0 | 0 | 0 |
+
+[统一使用 405 运行库](../tests/performance-baselines/macos-markdown-structure-20261218/shared-runtime.json)后，八次跨格用时配对差仍为 +0.16 ms，净堆差转为 −9248 B。首次测量的增加未稳定复现。Tab 沿用同一输入框，未创建菜单或请求结构改写。首次移列至后台排版完成用时中位数 207.11 ms，净堆 −707312 B，包含前面操作的释放。旧版无移列命令。该场景只统计 NSControl，输入框另由焦点和实际选区断言覆盖。
+
+[右键菜单测量](../tests/performance-baselines/macos-markdown-structure-20261218/menu.json)使用 [216 字节夹具和原测量方法](../tests/performance-baselines/macos-markdown-table-context-20261205/README.md)，两个探针共用 405 运行库。打开菜单中位数 10.30 → 10.16 ms，关闭后稳定用时 75.18 → 79.06 ms，净堆 1582016 → 1672320 B，逐对差中位数分别为 −0.06 ms、+1.83 ms、−280624 B。可见控件含文字框均为 3，一级命令由 3 增至 4。子菜单只在格内打开菜单时创建。历史构建 20 的相应中位数为 9.67 ms、71.48 ms、1730432 B、3 个控件，运行库版本不同。复测使用 `markdown_table_context_native/run.py --baseline 08b53187 --measure 7`。

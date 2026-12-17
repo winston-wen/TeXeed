@@ -338,6 +338,85 @@ import Darwin
         let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
         let live = mallocBytes() - bytes
         let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        if CommandLine.arguments.contains("--structure") {
+            func press(_ code: UInt16, _ flags: NSEvent.ModifierFlags = []) throws {
+                let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}",
+                    36: "\r", 48: flags == .shift ? "\u{19}" : "\t", 51: "\u{7f}"]
+                input.keyDown(with: try key(code, keys[code]!, modifiers: flags, window: window))
+            }
+            func menu(_ title: String) throws {
+                let item = try need(input.menu(for: click)?.item(withTitle: "表格")?.submenu?.item(withTitle: title), title)
+                try check(item.isEnabled && NSApp.sendAction(item.action!, to: item.target, from: item), "Unavailable \(title)")
+            }
+            let initial = mallocBytes()
+            let begin = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<4 {
+                try press(48)
+                try check(input.string == "前<BR/>\n后", "Next cell")
+                try press(48, .shift)
+                try check(input.string == "纸笔", "Previous cell")
+            }
+            try await waitForMarkdownLayout(editor, view: view)
+            var result: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000, "typeBytes": mallocBytes() - initial]
+            if baseline { return result }
+            input.setSelectedRange(NSRange(location: 2, length: 0))
+            try press(124)
+            try check(input.string == "前<BR/>\n后" && input.selectedRange().location == 0, "Right edge")
+            try press(125)
+            try check(input.string == "前<BR/>\n后" && input.selectedRange().location >= 7, "Down inside \(input.selectedRange())")
+            try press(125)
+            try check(input.string == "\\<br>", "Down across cells \(input.string)")
+            try press(126)
+            try check(input.string == "前<BR/>\n后" && input.selectedRange().location == 8, "Up across cells")
+            try press(126, .control)
+            try check(input.string == "纸笔", "Reading order")
+            input.setSelectedRange(NSRange(location: 0, length: 1))
+            let moveStart = DispatchTime.now().uptimeNanoseconds
+            let moveBytes = mallocBytes()
+            try press(124, .option)
+            try await waitForMarkdownLayout(editor, view: view)
+            result["moveMS"] = Double(DispatchTime.now().uptimeNanoseconds - moveStart) / 1_000_000
+            result["moveBytes"] = mallocBytes() - moveBytes
+            try check(input.string == "纸笔" && input.selectedRange() == NSRange(location: 0, length: 1) &&
+                      view.string.contains("| B | A |") && view.string.contains("| 前<BR/>后 | 纸笔 |"), "Move column \(view.string)")
+            try press(123, .option)
+            try check(view.string == original, "Round trip \(view.string)")
+            try press(125, .option)
+            try check(view.string.hasSuffix("| 纸笔 | 前<BR/>后 |\n\n末行"), "Move row \(view.string)")
+            try press(126, .option)
+            try check(view.string == original, "Restore row")
+            try press(48)
+            try press(36, .control)
+            try check(input.string.isEmpty && view.string.contains("|  |  |\n"), "Insert row \(view.string)")
+            input.insertText("新", replacementRange: input.selectedRange())
+            try check(view.string.contains("| 新 |  |"), "New row focus \(view.string)")
+            try press(51, [.control, .shift])
+            try check(view.string == original, "Delete row")
+            try menu("在左侧插入列")
+            try check(view.string.contains("|  | A | B |"), "Insert column \(view.string)")
+            try check(input.performKeyEquivalent(with: key(6, "z", modifiers: .command, window: window)), "Undo column")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == original && input.string.contains("<br>"), "Undo shape \(input.string)")
+            try check(input.performKeyEquivalent(with: key(6, "z", modifiers: [.command, .shift], window: window)), "Redo column")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(input.string.isEmpty && view.string.contains("|  | A | B |"), "Redo shape")
+            try menu("删除列")
+            try check(view.string == original, "Remove column")
+            try menu("居中对齐")
+            try check(view.string.contains("| :---: | --- |"), "Align column")
+            try menu("默认对齐")
+            try menu("格式化表格源码")
+            try check(view.string.contains("前<BR/>后") && view.string.contains("\\<br>"), "Format lost fields")
+            try press(48)
+            try press(48)
+            try check(input.string.isEmpty && view.string.hasSuffix("|  |  |\n\n末行"), "Tab append \(view.string)")
+            try menu("删除行")
+            try menu("删除表格")
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == "\n\n末行" && window.firstResponder === view, "Delete table \(view.string)")
+            return result
+        }
         let before = mallocBytes()
         let typed = DispatchTime.now().uptimeNanoseconds
         let literal = CommandLine.arguments.contains("--literal")

@@ -105,10 +105,13 @@ private enum Probe {
         }
         func local(_ observation: Observed?, editor: NSTextView, selection: NSRange) throws {
             let menu = try require(observation, "Cell menu did not open")
-            try check(menu.titles == cellItems && menu.recipient === editor && window.firstResponder === editor &&
+            try check(menu.titles == cellItems + ["", "表格"] && menu.recipient === editor && window.firstResponder === editor &&
                       native.isEditing, "Wrong local menu or input focus: \(menu.titles)")
+            let commands = try require(menu.menu.item(withTitle: "表格")?.submenu, "Missing table commands")
+            try check(commands.item(withTitle: "在下方插入行")?.target === native &&
+                      commands.item(withTitle: "删除列")?.target === native, "Table commands escaped the active table")
             try check(editor.selectedRange() == selection, "Cell contextual click changed selection or caret")
-            try check(menu.menu.items.allSatisfy { $0.target === editor } && menu.enabled.prefix(2).allSatisfy { $0 == (selection.length > 0) },
+            try check(menu.menu.items.prefix(cellItems.count).allSatisfy { $0.target === editor } && menu.enabled.prefix(2).allSatisfy { $0 == (selection.length > 0) },
                       "Cell clipboard commands escaped the local input")
         }
         func center(_ frame: NSRect, in view: NSView) -> NSPoint {

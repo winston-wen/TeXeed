@@ -7,6 +7,7 @@
     <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../TeXeed.App/Controls/MarkdownTableStructure.cs;../TeXeed.App/Controls/FixedGridUnicode.cs" />
     <PackageReference Include="Markdig" Version="1.1.1" />
     <Compile Include="../TeXeed.App/Controls/MarkdownTableLayout.cs;../TeXeed.App/Controls/MarkdownDocumentLayout.cs" />
   </ItemGroup>

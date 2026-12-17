@@ -41,6 +41,27 @@ struct MarkdownCellEditor {
         let cell: MarkdownEditorLayout.Table.Cell
     }
 
+    // Raw values match TableAction in MarkdownTableStructure.cs.
+    enum Action: Int32 {
+        case snapshot = -1, insertAbove, insertBelow, insertLeft, insertRight, deleteRow, deleteColumn
+        case moveRow, moveColumn, alignLeft, alignCenter, alignRight, alignDefault, resize, deleteTable, format
+    }
+
+    struct Snapshot: Decodable {
+        let source: String
+        let row: Int
+        let column: Int
+        let columns: [String?]
+        let rows: [[MarkdownEditorLayout.Table.Cell]]
+
+        func table(at start: Int) -> MarkdownEditorLayout.Table {
+            .init(start: start, source: source, columns: columns, rows: rows)
+        }
+    }
+
+    private typealias Change = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32, Int32,
+                                               UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private let change: Change?
     private typealias Edit = @convention(c) (UnsafePointer<UInt16>?, Int32, UnsafePointer<UInt16>?, Int32,
                                               Int32, Int32, Int32, UnsafePointer<UInt16>?, Int32,
                                               UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
@@ -56,6 +77,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.change = dlsym(library, "texeed_markdown_table_change").map { unsafeBitCast($0, to: Change.self) }
         self.edit = unsafeBitCast(edit, to: Edit.self)
         self.cells = unsafeBitCast(cells, to: Cells.self)
         self.release = unsafeBitCast(release, to: Free.self)
@@ -80,6 +102,16 @@ struct MarkdownCellEditor {
             }
         }
         return try decode(result, count: count, as: Patch.self)
+    }
+
+    func restructure(_ source: String, action: Action = .snapshot, row: Int = 0, column: Int = 0,
+                     target: Int = 0, width: Int = 0) -> Snapshot? {
+        guard let change, let length = Int32(exactly: source.utf16.count) else { return nil }
+        var count: Int32 = 0
+        let result = Array(source.utf16).withUnsafeBufferPointer {
+            change($0.baseAddress, length, action.rawValue, Int32(row), Int32(column), Int32(target), Int32(width), &count)
+        }
+        return try? decode(result, count: count, as: Snapshot.self)
     }
 
     func tableCells(_ source: String) -> [[MarkdownEditorLayout.Table.Cell]]? {

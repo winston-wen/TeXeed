@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--bridge", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/markdown-table-context")
     parser.add_argument("--baseline", default="efb33bc")
+    parser.add_argument("--candidate", type=Path)
     parser.add_argument("--measure", type=int, default=0)
     args = parser.parse_args()
     assert len(FIXTURE) == 216 and sha256(FIXTURE).hexdigest() == FIXTURE_HASH
@@ -33,7 +34,7 @@ def main():
     print("Evidence:", run, flush=True)
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
-    candidate = build(ROOT, run / "candidate", "Probe.swift")
+    candidate = args.candidate or build(ROOT, run / "candidate", "Probe.swift")
 
     def probe(binary, sample, flags=()):
         sample.mkdir()

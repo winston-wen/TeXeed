@@ -20,7 +20,7 @@ internal sealed record MarkdownTableRow(bool IsHeader, IReadOnlyList<MarkdownTab
 }
 
 /// <summary>Maps rendered table cells to editable slices of a pipe table's source.</summary>
-internal sealed class MarkdownTableLayout
+internal sealed partial class MarkdownTableLayout
 {
     internal string Source { get; }
     internal IReadOnlyList<TableColumnAlign?> Columns { get; }

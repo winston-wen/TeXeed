@@ -109,7 +109,7 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--control", choices=["literal", "repeat"])
+    parser.add_argument("--control", choices=["literal", "repeat", "structure"])
     parser.add_argument("--cells", action="store_true")
     parser.add_argument("--code", action="store_true")
     parser.add_argument("--paragraphs", action="store_true")
@@ -170,14 +170,15 @@ def main():
             metrics = ["milliseconds", "netLiveMallocBytes", "controls", "typeMS", "typeBytes"]
             if args.control:
                 data["control"] = args.control
-                metrics.extend(["repeatMS", "repeatBytes"])
+                if args.control != "structure":
+                    metrics.extend(["repeatMS", "repeatBytes"])
             for key in metrics:
                 a, b = ([row[key] for row in data[label]] for label in ("before", "candidate"))
                 data["measures"][key] = dict(beforeMedian=median(a), candidateMedian=median(b),
                     pairedDeltaMedian=median(y - x for x, y in zip(a, b, strict=True)))
         (run / ("cells.json" if args.cells else "code.json")).write_text(json.dumps(data, indent=2) + "\n")
         if args.control:
-            print("PASS repeated table edits", args.control)
+            print("PASS table edits", args.control)
             return
         print("PASS table breaks, paste, preview and undo" if args.cells else "PASS code layout, drag, caret, edit, undo and mode switch")
         return
