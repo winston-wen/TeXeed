@@ -164,6 +164,7 @@ internal static partial class Program
                         await CheckFormulaEditingAsync(window, output);
                         await CheckMathPasteAsync(window, output);
                         await CheckSpanningMathAsync(window, output);
+                        await CheckSpanningCodeAsync(window, output);
                         await CheckTableFormulaPreviewAsync(window, output);
                         await CheckLateMarkdownMathAsync(window, output);
                         await CheckReferenceParagraphAsync(window, output);

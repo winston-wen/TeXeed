@@ -23,7 +23,7 @@ public sealed partial class LatexEditor
                 (e.FormatToApply == DataFormats.UnicodeText || e.FormatToApply == DataFormats.Text) &&
                 e.DataObject.GetData(e.FormatToApply) is string { Length: > 0 } text &&
                 (_markdown?.TryInsertOutsideBlock(text) == true ||
-                 !e.IsDragDrop && _markdown?.TryPasteInlineMath(text) == true))
+                 !e.IsDragDrop && _markdown?.TryPasteInlineSource(text) == true))
                 e.CancelCommand();
         });
         // AvalonEdit normally enables Paste only for text. Check format IDs

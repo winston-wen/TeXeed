@@ -590,8 +590,8 @@ internal sealed class MarkdownDocumentLayout
                     AddEmphasis(emphasis);
                     AddChildren(emphasis);
                     break;
-                case CodeInline code when TryInlineBounds(code.Span, out var start, out var end):
-                    AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code);
+                case CodeInline code when TryBounds(code.Span, out var start, out var end) && end == code.Span.End + 1:
+                    AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code, code: code);
                     break;
                 case MathInline math when TryBounds(math.Span, out var start, out var end) && end == math.Span.End + 1:
                     // Keep the complete source interval, including physical newlines
@@ -671,7 +671,8 @@ internal sealed class MarkdownDocumentLayout
             AddChildren(link);
         }
 
-        private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null)
+        private void AddDelimited(int start, int end, int delimiter, MarkdownInlineKind kind, string? value = null,
+            CodeInline? code = null)
         {
             if (delimiter <= 0 || end - start <= delimiter * 2) return;
             // Use the two existing marker positions for preview spacing, keeping
@@ -679,13 +680,13 @@ internal sealed class MarkdownDocumentLayout
             var padding = kind == MarkdownInlineKind.Code ? CodePadding : null;
             AddInline(start, start + delimiter, MarkdownInlineKind.Hidden, padding, start, end);
             if (kind is MarkdownInlineKind.Code or MarkdownInlineKind.Link)
-                AddInline(start + delimiter, end - delimiter, kind, value, start, end);
+                AddInline(start + delimiter, end - delimiter, kind, value, start, end, code);
             else AddInline(start + delimiter, end - delimiter, kind, value);
             AddInline(end - delimiter, end, MarkdownInlineKind.Hidden, padding, start, end);
         }
 
         private void AddInline(int start, int end, MarkdownInlineKind kind, string? value = null,
-            int revealStart = -1, int revealEnd = -1)
+            int revealStart = -1, int revealEnd = -1, CodeInline? code = null)
         {
             if (start < 0 || start >= end || end > source.Length) return;
             var item = new MarkdownInlineDecoration(start, end - start, kind, value, revealStart, revealEnd - revealStart);
@@ -700,8 +701,29 @@ internal sealed class MarkdownDocumentLayout
                 }
                 if (item.IsReplacement) break;
                 if (length > 0) _inlines.Add(item with { Start = start, Length = length });
-                start += length + 1;
+                start = AfterDelimiter(start + length, end);
+                if (code != null && start < end)
+                {
+                    // The quote and list generators own the continuation prefix.
+                    // Ordinary indentation inside a code span remains editable code.
+                    var root = code.Parent;
+                    while (root?.Parent != null) root = root.Parent;
+                    start = CodeContinuation(root?.ParentBlock?.Parent, start, end);
+                }
             }
+        }
+
+        private int CodeContinuation(Block? block, int start, int end)
+        {
+            if (block == null) return start;
+            // Consume nested markers in source order, from the outside in.
+            start = CodeContinuation(block.Parent, start, end);
+            return block switch
+            {
+                QuoteBlock => start + QuotePrefixLength(source.AsSpan(start, end - start), 1),
+                ListItemBlock => SkipSpace(start, end),
+                _ => start
+            };
         }
 
         private void AddBlock(int start, int end, MarkdownBlockKind kind, int level = 0, string? value = null) =>

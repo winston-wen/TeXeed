@@ -90,11 +90,23 @@ internal static partial class Program
             }
             await Check("甲$|p+q$|乙", "z\n", null);
             await Check("甲$|p+q$乙$r|$丙", "z\n", null);
-            await Check("甲`$|p+q|$`乙", "z\n", null);
+            // Dollar signs inside backticks stay literal. Code now trims
+            // copied line endings too, without creating a math preview.
+            await Check("甲`$|p+q|$`乙", "z\n", "z");
+            editor.Select(0, 0);
+            await SettleMarkdownAsync(window, editor);
+            var literal = area.TextView.GetOrConstructVisualLine(editor.Document.GetLineByNumber(3));
+            if (literal.Elements.Count(e => e.GetType().Name == "InlineCodeText") != 1 ||
+                literal.Elements.OfType<InlineObjectElement>().Any())
+                throw new Exception("Pasted dollar signs in inline code became a formula");
+            await Check("甲`$|p+q|$`乙", "z", null);
+            await Check("甲`$|p+q|$`乙", "z\n", null, drag: true);
+            await Check("甲`$|p+q$`|乙", "z\n", null);
             await Check("$$\n|p+q|\n$$", "z\n", null);
             await Check("甲$|p+q|$乙", "z\n", null, drag: true);
             editor.ToggleMarkdownSourceMode();
             await Check("甲$|p+q|$乙", "z\n", null);
+            await Check("甲`$|p+q|$`乙", "z\n", null);
             editor.ToggleMarkdownSourceMode();
         }
         editor.Text = original;

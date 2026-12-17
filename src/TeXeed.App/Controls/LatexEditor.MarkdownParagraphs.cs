@@ -15,9 +15,11 @@ public sealed partial class LatexEditor
             var length = _editor.SelectionLength;
             var start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
             var line = _document.GetLineByOffset(start);
-            if (!_lines.TryGetValue(line, out var info) || info.Code || info.Rich != null ||
-                start + length > line.EndOffset) return false;
+            if (!_lines.TryGetValue(line, out var info) || info.Code || info.Rich != null) return false;
             var from = start - info.OffsetDelta;
+            if (Current && InlineCodeBody(info, from, length, out var body))
+                return SplitInlineSpan(info, body, from, from + length, 0, softBreak: softBreak);
+            if (start + length > line.EndOffset) return false;
             var growth = line.Length - (info.LayoutEnd - info.LayoutOffset);
             MarkdownInlineDecoration? link = null;
             foreach (var span in info.Inlines)
@@ -30,9 +32,9 @@ public sealed partial class LatexEditor
                     from < span.RevealStart + span.RevealLength + growth &&
                     _document.GetCharAt(span.RevealStart + info.OffsetDelta) == '[')
                     link = span;
-                if (span.Kind != MarkdownInlineKind.Code || span.End + growth < from + length ||
+                if (Current || span.Kind != MarkdownInlineKind.Code || span.End + growth < from + length ||
                     span.RevealStart < info.LayoutOffset || span.RevealStart + span.RevealLength > info.LayoutEnd) continue;
-                if (!Current && !PendingInlineInput(span, info.OffsetDelta, growth)) continue;
+                if (!PendingInlineInput(span, info.OffsetDelta, growth)) continue;
                 return SplitInlineSpan(info, span, from, from + length, growth, softBreak: softBreak);
             }
             if (link is not { } label || !Current && !PendingInlineInput(label, info.OffsetDelta, growth)) return false;
@@ -179,23 +181,48 @@ public sealed partial class LatexEditor
             return newline + quote.TrimEnd() + newline + quote;
         }
 
-        internal bool TryInsertMathTab() => ReplaceInlineMathSelection("\t", paste: false);
-
-        internal bool TryPasteInlineMath(string text)
+        // Row decorations share the original delimiter pair. Splitting or
+        // replacing text must use the complete body, even on an interior row.
+        private bool InlineCodeBody(LineDecoration info, int from, int length, out MarkdownInlineDecoration body)
         {
-            // A final newline copied with a line of TeX would split the inline formula.
-            if (text[0] is not ('\r' or '\n') && text[^1] is not ('\r' or '\n')) return false;
-            return ReplaceInlineMathSelection(text, paste: true);
+            body = default;
+            foreach (var part in info.Inlines)
+            {
+                if (part.Start > from) break;
+                if (part.Kind != MarkdownInlineKind.Code || part.End < from) continue;
+                var left = part.RevealStart;
+                var right = left + part.RevealLength;
+                while (left < right && _document.GetCharAt(left + info.OffsetDelta) == '`')
+                {
+                    left++;
+                    right--;
+                }
+                if (from < left || from + length > right) return false;
+                body = part with { Start = left, Length = right - left };
+                return true;
+            }
+            return false;
         }
 
-        private bool ReplaceInlineMathSelection(string text, bool paste)
+        internal bool TryInsertMathTab() => ReplaceInlineSelection("\t", paste: false);
+
+        internal bool TryPasteInlineSource(string text)
+        {
+            // Ignore line endings copied with a complete line of code or TeX.
+            if (text[0] is not ('\r' or '\n') && text[^1] is not ('\r' or '\n')) return false;
+            return ReplaceInlineSelection(text, paste: true);
+        }
+
+        private bool ReplaceInlineSelection(string text, bool paste)
         {
             if (_editor.IsReadOnly || _editor.HasMultipleCarets ||
                 _editor.TextArea.Selection is RectangleSelection) return false;
             var length = _editor.SelectionLength;
             var start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
-            if (!InlineMathBody(start, out var left, out var right) || start < left ||
-                start + length > right || !_editor.CanReplaceRange(start, length, true)) return false;
+            if (!(InlineMathBody(start, out var left, out var right) && start >= left && start + length <= right) &&
+                !(paste && Current && LineAt(start) is { } line &&
+                    InlineCodeBody(line, start - line.OffsetDelta, length, out _))) return false;
+            if (!_editor.CanReplaceRange(start, length, true)) return false;
             if (paste)
             {
                 var body = text.AsSpan().Trim("\r\n");

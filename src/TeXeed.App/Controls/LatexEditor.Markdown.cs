@@ -1084,13 +1084,22 @@ public sealed partial class LatexEditor
             {
                 var a = oldInlines[i];
                 var b = nextInlines[i];
-                if (!Matches(a, b, delta) || a.IsReplacement &&
+                if (a.Start + delta != b.Start || a.Length != b.Length || a.Kind != b.Kind || a.Value != b.Value) return false;
+                if (a.Kind == MarkdownInlineKind.Code || a.Value == MarkdownDocumentLayout.CodePadding)
+                {
+                    // Typing on a distant row changes the span length but not
+                    // this row's rounded ends or its preview/editing state.
+                    if ((a.RevealStart >= old.LayoutOffset) != (b.RevealStart >= next.LayoutOffset) ||
+                        (a.RevealStart + a.RevealLength <= old.LayoutEnd) != (b.RevealStart + b.RevealLength <= next.LayoutEnd))
+                        return false;
+                    var prior = previousLine == null ? -1 : previousLine.LayoutOffset + previousColumn;
+                    if (Reveals(old.LayoutOffset, old.LayoutEnd, a, prior) != Reveals(next.LayoutOffset, next.LayoutEnd, b, caret))
+                        return false;
+                }
+                else if (a.IsReplacement &&
                     Reveals(old.LayoutOffset, old.LayoutEnd, a, oldCaret) != Reveals(next.LayoutOffset, next.LayoutEnd, b, caret)) return false;
             }
             return true;
-
-            static bool Matches(MarkdownInlineDecoration a, MarkdownInlineDecoration b, int delta) =>
-                a.Start + delta == b.Start && a.Length == b.Length && a.Kind == b.Kind && a.Value == b.Value;
         }
 
         private LineDecoration? LineAt(int caret) => caret < 0 ? null : _lines.GetValueOrDefault(_document.GetLineByOffset(caret));
@@ -1232,12 +1241,19 @@ public sealed partial class LatexEditor
                 if (rich.RevealOnCaret && !rich.ShowImageSource && rich.Contains(oldCaret) != rich.Contains(caret))
                     _view.Redraw(rich.First.Offset, rich.Last.EndOffset - rich.First.Offset);
             }
-            else foreach (var item in line.Inlines)
+            else
             {
-                if ((!item.IsReplacement && item.Kind != MarkdownInlineKind.Link) ||
-                    Reveals(line, item, oldCaret) == Reveals(line, item, caret)) continue;
-                _view.Redraw(line.Line.Offset, line.Line.Length);
-                break;
+                int start = line.LayoutEnd, end = line.LayoutOffset;
+                foreach (var item in line.Inlines)
+                {
+                    if ((!item.IsReplacement && item.Kind is not (MarkdownInlineKind.Link or MarkdownInlineKind.Code)) ||
+                        Reveals(line, item, oldCaret) == Reveals(line, item, caret)) continue;
+                    // Entering a continuation row can expose both distant delimiters.
+                    var code = item.Kind == MarkdownInlineKind.Code || item.Value == MarkdownDocumentLayout.CodePadding;
+                    start = Math.Min(start, code ? item.RevealStart : line.LayoutOffset);
+                    end = Math.Max(end, code ? item.RevealStart + item.RevealLength : line.LayoutEnd);
+                }
+                if (end > start) _view.Redraw(start + line.OffsetDelta, end - start);
             }
         }
 
@@ -3223,6 +3239,10 @@ public sealed partial class LatexEditor
                 // prefix fits even at full-width advances. Objects, tabs and
                 // headings can exceed that estimate and always use the grid.
                 var line = _line!;
+                // A row consisting solely of code has no prose glyph to
+                // establish the 27 DIP baseline grid.
+                if (code.RevealStart <= line.LayoutOffset && code.RevealStart + code.RevealLength >= line.LayoutEnd)
+                    return true;
                 var length = code.End - line.LayoutOffset;
                 var available = owner._view.ActualWidth;
                 var prefix = length - code.Length;
@@ -3327,7 +3347,8 @@ public sealed partial class LatexEditor
                 return _item switch
                 {
                     { Kind: MarkdownInlineKind.Code } code => new InlineCodeText(owner._editor, CurrentContext.VisualLine,
-                        code.Length, NeedsCodeWrapping(code), Reveals(_line!, code, owner._caret)),
+                        code.Length, NeedsCodeWrapping(code), Reveals(_line!, code, owner._caret),
+                        code.RevealStart >= _line!.LayoutOffset, code.RevealStart + code.RevealLength <= _line.LayoutEnd),
                     { Kind: MarkdownInlineKind.Hidden } item => new HiddenMarker(item.Length,
                         item.Value == MarkdownDocumentLayout.CodePadding,
                         item.RevealLength <= item.Length || _line!.Heading > 0 && owner._document.GetCharAt(offset) == '#'
@@ -3346,7 +3367,8 @@ public sealed partial class LatexEditor
 
         // Keep one editable AvalonEdit span and its UTF-16 offsets. Only the
         // formatter gets grapheme-sized runs, so identifiers can fill a partial row.
-        private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length, bool grid, bool editing) : VisualLineText(line, length)
+        private sealed class InlineCodeText(LatexEditor editor, VisualLine line, int length, bool grid, bool editing,
+            bool first, bool last) : VisualLineText(line, length)
         {
             private string? _text;
             private static readonly string[] Ascii = Enumerable.Range(32, 95).Select(i => ((char)i).ToString()).ToArray();
@@ -3386,10 +3408,9 @@ public sealed partial class LatexEditor
                                 top = Math.Max(top, (center + Center(rows[i - 1]) - rows[i - 1].Height) / 2 + 1);
                             if (i + 1 < rows.Count)
                                 bottom = Math.Min(bottom, (center + row.Height + Center(rows[i + 1])) / 2 - 1);
-                            if (start == VisualColumn && start > column && RelativeTextOffset > 0)
+                            if (first && start == VisualColumn && start > column)
                                 left = editing ? left - em * .22 : row.GetDistanceFromCharacterHit(new CharacterHit(start - 1, 0));
-                            if (end == VisualColumn + VisualLength && end < column + row.Length &&
-                                RelativeTextOffset + DocumentLength < visual.FirstDocumentLine.Length)
+                            if (last && end == VisualColumn + VisualLength && end < column + row.Length)
                                 right = editing ? right + em * .22 : row.GetDistanceFromCharacterHit(new CharacterHit(end, 1));
                             var rect = new Rect(Math.Min(left, right), y + top, Math.Abs(right - left), bottom - top);
                             if (_first.Width == 0) _first = rect;
@@ -3402,8 +3423,6 @@ public sealed partial class LatexEditor
                 }
                 // A round end marks a delimiter. At a soft wrap, keep both
                 // sides of the break square, including every intermediate row.
-                var first = RelativeTextOffset > 0;
-                var last = RelativeTextOffset + DocumentLength < visual.FirstDocumentLine.Length;
                 Paint(_first, first, last && _continuations == null);
                 if (_continuations == null) return;
                 for (var i = 0; i < _continuations.Count; i++)
@@ -3425,7 +3444,8 @@ public sealed partial class LatexEditor
                 }
             }
 
-            protected override VisualLineText CreateInstance(int length) => new InlineCodeText(editor, ParentVisualLine, length, grid, editing);
+            protected override VisualLineText CreateInstance(int length) =>
+                new InlineCodeText(editor, ParentVisualLine, length, grid, editing, first, last);
 
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context)
             {
@@ -3567,7 +3587,7 @@ public sealed partial class LatexEditor
                     if (style.Kind is MarkdownInlineKind.Link or MarkdownInlineKind.Code && style.RevealStart >= 0 && Reveals(info, style, owner._caret))
                     {
                         var left = style.RevealStart + delta;
-                        ChangeLinePart(Math.Max(line.Offset, left), Math.Min(line.EndOffset, left + style.RevealLength), element =>
+                        ChangeLinePart(left < line.Offset ? start : left, Math.Min(line.EndOffset, left + style.RevealLength), element =>
                         {
                             element.TextRunProperties.SetTypeface(owner.SourceFace);
                             element.TextRunProperties.SetFontRenderingEmSize(owner._editor.FontSize);
