@@ -1,0 +1,96 @@
+{
+  "sourceFont": [
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 214.362166,
+      "netLiveMallocBytes": 935104,
+      "size": 15,
+      "typeBytes": 123312,
+      "typeMS": 190.37575
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 210.195084,
+      "netLiveMallocBytes": 913152,
+      "size": 15,
+      "typeBytes": 159072,
+      "typeMS": 194.741667
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 212.2305,
+      "netLiveMallocBytes": 852208,
+      "size": 15,
+      "typeBytes": 140480,
+      "typeMS": 207.18
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 210.830083,
+      "netLiveMallocBytes": 907008,
+      "size": 15,
+      "typeBytes": 144464,
+      "typeMS": 203.623666
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 203.542292,
+      "netLiveMallocBytes": 933344,
+      "size": 15,
+      "typeBytes": 120704,
+      "typeMS": 192.787333
+    }
+  ],
+  "systemFont": [
+    {
+      "controls": 0,
+      "font": ".AppleSystemUIFontMonospaced-Regular",
+      "milliseconds": 204.849583,
+      "netLiveMallocBytes": 444336,
+      "size": 16,
+      "typeBytes": 135456,
+      "typeMS": 195.891416
+    },
+    {
+      "controls": 0,
+      "font": ".AppleSystemUIFontMonospaced-Regular",
+      "milliseconds": 205.391584,
+      "netLiveMallocBytes": 363824,
+      "size": 16,
+      "typeBytes": 115344,
+      "typeMS": 208.496959
+    },
+    {
+      "controls": 0,
+      "font": ".AppleSystemUIFontMonospaced-Regular",
+      "milliseconds": 219.906833,
+      "netLiveMallocBytes": 536064,
+      "size": 16,
+      "typeBytes": -11280,
+      "typeMS": 193.865792
+    },
+    {
+      "controls": 0,
+      "font": ".AppleSystemUIFontMonospaced-Regular",
+      "milliseconds": 209.418,
+      "netLiveMallocBytes": 581888,
+      "size": 16,
+      "typeBytes": -27296,
+      "typeMS": 190.986583
+    },
+    {
+      "controls": 0,
+      "font": ".AppleSystemUIFontMonospaced-Regular",
+      "milliseconds": 209.957333,
+      "netLiveMallocBytes": 570880,
+      "size": 16,
+      "typeBytes": -11824,
+      "typeMS": 194.109666
+    }
+  ]
+}

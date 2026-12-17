@@ -274,7 +274,9 @@ internal sealed class MarkdownDocumentLayout
 
         private void AddCode(FencedCodeBlock fence, int start, int end)
         {
-            AddBlock(start, end, MarkdownBlockKind.Code, value: fence.Info);
+            // Only paired fences reserve a gutter and a horizontal scroll area.
+            AddBlock(start, end, MarkdownBlockKind.Code,
+                level: fence.ClosingFencedCharCount > 0 ? fence.OpeningFencedCharCount : 0, value: fence.Info);
         }
 
         private void AddChildren(ContainerInline inlines, Inline? skipped = null)

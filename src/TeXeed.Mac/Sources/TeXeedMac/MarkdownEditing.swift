@@ -103,11 +103,13 @@ struct MarkdownEditing {
     private let blocks: [MarkdownEditorLayout.Block]
     private var block: MarkdownEditorLayout.Block? { protectedBlock(row) }
     private let newline: String
+    private let drafts: MarkdownFenceDrafts
 
-    init(_ source: NSString, _ selection: NSRange, blocks: [MarkdownEditorLayout.Block], newline: String) {
+    init(_ source: NSString, _ selection: NSRange, blocks: [MarkdownEditorLayout.Block], newline: String, drafts: MarkdownFenceDrafts = .init()) {
         self.source = source
         self.selection = selection
         self.newline = newline
+        self.drafts = drafts
         let line = Row(source, selection.location)
         row = line
         self.blocks = blocks
@@ -291,9 +293,11 @@ struct MarkdownEditing {
                     return MarkdownEdit(selection, line + line + close, caret: offset + line.utf16.count)
                 }
             }
-            if offset == row.end, body.dropFirst(indent).first == "`" || body.dropFirst(indent).first == "~",
+            let split = offset < row.end && drafts.contains(row.start + quote.utf16.count + leader + indent)
+            let header = split ? (body as NSString).substring(to: max(0, column - leader)) : body
+            if offset == row.end || split, body.dropFirst(indent).first == "`" || body.dropFirst(indent).first == "~",
                block == nil || block?.start == row.start + prefix.utf16.count,
-               let match = Self.fence.firstMatch(in: body, range: NSRange(location: 0, length: body.utf16.count)) {
+               let match = Self.fence.firstMatch(in: header, range: NSRange(location: 0, length: header.utf16.count)) {
                 let fence = (body as NSString).substring(with: match.range(at: 2))
                 let info = (body as NSString).substring(with: match.range(at: 3))
                 if fence.first == "`" && info.contains("`") { return nil }
@@ -302,7 +306,7 @@ struct MarkdownEditing {
                     if last.text.trimmingCharacters(in: .whitespaces).hasPrefix(fence) { return nil }
                 }
                 let inner = newline + (quote.isEmpty && item == nil ? "" : prefix)
-                return MarkdownEdit(selection, inner + newline + prefix + fence, caret: offset + inner.utf16.count)
+                return MarkdownEdit(selection, inner + newline + prefix + fence + (split ? inner : ""), caret: offset + inner.utf16.count)
             }
         }
         guard block == nil else { return nil }
@@ -366,5 +370,74 @@ struct MarkdownEditing {
             return MarkdownEdit(selection, newline)
         }
         return MarkdownEdit(selection, newline + newline)
+    }
+}
+
+/// A newly typed opener cannot borrow a closing delimiter from the next existing
+/// code block. Keep the positions in source coordinates, including through undo.
+struct MarkdownFenceDrafts {
+    private var limits: [Int: Int] = [:]
+    private static let header = try! NSRegularExpression(pattern: #"^(?:(?: {0,3}>[ \t]?)*)(?: *(?:[-+*]|[0-9]{1,9}[.)])[ \t]+)? {0,3}(`{3,}|~{3,})"#)
+
+    mutating func changed(in source: NSString, range: NSRange, delta: Int, blocks: [MarkdownEditorLayout.Block]) {
+        let oldEnd = NSMaxRange(range) - delta
+        if !limits.isEmpty {
+            var updated: [Int: Int] = [:]
+            for (start, limit) in limits {
+                if range.location <= start && start < oldEnd { continue }
+                let position = start >= oldEnd ? start + delta : start
+                let boundary = limit >= oldEnd ? limit + delta : min(limit, range.location)
+                guard position >= 0, position + 3 <= source.length, position < boundary,
+                      let marker = Self.marker(source, at: position), marker.location == position else { continue }
+                updated[position] = boundary
+            }
+            limits = updated
+        }
+        guard range.length > 0, NSMaxRange(range) <= source.length,
+              source.character(at: range.location) == 96 || source.character(at: range.location) == 126,
+              let marker = Self.marker(source, at: range.location),
+              NSIntersectionRange(marker, range).length > 0, limits[marker.location] == nil,
+              NSMaxRange(range) <= NSMaxRange(marker),
+              !blocks.contains(where: { $0.kind == .code && $0.start < marker.location && NSMaxRange($0.range) > range.location }) else { return }
+        let boundary = blocks.first { $0.kind == .code && $0.start >= oldEnd }?.start
+        limits[marker.location] = boundary.map { $0 + delta } ?? source.length
+    }
+
+    private static func marker(_ source: NSString, at offset: Int) -> NSRange? {
+        let line = source.lineRange(for: NSRange(location: offset, length: 0))
+        let text = source.substring(with: line)
+        guard let match = header.firstMatch(in: text, range: NSRange(location: 0, length: line.length)) else { return nil }
+        let span = match.range(at: 1)
+        return NSRange(location: line.location + span.location, length: span.length)
+    }
+
+    func contains(_ offset: Int) -> Bool { limits[offset] != nil }
+
+    func parserText(_ text: String) -> String {
+        guard !limits.isEmpty else { return text }
+        let source = text as NSString
+        var masked: NSMutableString?
+        var closedThrough = -1
+        for start in limits.keys.sorted() where start > closedThrough {
+            guard start < source.length, let marker = Self.marker(source, at: start) else { continue }
+            let line = source.lineRange(for: marker)
+            let fence = source.substring(with: marker)
+            var position = NSMaxRange(line)
+            let limit = min(source.length, limits[start] ?? source.length)
+            while position < limit {
+                let row = source.lineRange(for: NSRange(location: position, length: 0))
+                let body = source.substring(with: row).trimmingCharacters(in: .whitespacesAndNewlines)
+                    .drop(while: { $0 == ">" || $0 == " " })
+                if body.hasPrefix(fence) && body.allSatisfy({ $0 == fence.first }) {
+                    closedThrough = position
+                    break
+                }
+                position = NSMaxRange(row)
+            }
+            if closedThrough >= start { continue }
+            if masked == nil { masked = NSMutableString(string: text) }
+            masked?.replaceCharacters(in: marker, with: String(repeating: "x", count: marker.length))
+        }
+        return masked as String? ?? text
     }
 }

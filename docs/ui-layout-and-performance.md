@@ -3787,3 +3787,19 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 | 两场景可见源码控件 | 0 | 0 | 0 |
 
 [单次往返](../tests/performance-baselines/macos-markdown-paragraphs-20261218/initial.json) 中，不同文稿偶有 3～6 ms 的停顿，候选还在两次计时之间执行了功能检查。分开功能检查并增加至[十次往返](../tests/performance-baselines/macos-markdown-paragraphs-20261218/ten-passes.json) 后，方向键配对耗时差中位数 +11.15 ms。跨段需要识别分隔空行和独立内容块。改为按需读取行内容，按源码起点二分查找独立块，普通左右移动跳过分段计算。[复测](../tests/performance-baselines/macos-markdown-paragraphs-20261218/paired.json) 每次方向键平均增加约 0.021 ms（按配对差中位数折算），净堆差在 −178640 至 +549040 B 间，四增三减。净在用堆包含 AppKit 留存的选择和布局对象，不能据此确定累计分配量或单个对象的成本。[列表换行复测](../tests/performance-baselines/macos-markdown-paragraphs-20261218/return.json) 比 401 的历史样本 208.40 ms 慢 1.64 ms，净堆比当时的 204224 B 低 1024 B。
+
+### macOS Markdown 围栏代码片
+
+[Windows 代码片](https://github.com/winston-wen/TeXeed/blob/a6a468f29da33e2f12f0c14d9bcc64ca31368436/src/TeXeed.App/Controls/MarkdownCodeEditor.cs) 的源码编辑字体、独立横滚与全高展示沿用到 Mac。KUMA 的 `doc7133c` 历史样本默认代码行距约 18.75 DIP。AppKit 在同为 15 点的等距更纱黑体 SC Light 下实测 18.05 点，行号与代码共用字形基线。普通正文 27 点。代码容器左边缘与正文对齐，围栏和代码相对正文缩进 41 点。两端保留各自字体引擎的行距。
+
+使用 [原生探针](../tests/TeXeed.Mac.Tests/markdown_newline_native/Probe.swift) 和 `run.py --code --compare fa9134fd --samples 7 --before-bridge 旧桥接程序 --bridge 新桥接程序`。先预热一对，之后交替顺序。首显从打开文稿到异步排版完成并截取可见区，输入从实际插入到重新排版结束。构建 402 的长行原本折成四行，403 显示为一行。探针还核对拖动滚动条、光标移至行尾、另一个代码片及正文的坐标、撤销与源码切换、在后文前新建围栏、110 行代码片与正文同步移动 55 点。截图保存在测试目录的 `artifacts/` 输出中。
+
+| [七对样本](../tests/performance-baselines/macos-markdown-code-20261218/paired.json) 中位数 | 402 | 403 | 配对差中位数 |
+|---|---:|---:|---:|
+| 首显（ms） | 207.33 | 208.79 | +3.08 |
+| 首显净在用堆（B） | 377744 | 995744 | +624384 |
+| 输入（ms） | 195.63 | 199.64 | +2.77 |
+| 输入净在用堆（B） | 132288 | 3440 | −139424 |
+| 可见源码控件 | 0 | 0 | 0 |
+
+首显净堆七对均增加。用同一个 Swift 探针和旧桥接程序保留源码字体、关闭围栏容器，再切回新桥接程序，[五对中位数](../tests/performance-baselines/macos-markdown-code-20261218/container.json) 从 1046384 降至 979072 B。保留新桥接程序与容器，只把代码正文恢复为 402 的系统等宽字体与字号，[五对中位数](../tests/performance-baselines/macos-markdown-code-20261218/font.json) 从 913152 降至 536064 B。源码字体的首次排版和绘制是可复现的开销来源，不能据此将所有差额归于字体。行号和滚动条直接绘制，复用未改动代码片的相对行偏移，滚动只绘制可见行号。净在用堆包含框架缓存，不代表累计分配量。

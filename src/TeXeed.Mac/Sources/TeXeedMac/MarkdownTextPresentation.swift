@@ -154,6 +154,9 @@ struct MarkdownEditorLayout: Decodable {
     private let storage: NSTextStorage
     private let container: NSTextContainer
     private var sourcePath: String
+    private(set) var drafts = MarkdownFenceDrafts()
+    let code: MarkdownCodeLayout
+    private var sourceFont: NSFont
     private var codeCharacters = IndexSet()
     private(set) var atomicBlocks = [MarkdownEditorLayout.Block]()
     private var layout: MarkdownEditorLayout? {
@@ -162,6 +165,7 @@ struct MarkdownEditorLayout: Decodable {
             atomicBlocks = (layout?.blocks ?? []).filter {
                 $0.kind == .code || $0.kind == .math || $0.kind == .table || $0.kind == .image
             }.sorted { $0.start < $1.start }
+            code.update(atomicBlocks, source: storage.mutableString, font: sourceFont, dark: dark)
             for block in atomicBlocks where block.kind == .code {
                 codeCharacters.insert(integersIn: block.start..<NSMaxRange(block.range))
             }
@@ -195,13 +199,15 @@ struct MarkdownEditorLayout: Decodable {
     private var readingPointSize: CGFloat
 
     init(textView: NSTextView, manager: NSLayoutManager, storage: NSTextStorage, container: NSTextContainer,
-         path: String, sourceFontSize: CGFloat, math: AIReadingMath) {
+         path: String, sourceFont: NSFont, math: AIReadingMath) {
         self.textView = textView
         self.manager = manager
         self.storage = storage
         self.container = container
         self.sourcePath = path
-        readingPointSize = Self.readingPointSize(forSourceSize: sourceFontSize)
+        self.sourceFont = sourceFont
+        code = MarkdownCodeLayout(textView, manager: manager, container: container, font: sourceFont)
+        readingPointSize = Self.readingPointSize(forSourceSize: sourceFont.pointSize)
         self.math = math
         super.init()
         tableEdits.onHistory = { [weak self] redo in await self?.applyTableHistory(redo: redo) }
@@ -244,6 +250,7 @@ struct MarkdownEditorLayout: Decodable {
             table.removeFromSuperview()
         }
         tableViews.removeAll(keepingCapacity: true)
+        (container as? MarkdownTextContainer)?.codeFrames = []
         manager.delegate = nil
         if storage.length > 0 {
             let range = NSRange(location: 0, length: storage.length)
@@ -260,22 +267,28 @@ struct MarkdownEditorLayout: Decodable {
         refreshDecorations()
     }
 
-    func updateColor(_ color: NSColor, dark: Bool) {
+    func updateColor(_ color: NSColor, dark: Bool, sourceFont: NSFont) {
+        self.sourceFont = sourceFont
+        code.update(atomicBlocks, source: storage.mutableString, font: sourceFont, dark: dark)
         self.color = color
         self.dark = dark
         applyTypography()
         refreshDecorations()
     }
 
-    func updateSourceFontSize(_ size: CGFloat) {
-        let updated = Self.readingPointSize(forSourceSize: size)
-        guard updated != readingPointSize else { return }
+    func updateSourceFont(_ font: NSFont) {
+        guard font != sourceFont else { return }
+        sourceFont = font
+        code.update(atomicBlocks, source: storage.mutableString, font: font, dark: dark)
+        let updated = Self.readingPointSize(forSourceSize: font.pointSize)
         readingPointSize = updated
         applyTypography()
         refreshDecorations()
     }
 
     func textChanged(in range: NSRange, delta: Int) {
+        drafts.changed(in: storage.mutableString, range: range, delta: delta, blocks: atomicBlocks)
+        code.edited(range, delta: delta)
         needsLayout = true
         let previouslyEdited = NSRange(location: range.location, length: max(0, range.length - delta))
         let previous = layout?.tables
@@ -331,12 +344,13 @@ struct MarkdownEditorLayout: Decodable {
         parseTask?.cancel()
         layoutRequest += 1
         let source = storage.string
+        let drafts = drafts
         let editor = MarkdownCellEditing.load
         parseTask = Task { [weak self] in
             do {
                 if delay { try await Task.sleep(for: .milliseconds(110)) }
                 var request = BridgeRequest("markdownLayout")
-                request.text = source
+                request.text = drafts.parserText(source)
                 let value: MarkdownEditorLayout = try await Bridge.required(request)
                 let editing = await editor.value
                 guard let self, !Task.isCancelled, !textView.hasMarkedText(), self.storage.string.utf16.elementsEqual(source.utf16) else { return }
@@ -361,6 +375,7 @@ struct MarkdownEditorLayout: Decodable {
         guard next != caret else { return }
         caret = next
         applyReveal()
+        if textView.selectedRange().length == 0 { code.reveal(next) }
     }
 
     func viewportChanged() {
@@ -428,7 +443,7 @@ struct MarkdownEditorLayout: Decodable {
                     storage.addAttribute(.font, value: NSFont.systemFont(ofSize: textFont.pointSize * headingFactors[block.level], weight: .semibold), range: range)
                 } else if block.kind == .code {
                     let range = NSIntersectionRange(block.range, extent)
-                    if range.length > 0 { storage.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: textFont.pointSize, weight: .regular), range: range) }
+                    if range.length > 0 { storage.addAttribute(.font, value: sourceFont, range: range) }
                 }
             }
             for item in layout.inlines where !item.isReplacement && NSMaxRange(item.range) <= all.length {

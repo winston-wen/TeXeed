@@ -1063,7 +1063,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
     private var preferredWrap = true
     private let storage = NSTextStorage()
     private let layoutManager = SourceFixedGridLayout()
-    private let container = NSTextContainer()
+    private let container = MarkdownTextContainer()
     private var palette = EditorPalette(dark: false)
     private var fontPreferences: SourceFontPreferences
     private var didApplyPalette = false
@@ -1196,7 +1196,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             layoutManager.clear(in: storage)
             let presentation = MarkdownTextPresentation(textView: textView, manager: layoutManager, storage: storage,
                                                         container: container, path: path,
-                                                        sourceFontSize: textView.sourceFont.pointSize, math: markdownMath)
+                                                        sourceFont: textView.sourceFont, math: markdownMath)
             markdownPresentation = presentation
             textView.markdownHistory = presentation
             presentation.captureTableSelection = { [weak self] in self?.captureMarkdownTableSelection() }
@@ -1317,7 +1317,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         scrollView.backgroundColor = colors.background
         ruler.palette = colors
         ruler.updateWidth()
-        if let markdownPresentation { markdownPresentation.updateColor(colors.foreground, dark: colors.dark) }
+        if let markdownPresentation { markdownPresentation.updateColor(colors.foreground, dark: colors.dark, sourceFont: textView.sourceFont) }
         else { recolor(NSRange(location: 0, length: storage.length)) }
         ruler.needsDisplay = true
         updateCurrentSourceLine()
@@ -1328,7 +1328,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let anchor = MarkdownSourceViewport.capture(in: textView)
         fontPreferences = preferences
         updateSourceFont()
-        markdownPresentation?.updateSourceFontSize(textView.sourceFont.pointSize)
+        markdownPresentation?.updateSourceFont(textView.sourceFont)
         updateTypingStyle()
         if !isPresentingMarkdown { applySourceGrid(in: NSRange(location: 0, length: storage.length)) }
         ruler.updateWidth()
@@ -1692,6 +1692,14 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     weak var markdownHistory: MarkdownTextPresentation? {
         didSet { listExit = nil }
     }
+    // AppKit normally shifts the entire document to include negative line origins.
+    // Horizontal code offsets are local to a fragment, so keep the prose origin fixed.
+    override var textContainerOrigin: NSPoint {
+        var origin = super.textContainerOrigin
+        if markdownHistory != nil { origin.x = textContainerInset.width }
+        return origin
+    }
+
     private var listExit: MarkdownEdit.ListExit?
     var drawMarkdownObjects: ((NSRect) -> Void)?
     var openMarkdownLink: ((NSPoint) -> Bool)?
@@ -1859,6 +1867,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         userInteraction?(event)
         let modifiers = event.modifierFlags
         let point = convert(event.locationInWindow, from: nil)
+        if markdownHistory?.code.beginDrag(at: point) == true { return }
         if modifiers.contains(.command), openMarkdownLink?(point) == true { return }
         if modifiers.isDisjoint(with: [.shift, .option, .control, .command]), revealMarkdownObject?(point) == true { return }
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
@@ -1877,11 +1886,19 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         }
     }
 
+    override func scrollWheel(with event: NSEvent) {
+        if abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY),
+           markdownHistory?.code.wheel(at: convert(event.locationInWindow, from: nil), delta: event.scrollingDeltaX) == true { return }
+        super.scrollWheel(with: event)
+    }
+
     override func mouseDragged(with event: NSEvent) {
+        if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: false) == true { return }
         if caretGesture != nil { moveCaretGesture(event) } else { super.mouseDragged(with: event) }
     }
 
     override func mouseUp(with event: NSEvent) {
+        if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: true) == true { return }
         if caretGesture != nil {
             endCaretGesture(event)
             annotateMarkedSelection()
@@ -2171,7 +2188,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         let newline = lineDelimiter(at: selection.location, in: source)
             ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
             ?? Self.sourceClipboardNewline
-        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline)
+        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline, drafts: presentation.drafts)
     }
 
     func snapMarkdownCaret() {
@@ -2443,6 +2460,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
+        markdownHistory?.code.background(rect)
         guard let sourceLineBackground, let highlight = sourceLineRectangle(in: rect) else { return }
         sourceLineBackground.setFill()
         highlight.fill()
@@ -2470,6 +2488,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
+        markdownHistory?.code.foreground(dirtyRect)
         drawMarkdownObjects?(dirtyRect)
         guard hasAdditionalCarets, let layoutManager, let textContainer else { return }
         let origin = textContainerOrigin

@@ -37,6 +37,23 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
 
     required init?(coder: NSCoder) { nil }
 
+    private func clipCode(_ draw: () -> Void) {
+        guard let code = (delegate as? MarkdownTextPresentation)?.code, !code.frames.isEmpty,
+              let view = firstTextView else { draw(); return }
+        NSGraphicsContext.saveGraphicsState()
+        code.clip(view.visibleRect)
+        draw()
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
+        clipCode { super.drawBackground(forGlyphRange: glyphsToShow, at: origin) }
+    }
+
+    override func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
+        clipCode { super.drawGlyphs(forGlyphRange: glyphsToShow, at: origin) }
+    }
+
     func clear(in storage: NSTextStorage) {
         let range = NSRange(location: 0, length: storage.length)
         guard range.length > 0 else { return }

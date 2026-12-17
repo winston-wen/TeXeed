@@ -47,6 +47,9 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
+        if CommandLine.arguments.contains("--code") {
+            return try await codeKeys(editor, window: window, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--paragraphs") {
             return try await paragraphKeys(editor, window: window, baseline: baseline)
         }
@@ -306,6 +309,152 @@ import Darwin
         markdown.keyDown(with: keyEvent)
         return ["texSingle": true, "texMultiple": true, "compositionResult": markdown.string,
                 "compositionRetainedMark": markdown.hasMarkedText()]
+    }
+
+    private static func codeKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let long = "let longLine = " + String(repeating: "0123456789", count: 26)
+        let lines = ["上段", "", "~~~swift", "let first = 123", long, "let last = 456", "~~~", "", "下段",
+                     "", "~~~", "例子", "~~~", "", "结尾"]
+        let original = lines.joined(separator: "\n")
+        let offsets = lines.indices.map { lines.prefix($0).reduce(0) { $0 + $1.utf16.count + 1 } }
+        let bytes = mallocBytes()
+        let start = DispatchTime.now().uptimeNanoseconds
+        editor.openDocument(path: "/fixture/code.md", text: original)
+        let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing code editor")
+        _ = window.makeFirstResponder(view)
+        try await waitForMarkdownLayout(editor, view: view)
+        let manager = try need(view.layoutManager, "Missing layout manager")
+        let container = try need(view.textContainer, "Missing text container")
+        func frame(_ line: Int) -> NSRect {
+            manager.ensureLayout(for: container)
+            return manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: offsets[line]), effectiveRange: nil)
+        }
+        func capture(_ name: String) throws {
+            let rect = view.visibleRect
+            let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Missing bitmap")
+            view.cacheDisplay(in: rect, to: bitmap)
+            let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
+        }
+        view.setSelectedRange(NSRange(location: 0, length: 0))
+        view.scroll(.zero)
+        let frames = lines.indices.map(frame)
+        try capture("code")
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+        let delta = mallocBytes() - bytes
+        let controls = views(editor).filter { $0 is NSControl && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+        let codeFont = try need(view.textStorage?.attribute(.font, at: offsets[3], effectiveRange: nil) as? NSFont, "Missing code font")
+        let middle = NSRange(location: offsets[3] + 4, length: 0)
+        view.setSelectedRange(middle)
+        let before = mallocBytes()
+        let typed = DispatchTime.now().uptimeNanoseconds
+        view.insertText("edited_", replacementRange: middle)
+        try await waitForMarkdownLayout(editor, view: view)
+        manager.ensureLayout(for: container)
+        let typedMS = Double(DispatchTime.now().uptimeNanoseconds - typed) / 1_000_000
+        let typedBytes = mallocBytes() - before
+        try check(view.string == (original as NSString).replacingCharacters(in: middle, with: "edited_"), "Code source changed outside input")
+        view.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original, "Code undo failed")
+        let result: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": delta, "controls": controls,
+            "typeMS": typedMS, "typeBytes": typedBytes, "font": codeFont.fontName, "size": codeFont.pointSize,
+            "lines": frames.map { [$0.minX, $0.minY, $0.height] }]
+        if baseline { return result }
+        try check(frames[2].minX > frames[0].minX + 30 && frames[6].minX == frames[2].minX,
+                  "Missing gutter \(frames)")
+        try check(abs(frames[5].minY - frames[4].maxY) < 0.5, "Long line wrapped \(frames)")
+        try check(frames[4].height < 27 && frames[8].height == 27, "Code and prose heights \(frames)")
+        let origin = view.textContainerOrigin
+        let y = origin.y + frames[6].midY
+        let x = origin.x + container.size.width * 0.32
+        func send(_ type: NSEvent.EventType, _ x: CGFloat) throws {
+            let point = view.convert(NSPoint(x: x, y: y), to: nil)
+            let event = try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: 0,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Missing mouse event")
+            switch type {
+            case .leftMouseDown: view.mouseDown(with: event)
+            case .leftMouseDragged: view.mouseDragged(with: event)
+            default: view.mouseUp(with: event)
+            }
+        }
+        NSApp.postEvent(try need(NSEvent.mouseEvent(with: .leftMouseUp, location: view.convert(NSPoint(x: x, y: y), to: nil),
+            modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil, eventNumber: 1,
+            clickCount: 1, pressure: 0), "Missing mouse up"), atStart: true)
+        try send(.leftMouseDown, x)
+        try send(.leftMouseDragged, x + 150)
+        try send(.leftMouseUp, x + 150)
+        try capture("dragged")
+        try check(frame(4).minX < frames[4].minX - 40 && frame(8) == frames[8] && frame(11) == frames[11],
+                  "Horizontal drag moved wrong lines \(frame(4)), \(frame(8)), \(frame(11))")
+        view.setSelectedRange(NSRange(location: offsets[4] + long.utf16.count, length: 0))
+        manager.ensureLayout(for: container)
+        editor.layoutSubtreeIfNeeded()
+        try capture("caret")
+        let caret = view.firstRect(forCharacterRange: view.selectedRange(), actualRange: nil)
+        let point = view.convert(window.convertPoint(fromScreen: caret.origin), from: nil)
+        let glyph = manager.glyphIndexForCharacter(at: view.selectedRange().location)
+        let pen = manager.location(forGlyphAt: glyph)
+        let geometry = "caret=\(caret) view=\(view.visibleRect) window=\(window.frame) rect=\(frame(4)) pen=\(pen) focus=\(window.firstResponder === view) viewFrame=\(view.frame) origin=\(view.textContainerOrigin) used=\(manager.usedRect(for: container)) selected=\(view.selectedRange())"
+        try check(point.x <= origin.x + container.size.width && point.x > origin.x + 25, "Hidden caret \(point) \(geometry)")
+        editor.toggleMarkdownPresentation()
+        try check(view.string == original && frame(3).minX < 5, "Source mode retained gutter")
+        editor.toggleMarkdownPresentation()
+        try await waitForMarkdownLayout(editor, view: view)
+        try check(view.string == original, "Mode switch rewrote code")
+        let following = "后文\n\n~~~js\nexisting();\n~~~"
+        let preamble = "前文\n\n"
+        editor.openDocument(path: "/fixture/guard.md", text: preamble + following)
+        let guarded = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing draft editor")
+        _ = window.makeFirstResponder(guarded)
+        try await waitForMarkdownLayout(editor, view: guarded)
+        func gutter(_ text: String, _ view: NSTextView) -> CGFloat {
+            let index = (view.string as NSString).range(of: text).location
+            let layout = view.layoutManager!
+            layout.ensureLayout(for: view.textContainer!)
+            return layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: index), effectiveRange: nil).minX
+        }
+        let insertion = preamble.utf16.count
+        guarded.setSelectedRange(NSRange(location: insertion, length: 0))
+        for char in "~~~" { guarded.insertText(String(char), replacementRange: guarded.selectedRange()) }
+        try await waitForMarkdownLayout(editor, view: guarded)
+        guarded.setSelectedRange(NSRange(location: 0, length: 0))
+        try check(gutter("existing();", guarded) > 30 && gutter("后文", guarded) < 5, "Draft swallowed next block")
+        guarded.setSelectedRange(NSRange(location: insertion + 3, length: 0))
+        guarded.keyDown(with: try key(36, "\r", window: window))
+        try await waitForMarkdownLayout(editor, view: guarded)
+        let paired = preamble + "~~~\n\n~~~\n" + following
+        try check(guarded.string == paired && guarded.selectedRange().location == insertion + 4 &&
+                  gutter("existing();", guarded) > 30 && gutter("后文", guarded) < 5 && gutter("~~~", guarded) > 30,
+                  "Fence split failed \(String(reflecting: guarded.string)) \(guarded.selectedRange())")
+        guarded.undoManager?.undo()
+        try await waitForMarkdownLayout(editor, view: guarded)
+        try check(guarded.string == preamble + "~~~" + following && gutter("existing();", guarded) > 30, "Fence undo damaged later block")
+        guarded.undoManager?.redo()
+        try await waitForMarkdownLayout(editor, view: guarded)
+        try check(guarded.string == paired && gutter("existing();", guarded) > 30, "Fence redo damaged later block")
+
+        let tall = "上文\n\n~~~swift\n" + (1...110).map { "let v\($0) = \($0)" }.joined(separator: "\n") + "\n~~~\n\n后文"
+        editor.openDocument(path: "/fixture/tall.md", text: tall)
+        let tallView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing tall view")
+        _ = window.makeFirstResponder(tallView)
+        try await waitForMarkdownLayout(editor, view: tallView)
+        let scroll = try need(tallView.enclosingScrollView, "Missing document scroll")
+        func screenY(_ word: String) -> CGFloat {
+            let index = (tall as NSString).range(of: word).location
+            let layout = tallView.layoutManager!
+            layout.ensureLayout(for: tallView.textContainer!)
+            return layout.lineFragmentRect(forGlyphAt: layout.glyphIndexForCharacter(at: index), effectiveRange: nil).minY - tallView.visibleRect.minY
+        }
+        let bottom = screenY("后文")
+        try check(bottom > 2 * scroll.contentSize.height, "Tall code folded")
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: bottom - scroll.contentSize.height + 180))
+        let last = screenY("let v110")
+        let after = screenY("后文")
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: tallView.visibleRect.minY + 55))
+        let moved = last - screenY("let v110")
+        try check(abs(moved - 55) < 1 && abs(moved - (after - screenY("后文"))) < 0.1, "Tall code drift \(moved)")
+        return result
     }
 
     private static func paragraphKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
