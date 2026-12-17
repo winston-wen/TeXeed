@@ -266,6 +266,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         TextBlock.SetLineStackingStrategy(input, LineStackingStrategy.BlockLineHeight);
         input.SetBinding(TextBox.TextProperty, new Binding(nameof(AiEntry.Question)) { Source = entry, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         System.Windows.Automation.AutomationProperties.SetName(input, "原位批注内容");
+        input.PreviewTextInput += CurrencyInput.OnPreviewTextInput;
         input.PreviewKeyDown += (_, e) => HandleEditorKey(e, Keyboard.Modifiers);
         var imageStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
         imageStatus.SetResourceReference(TextElement.ForegroundProperty, "Muted");

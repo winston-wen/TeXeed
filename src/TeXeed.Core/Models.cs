@@ -44,6 +44,7 @@ public sealed record AppSettings
     public string EnginePath { get; init; } = "";
     public string SynctexPath { get; init; } = "";
     public bool LivePreview { get; init; } = true;
+    public bool ReplaceCurrencySymbols { get; init; }
     public PreviewFollowMode FollowMode { get; init; } = PreviewFollowMode.Viewport;
     public bool InvertPdfColors { get; init; } = true;
     public bool AutoCropPdf { get; init; } = true;

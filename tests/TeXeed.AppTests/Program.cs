@@ -679,6 +679,7 @@ internal static partial class Program
                 }
                 if (args.Contains("--ai-compact-only"))
                 {
+                    await CheckCurrencyInputAsync(window, output);
                     await CheckAiCompactAsync(window, output);
                     await CloseAndObserveAsync(window, "AI compact composer and activity regression"); result = 0; return;
                 }

@@ -117,6 +117,15 @@ public sealed partial class LatexEditor : TextEditor
         InitializeSearchUi();
         InitializeViewportTracking();
         InitializeFixedGrid();
+        TextArea.TextEntering += (sender, e) =>
+        {
+            if (!CurrencyInput.Enabled || IsReadOnly) return;
+            var extension = System.IO.Path.GetExtension(CurrentFilePath.AsSpan());
+            if (extension.Equals(".tex", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".md", StringComparison.OrdinalIgnoreCase) ||
+                extension.Equals(".markdown", StringComparison.OrdinalIgnoreCase))
+                CurrencyInput.OnEntering(sender, e);
+        };
         InitializeMarkdownEditing();
         InitializeMultiCaret();
         InitializeAiMarking();
@@ -438,7 +447,7 @@ public sealed partial class LatexEditor : TextEditor
 
     private void OnTextEntering(object sender, TextCompositionEventArgs e)
     {
-        if (IsMarkdownDocument) return;
+        if (e.Handled || IsMarkdownDocument) return;
         if (HandleMultiCaretTextEntering(e)) return;
         if (IsReadOnly || e.Text.Length != 1) return;
         var ch = e.Text[0];

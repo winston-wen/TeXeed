@@ -35,6 +35,7 @@ public partial class SettingsWindow : Window
         EngineBox.SelectedValue = settings.Engine;
         EnginePathBox.Text = settings.EnginePath; SynctexPathBox.Text = settings.SynctexPath;
         LiveBox.IsChecked = settings.LivePreview;
+        CurrencyBox.IsChecked = settings.ReplaceCurrencySymbols;
         InvertPdfBox.IsChecked = settings.InvertPdfColors;
         AutoCropPdfBox.IsChecked = settings.AutoCropPdf;
         CompressWhitespaceBox.IsChecked = settings.CompressPdfWhitespace;
@@ -154,7 +155,8 @@ public partial class SettingsWindow : Window
             finally { _saving = false; IsEnabled = true; }
         }
         Settings = Settings with { Engine = (TexEngine)EngineBox.SelectedValue, EnginePath = EnginePathBox.Text.Trim(), SynctexPath = SynctexPathBox.Text.Trim(), LivePreview = LiveBox.IsChecked == true, FollowMode = FollowModeBox.SelectedValue is PreviewFollowMode mode ? mode : PreviewFollowMode.Viewport, DebounceMs = delay, FontSize = font, EditorFontFamily = editorFont };
-        Settings = Settings with { InvertPdfColors = InvertPdfBox.IsChecked == true, AutoCropPdf = AutoCropPdfBox.IsChecked == true,
+        Settings = Settings with { ReplaceCurrencySymbols = CurrencyBox.IsChecked == true,
+            InvertPdfColors = InvertPdfBox.IsChecked == true, AutoCropPdf = AutoCropPdfBox.IsChecked == true,
             CompressPdfWhitespace = CompressWhitespaceBox.IsChecked == true, AutoWidthMaximumCm = maximumWidth };
         if (PreviewSettings is not null) PreviewSettings = new PreviewOptions(zoom, PreviewAutoWidth.IsChecked == true, Settings.FollowMode,
             Settings.InvertPdfColors, Settings.AutoCropPdf, Settings.CompressPdfWhitespace, maximumWidth);

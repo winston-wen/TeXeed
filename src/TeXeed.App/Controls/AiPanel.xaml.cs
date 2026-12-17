@@ -58,6 +58,7 @@ public partial class AiPanel : UserControl, IDisposable
             FontFallbackNotice.ToolTip = !ChatReadingTypography.HasHiragino ? "冬青黑体位置：" + System.IO.Path.Combine(ChatReadingTypography.LocalFontDirectory, ChatReadingTypography.HiraginoFile) : null;
             FontFallbackNotice.Visibility = Visibility.Visible;
         }
+        Composer.PreviewTextInput += CurrencyInput.OnPreviewTextInput;
         LiveQuestion.Loaded += (_, _) => BookmarkQuestionLoaded(LiveQuestion);
         LiveQuestion.Unloaded += (_, _) => BookmarkQuestionUnloaded(LiveQuestion);
         LiveTurnNumber.FontFamily = LiveQuestion.FontFamily;
@@ -272,6 +273,7 @@ public partial class AiPanel : UserControl, IDisposable
     {
         if (sender is not TextBox { DataContext: AiEntry entry } input || input.Tag is AiEntry) return;
         input.Tag = entry;
+        input.PreviewTextInput += CurrencyInput.OnPreviewTextInput;
         var separated = false;
         AiAnnotationImages.EnablePaste(input, entry, () =>
         {

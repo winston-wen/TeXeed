@@ -17,6 +17,22 @@ internal static partial class Program
     private static void RunMultiCaretTests()
     {
         Run("independent carets type and paste with one undo and no duplicates", MultiTyping);
+        Run("currency typing runs once per caret and pasting preserves symbols", () =>
+        {
+            var editor = MultiEditor("ab", 0, 2);
+            CurrencyInput.Enabled = true;
+            try
+            {
+                editor.TextArea.PerformTextInput("￥");
+                Require(editor.Text == "$ab$", "Converted input duplicated or skipped a caret.");
+                editor.Undo();
+                Require(editor.Text == "ab", "Converted input must undo in one step.");
+                editor = MultiEditor("ab", 0, 2);
+                MultiPaste(editor, "￥");
+                Require(editor.Text == "￥ab￥", "Multicaret paste converted currency.");
+            }
+            finally { CurrencyInput.Enabled = false; }
+        });
         Run("multi-caret deletion preserves graphemes and CRLF", MultiUnicode);
         Run("brackets, Enter, Tab and cursor movement apply to every caret", MultiKeys);
         Run("multi-caret edits prevalidate read-only sections", MultiReadOnly);

@@ -45,6 +45,7 @@ internal sealed class RevisionLineEditor : TextEditor
             anchor.SurviveDeletion = true;
             _atoms.Add((anchor, atom));
         }
+        TextArea.TextEntering += CurrencyInput.OnEntering;
         TextArea.ReadOnlySectionProvider = new ProtectedSections(this);
         TextArea.TextView.ElementGenerators.Insert(0, new AtomRenderer(this));
         TextArea.Caret.CaretBrush = Brushes.Transparent;

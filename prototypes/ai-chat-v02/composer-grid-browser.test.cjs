@@ -69,6 +69,43 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
       assert.deepEqual(errors, []);
       await page.close();
     }
+    const page = await browser.newPage({ viewport:{ width:850, height:760 } });
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?test=1');
+    const field = page.locator('#composer');
+    await field.focus();
+    await page.keyboard.insertText('￥');
+    assert.equal(await field.inputValue(), '￥');
+    await page.locator('#ai-menu-button').click();
+    await page.locator('#ai-settings').click();
+    const toggle = page.locator('#replace-currency');
+    assert.equal(await toggle.isChecked(), false);
+    await toggle.check();
+    if (screenshots) await page.screenshot({ path:path.join(screenshots,'currency-option.png') });
+    await page.reload();
+    assert.equal(await toggle.isChecked(), true);
+    await field.focus();
+    await field.press('End');
+    await page.keyboard.insertText('设￥x€为整数。');
+    assert.equal(await field.inputValue(), '￥设$x$为整数。');
+    const ime = await page.context().newCDPSession(page);
+    await ime.send('Input.imeSetComposition',{text:'£',selectionStart:1,selectionEnd:1});
+    assert.equal(await field.inputValue(), '￥设$x$为整数。£');
+    await ime.send('Input.insertText',{text:'£'});
+    await ime.detach();
+    assert.equal(await field.inputValue(), '￥设$x$为整数。$');
+    await page.evaluate(() => {
+      current().turns = [{id:'currency', question:'推导', answer:'设', segments:[]}];
+      renderConversation();
+    });
+    await page.locator('[data-revise="currency"]').click();
+    const words = page.locator('[data-id="currency-p0"] .words');
+    await words.click();
+    await page.keyboard.press('End');
+    await page.keyboard.insertText('￥x￥');
+    assert.equal(await words.textContent(), '设$x$');
+    await page.close();
+    console.log('PASS typed currency in draft, IME commit and in-place revision');
+
     console.log('PASS composer grid, controls, references, alignment, resizing and draft persistence');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode=1; });

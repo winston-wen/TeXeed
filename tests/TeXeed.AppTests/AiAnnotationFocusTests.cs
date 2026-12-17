@@ -161,6 +161,22 @@ internal static partial class Program
                 await NativeClick(annotate, new Point(annotate.ActualWidth / 2, annotate.ActualHeight / 2), right: false);
                 Check(clicks == 1 && panel.AnnotationEntries.Count == 1, "The menu item did not create exactly one annotation.");
                 await TypeInPopup("create", '甲', began, bytes);
+                if (i == 0)
+                {
+                    var input = Descendants<TextBox>(popup.Child).Single();
+                    var original = input.Text;
+                    CurrencyInput.Enabled = true;
+                    try
+                    {
+                        SendUnicodeInput(GetFocus(), 0x0102, '￥', 1);
+                        await Settle();
+                        Check(input.Text == original + "$" && ((AiEntry)input.Tag).Question == input.Text,
+                            "Currency input did not reach the bound annotation");
+                        input.Undo();
+                        Check(input.Text == original, "Annotation undo did not restore previous text");
+                    }
+                    finally { CurrencyInput.Enabled = false; }
+                }
             }
             catch
             {

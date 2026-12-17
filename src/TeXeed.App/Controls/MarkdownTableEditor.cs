@@ -435,8 +435,10 @@ internal sealed partial class MarkdownTableEditor : Grid
         {
             if (_selection == null || string.IsNullOrEmpty(e.Text)) return;
             e.Handled = true;
-            ReplaceRange(_farProse != null || _prose?.Before == true ? e.Text : MarkdownTableBreaks.Paste(e.Text).ReplaceLineEndings(""));
+            var text = CurrencyInput.ConvertTyped(e.Text);
+            ReplaceRange(_farProse != null || _prose?.Before == true ? text : MarkdownTableBreaks.Paste(text).ReplaceLineEndings(""));
         };
+        input.PreviewTextInput += CurrencyInput.OnPreviewTextInput;
         CommandManager.AddPreviewExecutedHandler(input, RangeCommand);
         CommandManager.AddPreviewCanExecuteHandler(input, (_, e) =>
         {

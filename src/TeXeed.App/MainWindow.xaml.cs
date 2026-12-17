@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         try { ThemeManager.Apply(_settings.ThemeId); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
         { ThemeManager.UseDefault(); _settings = _settings with { ThemeId = ThemeManager.DefaultId }; }
+        CurrencyInput.Enabled = _settings.ReplaceCurrencySymbols;
         InitializeComponent();
         _defaultSidebarButtons = WorkspaceIconBar.Children.OfType<Button>().ToArray();
         RegisterName("Preview", InitialPreview);
@@ -890,7 +891,8 @@ public partial class MainWindow : Window
         var dialog = new SettingsWindow(_settings, project, CurrentPreviewOptions, ApplyPreviewOptions, Preview) { Owner = this, ShowActivated = ShowActivated };
         if (dialog.ShowDialog() != true) return;
         if (_project is { IsMarkdown: false }) { _project = _project with { ConfiguredName = dialog.ProjectName }; RefreshTabs(); }
-        _settings = dialog.Settings; PersistSettings(); LiveMenuItem.IsChecked = _settings.LivePreview;
+        _settings = dialog.Settings; CurrencyInput.Enabled = _settings.ReplaceCurrencySymbols;
+        PersistSettings(); LiveMenuItem.IsChecked = _settings.LivePreview;
         foreach (var sourceEditor in Editors) { sourceEditor.FontSize = _settings.FontSize; sourceEditor.FontFamily = new FontFamily(_settings.EditorFontFamily); sourceEditor.FontWeight = EditorTypography.WeightFor(_settings.EditorFontFamily); }
         foreach (var preview in ExistingPreviews)
         {

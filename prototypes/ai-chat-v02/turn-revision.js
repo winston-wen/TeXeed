@@ -701,7 +701,10 @@
       const insideLink=normalizeSelection(words);
       const selection=selectionOf(words);
       if(!selection)return;
-      if(insideLink&&e.inputType==='insertText'){e.preventDefault();replace(...selection,e.data??'');return}
+      if(e.inputType==='insertText'&&e.data!=null){
+        const typed=window.texeedTypedText?.(e.data)??e.data;
+        if(insideLink||typed!==e.data){e.preventDefault();replace(...selection,typed);return}
+      }
       if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){e.preventDefault();replace(...selection,'\n');return}
       if(['deleteContentBackward','deleteContentForward'].includes(e.inputType)&&boundary(e.inputType==='deleteContentForward')){e.preventDefault();return}
       const pos=spanOf(words,e.getTargetRanges?.()[0])??selection;
@@ -716,6 +719,7 @@
       normalizeSelection(words);
       const pos=selectionOf(words);
       compositionRange=null;
+      pendingSelection=pos;
       if(pos&&refs(slice(paragraphs[index()].parts,...pos)).length){
         // Give the IME a plain insertion point. The model keeps the original selection until confirmation.
         const [start,end]=pos,row=paragraphs[index()];
@@ -727,9 +731,11 @@
     });
     words.addEventListener('compositionend',e=>{
       composing=false;words.classList.remove('composing');queueCaret();
+      const typed=window.texeedTypedText?.(e.data??'')??e.data??'';
+      if(!compositionRange&&pendingSelection&&typed!==e.data&&e.data)compositionRange=pendingSelection;
       if(!compositionRange){sync();return}
       const pos=compositionRange;compositionRange=null;
-      if(e.data){replace(...pos,e.data);return}
+      if(e.data){replace(...pos,typed);return}
       paintWords(words,paragraphs[index()].parts);setCaret(words,pos[0]);
     });
     words.onblur=()=>{
