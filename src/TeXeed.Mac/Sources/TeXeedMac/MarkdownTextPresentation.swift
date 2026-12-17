@@ -435,6 +435,7 @@ struct MarkdownEditorLayout: Decodable {
     func start(color: NSColor, dark: Bool, previous: Snapshot?) {
         self.color = color
         self.dark = dark
+        if previous != nil { trackFootnotes(storage.mutableString.range(of: "[^", options: .literal).location != NSNotFound) }
         layout = previous?.layout
         cellEditing = previous?.editing ?? .unavailable
         needsLayout = previous == nil
@@ -448,6 +449,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func stop() {
+        trackFootnotes(false)
         pendingLink = nil
         parseTask?.cancel()
         placing?.cancel()
@@ -495,6 +497,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func textChanged(in range: NSRange, delta: Int) {
+        closeFootnote()
         pendingLink = nil
         if let pending = pasteCaret {
             pasteCaret = range.location == pending && range.length == delta ? NSMaxRange(range) : nil
@@ -589,6 +592,7 @@ struct MarkdownEditorLayout: Decodable {
                    layout.inlines.lazy.filter({ $0.start < limit }).elementsEqual(value.inlines.lazy.filter { $0.start < limit }) {
                     suffix = NSRange(location: limit, length: storage.length - limit)
                 }
+                trackFootnotes((source as NSString).range(of: "[^", options: .literal).location != NSNotFound)
                 layout = value
                 needsLayout = false
                 unverifiedTables.removeAll(keepingCapacity: true)
@@ -614,6 +618,7 @@ struct MarkdownEditorLayout: Decodable {
             if !revealed.isEmpty { refreshTip() }
             return
         }
+        closeFootnote()
         caret = next
         applyReveal()
         refreshTip()
@@ -621,6 +626,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     func viewportChanged() {
+        closeFootnote()
         if tip != nil { textView.needsDisplay = true }
         if abs(viewportWidth - lastWidth) >= 0.5 { refreshDecorations() }
         schedulePlacement()
@@ -1364,6 +1370,7 @@ struct MarkdownEditorLayout: Decodable {
                 image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
             }
             if tip != nil { drawTip() } else { tipBounds = .zero }
+            drawFootnote(in: dirtyRect)
         }
         guard !objects.isEmpty || !quotedRows.isEmpty else { return }
         let origin = textView.textContainerOrigin
@@ -1454,7 +1461,129 @@ struct MarkdownEditorLayout: Decodable {
                       y: origin.y + line.maxY - size.height, width: preview.width, height: size.height)
     }
 
+    private var noteTracking: NSTrackingArea?
+    private var noteHover: Task<Void, Never>?
+    private var noteTip: (text: NSAttributedString, frame: NSRect)?
+
+    private func trackFootnotes(_ enabled: Bool) {
+        guard enabled != (noteTracking != nil) else { return }
+        if let area = noteTracking {
+            textView.removeTrackingArea(area)
+            noteTracking = nil
+            closeFootnote()
+        } else {
+            let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .inVisibleRect, .activeInKeyWindow],
+                                      owner: self, userInfo: nil)
+            textView.addTrackingArea(area)
+            noteTracking = area
+        }
+    }
+
+    @objc(mouseEntered:) func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
+    @objc(mouseExited:) func mouseExited(with event: NSEvent) { closeFootnote() }
+
+    private var hoverPoint = NSPoint.zero
+    private var hoverDeadline = ContinuousClock.now
+
+    @objc(mouseMoved:) func mouseMoved(with event: NSEvent) {
+        if noteTip != nil { closeFootnote() }
+        hoverPoint = textView.convert(event.locationInWindow, from: nil)
+        hoverDeadline = .now + .milliseconds(400)
+        guard noteHover == nil else { return }
+        noteHover = Task { [weak self] in
+            while let deadline = self?.hoverDeadline, deadline > .now {
+                do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.noteHover = nil
+            guard self.textView.window?.isKeyWindow == true else { return }
+            _ = self.previewFootnote(at: self.hoverPoint)
+        }
+    }
+
+    private func closeFootnote() {
+        noteHover?.cancel()
+        noteHover = nil
+        if let noteTip { textView.setNeedsDisplay(noteTip.frame.insetBy(dx: -1, dy: -1)) }
+        noteTip = nil
+    }
+
+    private func previewFootnote(at point: NSPoint) -> Bool {
+        guard noteTracking != nil, let layout = verifiedLayout, textView.visibleRect.contains(point) else { return false }
+        let origin = textView.textContainerOrigin
+        let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
+        let glyph = manager.glyphIndex(for: local, in: container)
+        guard manager.isValidGlyphIndex(glyph),
+              manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(local) else { return false }
+        let hit = manager.characterIndexForGlyph(at: glyph)
+        let source = storage.mutableString
+        guard hit < source.length else { return false }
+        let line = source.lineRange(for: NSRange(location: hit, length: 0))
+        let left = source.range(of: "[^", options: [.literal, .backwards],
+                                range: NSRange(location: line.location, length: min(hit + 2, NSMaxRange(line)) - line.location)).location
+        guard left != NSNotFound, left == line.location || source.character(at: left - 1) != 92,
+              !atomicBlocks.contains(where: { NSLocationInRange(left, $0.range) }),
+              !layout.inlines.contains(where: { ($0.kind == .math || $0.kind == .code) && NSLocationInRange(left, $0.range) }) else { return false }
+        let right = source.range(of: "]", options: .literal,
+                                 range: NSRange(location: left + 2, length: NSMaxRange(line) - left - 2)).location
+        guard right != NSNotFound, right > left + 2, hit <= right,
+              right + 1 == source.length || source.character(at: right + 1) != 58 else { return false }
+        let key = source.substring(with: NSRange(location: left, length: right - left + 1)) + ":"
+        guard let body = footnoteDefinition(key, in: source) else { return false }
+        let visible = textView.visibleRect.insetBy(dx: 5, dy: 5)
+        guard visible.width > 48, visible.height > 36 else { return false }
+        let text = NSAttributedString(string: body, attributes: [.font: readingFont, .foregroundColor: color])
+        let size = text.boundingRect(with: NSSize(width: min(520, visible.width - 24), height: .greatestFiniteMagnitude),
+                                     options: [.usesLineFragmentOrigin, .usesFontLeading]).size
+        let width = ceil(size.width) + 24
+        let height = min(visible.height, ceil(size.height) + 16)
+        let x = min(point.x, visible.maxX - width)
+        let y = point.y + height + 20 <= visible.maxY ? point.y + 20 : max(visible.minY, point.y - height - 12)
+        let frame = NSRect(x: max(visible.minX, x), y: y, width: width, height: height)
+        noteTip = (text, frame)
+        textView.setNeedsDisplay(frame.insetBy(dx: -1, dy: -1))
+        return true
+    }
+
+    private func footnoteDefinition(_ key: String, in source: NSString) -> String? {
+        var from = 0
+        while from < source.length {
+            let match = source.range(of: key, options: [.caseInsensitive, .literal],
+                                     range: NSRange(location: from, length: source.length - from))
+            if match.location == NSNotFound { break }
+            from = NSMaxRange(match)
+            let row = source.lineRange(for: match)
+            guard source.substring(with: NSRange(location: row.location, length: match.location - row.location))
+                .allSatisfy({ $0 == " " }), !atomicBlocks.contains(where: { NSLocationInRange(match.location, $0.range) }) else { continue }
+            var body = source.substring(with: NSRange(location: from, length: NSMaxRange(row) - from))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            var next = NSMaxRange(row)
+            while next < source.length {
+                let range = source.lineRange(for: NSRange(location: next, length: 0))
+                next = NSMaxRange(range)
+                let line = source.substring(with: range).trimmingCharacters(in: .newlines)
+                if line.isEmpty { continue }
+                guard line.hasPrefix("    ") || line.hasPrefix("\t") else { break }
+                body += "\n" + line.drop(while: { $0.isWhitespace })
+            }
+            return body.isEmpty ? nil : body
+        }
+        return nil
+    }
+
+    private func drawFootnote(in dirty: NSRect) {
+        guard let tip = noteTip, dirty.intersects(tip.frame) else { return }
+        let box = NSBezierPath(roundedRect: tip.frame, xRadius: 5, yRadius: 5)
+        NSColor(white: dark ? 0.18 : 0.99, alpha: 1).setFill()
+        box.fill()
+        color.withAlphaComponent(0.35).setStroke()
+        box.stroke()
+        tip.text.draw(with: tip.frame.insetBy(dx: 12, dy: 8), options: [.usesLineFragmentOrigin, .usesFontLeading])
+    }
+
     func openLink(at point: NSPoint) -> Bool {
+        closeFootnote()
+        if previewFootnote(at: point) { return true }
         guard let layout = verifiedLayout else { return false }
         let origin = textView.textContainerOrigin
         let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)

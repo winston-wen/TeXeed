@@ -63,7 +63,7 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--word-click" || $0.hasPrefix("--display-") || $0.hasPrefix("--equation-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--footnote" || $0 == "--word-click" || $0.hasPrefix("--display-") || $0.hasPrefix("--equation-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -2008,6 +2008,62 @@ private final class EquationWheelEvent: NSEvent {
             if !baseline { try check(failures.isEmpty, failures.prefix(12).joined(separator: "\n")) }
             return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
                     "typeMS": total, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(12))]
+        }
+        if CommandLine.arguments.contains("--footnote") {
+            let doc = "开头\n\n[文内](#摘要) 和脚注[^a] 及公式 $\\eqref{eq:one}$\n\n" +
+                "##   摘要在前\n\n# 摘要\n\n`[^a]` 和 `\\eqref{eq:one}`\n\n~~~\n[^a]: 假脚注\n$$\nx=2\\label{eq:one}\n$$\n~~~\n\n[^A]: 说明第一行\n    说明第二行\n\n" +
+                "转义\\[^a] 和空引用[^m]\n\n" + String(repeating: "占位\n\n", count: 58) + "$$\nx=1\\label{eq:one}\\tag{7}\n$$\n\n尾部"
+            let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(doc)
+            _ = try await until("Footnote formula") { editor.probeMathFrames.isEmpty ? nil : true }
+            let manager = try need(view.layoutManager, "Layout")
+            let container = try need(view.textContainer, "Container")
+            manager.ensureLayout(for: container)
+            editor.layoutSubtreeIfNeeded()
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let net = mallocBytes() - bytes
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            func point(_ text: String, _ offset: Int = 0) -> NSPoint {
+                let index = (doc as NSString).range(of: text).location + offset
+                let glyph = manager.glyphIndexForCharacter(at: index)
+                let box = manager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+                return NSPoint(x: view.textContainerOrigin.x + box.midX, y: view.textContainerOrigin.y + box.midY)
+            }
+            func event(_ type: NSEvent.EventType, _ at: NSPoint) throws -> NSEvent {
+                try need(NSEvent.mouseEvent(with: type, location: view.convert(at, to: nil), modifierFlags: .command,
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Footnote event")
+            }
+            func click(_ at: NSPoint) throws {
+                NSApp.postEvent(try event(.leftMouseUp, at), atStart: true)
+                view.mouseDown(with: try event(.leftMouseDown, at))
+                view.displayIfNeeded()
+            }
+            let at = point("脚注[^a]", 4)
+            let heap = mallocBytes(), before = DispatchTime.now().uptimeNanoseconds
+            try click(at)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            let live = mallocBytes() - heap
+            let data: [String: Any] = ["milliseconds": duration, "netLiveMallocBytes": net, "controls": controls,
+                                       "typeMS": elapsed, "typeBytes": live]
+            if baseline { return data }
+            let expected = "说明第一行\n说明第二行"
+            try check(editor.probeNote == expected, "Bad footnote: \(editor.probeNote) at \(at)")
+            try capture(view, "footnote")
+            if CommandLine.arguments.contains("--measure") { return data }
+            editor.probeMove(try event(.mouseMoved, point("开头")))
+            try check(editor.probeNote.isEmpty, "Stale tip")
+            for item in [("`[^a]", 3), ("转义\\[^a]", 5), ("[^m]", 2), ("[^A]:", 2), ("[^a]: 假", 2)] {
+                try click(point(item.0, item.1))
+                try check(editor.probeNote.isEmpty, "Unexpected note on " + item.0)
+            }
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            editor.probeMove(try event(.mouseMoved, point("脚注[^a]", 4)))
+            _ = try await until("note hover") { editor.probeNote == expected ? true : nil }
+            let formula = try need(editor.probeMathFrames.first, "Equation")
+            try click(NSPoint(x: formula.midX, y: formula.midY))
+            try check(editor.probeNote.isEmpty && exact(view.string, doc) && view.visibleRect.minY > 0, "Scroll and dismiss")
+            return data
         }
         if CommandLine.arguments.contains("--equation-wide") {
             let sum = (1...32).map { "a_{\($0)}^2" }.joined(separator: "+")
