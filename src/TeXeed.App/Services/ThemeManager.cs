@@ -80,6 +80,9 @@ public static class ThemeManager
         var resources = Application.Current.Resources;
         resources["EditorInputFontWeight"] = EditorTypography.DefaultWeight;
         foreach (var key in theme.Colors.Keys) resources[key] = Brush(key);
+        // Guide has the stronger contrast in Ristretto, Line in GitHub Light.
+        resources["ComposerOuterLine"] = resources[theme.IsDark ? "Guide" : "Line"];
+        resources["ComposerInnerLine"] = resources[theme.IsDark ? "Line" : "Guide"];
         resources["ScrollThumbIdleOpacity"] = theme.IsDark ? .35 : .82;
         resources["ScrollThumbHoverOpacity"] = theme.IsDark ? .55 : .70;
         resources["ScrollThumbActiveOpacity"] = theme.IsDark ? .75 : .58;

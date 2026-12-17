@@ -39,6 +39,21 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
         return getComputedStyle(strip).backgroundColor === getComputedStyle(editor).backgroundColor &&
           strip.offsetWidth === editor.offsetWidth;
       }), 'Reference strip should match the full composer background');
+      for (const focused of [true, false]) {
+        await page.locator(focused ? '#composer' : '#entries-button').focus();
+        const lines = await page.evaluate(() => {
+          const strip = getComputedStyle(document.querySelector('.composer-references'));
+          const editor = getComputedStyle(document.querySelector('.composer-shell'));
+          const ctx = document.createElement('canvas').getContext('2d');
+          const hex = color => (ctx.fillStyle = color.trim(), ctx.fillStyle);
+          return [strip.borderTopColor, editor.borderTopColor, ...['--focus', '--guide', '--line']
+            .map(key => strip.getPropertyValue(key))].map(hex);
+        });
+        const [top, inner, focus, guide, line] = lines;
+        assert.equal(top, focused ? focus : guide);
+        assert.equal(inner, line);
+        if (screenshots && focused) await page.screenshot({ path:path.join(screenshots,'composer-focused-'+width+'.png') });
+      }
       const refs = await page.locator('#entries-button').boundingBox();
       assert(refs.y >= coords.readBottom-1 && refs.y+refs.height <= coords.top+1);
       assert.deepEqual(await page.locator('#options button').allTextContents(), ['刷新模型','AI 设置']);

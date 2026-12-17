@@ -62,6 +62,40 @@ internal static partial class Program
             }
         }
         await Task.Delay(200);
+        if (Environment.GetEnvironmentVariable("TEXEED_COMPOSER_FOCUS") == "1")
+        {
+            var strip = (Border)((FrameworkElement)panel.FindName("ComposerReferences")).Parent;
+            var editor = (Border)panel.FindName("ComposerBorder");
+            var other = (Button)panel.FindName("EntriesButton");
+            composer.Text = "帮我检查这段文字。";
+            host.Width = 780;
+            host.Activate();
+            foreach (var theme in new[] { "ristretto", "github-light-default" })
+            {
+                TeXeed.App.Services.ThemeManager.Apply(theme);
+                await Task.Delay(120);
+                await Idle();
+                for (int i = -4; i < 12; ++i)
+                {
+                    var bytes = GC.GetAllocatedBytesForCurrentThread();
+                    var start = Stopwatch.GetTimestamp();
+                    if (!composer.Focus()) throw new Exception("focus input");
+                    await Idle();
+                    if (!editor.IsKeyboardFocusWithin) throw new Exception("input lost focus");
+                    if (i == -2) await CapturePanel(theme + "-on", 780);
+                    if (!other.Focus()) throw new Exception("focus strip");
+                    await Idle();
+                    var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                    var total = GC.GetAllocatedBytesForCurrentThread() - bytes;
+                    if (editor.IsKeyboardFocusWithin) throw new Exception("input retained focus");
+                    if (i == -2) await CapturePanel(theme + "-off", 780);
+                    if (i >= 0) Console.WriteLine(JsonSerializer.Serialize(new { label = theme, i, ms, total, visible = Descendants<Control>(panel).Count(c => c.IsVisible), height = composer.ActualHeight }));
+                }
+                Console.WriteLine($"{theme}: {strip.BorderBrush} {editor.BorderBrush}");
+            }
+            host.Close();
+            return;
+        }
         composer.Text = "看看这一段。";
         foreach (var width in new[] { 300, 360, 420, 780 }) await CapturePanel("offline", width);
         await Measure("resize", () => host.Width = host.Width == 420 ? 780 : 420, panel);

@@ -192,7 +192,22 @@ internal static partial class Program
                 strip.Background is SolidColorBrush fill && border.Background is SolidColorBrush composerFill &&
                 fill.Color == composerFill.Color && Math.Abs(strip.ActualWidth - border.ActualWidth) < 1,
                 "References and attachments must share the composer background and width in " + theme);
-            Capture(host, Path.Combine(output, "ai-compact-" + theme + ".png"));
+            var outer = (Border)((FrameworkElement)panel.FindName("ComposerReferences")).Parent;
+            Check(outer.BorderThickness == new Thickness(0, 1, 0, 0) &&
+                Math.Abs(Bounds(outer).Bottom - Bounds(border).Top) < .5,
+                "The reference strip must meet the input without moving the divider");
+            var dark = theme == "ristretto";
+            foreach (var focused in new[] { true, false })
+            {
+                Check(focused ? input.Focus() : entries.Focus(), "Cannot move keyboard focus in " + theme);
+                await host.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var top = focused ? "ChatFocus" : dark ? "Guide" : "Line";
+                var inner = dark ? "Line" : "Guide";
+                Check(border.IsKeyboardFocusWithin == focused &&
+                    outer.BorderBrush == panel.FindResource(top) && border.BorderBrush == panel.FindResource(inner),
+                    $"Expected {top} above references and {inner} above input in {theme}, focused={focused}");
+                Capture(host, Path.Combine(output, $"ai-compact-{theme}{(focused ? "-focused" : "")}.png"));
+            }
         }
         TeXeed.App.Services.ThemeManager.Apply("ristretto");
         await CheckTurnFoldRangesAsync(host, panel, book, output, Check);

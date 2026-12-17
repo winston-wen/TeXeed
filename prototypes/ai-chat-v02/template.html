@@ -229,8 +229,8 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .activity-numbers pre { text-align:right; padding-right:8px }
 
 /* Composer uses one shell and one control baseline. */
-.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:5; position:relative; border-top:1px solid var(--guide); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
-.composer-shell:focus-within { border-top-color:#cf8fa09c }
+.composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:5; position:relative; border-top:1px solid var(--line); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
+.composer-references:has(~ .composer-shell:focus-within) { border-top-color:var(--focus) }
 .composer-input { width:100%; display:block; border:0; background:transparent; min-height:56px; max-height:150px; padding:12px var(--text-inset); font:15px/22px var(--editor-font) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-toolbar { width:min(1100px,calc(100% - 40px)); box-sizing:border-box; --edge-inset:calc(var(--corner-radius) - var(--control-size)/2 - 1px); margin:0 auto; padding:4px var(--edge-inset) var(--edge-inset); display:flex; align-items:center; gap:7px }
