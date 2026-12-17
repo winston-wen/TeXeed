@@ -210,7 +210,7 @@ struct MarkdownEditorLayout: Decodable {
             }.sorted { $0.start < $1.start }
             quotedRows = MarkdownListedQuote.rows(layout?.blocks ?? [], source: storage.mutableString)
             if !quotedRows.isEmpty {
-                for block in atomicBlocks where block.kind != .image {
+                for block in atomicBlocks {
                     var position = block.start
                     while position < min(storage.length, NSMaxRange(block.range)) {
                         let line = storage.mutableString.lineRange(for: NSRange(location: position, length: 0))
@@ -912,23 +912,30 @@ struct MarkdownEditorLayout: Decodable {
             let bounds = NSRect(x: 0, y: readingFont.descender, width: ceil(size.width), height: ceil(size.height))
             next.append(Decoration(range: last, reveal: nil, object: Object(content: .imageCaption(text), bounds: bounds)))
         }
+        richMargins.removeAll(keepingCapacity: true)
         for (block, range) in rich {
+            var margin = BlockMargin()
+            if block.kind != .thematicBreak && (block.level > 0 || [9, 32, 62].contains(source.character(at: block.start))) {
+                margin = blockMargin(block, width: width)
+            }
+            let available = width - margin.inset
             let object: Object?
             switch block.kind {
             case .math:
                 let spec = AIMathSpec(source: block.value ?? "", display: true)
                 guard !spec.source.isEmpty else { continue }
                 specs.append(spec)
-                object = displayFormula(spec, tag: block.equationTag, width: width)
+                object = displayFormula(spec, tag: block.equationTag, width: available)
             case .image:
-                object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: width)
+                object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: available)
                 if object == nil { unreadable(block.range) }
             case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
             default: object = nil
             }
             if let object {
+                if margin.inset > 0 { richMargins[range.location] = margin }
                 if block.kind == .image, case .image = object.content,
-                   let photo = MarkdownPicture(range, in: source, standalone: true, indent: 0) { photos.append(photo) }
+                   let photo = MarkdownPicture(range, in: source, standalone: true, indent: margin.inset) { photos.append(photo) }
                 next.append(Decoration(range: range, reveal: range, object: object, displayFormula: block.kind == .math))
             }
         }
@@ -1012,6 +1019,30 @@ struct MarkdownEditorLayout: Decodable {
         return max(20, aperture - textView.textContainerInset.width * 2 - container.lineFragmentPadding * 2 - 1)
     }
 
+    struct BlockMargin {
+        var markerEdge: CGFloat = 0
+        var inset: CGFloat = 0
+        var marker: String?
+        var edges: [CGFloat] = []
+    }
+    private var richMargins = [Int: BlockMargin]()
+
+    private func blockMargin(_ block: MarkdownEditorLayout.Block, width: CGFloat) -> BlockMargin {
+        let header = storage.mutableString.lineRange(for: NSRange(location: block.start, length: 0))
+        let containers = layout?.blocks.filter { $0.start < NSMaxRange(header) && NSMaxRange($0.range) > block.start } ?? []
+        let quotes = containers.filter { $0.kind == .quote }
+        let listed = quotes.filter { $0.level > 0 }.count
+        let outside = quotes.count - listed
+        let step = ("▏ " as NSString).size(withAttributes: [.font: readingFont]).width
+        let outer = listed > 0 && outside > 0 ? 67.5 + CGFloat(outside - 1) * 17.1 : CGFloat(outside) * step
+        let edge = CGFloat(block.level) * 36 + outer
+        let inset = min(width - 20, edge + CGFloat(listed) * 21.24)
+        let marker = containers.last { $0.kind == .listItem && $0.start >= block.start }?.value
+        let edges = (0..<outside).map { listed > 0 ? 47.4 + CGFloat($0) * 17.1 : CGFloat($0) * step }
+            + (0..<listed).map { edge - 3 + CGFloat($0) * 21.24 }
+        return BlockMargin(markerEdge: min(inset, edge), inset: inset, marker: marker, edges: edges)
+    }
+
     private func tableDecorations(_ tables: [MarkdownEditorLayout.Table], width: CGFloat) -> [Decoration] {
         let old = tableViews
         tableViews = [:]
@@ -1036,26 +1067,10 @@ struct MarkdownEditorLayout: Decodable {
             view.loadImage = { [weak self] path in self?.localImage(path) }
             view.onSizeChanged = nil
             if let block = atomicBlocks.first(where: { $0.kind == .table && $0.start == table.start }) {
-                view.leadingInset = 0
-                view.listMarker = nil
-                view.quoteEdges = []
-                if block.value != nil {
-                    let header = (table.source as NSString).lineRange(for: NSRange(location: 0, length: 0))
-                    let end = table.start + header.length
-                    let containers = layout?.blocks.filter { $0.start < end && NSMaxRange($0.range) > table.start } ?? []
-                    let quotes = containers.filter { $0.kind == .quote }
-                    let listed = quotes.filter { $0.level > 0 }.count
-                    let outside = quotes.count - listed
-                    let step = ("▏ " as NSString).size(withAttributes: [.font: readingFont]).width
-                    let outer = listed > 0 && outside > 0 ? 67.5 + CGFloat(outside - 1) * 17.1 : CGFloat(outside) * step
-                    let edge = CGFloat(block.level) * 36 + outer
-                    view.leadingInset = min(width - 20, edge + CGFloat(listed) * 21.24)
-                    view.listMarker = containers.last { $0.kind == .listItem && $0.start >= table.start }?.value
-                    view.quoteEdges = (0..<outside).map { listed > 0 ? 50.4 + CGFloat($0) * 17.1 : CGFloat($0) * step }
-                        + (0..<listed).map { edge + CGFloat($0) * 21.24 }
-                }
+                let margin = block.value == nil ? BlockMargin() : blockMargin(block, width: width)
+                view.margin = margin
             }
-            view.display(table, width: width - view.leadingInset, palette: Palette(dark: dark), font: readingFont, verified: !unverifiedTables.contains(table.start))
+            view.display(table, width: width - view.margin.inset, palette: Palette(dark: dark), font: readingFont, verified: !unverifiedTables.contains(table.start))
             view.onSizeChanged = { [weak self] in self?.refreshDecorations() }
             let bounds = NSRect(x: 0, y: -2, width: width, height: view.preferredHeight)
             result.append(Decoration(range: table.range, reveal: nil, object: Object(content: .table(view), bounds: bounds)))
@@ -1242,10 +1257,9 @@ struct MarkdownEditorLayout: Decodable {
             if let range = decoration.reveal, caret >= range.location, caret <= NSMaxRange(range) {
                 shows.insert(index)
                 if decoration.displayFormula, let object = decoration.object {
-                    let start = storage.mutableString.lineRange(for: NSRange(location: range.location, length: 0))
-                    let body = min(NSMaxRange(start), NSMaxRange(range))
+                    let body = displayCaret(range)
                     preview = SourcePreview(end: NSMaxRange(range), selection: NSRange(location: body, length: 0),
-                                            indent: 0, width: object.bounds.width, object: object)
+                                            indent: richMargins[range.location]?.inset ?? 0, width: object.bounds.width, object: object)
                 }
             }
         }
@@ -1480,6 +1494,7 @@ struct MarkdownEditorLayout: Decodable {
         }
         for (start, object) in objects where NSLocationInRange(start, visible) {
             let frame = objectFrame(from: start, bounds: object.bounds)
+            if let margin = richMargins[start] { drawMargin(margin, frame.offsetBy(dx: -margin.inset, dy: 0)) }
             switch object.content {
             case let .image(image):
                 var bounds = frame
@@ -1492,15 +1507,7 @@ struct MarkdownEditorLayout: Decodable {
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
             case let .table(view):
-                color.withAlphaComponent(0.35).setFill()
-                for edge in view.quoteEdges where edge < view.leadingInset {
-                    NSRect(x: frame.minX + edge, y: frame.minY, width: 3, height: frame.height).fill()
-                }
-                if let marker = view.listMarker {
-                    let label = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
-                    let edge = view.quoteEdges.first(where: { $0 >= 36 && $0 < view.leadingInset }) ?? view.leadingInset
-                    label.draw(at: NSPoint(x: frame.minX + edge - label.size().width - 8, y: frame.minY + 6))
-                }
+                drawMargin(view.margin, frame)
             case .rule:
                 color.withAlphaComponent(0.25).setFill()
                 NSRect(x: frame.minX, y: frame.midY, width: frame.width, height: 1).fill()
@@ -1508,12 +1515,34 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
+    private func drawMargin(_ margin: BlockMargin, _ frame: NSRect) {
+        color.withAlphaComponent(0.35).setFill()
+        for edge in margin.edges where edge < margin.inset {
+            NSRect(x: frame.minX + edge, y: frame.minY, width: 3, height: frame.height).fill()
+        }
+        if let marker = margin.marker {
+            let label = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
+            let edge = margin.markerEdge
+            label.draw(at: NSPoint(x: frame.minX + edge - label.size().width - 8, y: frame.minY + 6))
+        }
+    }
+
+    private func displayCaret(_ range: NSRange) -> Int {
+        let source = storage.mutableString
+        let opening = source.lineRange(for: NSRange(location: range.location, length: 0))
+        var at = min(NSMaxRange(opening), NSMaxRange(range))
+        if richMargins[range.location] != nil {
+            at += MarkdownEditing.displayPrefixLength(source, opening: range.location, body: at)
+        }
+        return at
+    }
+
     private func objectFrame(from start: Int, bounds: NSRect) -> NSRect {
         let glyph = manager.glyphIndexForCharacter(at: start)
         let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
         let location = manager.location(forGlyphAt: glyph)
         let origin = textView.textContainerOrigin
-        let point = NSPoint(x: origin.x + line.minX + location.x, y: origin.y + line.minY + location.y - bounds.maxY)
+        let point = NSPoint(x: origin.x + line.minX + location.x + (richMargins[start]?.inset ?? 0), y: origin.y + line.minY + location.y - bounds.maxY)
         return NSRect(origin: point, size: bounds.size)
     }
 
@@ -1536,7 +1565,7 @@ struct MarkdownEditorLayout: Decodable {
             if let object = objects[index], NSLocationInRange(index, visible) || table.isEditing {
                 if table.superview !== textView { textView.addSubview(table) }
                 var frame = objectFrame(from: index, bounds: object.bounds)
-                let inset = min(table.leadingInset, max(0, frame.width - 20))
+                let inset = min(table.margin.inset, max(0, frame.width - 20))
                 frame.origin.x += inset
                 frame.size.width -= inset
                 table.frame = frame
@@ -1733,7 +1762,9 @@ struct MarkdownEditorLayout: Decodable {
         case .image, .imageCaption, .rule:
             textView.window?.makeFirstResponder(textView)
             let formula = layout?.inlines.first { $0.kind == .math && NSLocationInRange(index, $0.range) }
-            textView.setSelectedRange(pictures.pictures[index]?.label ?? formula?.body(in: storage.mutableString) ?? NSRange(location: index, length: 0))
+            let display = atomicBlocks.first { $0.kind == .math && $0.start == index }
+            let target = display.map { displayCaret($0.range) } ?? index
+            textView.setSelectedRange(pictures.pictures[index]?.label ?? formula?.body(in: storage.mutableString) ?? NSRange(location: target, length: 0))
             updateCaret()
             return true
         case .label, .table:
@@ -1774,7 +1805,10 @@ struct MarkdownEditorLayout: Decodable {
     func layoutManager(_ layoutManager: NSLayoutManager, boundingBoxForControlGlyphAt glyphIndex: Int,
                        for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect,
                        glyphPosition: NSPoint, characterIndex: Int) -> NSRect {
-        objects[characterIndex]?.bounds ?? .zero
+        guard var bounds = objects[characterIndex]?.bounds else { return .zero }
+        // TextKit hit testing must cover the right edge of the indented object.
+        if let margin = richMargins[characterIndex] { bounds.size.width += margin.inset }
+        return bounds
     }
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragment: UnsafeMutablePointer<NSRect>,

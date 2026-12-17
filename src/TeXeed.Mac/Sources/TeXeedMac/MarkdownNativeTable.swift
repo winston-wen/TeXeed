@@ -14,9 +14,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     var editingMode: MarkdownCellEditing = .unavailable
 
     private(set) var preferredHeight: CGFloat = 0
-    var leadingInset: CGFloat = 0
-    var listMarker: String?
-    var quoteEdges: [CGFloat] = []
+    var margin = MarkdownTextPresentation.BlockMargin()
     var isEditing: Bool { active != nil }
 
     fileprivate struct Address: Hashable {

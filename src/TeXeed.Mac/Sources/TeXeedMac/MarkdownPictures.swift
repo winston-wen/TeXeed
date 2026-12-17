@@ -11,7 +11,10 @@ struct MarkdownPicture {
     init?(_ range: NSRange, in source: NSString, standalone: Bool, indent: CGFloat) {
         let end = NSMaxRange(range)
         var start = range.location
-        while start < end && [32, 9].contains(source.character(at: start)) { start += 1 }
+        if standalone {
+            start = source.range(of: "![", options: .literal, range: range).location
+            guard start != NSNotFound else { return nil }
+        }
         guard start + 2 < end, source.character(at: start) == 33, source.character(at: start + 1) == 91 else { return nil }
         var depth = 1, i = start + 2
         while i < end {

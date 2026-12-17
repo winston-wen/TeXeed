@@ -90,18 +90,10 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         foreach (var following in remaining.EnumerateLines())
         {
             var trimmed = following.TrimEnd();
-            if (depth > 0)
+            if (depth > 0 || listWidth > 0)
             {
-                // Never close an unfinished quote with a delimiter in the next paragraph.
-                var prefix = MarkdownDocumentLayout.QuotePrefixLength(trimmed, depth);
-                if (trimmed[..prefix].Count('>') != depth) break;
-                trimmed = trimmed[prefix..];
-            }
-            if (listWidth > 0 && !trimmed.IsEmpty)
-            {
-                var inner = trimmed.TrimStart();
-                if (trimmed.Length - inner.Length < listWidth) break;
-                trimmed = inner;
+                if (!ConsumeContainers(processor.CurrentContainer, ref trimmed)) break;
+                trimmed = trimmed.TrimStart();
             }
             if (trimmed.EndsWith(close)) { found = true; break; }
             if (trimmed.TrimStart().SequenceEqual(marker)) break;
@@ -114,6 +106,26 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
             Line = processor.LineIndex, Column = processor.Column
         });
         return BlockState.ContinueDiscard;
+    }
+
+    // Follow the same outer-to-inner order as Markdig. Spaces before a quoted
+    // list continuation belong to the list and cannot also count as quote padding.
+    private static bool ConsumeContainers(ContainerBlock? block, ref ReadOnlySpan<char> line)
+    {
+        if (block is MarkdownDocument) return true;
+        if (block == null || !ConsumeContainers(block.Parent, ref line)) return false;
+        if (block is QuoteBlock)
+        {
+            int width = MarkdownDocumentLayout.QuotePrefixLength(line, 1);
+            if (width == 0) return false;
+            line = line[width..];
+        }
+        else if (block is ListItemBlock item && !line.IsEmpty)
+        {
+            if (line.Length - line.TrimStart().Length < item.ColumnWidth) return false;
+            line = line[item.ColumnWidth..];
+        }
+        return true;
     }
 
     public override BlockState TryContinue(BlockProcessor processor, Block block)

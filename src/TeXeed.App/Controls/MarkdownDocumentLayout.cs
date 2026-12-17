@@ -231,9 +231,11 @@ internal sealed partial class MarkdownDocumentLayout
                 case DocumentFormulaBlock math:
                     if (math.ContentEnd <= math.ContentStart) return;
                     if (math.ContainerBody is { } body)
-                        AddBlock(start, LineEnd(end), MarkdownBlockKind.Math, math.QuoteDepth, body.ToString().Trim());
+                        AddBlock(LineStart(start), LineEnd(end), MarkdownBlockKind.Math, ListDepth(math), body.ToString().Trim());
                     else if (topLevel && TryLineRange(start, end, out var mathStart, out var mathEnd))
                         AddBlock(mathStart, mathEnd, MarkdownBlockKind.Math, value: source[math.ContentStart..math.ContentEnd].Trim());
+                    return;
+                case ParagraphBlock paragraph when paragraph.Parent is ListItemBlock or QuoteBlock && TryContainerImage(paragraph, start, end):
                     return;
                 case ParagraphBlock paragraph when topLevel && TryRichParagraph(paragraph, start, end):
                     return;
@@ -265,6 +267,27 @@ internal sealed partial class MarkdownDocumentLayout
                 foreach (var child in container) Add(child);
             if (block is LeafBlock { Inline: { } inlines })
                 AddChildren(inlines);
+        }
+
+        private static int ListDepth(Block block)
+        {
+            int depth = 0;
+            for (var parent = block.Parent; parent != null; parent = parent.Parent)
+                if (parent is ListItemBlock) depth++;
+            return depth;
+        }
+
+        private bool TryContainerImage(ParagraphBlock paragraph, int start, int end)
+        {
+            int first = LineStart(start), last = LineEnd(end);
+            if (FirstContent(paragraph) is not LinkInline { IsImage: true, Url.Length: > 0 } image ||
+                image.Reference != null && image.LabelSpan.Length == 0 ||
+                !TryInlineBounds(image.Span, out int left, out int right) ||
+                first + MarkdownBlockContainer.PrefixLength(source.AsSpan(first, last - first)) != left ||
+                SkipSpace(right, last) != last) return false;
+            AddBlock(first, last, MarkdownBlockKind.Image, ListDepth(paragraph), image.Url);
+            RecordImageAlternativeText(first, image);
+            return true;
         }
 
         private bool TryRichParagraph(ParagraphBlock paragraph, int start, int end)
@@ -322,10 +345,7 @@ internal sealed partial class MarkdownDocumentLayout
 
         private void AddQuote(QuoteBlock quote, int start, int end)
         {
-            var listDepth = 0;
-            for (var parent = quote.Parent; parent != null; parent = parent.Parent)
-                if (parent is ListItemBlock) listDepth++;
-            AddBlock(start, end, MarkdownBlockKind.Quote, listDepth);
+            AddBlock(start, end, MarkdownBlockKind.Quote, ListDepth(quote));
             foreach (var line in quote.QuoteLines)
             {
                 if (!line.QuoteChar) continue;

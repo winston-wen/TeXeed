@@ -4154,3 +4154,11 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 [插入测试](../tests/performance-baselines/macos-markdown-table-size-20261218/size.json) 对照 618b29d9，交替七对，预热一对。新版从选择菜单到面板就绪 142.57 ms，含 100 ms 等待，净在用堆增加 2780080 B，9 个可见 NSControl，包括系统面板按钮和标签。旧版没有面板，基线面板计数为 0，直接插入相同的 Markdown。确认到排版完成 210.38 → 234.42 ms，新版包含系统按钮、关闭面板和关闭后等待 35 ms，配对差 +20.14 ms。净在用堆 11727248 → 2906064 B，包含面板回收，不能从此值推算分配总量。
 
 [既有表格](../tests/performance-baselines/macos-markdown-table-size-20261218/structure.json) 打开 357.72 → 345.75 ms，净在用堆 1476048 → 1500192 B，配对差 −2.34 ms、+25760 B。Tab 往返四次 5.79 → 5.70 ms、733920 → 695424 B。两版都没有额外的可见 NSControl。上节正式运行库复测的 Tab 耗时更短。新尺寸面板仅在发出命令时创建，常规编辑保留选择器状态和插表时才使用的可选字段，首开差值含 AppKit 测量波动。
+
+### macOS 0.7.30 列表和引用中的图片与行间公式
+
+用 `markdown_newline_native/run.py --cells --control pictures-blocks` 回放 Windows `MarkdownListBlockTests` 的无序、有序、二层和四层列表，另加普通引用和列表内引用。在真实 AppKit 视图核对表格、公式和 536 点图片的左缘，单击图片改写替代文字并撤销，单击公式核对光标、预览位置、回车前缀和撤销。交替使用 CRLF 和 LF。分别补全 `$$` 和 `\[`，随即输入 `x\label{item}`，按标识查询原始起始行号。另测在列表标记后直接补全、撤销和公式首字符为大于号的情形。物理行保留原标记，排版时共用边距，TextKit 命中范围计入该边距。公式闭合检查从外向内读取各层标记。
+
+与 `daf19769` 交替测量，每组预热一对，统计七对中位数。首个无序列表样本从打开到公式与图片就绪，再强制重绘六次。旧版能显示内容，但图片按行内布局，公式未对齐。[首次测量](../tests/performance-baselines/macos-markdown-nested-media-20261218/initial.json)打开 799.05 → 782.30 ms，重绘 1.019 → 0.979 ms。[正式运行库](../tests/performance-baselines/macos-markdown-nested-media-20261218/blocks.json)打开 788.33 → 785.80 ms，净在用堆 1320736 → 826336 B，重绘 1.075 → 1.044 ms、29200 → 25168 B。配对差分别为 −11.50 ms、−494400 B 和 −0.021 ms、−4032 B。两版均为 2 个可见控件。净在用堆包含缓存与释放，不能据此得出累计分配量。
+
+行内图片沿用 0.7.14 的 536 点夹具，旧测首次具备完整功能时打开 300.73 ms，缩窗 4.14 ms，点选 7.15 ms，改写到排版就绪 215.90 ms。[此次首测](../tests/performance-baselines/macos-markdown-nested-media-20261218/inline-initial.json)打开 338.49 → 344.17 ms，改写 212.93 → 213.11 ms。[正式复测](../tests/performance-baselines/macos-markdown-nested-media-20261218/inline.json)打开 339.79 → 347.56 ms，净在用堆 1533760 → 1404208 B，配对差 +2.37 ms、+1600 B。缩窗 2.022 → 2.033 ms，点选 4.81 → 4.83 ms，改写 205.89 → 211.93 ms、307104 → 302544 B，切换 4.17 → 4.18 ms、1480144 → 1464016 B。均为 1 个可见控件。正式复测的改写配对差 +5.91 ms，七对中六对偏慢，首测为 +1.44 ms。等待解析完成的检查间隔为 8 ms，不能排除小幅延迟。行内图继续按行内宽度排版，不创建嵌套块边距，命中与绘制多一次边距字典查询。

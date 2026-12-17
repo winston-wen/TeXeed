@@ -1334,9 +1334,95 @@ private final class EquationWheelEvent: NSEvent {
         }
         func click(_ view: NSTextView, _ frame: NSRect, command: Bool = false) throws {
             let point = view.convert(NSPoint(x: frame.midX, y: frame.midY), to: nil)
+            if CommandLine.arguments.contains("--pictures-blocks") {
+                NSApp.postEvent(try need(NSEvent.mouseEvent(with: .leftMouseUp, location: point, modifierFlags: [],
+                    timestamp: 0.1, windowNumber: window.windowNumber, context: nil, eventNumber: 2,
+                    clickCount: 1, pressure: 0), "Release"), atStart: true)
+            }
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains("--pictures-blocks") {
+            let cases = [("- 列表", "  ", 1), ("1. 列表", "   ", 1), ("- 父项\n  1. 子项", "     ", 2),
+                         ("- 一级\n  1. 二级\n     - 三级\n       1. 四级", "          ", 4),
+                         ("> 引用", "> ", 0), ("- > 嵌套", "  > ", 0)]
+            var data: [String: Any] = [:]
+            for (i, (lead, prefix, depth)) in cases.enumerated() {
+                let nl = i % 2 == 0 ? "\r\n" : "\n"
+                let gap = prefix.contains(">") ? prefix : ""
+                let rows = ["Intro", "", lead, gap, prefix + "| A | B |", prefix + "|---|---|", prefix + "| Alpha | Bravo |", gap,
+                            prefix + "$$", prefix + "x^2+y^2", prefix + "$$", gap, prefix + "![示例](line.png)", "", "- Next", "", "End"]
+                let doc = rows.joined(separator: "\n").replacingOccurrences(of: "\n", with: nl)
+                let bytes = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+                let view = try await open(doc, 0)
+                if !baseline || editor.probeDisplayValue == "x^2+y^2" {
+                    try check(editor.probeDisplayValue == "x^2+y^2", "Formula \(i) [\(editor.probeDisplayValue)]")
+                    _ = try await until("formula") { editor.resolvedDisplay("x^2+y^2") && editor.probePictures.count == 2 ? true : nil }
+                }
+                editor.layoutSubtreeIfNeeded()
+                view.displayIfNeeded()
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                let live = mallocBytes() - bytes
+                let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                let initial = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<6 { view.needsDisplay = true; view.displayIfNeeded() }
+                data = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                        "typeMS": Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000, "typeBytes": mallocBytes() - initial]
+                if baseline { return data }
+                let table = try need(views(editor).compactMap { $0 as? MarkdownNativeTable }.first, "Table \(i)")
+                let frames = editor.probePictures
+                let base = view.textContainerOrigin.x + (view.textContainer?.lineFragmentPadding ?? 0)
+                let x = table.frame.minX
+                if !CommandLine.arguments.contains("--measure") { try capture(view, "blocks-\(i)") }
+                try check((depth == 0 || abs(x - base - CGFloat(depth * 36)) < 1) &&
+                          frames.allSatisfy { abs($0.minX - x) < 1 } && abs(frames[1].width - 536) < 1,
+                          "Edges \(i) \(frames) vs \(x), base \(base)")
+                if CommandLine.arguments.contains("--measure") { return data }
+                try click(view, frames[1])
+                try check(view.selectedRange() == (doc as NSString).range(of: "示例"), "Alt \(i) \(view.selectedRange())")
+                view.insertText("新图", replacementRange: view.selectedRange())
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, doc.replacingOccurrences(of: "示例", with: "新图")), "Image edit")
+                view.undoManager?.undo()
+                view.setSelectedRange(NSRange(location: 0, length: 0))
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, doc), "Image undo")
+                try click(view, try need(editor.probePictures.first, "Formula frame"))
+                try check(view.selectedRange().location == (doc as NSString).range(of: "x^").location, "Math caret \(i) \(view.selectedRange())")
+                try check(abs((editor.probePreview?.minX ?? -1) - x) < 1, "Preview alignment")
+                view.keyDown(with: try key(36, "\r", window: window))
+                try check(exact(view.string, doc.replacingOccurrences(of: "x^", with: nl + prefix + "x^")), "Split \(i) \(view.string.debugDescription)")
+                view.undoManager?.undo()
+                try check(exact(view.string, doc), "Math undo")
+                let head = String(doc.prefix(while: { $0 != "$" }))
+                for (marker, close) in [("$$", "$$"), ("\\[", "\\]")] {
+                    let opening = head + marker
+                    let fresh = try await open(opening, opening.utf16.count)
+                    fresh.keyDown(with: try key(36, "\r", window: window))
+                    try check(exact(fresh.string, opening + nl + prefix + nl + prefix + close) &&
+                              fresh.selectedRange().location == (opening + nl + prefix).utf16.count,
+                              "Completion \(i) \(fresh.string.debugDescription)")
+                    fresh.insertText("x\\label{item}", replacementRange: fresh.selectedRange())
+                    if case let .native(engine) = MarkdownCellEditing.shared {
+                        try check(engine.anchorTarget(fresh.string, key: "item") == opening.components(separatedBy: nl).count,
+                                  "Formula label \(fresh.string.debugDescription)")
+                    } else { try check(false, "Missing native equation lookup") }
+                }
+            }
+            let direct = "Intro\n\n- $$"
+            let view = try await open(direct, direct.utf16.count)
+            view.keyDown(with: try key(36, "\r", window: window))
+            try check(exact(view.string, direct + "\n  \n  $$"), "Direct list completion")
+            view.undoManager?.undo()
+            try check(exact(view.string, direct), "Direct list undo")
+            for prefix in ["", "> ", "  > "] {
+                let text = (prefix + "$$\n" + prefix + "> 1\n" + prefix + "$$") as NSString
+                try check(MarkdownEditing.displayPrefixLength(text, opening: 0, body: prefix.utf16.count + 3) == prefix.utf16.count,
+                          "The TeX relation was consumed as a quote prefix")
+            }
+            data["cases"] = cases.count
+            return data
         }
         if CommandLine.arguments.contains("--repair-picture") {
             _ = try fixture("small.png", width: 160)
@@ -1642,7 +1728,7 @@ private final class EquationWheelEvent: NSEvent {
             }
             let pairs = [("首行", "续行"), ("两层", "继续"), ("子项", "第二行"), ("有序", "省略标记"), ("内外", "末行")]
             let columns = pairs.map { (a,b) in [point(a).x, point(b).x, point(b).y - point(a).y] }
-            let picture = try need(editor.probePictures.first(where: { abs($0.width - 366) < 1 }), "Missing quote image")
+            let picture = try need(editor.probePictures.first(where: { abs($0.width - (baseline ? 366 : 360)) < 1 }), "Missing quote image")
             let measure = CommandLine.arguments.contains("--measure")
             if !measure { try capture(view, "quote") }
             let left = columns[0][0]

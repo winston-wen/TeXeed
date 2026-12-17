@@ -383,6 +383,21 @@ struct MarkdownEditing {
         return MarkdownEdit(NSRange(location: from, length: to - from), before + reopen + tail, caret: caret)
     }
 
+    // A leading > after the enclosing quote markers can be a TeX relation.
+    static func displayPrefixLength(_ source: NSString, opening: Int, body: Int) -> Int {
+        let row = Row(source, body)
+        let first = Row(source, opening)
+        var quotes = first.text.filter { $0 == ">" }.count
+        var at = body
+        while at < row.end {
+            let unit = source.character(at: at)
+            if unit == 62 && quotes > 0 { quotes -= 1 }
+            else if unit != 32 && unit != 9 { break }
+            at += 1
+        }
+        return at - body
+    }
+
     func completeDisplay(sourceMode: Bool) -> MarkdownEdit? {
         let offset = selection.location
         guard selection.length == 0, offset >= row.start + 2, offset <= row.end, row.end - offset <= 2 else { return nil }
@@ -398,9 +413,9 @@ struct MarkdownEditing {
         let item = sourceMode ? nil : Item(remaining)
         let leader = item?.length ?? 0
         let indent = remaining.dropFirst(leader)
-        guard indent.count <= 3, indent.allSatisfy({ $0 == " " }) else { return nil }
+        guard (!sourceMode || indent.count <= 3), indent.allSatisfy({ $0 == " " }) else { return nil }
         if case let .native(editor) = MarkdownCellEditing.shared,
-           let allowed = editor.allowsDisplay(source, row: row.range, nested: !quote.isEmpty || item != nil) {
+           let allowed = editor.allowsDisplay(source, row: row.range, nested: !sourceMode) {
             guard allowed else { return nil }
         } else if sourceMode || block != nil { return nil }
         let line = newline + quote + spaces(leader + indent.count)
@@ -436,6 +451,13 @@ struct MarkdownEditing {
         let content = text.substring(from: quote.utf16.count)
         let item = Item(content)
         let column = offset - row.start - quote.utf16.count
+        if let block, block.kind == .math, row.start > block.start {
+            let prefix = text.substring(to: Self.displayPrefixLength(source, opening: block.start, body: row.start))
+            if prefix.contains(">"), offset >= row.start + prefix.utf16.count {
+                let next = newline + prefix
+                return MarkdownEdit(selection, next, caret: offset + next.utf16.count)
+            }
+        }
         if !soft && selection.length == 0 && block?.kind != .math && block?.kind != .table {
             let leader = item?.length ?? 0
             let body = String(content.dropFirst(leader))
