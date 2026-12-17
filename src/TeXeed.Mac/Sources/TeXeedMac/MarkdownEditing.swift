@@ -31,16 +31,9 @@ struct MarkdownEditing {
         let start: Int
         let end: Int
         let next: Int
-        private let source: NSString
-        var text: String { source.substring(with: range) }
+        let text: String
         var range: NSRange { NSRange(location: start, length: end - start) }
-        var blank: Bool {
-            for index in start..<end {
-                let unit = source.character(at: index)
-                if unit != 32 && unit != 9 { return false }
-            }
-            return true
-        }
+        var blank: Bool { text.allSatisfy { $0.isWhitespace } }
 
         init(_ source: NSString, _ offset: Int) {
             var a = 0, b = 0, c = 0
@@ -48,7 +41,7 @@ struct MarkdownEditing {
             start = a
             end = b
             next = c
-            self.source = source
+            text = source.substring(with: NSRange(location: a, length: b - a))
         }
     }
 
@@ -100,117 +93,23 @@ struct MarkdownEditing {
     private let source: NSString
     private let selection: NSRange
     private let row: Row
-    private let blocks: [MarkdownEditorLayout.Block]
-    private var block: MarkdownEditorLayout.Block? { protectedBlock(row) }
+    private let block: MarkdownEditorLayout.Block?
     private let newline: String
 
-    init(_ source: NSString, _ selection: NSRange, blocks: [MarkdownEditorLayout.Block], newline: String) {
+    init(_ source: NSString, _ selection: NSRange, layout: MarkdownEditorLayout?, newline: String) {
         self.source = source
         self.selection = selection
         self.newline = newline
         let line = Row(source, selection.location)
         row = line
-        self.blocks = blocks
+        block = layout?.blocks.first {
+            [.math, .code, .table].contains($0.kind) && $0.start <= line.end && NSMaxRange($0.range) > line.start
+        }
     }
 
     private func previous(_ line: Row) -> Row? { line.start > 0 ? Row(source, line.start - 1) : nil }
     private func following(_ line: Row) -> Row? { line.next > line.end ? Row(source, line.next) : nil }
     private func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
-
-    private func protectedBlock(_ line: Row) -> MarkdownEditorLayout.Block? {
-        // Atomic blocks do not overlap. Locate the last start no later than this row.
-        var lo = 0, hi = blocks.count
-        while lo < hi {
-            let mid = (lo + hi) / 2
-            if blocks[mid].start <= line.end { lo = mid + 1 } else { hi = mid }
-        }
-        guard lo > 0, NSMaxRange(blocks[lo - 1].range) > line.start else { return nil }
-        return blocks[lo - 1]
-    }
-
-    private func besideFence(_ line: Row) -> Bool {
-        guard !blocks.isEmpty, line.start == line.end else { return false }
-        return previous(line).flatMap(protectedBlock)?.kind == .code ||
-            following(line).flatMap(protectedBlock)?.kind == .code
-    }
-
-    private func separator(_ line: Row) -> Bool {
-        guard line.blank, let left = previous(line), let right = following(line),
-              !left.blank || !right.blank else { return false }
-        return protectedBlock(line) == nil && !besideFence(line)
-    }
-
-    // Only the two outside blank lines belong to their neighboring paragraphs.
-    // The middle lines remain independent, editable source positions.
-    func snappedCaret() -> Int? {
-        guard selection.length == 0, separator(row), let left = previous(row), let right = following(row) else { return nil }
-        if left.blank || (protectedBlock(left) != nil && !right.blank) { return right.start }
-        return left.end
-    }
-
-    private func neighbor(back: Bool) -> Row? {
-        back ? previous(row) : following(row)
-    }
-
-    private func acrossGap(back: Bool) -> Row? {
-        guard var target = neighbor(back: back), separator(target) else { return nil }
-        repeat {
-            guard let next = back ? previous(target) : following(target) else { return nil }
-            target = next
-        } while separator(target)
-        return target
-    }
-
-    func crossParagraph(back: Bool) -> Int? {
-        guard selection.length == 0, selection.location == (back ? row.start : row.end),
-              let target = acrossGap(back: back) else { return nil }
-        return back ? target.end : target.start
-    }
-
-    func join(back: Bool) -> MarkdownEdit? {
-        guard selection.length == 0, selection.location == (back ? row.start : row.end),
-              block == nil, let direct = neighbor(back: back), protectedBlock(direct) == nil else { return nil }
-        if !back, let first = Item(row.text), let second = Item(direct.text),
-           first.task == second.task, first.indent == second.indent, first.marker.last == second.marker.last {
-            return MarkdownEdit(NSRange(location: row.end, length: direct.start + second.length - row.end), "")
-        }
-        if !back, row.text.hasPrefix(">") {
-            let prefix = Self.quotePrefix(row.text)
-            if Self.quotePrefix(direct.text) == prefix {
-                var last = direct
-                if direct.text == prefix, let next = following(direct), Self.quotePrefix(next.text) == prefix { last = next }
-                return MarkdownEdit(NSRange(location: row.end, length: last.start + prefix.utf16.count - row.end), "")
-            }
-        }
-        guard let other = acrossGap(back: back), protectedBlock(other) == nil else { return nil }
-        let left = back ? other : row
-        let right = back ? row : other
-        var start = left.end
-        var end = right.start
-        // With several empty paragraphs remove just one and preserve both separators.
-        if right.blank, let after = following(right), after.blank && !separator(after) {
-            end = direct.start
-        } else if left.blank, let prior = previous(left), prior.blank && !separator(prior) {
-            start = direct.end
-        }
-        guard start < end else { return nil }
-        return MarkdownEdit(NSRange(location: start, length: end - start), "")
-    }
-
-    func insertBesideFence(_ text: String) -> MarkdownEdit? {
-        guard !text.isEmpty, selection.length == 0, block == nil, besideFence(row) else { return nil }
-        let value = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-            .replacingOccurrences(of: "\n", with: newline)
-        let before = previous(row)?.blank == false && !value.hasPrefix(newline) ? newline : ""
-        let after = following(row)?.blank == false && !value.hasSuffix(newline) ? newline : ""
-        return MarkdownEdit(selection, before + value + after, caret: selection.location + before.utf16.count + value.utf16.count)
-    }
-
-    private static func quotePrefix(_ text: String) -> String {
-        guard text.drop(while: { $0 == " " }).first == ">" else { return "" }
-        let length = container.rangeOfFirstMatch(in: text, range: NSRange(location: 0, length: text.utf16.count)).length
-        return (text as NSString).substring(to: length)
-    }
 
     func indent(outdent: Bool) -> MarkdownEdit? {
         guard block == nil, selection.length == 0, let item = Item(row.text) else { return nil }
@@ -267,14 +166,13 @@ struct MarkdownEditing {
     private static let heading = try! NSRegularExpression(pattern: #"^ {0,3}(#{1,6})(?:[ \t]|$)"#)
 
     func enter(soft: Bool) -> MarkdownEdit? {
-        let block = self.block
         let offset = selection.location
         let finish = NSMaxRange(selection)
         guard finish <= row.end, !row.blank else { return nil }
-        let lineText = row.text
-        let text = lineText as NSString
+        let text = row.text as NSString
         let all = NSRange(location: 0, length: text.length)
-        let quote = Self.quotePrefix(lineText)
+        let quoted = row.text.drop(while: { $0 == " " }).first == ">"
+        let quote = quoted ? text.substring(to: Self.container.rangeOfFirstMatch(in: row.text, range: all).length) : ""
         let content = text.substring(from: quote.utf16.count)
         let item = Item(content)
         let column = offset - row.start - quote.utf16.count
@@ -353,7 +251,7 @@ struct MarkdownEditing {
         }
         guard item == nil, !row.text.hasPrefix("    ") else { return nil }
         if soft {
-            if lineText.drop(while: { $0 == " " }).first == "#", let match = Self.heading.firstMatch(in: lineText, range: all) {
+            if row.text.drop(while: { $0 == " " }).first == "#", let match = Self.heading.firstMatch(in: row.text, range: all) {
                 let prefix = finish == row.end ? "" : text.substring(with: match.range(at: 1)) + " "
                 return MarkdownEdit(selection, newline + newline + prefix)
             }

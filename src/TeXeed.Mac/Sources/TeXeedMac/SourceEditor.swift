@@ -1210,7 +1210,6 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
             presentation.onTableContextMenu = { [weak self] point in self?.textView.markdownTableContextMenu(at: point) }
             presentation.onError = { [weak self] in self?.markdownError?($0) }
             presentation.start(color: palette.foreground, dark: palette.dark, previous: previous)
-            textView.snapMarkdownCaret()
         } else {
             previouslyPresentedMarkdown = language == .markdown ? markdownPresentation?.verifiedLayout : nil
             markdownPresentation?.stop()
@@ -1868,7 +1867,6 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             let shiftAnchor = modifiers.contains(.shift) ? trackedSourceAnchor(for: previous) ?? previous.location : nil
             clearAdditionalCarets()
             super.mouseDown(with: event)
-            snapMarkdownCaret()
             let current = selectedRange()
             if current.length > 0, current != previous || trackedSourceAnchor(for: current) == nil {
                 rememberSourceAnchor(shiftAnchor ?? characterIndexForInsertion(at: point), in: current)
@@ -2071,8 +2069,12 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
             editAdditionalCarets(.insert(text, pair: true))
         } else {
             clearAdditionalCarets()
-            if let text, replacementRange.location == NSNotFound || replacementRange == selectedRange(),
-               writeMarkdownParagraph(text) { return }
+            if let text, !text.isEmpty, let exit = listExit, isEditable, !hasMarkedText(), !isProvisionalComposition,
+               exit.offset == (string as NSString).length, selectedRange() == NSRange(location: exit.offset, length: 0),
+               replacementRange.location == NSNotFound || replacementRange == selectedRange() {
+                applyMarkdownEdit(exit.insertion(text))
+                return
+            }
             if let text, text == typedSourceDelimiter, (replacementRange.location == NSNotFound || replacementRange == selectedRange()),
                insertSourceDelimiter(text) { return }
             super.insertText(value, replacementRange: replacementRange)
@@ -2133,7 +2135,6 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func deleteBackward(_ sender: Any?) {
         if hasAdditionalCarets { editAdditionalCarets(.backward); return }
-        if performMarkdownEdit({ $0.join(back: true) }) { return }
         let selection = selectedRange()
         guard usesTeXCompletion, isEditable, !hasMarkedText(), !isProvisionalComposition, selection.length == 0,
               let range = delimiterDeletion(source: string as NSString, at: selection.location) else {
@@ -2146,8 +2147,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func deleteForward(_ sender: Any?) {
-        if hasAdditionalCarets { editAdditionalCarets(.forward); return }
-        if !performMarkdownEdit({ $0.join(back: false) }) { super.deleteForward(sender) }
+        if hasAdditionalCarets { editAdditionalCarets(.forward) } else { super.deleteForward(sender) }
     }
 
     override func insertNewline(_ sender: Any?) {
@@ -2160,79 +2160,16 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         }
     }
 
-    private func markdownPosition(forMovement: Bool = false) -> MarkdownEditing? {
-        guard let presentation = markdownHistory, !hasAdditionalCarets, !hasMarkedText(), !isProvisionalComposition,
-              let source = textStorage?.mutableString else { return nil }
+    private func performMarkdownEdit(_ action: (MarkdownEditing) -> MarkdownEdit?) -> Bool {
+        guard let presentation = markdownHistory, isEditable, !hasAdditionalCarets,
+              !hasMarkedText(), !isProvisionalComposition else { return false }
+        let source = string as NSString
         let selection = selectedRange()
-        if forMovement {
-            return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: "")
-        }
         let line = source.lineRange(for: NSRange(location: selection.location, length: 0))
         let newline = lineDelimiter(at: selection.location, in: source)
             ?? (line.location > 0 ? lineDelimiter(at: line.location - 1, in: source) : nil)
             ?? Self.sourceClipboardNewline
-        return MarkdownEditing(source, selection, blocks: presentation.atomicBlocks, newline: newline)
-    }
-
-    func snapMarkdownCaret() {
-        guard let target = markdownPosition(forMovement: true)?.snappedCaret() else { return }
-        setSelectedRange(NSRange(location: target, length: 0))
-    }
-
-    private func movePastMarkdownGap(back: Bool) -> Bool {
-        guard markdownHistory != nil, let source = textStorage?.mutableString else { return false }
-        let boundary = selectedRange().location - (back ? 1 : 0)
-        guard boundary >= 0, boundary < source.length else { return false }
-        let unit = source.character(at: boundary)
-        guard unit == 10 || unit == 13, let target = markdownPosition(forMovement: true)?.crossParagraph(back: back) else { return false }
-        let range = NSRange(location: target, length: 0)
-        setSelectedRange(range)
-        scrollRangeToVisible(range)
-        return true
-    }
-
-    override func moveLeft(_ sender: Any?) {
-        if !movePastMarkdownGap(back: true) { super.moveLeft(sender) }
-    }
-
-    override func moveRight(_ sender: Any?) {
-        if !movePastMarkdownGap(back: false) { super.moveRight(sender) }
-    }
-
-    // TextKit remembers the preferred x coordinate across consecutive vertical moves.
-    private func moveVertically(_ move: () -> Void) {
-        let skip = markdownHistory != nil && selectedRange().length == 0 && !hasMarkedText()
-        move()
-        guard skip else { return }
-        for _ in 0..<2 {
-            guard markdownPosition(forMovement: true)?.snappedCaret() != nil else { return }
-            let previous = selectedRange()
-            move()
-            if selectedRange() == previous { break }
-        }
-    }
-
-    override func moveUp(_ sender: Any?) { moveVertically { super.moveUp(sender) } }
-    override func moveDown(_ sender: Any?) { moveVertically { super.moveDown(sender) } }
-
-    private func writeMarkdownParagraph(_ text: String) -> Bool {
-        guard markdownHistory != nil, isEditable, !text.isEmpty, !hasMarkedText(), !isProvisionalComposition,
-              !hasAdditionalCarets, selectedRange().length == 0, let source = textStorage?.mutableString else { return false }
-        let offset = selectedRange().location
-        if let exit = listExit, offset == exit.offset, offset == source.length {
-            applyMarkdownEdit(exit.insertion(text))
-            return true
-        }
-        // Ordinary typing within a line must not rescan the surrounding blocks.
-        guard offset == 0 || [10, 13].contains(source.character(at: offset - 1)),
-              offset == source.length || [10, 13].contains(source.character(at: offset)),
-              let edit = markdownPosition()?.insertBesideFence(text) else { return false }
-        applyMarkdownEdit(edit)
-        return true
-    }
-
-    private func performMarkdownEdit(_ action: (MarkdownEditing) -> MarkdownEdit?) -> Bool {
-        guard isEditable, let position = markdownPosition(), let edit = action(position) else { return false }
+        guard let edit = action(MarkdownEditing(source, selection, layout: presentation.layout, newline: newline)) else { return false }
         applyMarkdownEdit(edit)
         return true
     }
@@ -2321,9 +2258,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func paste(_ sender: Any?) {
         guard hasAdditionalCarets else {
-            if pasteSourceLineIfPresent() { return }
-            if markdownHistory != nil, let value = sourcePasteboard.string(forType: .string), writeMarkdownParagraph(value) { return }
-            super.paste(sender)
+            if !pasteSourceLineIfPresent() { super.paste(sender) }
             return
         }
         if let value = NSPasteboard.general.string(forType: .string) { editAdditionalCarets(.insert(value, pair: false)) }

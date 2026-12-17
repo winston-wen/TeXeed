@@ -53,7 +53,7 @@ def build(source, folder, jobs):
     return binary
 
 
-def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False, indent_only=False):
+def replay(binary, bridge, directory, baseline, measure=False):
     source = directory / "原位.MARKDOWN"
     home = directory / "home"
     home.mkdir(parents=True)
@@ -61,10 +61,6 @@ def replay(binary, bridge, directory, baseline, measure=False, paragraphs=False,
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                TEXEED_MAC_BRIDGE=str(bridge))
     flags = ["--measure"] if measure else []
-    if paragraphs:
-        flags.append("--paragraphs")
-    if indent_only:
-        flags.append("--indent-only")
     result = subprocess.run([binary, source, "--before" if baseline else "--candidate", *flags], capture_output=True,
                             text=True, env=env, timeout=25)
     (directory / "probe.log").write_text(result.stdout + result.stderr, encoding="utf-8")
@@ -103,8 +99,6 @@ def main():
     parser.add_argument("--before-probe", type=Path)
     parser.add_argument("--before-bridge", type=Path)
     parser.add_argument("--windows-fixtures-only", action="store_true")
-    parser.add_argument("--paragraphs", action="store_true")
-    parser.add_argument("--before-indent-only", action="store_true", help="Compare with the pre-401 Return behavior")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="newline-indent-", dir=args.output.resolve()))
@@ -150,23 +144,9 @@ def main():
     for index in range(args.samples + data["warmupPairs"]):
         for label, binary in runs if index % 2 == 0 else list(reversed(runs)):
             runtime = args.before_bridge.resolve() if label == "before" and args.before_bridge else bridge
-            row = replay(binary, runtime, run / f"{label}-{index}", baseline=label == "before", measure=bool(old),
-                         paragraphs=args.paragraphs, indent_only=label == "before" and args.before_indent_only)
+            row = replay(binary, runtime, run / f"{label}-{index}", baseline=label == "before", measure=bool(old))
             if index >= data["warmupPairs"]:
                 data[label].append(row)
-    if args.paragraphs:
-        data.pop("sourceSHA256")
-        if old:
-            data["measures"] = {}
-            for key in ("milliseconds", "netLiveMallocBytes", "controls"):
-                def total(entry):
-                    return sum(row[key] for row in entry["paragraphs"])
-                a, b = ([total(row) for row in data[label]] for label in ("before", "candidate"))
-                data["measures"][key] = dict(beforeMedian=median(a), candidateMedian=median(b),
-                    pairedDeltaMedian=median(y - x for x, y in zip(a, b, strict=True)))
-        (run / "paragraphs.json").write_text(json.dumps(data, indent=2) + "\n")
-        print("PASS AppKit paragraph mapping, line heights, navigation, joins and code edges")
-        return
     if old:
         assert all(a["otherEditors"] == b["otherEditors"] for a, b in zip(data["before"], data["candidate"], strict=True))
         data["measures"] = {}

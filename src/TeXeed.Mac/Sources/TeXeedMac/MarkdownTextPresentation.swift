@@ -154,19 +154,7 @@ struct MarkdownEditorLayout: Decodable {
     private let storage: NSTextStorage
     private let container: NSTextContainer
     private var sourcePath: String
-    private var codeCharacters = IndexSet()
-    private(set) var atomicBlocks = [MarkdownEditorLayout.Block]()
-    private var layout: MarkdownEditorLayout? {
-        didSet {
-            codeCharacters.removeAll()
-            atomicBlocks = (layout?.blocks ?? []).filter {
-                $0.kind == .code || $0.kind == .math || $0.kind == .table || $0.kind == .image
-            }.sorted { $0.start < $1.start }
-            for block in atomicBlocks where block.kind == .code {
-                codeCharacters.insert(integersIn: block.start..<NSMaxRange(block.range))
-            }
-        }
-    }
+    private(set) var layout: MarkdownEditorLayout?
     private var parseTask: Task<Void, Never>?
     private var layoutRequest = 0
     private let math: AIReadingMath
@@ -779,33 +767,14 @@ struct MarkdownEditorLayout: Decodable {
     func layoutManager(_ layoutManager: NSLayoutManager, shouldSetLineFragmentRect lineFragment: UnsafeMutablePointer<NSRect>,
                        lineFragmentUsedRect used: UnsafeMutablePointer<NSRect>, baselineOffset baseline: UnsafeMutablePointer<CGFloat>,
                        in textContainer: NSTextContainer, forGlyphRange glyphRange: NSRange) -> Bool {
-        guard glyphRange.length > 0 else { return false }
+        guard !objects.isEmpty else { return false }
         let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
-        guard characters.location < storage.length, !codeCharacters.contains(characters.location) else { return false }
         var ascent = baseline.pointee
         var descent = lineFragment.pointee.height - baseline.pointee
         for (start, object) in objects where NSLocationInRange(start, characters) {
             ascent = max(ascent, object.bounds.maxY)
             descent = max(descent, -object.bounds.minY)
         }
-        let source = storage.mutableString
-        let first = source.character(at: characters.location)
-        var minimum: CGFloat = 27
-        if first == 10 || first == 13 {
-            // Test only the neighboring line breaks, even in a long uninterrupted paragraph.
-            let i = characters.location
-            let before = i > 1 && source.character(at: i - 1) == 10 && source.character(at: i - 2) == 13 ? i - 2 : i - 1
-            let after = i + (first == 13 && i + 1 < source.length && source.character(at: i + 1) == 10 ? 2 : 1)
-            func breakAt(_ position: Int) -> Bool {
-                guard position >= 0 && position < source.length else { return true }
-                let unit = source.character(at: position)
-                return unit == 10 || unit == 13
-            }
-            if i > 0 && breakAt(i - 1) && (!breakAt(before - 1) || !breakAt(after)) { minimum = 24 }
-        }
-        let extra = max(0, minimum - ascent - descent)
-        ascent += extra / 2
-        descent += extra / 2
         guard ascent + descent > lineFragment.pointee.height else { return false }
         baseline.pointee = ascent
         lineFragment.pointee.size.height = ascent + descent
