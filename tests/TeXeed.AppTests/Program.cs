@@ -88,6 +88,11 @@ internal static partial class Program
             RunOnInputDesktopAsync("bidirectional preview follow", "--bidirectional-follow-native", output).GetAwaiter().GetResult();
             return 0;
         }
+        if (args.Contains("--markdown-formula-keys-only"))
+        {
+            RunOnInputDesktopAsync("Markdown formula keys", "--markdown-formula-keys-native", output).GetAwaiter().GetResult();
+            return 0;
+        }
         if (args.Contains("--markdown-document-only") || args.Contains("--markdown-performance-only") || args.Contains("--markdown-formulas-only"))
         {
             var option = args.Contains("--markdown-formulas-only") ? "--markdown-formulas-native" : args.Contains("--markdown-performance-only") ? "--markdown-performance-native" : "--markdown-document-native";
@@ -95,7 +100,7 @@ internal static partial class Program
             return 0;
         }
         if (args.Contains("--preview-tab-state") || args.Contains("--preview-tab-state-baseline") || args.Contains("--mixed-dock-rows-native") || args.Contains("--mixed-dock-native") || args.Contains("--preview-grid-native") || args.Contains("--workspace-chrome-native") || args.Contains("--revision-editor-native") || args.Contains("--ai-annotation-focus-native") ||
-            args.Contains("--markdown-formulas-native") || args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
+            args.Contains("--markdown-formula-keys-native") || args.Contains("--markdown-formulas-native") || args.Contains("--markdown-document-native") || args.Contains("--markdown-performance-native") ||
             args.Contains("--ai-lazy-storage-native") || args.Contains("--ai-storage-reopen") || args.Contains("--ai-turn-fold-native") ||
             args.Contains("--pdf-temporary-colors-native") || args.Contains("--drag-scroll-native") || args.Contains("--drag-scroll-baseline-native") || args.Contains("--bidirectional-follow-native"))
         {
@@ -151,6 +156,11 @@ internal static partial class Program
                 {
                     await CheckTemporaryPdfColorsAsync(window, output, args.Contains("--sample-colors"));
                     await CloseAndObserveAsync(window, "temporary PDF colors"); result = 0; return;
+                }
+                if (args.Contains("--markdown-formula-keys-native"))
+                {
+                    await CheckInlineMathWordKeysAsync(window, output);
+                    await CloseAndObserveAsync(window, "Markdown formula keys"); result = 0; return;
                 }
                 if (args.Contains("--markdown-formulas-native"))
                 {

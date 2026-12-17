@@ -151,7 +151,7 @@ public sealed partial class LatexEditor
             if (!line.Line.IsDeleted) _view.Redraw(line.Line);
         }
 
-        internal bool TryInlinePictureKey(Key key, ModifierKeys modifiers)
+        internal bool TryInlineObjectKey(Key key, ModifierKeys modifiers)
         {
             var delete = key is Key.Back or Key.Delete;
             if (!Current || _editor.HasMultipleCarets ||
@@ -180,13 +180,23 @@ public sealed partial class LatexEditor
             var delta = line.OffsetDelta;
             for (int i = 0; i < items.Length; i++)
             {
-                ref readonly var image = ref items[i];
-                var start = image.Start + delta;
+                ref readonly var item = ref items[i];
+                var start = item.Start + delta;
                 if (start > offset) break;
-                if (image.Kind != MarkdownInlineKind.Image ||
-                    line.HasBrokenImage && PictureError(line.InlinePreviews?.GetValueOrDefault(image.Start - line.LayoutOffset)))
+                var end = item.End + delta;
+                if (item.Kind == MarkdownInlineKind.Math)
+                {
+                    // One source interval can cover several rendered pieces.
+                    if (word && !extend && !delete && area.Selection.IsEmpty)
+                    {
+                        if (back && start < offset && offset <= end) return MoveTo(start);
+                        if (!back && offset < end && SkipFormulaWord(start, offset, item.Value)) return MoveTo(end);
+                    }
                     continue;
-                var end = image.End + delta;
+                }
+                if (item.Kind != MarkdownInlineKind.Image ||
+                    line.HasBrokenImage && PictureError(line.InlinePreviews?.GetValueOrDefault(item.Start - line.LayoutOffset)))
+                    continue;
                 // A plain deletion edits the delimiter itself, even when the
                 // layout represents the complete image as one visual object.
                 if (delete && !word)

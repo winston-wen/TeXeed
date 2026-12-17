@@ -140,6 +140,7 @@ if (!$Suite) {
             }
             Formula {
                 Invoke-WpfCheck '--markdown-formulas-only'
+                Invoke-WpfCheck '--markdown-formula-keys-only'
                 Invoke-WpfCheck '--ai-compact-only' -Offscreen
                 Invoke-WpfCheck '--ai-annotations-only' -Offscreen
                 Invoke-WpfCheck '--ai-async-layout-only'

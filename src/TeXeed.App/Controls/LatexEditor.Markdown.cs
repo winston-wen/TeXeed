@@ -188,7 +188,7 @@ public sealed partial class LatexEditor
             }
             if (_markdown is null) return;
             if (e.Key is Key.Left or Key.Right or Key.Back or Key.Delete &&
-                _markdown.TryInlinePictureKey(e.Key, Keyboard.Modifiers))
+                _markdown.TryInlineObjectKey(e.Key, Keyboard.Modifiers))
             {
                 e.Handled = true;
                 return;
@@ -2347,6 +2347,19 @@ public sealed partial class LatexEditor
             while (next != null && IsSeparator(next))
                 next = backwards ? next.PreviousLine : next.NextLine;
             return next;
+        }
+
+        private bool SkipFormulaWord(int start, int offset, string? source)
+        {
+            if (_document.GetCharAt(start) == '\\') return true;
+            var column = offset - start - MathOpeningLength(start);
+            if (column < 0 || string.IsNullOrEmpty(source)) return false;
+            // Dollar math has an initial word stop inside the opening marker.
+            // From the body, Typora skips spaced expressions. With no literal
+            // spaces the skip extends through the leading operator spacing.
+            if (source.AsSpan().ContainsAny(" \t\r\n")) return true;
+            return source.Length / 2 > column + 1 &&
+                ChatInlineBreaks.SpacedOperators(source) > column + 1;
         }
 
         // A wrapped formula has several visual objects but one source range.
