@@ -106,6 +106,7 @@ struct MarkdownEditorLayout: Decodable {
     let inlines: [Inline]
     let tables: [Table]?
     let imageAlternativeText: [Int: String]?
+    var mathOperators: [Int: Int]? = nil
 
     func retainingTable(_ table: Table) -> MarkdownEditorLayout {
         let current = tables ?? []
@@ -258,6 +259,70 @@ struct MarkdownEditorLayout: Decodable {
     private var decorations: [Decoration] = []
     let pictures = MarkdownPictureNavigation()
     private var picturePreview: (picture: MarkdownPicture, object: Object)?
+    // A formula can have multiple visual fragments. Always move within its
+    // single UTF-16 source range, even when the first piece is off screen.
+    func formulaDestination(at offset: Int, back: Bool, word: Bool, extending: Bool) -> Int? {
+        guard let layout = verifiedLayout else { return nil }
+        let hit = back ? offset - 1 : offset
+        // Inline spans arrive sorted by source offset. Math bodies contain
+        // no nested Markdown spans, but emphasis can start at the same point.
+        let items = layout.inlines
+        var low = 0, high = items.count
+        while low < high {
+            let mid = low + (high - low) / 2
+            if items[mid].start <= hit { low = mid + 1 } else { high = mid }
+        }
+        guard low > 0 else { return nil }
+        let start = items[low - 1].start
+        while low > 0 && items[low - 1].start == start {
+            low -= 1
+            if items[low].kind == .math { break }
+        }
+        let item = items[low]
+        guard item.kind == .math, NSLocationInRange(hit, item.range) else { return nil }
+        let source = storage.mutableString
+        let end = NSMaxRange(item.range)
+        guard end <= source.length, let body = item.body(in: source) else { return nil }
+        if !word {
+            let unit = source.rangeOfComposedCharacterSequence(at: back ? offset - 1 : offset)
+            return back ? unit.location : NSMaxRange(unit)
+        }
+        if !extending {
+            if back { return item.start }
+            if source.character(at: item.start) == 92 { return end }
+            if offset < body.location { return body.location }
+            let column = offset - body.location
+            if let value = item.value, value.utf8.contains(where: { $0 == 32 || $0 == 9 || $0 == 10 || $0 == 13 }) ||
+                (value.utf16.count / 2 > column + 1 && (layout.mathOperators?[item.start] ?? 0) > column + 1) {
+                return end
+            }
+        }
+        // Source navigation groups consecutive symbols separately from TeX
+        // command names. Extension never selects a whole preview implicitly.
+        func category(_ index: Int) -> Int {
+            let c = source.character(at: index)
+            if c == 32 || c == 9 || c == 10 || c == 13 { return 0 }
+            if let scalar = Unicode.Scalar(c), CharacterSet.alphanumerics.contains(scalar) || c == 95 { return 1 }
+            return 2
+        }
+        var next = offset
+        if back {
+            while next > item.start && category(next - 1) == 0 { next -= 1 }
+            if next == item.start { return next }
+            let group = category(next - 1)
+            while next > item.start && category(next - 1) == group {
+                next = source.rangeOfComposedCharacterSequence(at: next - 1).location
+            }
+        } else {
+            let group = category(next)
+            while next < end && category(next) == group {
+                next = NSMaxRange(source.rangeOfComposedCharacterSequence(at: next))
+            }
+            while next < end && category(next) == 0 { next += 1 }
+        }
+        return next
+    }
+
     func refreshPictureEdge() { applyReveal() }
     private var tableViews: [Int: MarkdownNativeTable] = [:]
     private var unverifiedTables: Set<Int> = []

@@ -1901,6 +1901,20 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
                 return
             }
         }
+        if let presentation = markdownHistory, isEditable, event.keyCode == 123 || event.keyCode == 124,
+           !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets, !modifiers.contains(.command) {
+            let selection = selectedRange()
+            let back = event.keyCode == 123
+            let extend = modifiers.contains(.shift)
+            let anchor = trackedSourceAnchor(for: selection) ?? (back ? NSMaxRange(selection) : selection.location)
+            let offset = anchor == selection.location ? NSMaxRange(selection) : selection.location
+            if (selection.length == 0 || extend),
+               let next = presentation.formulaDestination(at: offset, back: back,
+                    word: !modifiers.isDisjoint(with: [.control, .option]), extending: extend) {
+                restoreMarkdownSelection(anchor: extend ? anchor : next, end: next)
+                return
+            }
+        }
         if let presentation = markdownHistory, !presentation.pictures.isEmpty, isEditable,
            (123...126).contains(event.keyCode) || event.keyCode == 51 || event.keyCode == 117,
            !hasMarkedText(), !isProvisionalComposition, !hasAdditionalCarets, !modifiers.contains(.command),

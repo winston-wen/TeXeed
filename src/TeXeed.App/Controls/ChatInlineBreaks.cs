@@ -38,11 +38,20 @@ internal static class ChatInlineBreaks
         longleftarrow longleftrightarrow Longrightarrow Longleftarrow Longleftrightarrow implies impliedby iff bmod
         """).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
 
-    internal static int[] Positions(string source)
+    // At most five ordinary characters and operators fit well inside the six-em minimum.
+    internal static int[] Positions(string source) => source.Length < 6 ? [] : Scan(source, new List<int>(), out _);
+
+    // Word navigation needs the spacing of binary operators even inside
+    // parentheses and short expressions. It doesn't need a list of wrap points.
+    internal static int SpacedOperators(string source)
     {
-        // At most five ordinary characters and operators fit well inside the six-em minimum.
-        if (source.Length < 6) return [];
-        var positions = new List<int>();
+        Scan(source, null, out var count);
+        return count;
+    }
+
+    private static int[] Scan(string source, List<int>? positions, out int spaces)
+    {
+        spaces = 0;
         var groups = 0;
         var fences = 0;
         var environments = 0;
@@ -78,14 +87,14 @@ internal static class ChatInlineBreaks
             if (c is ')' or ']' || command is "}" or "rbrace" or "rangle" or "rvert" or "rVert" or "rfloor" or "rceil")
             { fences--; hasOperand = true; continue; }
             if (command is "over" or "atop" or "choose" or "brack" or "brace" or "root") return [];
-            if (fences != 0) continue;
+            if (fences != 0 && positions != null) continue;
             if (c == '|' || command is "vert" or "Vert" or "|")
             { insideBars = !insideBars; hasOperand = !insideBars; continue; }
             if (insideBars) continue;
             if (command == "nobreak") continue;
             if (command == "allowbreak")
             {
-                if (hasOperand && Next(source, i) != '\0') positions.Add(i);
+                if (hasOperand && Next(source, i) != '\0') positions?.Add(i);
                 continue;
             }
             if (c is '^' or '_')
@@ -124,12 +133,15 @@ internal static class ChatInlineBreaks
             {
                 if (hasOperand && Next(source, i) is not ('\0' or '^' or '_' or '\'' or '=' or '>' or '<')
                     && !source.AsSpan(i).TrimStart().StartsWith(@"\nobreak", StringComparison.Ordinal))
-                    positions.Add(i);
+                {
+                    if (positions != null) positions.Add(i);
+                    else if (c is not ('/' or ',')) spaces++;
+                }
                 hasOperand = false;
             }
             else hasOperand = true;
         }
-        return groups == 0 && fences == 0 && environments == 0 ? positions.ToArray() : [];
+        return positions != null && groups == 0 && fences == 0 && environments == 0 ? positions.ToArray() : [];
     }
 
     private static int CommandEnd(string source, int i)

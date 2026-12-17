@@ -1716,6 +1716,79 @@ import Darwin
             let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
             try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(name + ".png"))
         }
+        if CommandLine.arguments.contains("--math-words") {
+            let measuring = CommandLine.arguments.contains("--measure")
+            let original = "甲$p+q$乙\\(x+y\\)丙"
+            let heap = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let base = try await open(original)
+            _ = try await until("render formulas") { editor.probeMathFrames.count == 2 ? true : nil }
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let left = try key(123, "\u{f702}", modifiers: [.option], window: window)
+            let right = try key(124, "\u{f703}", modifiers: [.option], window: window)
+            if measuring {
+                let bytes = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+                var correct = 0
+                for _ in 0..<20 {
+                    for (offset, event, expected) in [(6, left, 1), (7, right, 14)] {
+                        base.setSelectedRange(NSRange(location: offset, length: 0))
+                        base.keyDown(with: event)
+                        editor.layoutSubtreeIfNeeded()
+                        if base.selectedRange() == NSRange(location: expected, length: 0) { correct += 1 }
+                    }
+                }
+                try await waitForMarkdownLayout(editor, view: base)
+                let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                let used = mallocBytes() - bytes
+                if !baseline { try check(correct == 40, "Correct moves: \(correct)") }
+                return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls, "typeMS": duration, "typeBytes": used, "correct": correct]
+            }
+            var count = 0
+            func move(_ input: String, _ expected: String, _ event: NSEvent, sourceMode: Bool = false) async throws {
+                count += 1
+                let source = input.replacingOccurrences(of: "|", with: "")
+                let view = try await open(source)
+                if sourceMode { editor.toggleMarkdownPresentation() }
+                let start = (input as NSString).range(of: "|").location
+                let end = (expected as NSString).range(of: "|").location
+                let selected = event.modifierFlags.contains(.shift) ? 1 : 0
+                view.setSelectedRange(NSRange(location: start, length: 0))
+                view.keyDown(with: event)
+                editor.layoutSubtreeIfNeeded()
+                try check(window.firstResponder === view && exact(view.string, source) && view.selectedRange() == NSRange(location: end, length: selected),
+                          "Move \(count) \(input) → \(expected), got \(view.selectedRange())")
+                view.insertText("Z", replacementRange: view.selectedRange())
+                if !sourceMode { try await waitForMarkdownLayout(editor, view: view) }
+                try check(exact(view.string, expected.replacingOccurrences(of: "|", with: "Z")), "Typing after move \(count)")
+                view.undoManager?.undo()
+                if !sourceMode { try await waitForMarkdownLayout(editor, view: view) }
+                try check(exact(view.string, source), "Undo move \(count)")
+            }
+            for formula in ["$p+q$", "$$p+q$$", "\\(p+q\\)", "\\[p+q\\]"] {
+                let prefix = "第一段\r\n\r\n甲" + formula + "，"
+                try await move(prefix + formula + "|乙", prefix + "|" + formula + "乙", left)
+                try await move("甲" + formula.replacingOccurrences(of: "+", with: "+|"), "甲|" + formula, left)
+                let forward = formula.hasPrefix("$") ? formula.replacingOccurrences(of: "p", with: "|p") : formula + "|"
+                try await move("|" + formula + "乙", forward + "乙", right)
+            }
+            for (input, output) in [
+                ("甲\\(p|+q\\)乙", "甲\\(p+q\\)|乙"), ("甲$p|+q$乙", "甲$p+|q$乙"),
+                ("甲$p| + q$乙", "甲$p + q$|乙"), ("甲$a|+b+c$乙", "甲$a+|b+c$乙"),
+                ("甲$a|+b+c+d$乙", "甲$a+b+c+d$|乙"), ("甲$|a+b+c$乙", "甲$a+b+c$|乙"),
+                ("甲$a|/b/c/d$乙", "甲$a/|b/c/d$乙"), ("甲$x|^{a+b+c+d}$乙", "甲$x^{|a+b+c+d}$乙"),
+                ("甲$\\|frac{a+b}{c+d}$乙", "甲$\\frac|{a+b}{c+d}$乙")
+            ] { try await move(input, output, right) }
+            try await move("甲$p+q$|乙", "甲$p+q|$乙", key(123, "\u{f702}", window: window))
+            try await move("甲$p+q$|乙", "甲$p+q|乙", key(123, "\u{f702}", modifiers: [.option, .shift], window: window))
+            try await move("> 甲$p+q$|乙", "> 甲|$p+q$乙", key(123, "\u{f702}", modifiers: [.control], window: window))
+            try await move("- 甲|\\[p+q\\]乙", "- 甲\\[p+q\\]|乙", right)
+            let wide = "\\(" + Array(repeating: "x_{n}^2", count: 27).joined(separator: "+") + "\\)"
+            try await move("甲|" + wide + "乙", "甲" + wide + "|乙", right)
+            try await move("甲" + wide + "|乙", "甲|" + wide + "乙", left)
+            try await move("甲$p+q$|乙", "甲$p+q|$乙", left, sourceMode: true)
+            return ["cases": count]
+        }
         let single = CommandLine.arguments.contains("--math-line")
         let original = single ? "前文\r\n\r\n甲 $x+y$ 乙和 $z+w$ 丙\r\n\r\n后文" : "前文\r\n\r\n甲$x+\r\ny$乙和$z+\r\nw$丙\r\n\r\n后文"
         let selected = (original as NSString).range(of: single ? "z+w" : "z+\r\nw")

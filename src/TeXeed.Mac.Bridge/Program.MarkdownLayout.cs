@@ -33,6 +33,14 @@ internal static partial class Program
                 Rows = table.Rows.Select(row => row.Cells.Select(MarkdownDocumentLayout.BuildLiveCell).ToArray()).ToArray()
             });
         }
-        return new { layout.Blocks, Inlines = layout.Inlines.ToArray(), Tables = tables, ImageAlternativeText = imageAlternativeText };
+        Dictionary<int, int>? mathOperators = null;
+        foreach (var item in layout.Inlines)
+        {
+            if (item.Kind != MarkdownInlineKind.Math || item.Value is not { Length: >= 4 } body ||
+                text[item.Start] != '$' || body.AsSpan().ContainsAny(" \t\r\n")) continue;
+            var count = ChatInlineBreaks.SpacedOperators(body);
+            if (count > 1) (mathOperators ??= new())[item.Start] = count;
+        }
+        return new { layout.Blocks, MathOperators = mathOperators, Inlines = layout.Inlines.ToArray(), Tables = tables, ImageAlternativeText = imageAlternativeText };
     }
 }
