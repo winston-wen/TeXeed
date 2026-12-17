@@ -2646,6 +2646,18 @@ internal static partial class Program
 
     private static void CheckDocumentFormulas()
     {
+        foreach (var nl in new[] { "\n", "\r\n" })
+        {
+            var two = $"甲$x+{nl}y$乙和$z+{nl}w$丙";
+            var terms = MarkdownDocumentLayout.Parse(two).Inlines.ToArray()
+                .Where(i => i.Kind == MarkdownInlineKind.Math).Select(i => two.Substring(i.Start, i.Length));
+            if (!terms.SequenceEqual(new[] { $"$x+{nl}y$", $"$z+{nl}w$" }))
+                throw new Exception("Spanning formula matched the intervening prose");
+            foreach (var source in new[] { $"$x+{nl}{nl}y$", $"$x+{nl}y$3", $"$5{nl}价格 $6",
+                $"\\(x+{nl}y\\)", $"\\[x+{nl}y\\]", $"`$x+{nl}y$`", $"$x+{nl}# y$" })
+                if (MarkdownDocumentLayout.Parse(source).Inlines.ToArray().Any(i => i.Kind == MarkdownInlineKind.Math))
+                    throw new Exception($"False spanning formula in {source}");
+        }
         foreach (var start in new[] { "$$", @"\[" })
         {
             var incomplete = MarkdownDocumentLayout.Parse(start + "\r\nx\r\n\r\n# 标题\r\n\r\n正文 $z$");

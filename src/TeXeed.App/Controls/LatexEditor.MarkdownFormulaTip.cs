@@ -245,17 +245,20 @@ internal sealed class MarkdownFormulaTip : Adorner
         if (size.Width < 40 || size.Height < 54 || doc == null || !_view.VisualLinesValid ||
             _end > doc.TextLength || _view.GetVisualLine(doc.GetLineByOffset(_caret).LineNumber) is not { } line) return;
         var first = line.FirstDocumentLine.Offset;
-        if (_start < first || _end > line.LastDocumentLine.EndOffset) return;
-        Point At(int offset, VisualYPosition y) =>
-            line.GetVisualPosition(line.GetVisualColumn(offset - first), y) - _view.ScrollOffset;
-        var top = At(_caret, VisualYPosition.TextTop);
-        var bottom = At(_caret, VisualYPosition.TextBottom);
+        // Use the actual source rows. A long formula can extend beyond the
+        // viewport; positioning its tip must not materialize offscreen lines.
+        var opening = _start >= first ? line : _view.GetVisualLine(doc.GetLineByOffset(_start).LineNumber);
+        var closing = _end <= line.LastDocumentLine.EndOffset ? line : _view.GetVisualLine(doc.GetLineByOffset(_end).LineNumber);
+        Point At(VisualLine row, int offset, VisualYPosition y) =>
+            row.GetVisualPosition(row.GetVisualColumn(offset - row.FirstDocumentLine.Offset), y) - _view.ScrollOffset;
+        var top = At(line, _caret, VisualYPosition.TextTop);
+        var bottom = At(line, _caret, VisualYPosition.TextBottom);
         if (bottom.Y <= 0 || top.Y >= size.Height) return;
-        var left = At(_start, VisualYPosition.LineTop);
-        var right = At(_end, VisualYPosition.LineBottom);
+        var left = opening == null ? new Point() : At(opening, _start, VisualYPosition.LineTop);
+        var right = closing == null ? new Point(0, size.Height) : At(closing, _end, VisualYPosition.LineBottom);
         // A font or scrollbar change can push the prose after the closing
         // delimiter onto its own row. Keep the next paragraph in range.
-        var continuation = line.VisualTop + line.Height - _view.VerticalOffset - right.Y;
+        var continuation = closing == null ? 0 : closing.VisualTop + closing.Height - _view.VerticalOffset - right.Y;
         var searchDistance = 2 * ProseRow + Math.Clamp(Math.Round(continuation), 0, 2 * ProseRow);
         var available = PreviewWidth(size, right.Y + 3, searchDistance);
         if (_drawing == null || _available != available) BuildDrawing(available);
@@ -263,7 +266,8 @@ internal sealed class MarkdownFormulaTip : Adorner
         // Multiplying back after scale-to-fit can exceed the limit by one ULP.
         var w = Math.Min(_content.Width * zoom, available) + 20;
         var h = _content.Height * zoom + 12;
-        var center = line.GetTextLine(line.GetVisualColumn(_start - first), false) ==
+        var center = opening == line && closing == line &&
+            line.GetTextLine(line.GetVisualColumn(_start - first), false) ==
             line.GetTextLine(line.GetVisualColumn(_end - first), false)
             ? (left.X + right.X) / 2 : top.X;
         var x = Math.Clamp(center - w / 2, 4, Math.Max(4, size.Width - w - 4));
@@ -282,7 +286,7 @@ internal sealed class MarkdownFormulaTip : Adorner
         }
         // Prefer the end of a short line. Near the bottom keep the tip
         // above the source.
-        if (!(line.TextLines.Count == 1 && y > top.Y && TryPlace((top.Y + bottom.Y - h) / 2)) &&
+        if (!(opening == closing && line.TextLines.Count == 1 && y > top.Y && TryPlace((top.Y + bottom.Y - h) / 2)) &&
             !TryPlace(y) && !TryPlace(left.Y - 3 - h))
         {
             for (var gap = ProseRow; gap <= searchDistance; gap += ProseRow)

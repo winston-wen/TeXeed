@@ -64,6 +64,16 @@ internal sealed class MarkdownDocumentLayout
 
     private readonly List<MarkdownInlineDecoration> _inlines;
     internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => CollectionsMarshal.AsSpan(_inlines);
+    internal readonly struct InlineRange(List<MarkdownInlineDecoration> items, int start, int count)
+    {
+        internal ReadOnlySpan<MarkdownInlineDecoration> Items => CollectionsMarshal.AsSpan(items).Slice(start, count);
+
+        // Only a continuation with markup of its own needs a separate index.
+        internal InlineRange WithLeading(MarkdownInlineDecoration formula) =>
+            new([formula, .. Items], 0, count + 1);
+    }
+
+    internal InlineRange Range(int start, int count) => new(_inlines, start, count);
     internal IReadOnlyList<MarkdownBlockDecoration> Blocks { get; }
 
     internal IReadOnlyDictionary<string, string> EquationLabels { get; }
@@ -583,8 +593,10 @@ internal sealed class MarkdownDocumentLayout
                 case CodeInline code when TryInlineBounds(code.Span, out var start, out var end):
                     AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code);
                     break;
-                case MathInline math when TryInlineBounds(math.Span, out var start, out var end):
-                    AddInline(start, end, MarkdownInlineKind.Math, math.Content.ToString(), start, end);
+                case MathInline math when TryBounds(math.Span, out var start, out var end) && end == math.Span.End + 1:
+                    // Keep the complete source interval, including physical newlines
+                    // and quote prefixes. Only the TeX value omits container markers.
+                    _inlines.Add(new(start, end - start, MarkdownInlineKind.Math, math.Content.ToString(), start, end - start));
                     break;
                 case LinkInline link:
                     AddLink(link);
@@ -677,8 +689,7 @@ internal sealed class MarkdownDocumentLayout
         {
             if (start < 0 || start >= end || end > source.Length) return;
             var item = new MarkdownInlineDecoration(start, end - start, kind, value, revealStart, revealEnd - revealStart);
-            // AvalonEdit styles can span physical lines. A replacement needs to
-            // fit on one physical line to become a single visual element.
+            // Split styles by row. Only formula replacements fold physical lines.
             while (start < end)
             {
                 var length = source.AsSpan(start, end - start).IndexOfAny('\r', '\n');

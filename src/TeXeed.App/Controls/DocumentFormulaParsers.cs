@@ -29,7 +29,9 @@ internal sealed class DocumentFormulaInlineParser : InlineParser
         if (first > slice.End || closer == "$" && char.IsWhiteSpace(text[first])) return false;
         for (var i = first; i <= slice.End; i++)
         {
-            if (text[i] is '\r' or '\n') return false;
+            // Markdig limits this slice to one Markdown leaf. Dollar math can
+            // span its soft breaks, but never a paragraph or block boundary.
+            if (text[start] != '$' && text[i] is '\r' or '\n') return false;
             if (text.AsSpan(i, slice.End - i + 1).StartsWith(closer))
             {
                 var end = i + closer.Length - 1;

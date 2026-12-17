@@ -553,6 +553,7 @@ public sealed partial class LatexEditor
         private Dictionary<DocumentLine, RichBlock>? _upcomingBlocks;
         private HashSet<string>? _preparedLanguages;
         private Dictionary<(DocumentLine First, DocumentLine Last), CollapsedLineSection> _collapsed = [];
+        private List<(LineDecoration First, DocumentLine Last, MarkdownInlineDecoration Formula)>? _spanningMath;
         private ITextSourceVersion? _layoutVersion;
         private IReadOnlyDictionary<string, string>? _equationLabels;
         private int _request;
@@ -952,6 +953,7 @@ public sealed partial class LatexEditor
             }
 
             var inlines = layout.Inlines;
+            _spanningMath?.Clear();
             for (var index = 0; index < inlines.Length;)
             {
                 var start = index;
@@ -960,6 +962,15 @@ public sealed partial class LatexEditor
                 do
                 {
                     if (inlines[index].Kind == MarkdownInlineKind.Code) _lineLayout.HasGuides = true;
+                    if (inlines[index] is { Kind: MarkdownInlineKind.Math } math && math.End > endOffset)
+                    {
+                        var last = _document.GetLineByOffset(math.End);
+                        (_spanningMath ??= []).Add((At(line), last, math));
+                        // A caret on any physical row must resolve to the same
+                        // formula, even if another begins on its closing row.
+                        for (var row = line.NextLine; row != null && row.Offset < math.End; row = row.NextLine)
+                            At(row).SetInlines(layout, index, 1);
+                    }
                     index++;
                 } while (index < inlines.Length && inlines[index].Start < endOffset);
                 At(line).SetInlines(layout, start, index - start);
@@ -1026,18 +1037,26 @@ public sealed partial class LatexEditor
             {
                 var rich = line.Rich;
                 if (rich is null || rich.First != line.Line || rich.First == rich.Last || rich.RevealedAt(_caretLine?.Rich)) continue;
-                var key = (rich.First, rich.Last);
+                Fold(rich.First, rich.Last);
+            }
+            if (_spanningMath != null)
+                foreach (var (first, last, formula) in _spanningMath)
+                    if (!Reveals(first, formula, _caret)) Fold(first.Line, last);
+            if (previous is not null)
+                foreach (var section in previous.Values) section.Uncollapse();
+
+            void Fold(DocumentLine first, DocumentLine last)
+            {
+                var key = (first, last);
                 CollapsedLineSection? retained = null;
                 if (previous is not null && previous.Remove(key, out retained) && retained.IsCollapsed &&
-                    retained.Start == rich.First.NextLine && retained.End == rich.Last) _collapsed.Add(key, retained);
+                    retained.Start == first.NextLine && retained.End == last) _collapsed.Add(key, retained);
                 else
                 {
                     retained?.Uncollapse();
-                    _collapsed.Add(key, _view.CollapseLines(rich.First.NextLine, rich.Last));
+                    _collapsed.Add(key, _view.CollapseLines(first.NextLine, last));
                 }
             }
-            if (previous is not null)
-                foreach (var section in previous.Values) section.Uncollapse();
         }
 
         private void RedrawLine(LineDecoration line, LineDecoration? replacement = null)
@@ -1175,8 +1194,34 @@ public sealed partial class LatexEditor
                 SetCollapsed(previousBlock, true);
                 SetCollapsed(currentBlock, false);
             }
+            if (_spanningMath is { Count: > 0 })
+            {
+                // Both rows may index the same formula. Only the old row
+                // can close it and only the destination can open it.
+                UpdateFormulaFolds(before, oldCaret, caret, reveal: false);
+                UpdateFormulaFolds(after, caret, oldCaret, reveal: true);
+            }
             RedrawCaretChange(before, oldCaret, caret);
             if (after != before && (after?.Rich is null || after.Rich != before?.Rich)) RedrawCaretChange(after, oldCaret, caret);
+        }
+
+        private void UpdateFormulaFolds(LineDecoration? line, int inside, int outside, bool reveal)
+        {
+            if (line == null) return;
+            foreach (var item in line.Inlines)
+            {
+                if (item.Kind != MarkdownInlineKind.Math ||
+                    item.Start >= line.LayoutOffset && item.End <= line.LayoutEnd) continue;
+                if (!Reveals(line, item, inside) || Reveals(line, item, outside)) continue;
+                var first = _document.GetLineByOffset(item.Start + line.OffsetDelta);
+                var last = _document.GetLineByOffset(item.End + line.OffsetDelta);
+                if (reveal)
+                {
+                    if (_collapsed.Remove((first, last), out var section)) section.Uncollapse();
+                }
+                else _collapsed.Add((first, last), _view.CollapseLines(first.NextLine, last));
+                _view.Redraw(first.Offset, last.EndOffset - first.Offset);
+            }
         }
 
         private void RedrawCaretChange(LineDecoration? line, int oldCaret, int caret)
@@ -2518,7 +2563,7 @@ public sealed partial class LatexEditor
             }
             (line.InlinePreviews ??= [])[column] = new(preview);
             if (content is ChatFormula formula)
-                _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length);
+                _ = SplitFormulaAsync(formula, preview, line.Line, column, openingLength, item.Length, line.QuoteDepth);
             return preview;
         }
 
@@ -2541,13 +2586,26 @@ public sealed partial class LatexEditor
 
         private sealed record FormulaPiece(Border Box, int Length);
 
-        private async Task SplitFormulaAsync(ChatFormula formula, Border preview, DocumentLine line, int column, int opening, int length)
+        private async Task SplitFormulaAsync(ChatFormula formula, Border preview, DocumentLine line, int column, int opening,
+            int length, int quoteDepth)
         {
             var original = formula.Source.Length != length - 2 * opening
                 ? _document.GetText(line.Offset + column + opening, length - 2 * opening) : formula.Source;
             var pending = !formula.RenderTask.IsCompleted;
             await formula.RenderTask;
             if (formula.Asset is not { InlineSlices.Count: > 1 } asset || line.IsDeleted) return;
+            // A quote prefix is not a TeX relation. Mask it only for locating
+            // breakpoints, preserving the exact document length of each slice.
+            if (quoteDepth > 0 && original.AsSpan().ContainsAny('\r', '\n'))
+                original = string.Create(original.Length, (original, quoteDepth), static (span, state) =>
+                {
+                    state.original.CopyTo(span);
+                    while (span.IndexOfAny('\r', '\n') is var next && next >= 0)
+                    {
+                        span = span[(next + 1)..];
+                        span[..QuotePrefixLength(span, state.quoteDepth)].Fill(' ');
+                    }
+                });
             var breaks = ChatInlineBreaks.Positions(original);
             if (original != formula.Source && breaks.Length != ChatInlineBreaks.Positions(formula.Source).Length) return;
             var pieces = new FormulaPiece[asset.InlineSlices.Count];
@@ -2558,7 +2616,7 @@ public sealed partial class LatexEditor
                 if (cut >= breaks.Length) return;
                 var end = cut < 0 ? length : opening + breaks[cut];
                 var part = i == 0 ? formula : Formula(formula.Source, false, asset);
-                var box = i == 0 ? preview : EditableObject(part, line, column + start);
+                var box = i == 0 ? preview : EditableObject(part, line, column + opening);
                 pieces[i] = new(box, end - start);
                 start = end;
             }
@@ -3037,17 +3095,14 @@ public sealed partial class LatexEditor
             internal bool Code => CodeLine != 0;
             internal bool HasBrokenImage { get; set; }
             internal RichBlock? Rich { get; set; }
-            private MarkdownDocumentLayout? _layout;
-            private int _firstInline, _inlineCount;
-            internal ReadOnlySpan<MarkdownInlineDecoration> Inlines =>
-                _layout is null ? [] : _layout.Inlines.Slice(_firstInline, _inlineCount);
+            private MarkdownDocumentLayout.InlineRange _range;
+            internal ReadOnlySpan<MarkdownInlineDecoration> Inlines => _range.Items;
             internal Dictionary<int, WeakReference<Border>>? InlinePreviews { get; set; }
 
             internal void SetInlines(MarkdownDocumentLayout layout, int start, int count)
             {
-                _layout = layout;
-                _firstInline = start;
-                _inlineCount = count;
+                var range = layout.Range(start, count);
+                _range = Inlines.IsEmpty ? range : range.WithLeading(Inlines[0]);
             }
 
             internal void ReusePreviews(LineDecoration old)
@@ -3204,6 +3259,14 @@ public sealed partial class LatexEditor
                     owner._lines.GetValueOrDefault(previous) is not ({ Rich: not null } or { Code: true }) &&
                     owner._lines.GetValueOrDefault(next) is not ({ Rich: not null } or { Code: true })) return startOffset;
                 if (_pieces != null && _offset == startOffset) return startOffset;
+                // A formula may have consumed entire source rows. Continue
+                // scanning its last row for code, links and further formulas.
+                if (_line != null && startOffset > _line.Line.EndOffset && _rich == null)
+                {
+                    _line = owner.LineAt(startOffset);
+                    _delta = _line?.OffsetDelta ?? 0;
+                    _inlineIndex = 0;
+                }
                 if (_rich is { } rich && rich.First.Offset == startOffset) return startOffset;
                 if (_rich is { RevealOnCaret: false } && startOffset == owner._document.TextLength) return startOffset;
                 if (_line is null) return -1;
@@ -3517,7 +3580,7 @@ public sealed partial class LatexEditor
                     {
                         var start = marker.Start + delta;
                         var end = start + marker.Length;
-                        if (marker.Kind == MarkdownInlineKind.Math) ColorizeMath(start, end);
+                        if (marker.Kind == MarkdownInlineKind.Math) ColorizeMath(line, start, end);
                         else if (marker.Kind == MarkdownInlineKind.Image && PictureError(info.InlinePreviews?.GetValueOrDefault(marker.Start - info.LayoutOffset)))
                             ApplyRangeFont(start, end, owner.PictureSourceFace, owner._editor.FontSize);
                         else ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(Brush("Muted")));
@@ -3545,17 +3608,21 @@ public sealed partial class LatexEditor
                     element.TextRunProperties.SetFontRenderingEmSize(size);
                 });
 
-            private void ColorizeMath(int start, int end)
+            private void ColorizeMath(DocumentLine line, int start, int end)
             {
                 var opening = owner.MathOpeningLength(start);
-                ChangeLinePart(start, end, element =>
+                var left = Math.Max(line.Offset, start);
+                var right = Math.Min(line.EndOffset, end);
+                ChangeLinePart(left, right, element =>
                 {
                     element.TextRunProperties.SetTypeface(owner.SourceFace);
                     element.TextRunProperties.SetFontRenderingEmSize(owner._editor.FontSize);
                     element.TextRunProperties.SetForegroundBrush(Brush("Muted"));
                 });
-                if (end - start > 2 * opening)
-                    ChangeLinePart(start + opening, end - opening,
+                left = Math.Max(left, start + opening);
+                right = Math.Min(right, end - opening);
+                if (left < right)
+                    ChangeLinePart(left, right,
                         element => element.TextRunProperties.SetForegroundBrush(Brush("SyntaxMath")));
             }
 
