@@ -172,7 +172,7 @@ struct MarkdownEditorLayout: Decodable {
     private let manager: NSLayoutManager
     private let storage: NSTextStorage
     private let container: NSTextContainer
-    private var sourcePath: String
+    private(set) var sourcePath: String
     private(set) var drafts = MarkdownFenceDrafts()
     let code: MarkdownCodeLayout
     private var sourceFont: NSFont

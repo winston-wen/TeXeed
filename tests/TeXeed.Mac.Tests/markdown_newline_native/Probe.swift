@@ -47,7 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--pictures") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -928,6 +928,130 @@ import Darwin
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--transfer") }) {
+            let clip = SourceEditor.menuBoard
+            defer { clip.releaseGlobally() }
+            let bitmap = CommandLine.arguments.contains("--transfer-bitmap")
+            let source = "甲原文乙\r\n第二行\r\n# 标题\r\n\r\n结束。"
+            let key = folder.appendingPathComponent("key.png")
+            let extra = folder.appendingPathComponent("图 [A](&).png")
+            try line.write(to: extra)
+            func files(_ urls: [URL]) throws {
+                clip.clearContents()
+                try check(clip.writeObjects(urls as [NSURL]), "File board")
+            }
+            if bitmap {
+                clip.clearContents()
+                clip.setData(pixels, forType: .png)
+            } else { try files([key, extra]) }
+            clip.setString("纯文本", forType: .string)
+            let initial = mallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            let target = try await open(source, 1)
+            let selection = NSRange(location: 1, length: 2)
+            target.setSelectedRange(selection)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let heap = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            target.paste(nil)
+            let immediate = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: target)
+            let boxes = editor.probePictures
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let bytes = mallocBytes() - heap
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": duration, "typeBytes": bytes, "immediateMS": immediate, "images": boxes.count]
+            if baseline {
+                try check(target.string.hasPrefix("甲纯文本乙"), "Old paste \(target.string)")
+                return data
+            }
+            let assets = folder.appendingPathComponent("assets")
+            let fm = FileManager.default
+            let pasted = target.string
+            let caret = target.selectedRange()
+            let first = "![key](\(key.absoluteString))"
+            try check(boxes.count == (bitmap ? 1 : 2), "Pasted \(boxes.count) images \(pasted)")
+            try check(caret == NSRange(location: pasted.utf16.count - source.utf16.count + 3, length: 0), "Paste caret \(caret)")
+            if bitmap {
+                let names = try fm.contentsOfDirectory(atPath: assets.path)
+                try check(names.count == 1 && pasted.hasPrefix("甲![图片](assets/\(names[0]))乙") &&
+                    (try? Data(contentsOf: assets.appendingPathComponent(names[0]))).flatMap { NSBitmapImageRep(data: $0) }?.pixelsWide == 180, "Snapshot \(pasted)")
+            } else {
+                try check(pasted.hasPrefix("甲\(first)![图 &#91;A&#93;(&amp;)](") &&
+                    pasted.contains("%28%26%29.png)乙") && !fm.fileExists(atPath: assets.path), "Reference \(pasted)")
+            }
+            if CommandLine.arguments.contains("--measure") { return data }
+            target.undoManager?.undo()
+            try await waitForMarkdownLayout(editor, view: target)
+            try check(exact(target.string, source) && target.selectedRange() == selection, "Paste undo")
+            target.undoManager?.redo()
+            try await waitForMarkdownLayout(editor, view: target)
+            try check(exact(target.string, pasted) && target.selectedRange() == caret && editor.probePictures.count == boxes.count, "Paste redo")
+            if bitmap {
+                let original = folder.appendingPathComponent("existing")
+                try fm.moveItem(at: assets, to: original)
+                try fm.createSymbolicLink(at: assets, withDestinationURL: original)
+                var problem = ""
+                editor.onMarkdownError = { problem = $0 }
+                let guarded = try await open("保留", 1)
+                guarded.paste(nil)
+                let after = try fm.contentsOfDirectory(atPath: original.path)
+                try check(!problem.isEmpty && guarded.string == "保留" && after.count == 1, "Followed assets link")
+                try fm.removeItem(at: assets)
+                clip.clearContents()
+                clip.setData(NSBitmapImageRep(data: pixels)?.tiffRepresentation, forType: .tiff)
+                guarded.paste(nil)
+                try await waitForMarkdownLayout(editor, view: guarded)
+                try check(editor.probePictures.count == 1, "TIFF \(guarded.string)")
+                return data
+            }
+            for (text, offset) in [("甲 \u{60}code\u{60} 乙", 4), ("甲 [链接](#目标)", 4), ("甲 $a+b$ 乙", 4),
+                                   ("甲 ![key](key.png) 乙", 5), ("~~~\n代码\n~~~", 5)] {
+                let protected = try await open(text, offset)
+                protected.paste(nil)
+                try check(protected.string == (text as NSString).replacingCharacters(in: NSRange(location: offset, length: 0), with: "纯文本"), "Markup \(protected.string)")
+            }
+            try files([key, extra, key])
+            let drag = try await open(source, 0)
+            let rect = drag.firstRect(forCharacterRange: NSRange(location: 1, length: 0), actualRange: nil)
+            let hit = drag.convert(window.convertFromScreen(rect), from: nil)
+            let point = NSPoint(x: hit.minX + 0.5, y: hit.midY)
+            try check(editor.probeDrop(point, .move, false).isEmpty, "Move offered")
+            try check(editor.probeDrop(point, [.copy, .link], false) == .link && drag.string == source, "Hover")
+            try check(editor.probeDrop(point, .copy, true) == .copy, "Drop")
+            let second = String(pasted.dropFirst(first.count + 1).prefix(while: { $0 != "乙" }))
+            let one = "甲\(first)原文乙\r\n第二行"
+            let suffix = "\r\n# 标题\r\n\r\n结束。"
+            let two = one + "\r\n\r\n" + second
+            let three = two + "\r\n\r\n" + first
+            try await waitForMarkdownLayout(editor, view: drag)
+            try check(exact(drag.string, three + suffix) && drag.selectedRange().location == three.utf16.count - 1, "Multi drop \(drag.string)")
+            for expected in [two + suffix, one + suffix, source] {
+                drag.undoManager?.undo()
+                try check(exact(drag.string, expected), "Separate undo \(drag.string)")
+            }
+            for _ in 0..<3 { drag.undoManager?.redo() }
+            try await waitForMarkdownLayout(editor, view: drag)
+            try check(exact(drag.string, three + suffix) && drag.selectedRange().location == three.utf16.count - 1,
+                      "Drop redo source \(drag.string) caret \(drag.selectedRange())")
+            try check(editor.probePreview != nil && editor.probePictures.count == 2, "Drop preview \(editor.probePictures.count)")
+            drag.setSelectedRange(NSRange(location: 0, length: 0))
+            _ = try await until("three images after leaving destination") { editor.probePictures.count == 3 ? true : nil }
+            clip.clearContents()
+            clip.setString(key.path, forType: .texeedProjectFile)
+            let project = try await open(source, 0)
+            try check(editor.probeDrop(point, .link, true) == .link && project.string == one + suffix, "Explorer drop")
+            project.undoManager?.undo()
+            editor.toggleMarkdownPresentation()
+            try check(!editor.isPresentingMarkdown && project.registeredDraggedTypes.contains(.texeedProjectFile), "Raw drag registration")
+            let raw = project.convert(window.convertFromScreen(project.firstRect(forCharacterRange: NSRange(location: 1, length: 0), actualRange: nil)), from: nil)
+            try check(editor.probeDrop(NSPoint(x: raw.minX + 0.5, y: raw.midY), .link, true) == .link &&
+                      exact(project.string, one + suffix), "Raw drop \(project.string)")
+            let unchanged = try Data(contentsOf: key) == pixels && Data(contentsOf: extra) == line
+            try check(unchanged, "Source files changed")
+            return data
         }
         let img = "![进度图](line.png)"
         let original = "开头\n\n甲\(img)乙\n\n- 列表 \(img) 末尾\n\n前文 [\(img)](#说明) 后文\n\n# 说明\n\n结束。"

@@ -1093,7 +1093,6 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         }
 
         textView.hasSourceDocument = !path.isEmpty
-        textView.copiesMarkdownIndentOnReturn = language == .markdown
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
@@ -1101,6 +1100,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         textView.isRichText = false
         textView.importsGraphics = false
         textView.allowsUndo = true
+        textView.isMarkdownDocument = language == .markdown
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -1172,7 +1172,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         let next = SourceLanguage(path: path)
         guard language != next else { return }
         language = next
-        textView.copiesMarkdownIndentOnReturn = next == .markdown
+        textView.isMarkdownDocument = next == .markdown
         setMarkdownPresentation(next == .markdown)
         textView.usesTeXCompletion = usesTeXCommands
         recolor(NSRange(location: 0, length: storage.length))
@@ -1703,7 +1703,10 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     var cancelAnnotation: (() -> Void)?
     var markdownFocusChanged: (() -> Void)?
     weak var markdownHistory: MarkdownTextPresentation? {
-        didSet { listExit = nil }
+        didSet {
+            listExit = nil
+            dropCaret = nil
+        }
     }
     // AppKit normally shifts the entire document to include negative line origins.
     // Horizontal code offsets are local to a fragment, so keep the prose origin fixed.
@@ -1725,7 +1728,14 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         }
     }
     var usesTeXCompletion = false
-    var copiesMarkdownIndentOnReturn = false
+    var isMarkdownDocument = false {
+        didSet {
+            if isMarkdownDocument {
+                let extra = MarkdownPictureTransfer.dragTypes.filter { !registeredDraggedTypes.contains($0) }
+                if !extra.isEmpty { registerForDraggedTypes(registeredDraggedTypes + extra) }
+            } else { dropCaret = nil }
+        }
+    }
     var sourceFont = SourceFontPreferences.defaults.font(dark: false) {
         didSet { if sourceFont != oldValue { sourceFontChanged?() } }
     }
@@ -2201,7 +2211,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         menu.addItem(.separator())
         item("剪切", #selector(cut(_:)), enabled: canCutSourceLine || isEditable && !selection.isEmpty, key: "x")
         item("复制", #selector(copy(_:)), enabled: canCopySourceLine || !selection.isEmpty, key: "c")
-        item("粘贴", #selector(paste(_:)), enabled: isEditable && sourcePasteboard.availableType(from: [.string]) != nil, key: "v")
+        item("粘贴", #selector(paste(_:)), enabled: isEditable && (sourcePasteboard.availableType(from: [.string]) != nil || (canPastePicture && sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil)), key: "v")
         item("全选", markdownHistory == nil ? #selector(selectAll(_:)) : #selector(selectEntireDocument(_:)), enabled: !string.isEmpty, key: "a")
         menu.addItem(.separator())
         let commands: [(String, SourceContextCommand)] = [
@@ -2418,7 +2428,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     override func insertNewline(_ sender: Any?) {
         if hasAdditionalCarets {
             editAdditionalCarets(.newline)
-        } else if copiesMarkdownIndentOnReturn, isEditable, !hasMarkedText(), !isProvisionalComposition {
+        } else if isMarkdownDocument, isEditable, !hasMarkedText(), !isProvisionalComposition {
             if !performMarkdownEdit({ $0.codeReturn(editor: markdownHistory?.codeEditor) ?? $0.enter(soft: false, inlines: markdownHistory?.inputInlines ?? []) }) { insertMarkdownLineBreak() }
         } else {
             super.insertNewline(sender)
@@ -2586,7 +2596,132 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         editAdditionalCarets(.insert("", pair: false))
     }
 
+    private var canPastePicture: Bool {
+        markdownHistory != nil && isEditable && !hasMarkedText() && !isProvisionalComposition &&
+            !hasAdditionalCarets && window?.firstResponder === self
+    }
+
+    private func pastePicture(_ board: NSPasteboard) -> Bool {
+        guard canPastePicture, board.availableType(from: MarkdownPictureTransfer.types) != nil,
+              let presentation = markdownHistory, let layout = presentation.verifiedLayout else { return false }
+        let range = selectedRange(), version = codeRevision, path = presentation.sourcePath
+        guard path.hasPrefix("/"), layout.allowsPictures(range, source: string as NSString, dropping: false) else { return false }
+        func current() -> Bool {
+            canPastePicture && markdownHistory === presentation && presentation.sourcePath == path &&
+                codeRevision == version && selectedRange() == range
+        }
+        do {
+            let markdown: String
+            if board.availableType(from: [.fileURL]) != nil {
+                guard let files = MarkdownPictureTransfer.files(board),
+                      let refs = MarkdownPictureTransfer.references(files) else { return false }
+                markdown = refs.joined()
+            } else {
+                if board.availableType(from: [.html]) != nil && board.availableType(from: [.string]) != nil { return false }
+                guard let data = board.data(forType: .png) ?? board.data(forType: .tiff),
+                      let image = NSBitmapImageRep(data: data),
+                      let png = image.representation(using: .png, properties: [:]) else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                guard current() else { return true }
+                markdown = try MarkdownPictureTransfer.save(png, beside: path)
+            }
+            guard current() else { return true }
+            if !writeMarkdownParagraph(markdown) {
+                insertPicture(markdown, range: range, inside: false)
+            }
+        } catch {
+            presentation.onError?("无法粘贴图片，" + error.localizedDescription)
+        }
+        return true
+    }
+
+    @discardableResult
+    private func insertPicture(_ value: String, range: NSRange, inside: Bool) -> Bool {
+        let caret = NSRange(location: range.location + value.utf16.count - (inside ? 1 : 0), length: 0)
+        return withSeparateUndoGroup(isolateEvent: true) {
+            replaceSourceRange(range, with: value, selection: caret, historySelections: (selectedRange(), caret))
+        }
+    }
+
+    private var dropCaret: NSRect? {
+        didSet {
+            if dropCaret != oldValue {
+                if let oldValue { setNeedsDisplay(oldValue) }
+                if let dropCaret { setNeedsDisplay(dropCaret) }
+            }
+        }
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        pictureDrag(sender) ?? super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        pictureDrag(sender) ?? super.draggingUpdated(sender)
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        dropCaret = nil
+        super.draggingExited(sender)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let effect = pictureDrag(sender) { return !effect.isEmpty }
+        return super.prepareForDragOperation(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        defer { dropCaret = nil }
+        if let effect = pictureDrag(sender, commit: true) { return !effect.isEmpty }
+        return super.performDragOperation(sender)
+    }
+
+    private func pictureDrag(_ sender: NSDraggingInfo, commit: Bool = false) -> NSDragOperation? {
+        pictureDrag(sender.draggingPasteboard, point: convert(sender.draggingLocation, from: nil),
+                    mask: sender.draggingSourceOperationMask, commit: commit)
+    }
+
+    private func pictureDrag(_ board: NSPasteboard, point: NSPoint, mask: NSDragOperation, commit: Bool) -> NSDragOperation? {
+        guard isMarkdownDocument, board.availableType(from: MarkdownPictureTransfer.dragTypes) != nil,
+              let files = MarkdownPictureTransfer.files(board) else { dropCaret = nil; return nil }
+        let effect: NSDragOperation = mask.contains(.link) ? .link : mask.intersection(.copy)
+        guard !effect.isEmpty, visibleRect.contains(point), isEditable, !hasMarkedText(), !isProvisionalComposition,
+              markdownHistory == nil || markdownHistory?.verifiedLayout != nil else { dropCaret = nil; return [] }
+        let layout = markdownHistory?.verifiedLayout
+        let source = string as NSString
+        let offset = characterIndexForInsertion(at: point)
+        let range = NSRange(location: offset, length: 0)
+        guard offset <= source.length, layout?.allowsPictures(range, source: source, dropping: true) != false else {
+            dropCaret = nil
+            return []
+        }
+        if !commit {
+            if let window {
+                let rect = convert(window.convertFromScreen(firstRect(forCharacterRange: range, actualRange: nil)), from: nil)
+                dropCaret = NSRect(x: rect.minX - 1.5, y: rect.midY - 10, width: 3, height: 20)
+            }
+            return effect
+        }
+        dropCaret = nil
+        guard let refs = MarkdownPictureTransfer.references(files), let first = refs.first,
+              window?.makeFirstResponder(self) == true else { return [] }
+        let newline = lineDelimiter(at: offset, in: source) ?? lineDelimiter(at: 0, in: source) ?? "\n"
+        var end = refs.count > 1 ? MarkdownEditorLayout.pictureParagraphEnd(offset, source: source, blocks: layout?.blocks ?? []) : offset
+        clearAdditionalCarets()
+        setSelectedRange(range)
+        guard insertPicture(first, range: range, inside: true) else { return [] }
+        end += first.utf16.count
+        for ref in refs.dropFirst() {
+            let extra = newline + newline + ref
+            guard insertPicture(extra, range: NSRange(location: end, length: 0), inside: true) else { break }
+            end += extra.utf16.count
+        }
+        return effect
+    }
+
     override func paste(_ sender: Any?) {
+        if pastePicture(sourcePasteboard) { return }
         guard hasAdditionalCarets else {
             if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
                !value.isEmpty, performMarkdownEdit({ $0.inlineInput(value, inlines: layout.inlines) }) { return }
@@ -2599,6 +2734,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
     }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(paste(_:)), canPastePicture, sourcePasteboard.availableType(from: MarkdownPictureTransfer.types) != nil { return true }
         if item.action == #selector(undo(_:)) { return canUndoDocumentEdit }
         if item.action == #selector(redo(_:)) { return canRedoDocumentEdit }
         if item.action == #selector(copy(_:)), canCopySourceLine { return true }
@@ -2752,6 +2888,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         super.draw(dirtyRect)
         markdownHistory?.code.foreground(dirtyRect)
         drawMarkdownObjects?(dirtyRect)
+        if let dropCaret { NSColor.controlAccentColor.setFill(); dropCaret.fill() }
         guard hasAdditionalCarets, let layoutManager, let textContainer else { return }
         let origin = textContainerOrigin
         let tint = (selectedTextAttributes[.backgroundColor] as? NSColor ?? .selectedTextBackgroundColor).withAlphaComponent(0.32)
