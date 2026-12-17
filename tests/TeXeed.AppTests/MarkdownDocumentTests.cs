@@ -373,10 +373,9 @@ internal static partial class Program
         Console.WriteLine("PASS: missing image source, path hit, repair, exit, undo/redo, wrapping, drag and stable typing.");
     }
 
-    private static void WriteMarkdownSampleImage(string path, int width = 180)
+    private static void WriteMarkdownSampleImage(string path, int width = 180, int height = 60)
     {
         // Keep the progress-bar fixture identical even without a display device.
-        const int height = 60;
         var data = new byte[width * height * 4];
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width; x++)

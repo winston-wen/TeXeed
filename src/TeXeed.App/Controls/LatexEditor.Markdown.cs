@@ -943,7 +943,7 @@ public sealed partial class LatexEditor
                     var retained = _lines.GetValueOrDefault(first)?.Rich?.Source;
                     var rich = new RichBlock(first, last, block, retained is not null && content.SequenceEqual(retained)
                         ? retained : projected ?? content.ToString());
-                    // Schedule only as the preceding lines come into view.
+                    // Prepare nearby blocks only as their trigger lines enter the view.
                     var smallTable = block.Kind == MarkdownBlockKind.Table && content.Length <= 4096 &&
                         content.Count('|') <= 64 && !content.Contains("![", StringComparison.Ordinal);
                     var lead = smallTable && content.IndexOfAny('$', '\\') < 0 ? 8 : 12;
@@ -959,8 +959,15 @@ public sealed partial class LatexEditor
                         if (smallTable && lines.GetValueOrDefault(trigger)?.Rich is { } covered &&
                             covered.First != trigger && covered.Last.NextLine is { } after && after != first)
                             trigger = after;
-                        (_upcomingBlocks ??= []).TryAdd(trigger, rich);
+                        var queue = _upcomingBlocks ??= [];
+                        if (!queue.TryAdd(trigger, rich) && queue[trigger].Last.LineNumber < trigger.LineNumber)
+                            queue[trigger] = rich;
                     }
+                    // A first visit from below skips the trigger above the
+                    // picture. Read its dimensions on the way back, giving
+                    // forward preparation priority if the same row is shared.
+                    if (block.Kind == MarkdownBlockKind.Image && last.LineNumber + 8 <= _document.LineCount)
+                        (_upcomingBlocks ??= []).TryAdd(_document.GetLineByNumber(last.LineNumber + 8), rich);
                     for (var line = first; line is not null; line = line.NextLine)
                     {
                         At(line).Rich = rich;
@@ -2741,7 +2748,7 @@ public sealed partial class LatexEditor
             var alt = PictureAlt(source);
             if (!MarkdownView.TryResolveImage(target, Path.GetDirectoryName(_editor.CurrentFilePath), true, out var uri, out _))
                 return new TextBlock { Text = "[图片] " + alt, Foreground = Brush("Muted"), TextWrapping = TextWrapping.Wrap };
-            return new MarkdownPicture(uri, alt, static () => { }, dimensions) { IsHitTestVisible = false };
+            return new MarkdownPicture(uri, alt, _onAssetResize ??= AnchorAssetResize, dimensions) { IsHitTestVisible = false };
         }
 
         private DocumentLine? _gestureLine;
@@ -3214,11 +3221,11 @@ public sealed partial class LatexEditor
         private Task JoinFormulaBatch() => _formulaBatch is { IsCompleted: false } batch
             ? batch : _formulaBatch = Task.Delay(12);
 
-        private Action? _beforeFormulaResize;
-        private void AnchorFormulaResize()
+        private Action? _onAssetResize;
+        private void AnchorAssetResize()
         {
-            // The first pending formula captures the visible paragraph for
-            // the entire batch. Never replace an in-flight wheel or drag.
+            // Images and formulas can finish between wheel events. Share
+            // the first visible text anchor without replacing a wheel or drag.
             if (_gestureLine != null || !_attached || !Current || !_view.IsVisible ||
                 _view.VerticalOffset <= 0 || !_view.VisualLinesValid) return;
             // A paragraph may gain a wrapped line at its bottom. Preserve the
@@ -3237,7 +3244,7 @@ public sealed partial class LatexEditor
 
         private ChatFormula Formula(string source, bool display, ChatSvg? asset = null)
         {
-            var formula = new ChatFormula(source, display, _beforeFormulaResize ??= AnchorFormulaResize, asset: asset,
+            var formula = new ChatFormula(source, display, _onAssetResize ??= AnchorAssetResize, asset: asset,
                 joinBatch: display || asset != null ? null : _joinBatch ??= JoinFormulaBatch, document: true);
             if (display) formula.HorizontalAlignment = HorizontalAlignment.Center;
             TextElement.SetFontSize(formula, VisualSize);

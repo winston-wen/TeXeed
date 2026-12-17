@@ -404,6 +404,79 @@ internal static partial class Program
         Console.WriteLine($"PASS: middle scroll horizontal={horizontal != null}, movement={moved} DIP.");
     }
 
+    private static async Task CheckColdPictureAsync(MainWindow window, LatexEditor editor, string output)
+    {
+        const string file = "picture-upward.png";
+        WriteMarkdownSampleImage(Path.Combine(Path.GetDirectoryName(editor.CurrentFilePath!)!, file), 860, 500);
+        var body = string.Concat(Enumerable.Range(1, 80).Select(i => $"第 {i} 段文字。\r\n\r\n"));
+        var source = body + $"![图]({file})\r\n\r\n图后第一段\r\n\r\n图后第二段\r\n\r\n图后标记\r\n\r\n" + body;
+        var previous = editor.Text;
+        editor.ScrollToHome();
+        editor.Text = source;
+        editor.Select(0, 0);
+        Keyboard.Focus(editor.TextArea);
+        await SettleMarkdownAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        int marker = editor.Document.GetLineByOffset(source.IndexOf("图后标记", StringComparison.Ordinal)).LineNumber;
+        editor.ScrollToLine(marker + 38);
+        await SettleMarkdownAsync(window, editor);
+        double tick = SystemParameters.WheelScrollLines * view.DefaultLineHeight;
+        if (tick <= 0 || tick >= view.ActualHeight * .35)
+        {
+            Console.WriteLine("Cold picture wheel check requires line scrolling below 35% of the viewport.");
+            return;
+        }
+        async Task Wheel(int delta)
+        {
+            view.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta)
+                { RoutedEvent = Mouse.PreviewMouseWheelEvent });
+            await Task.Delay(20);
+            await SettleMarkdownAsync(window, editor);
+        }
+
+        // Start with the marker just inside the top edge. The preceding
+        // picture has never entered the viewport from either direction.
+        for (int i = 0; i < 40 && view.GetVisualLine(marker) == null; i++) await Wheel(120);
+        var first = view.GetVisualLine(marker) ?? throw new Exception("Picture caption missing");
+        double origin = first.VisualTop - view.VerticalOffset;
+        if (Descendants<MarkdownPicture>(editor).Any(p => p.IsVisible))
+            throw new Exception("Expected an unseen image above the caption");
+        double expected = origin, peak = 0;
+        int frames = 0;
+        void Frame(object? sender, EventArgs e)
+        {
+            if (!view.VisualLinesValid) return;
+            var row = view.GetVisualLine(marker);
+            frames++;
+            peak = row == null ? double.PositiveInfinity :
+                Math.Max(peak, Math.Abs(row.VisualTop - view.VerticalOffset - expected));
+        }
+        System.Windows.Media.CompositionTarget.Rendering += Frame;
+        try
+        {
+            int count = Math.Max(1, (int)(view.ActualHeight * .47 / tick));
+            for (int i = 0; i < count; i++) { expected += tick; await Wheel(120); }
+            await WaitForMarkdownAssetsAsync(window, editor);
+            await SettleMarkdownAsync(window, editor);
+            await Task.Delay(100);
+            if (!Descendants<MarkdownPicture>(editor).Any(p => p.IsVisible && p.Child is Image && p.ActualHeight > 150))
+                throw new Exception("Large picture not visible after wheel");
+            Capture(window, Path.Combine(output, "picture-from-below.png"));
+            for (int i = 0; i < count; i++) { expected -= tick; await Wheel(-120); }
+            await Task.Delay(100);
+        }
+        finally { System.Windows.Media.CompositionTarget.Rendering -= Frame; }
+        var last = view.GetVisualLine(marker);
+        if (last == null || Math.Abs(last.VisualTop - view.VerticalOffset - origin) > 1 ||
+            frames < 2 || peak > 1 || editor.Text != source)
+            throw new Exception($"Cold image displaced caption, frames={frames}, peak={peak:F3} DIP, origin={origin:F2}");
+        editor.Text = previous;
+        editor.Select(0, 0);
+        editor.ScrollToHome();
+        await SettleMarkdownAsync(window, editor);
+        Console.WriteLine($"PASS: cold image from below, {frames} frames, caption peak error {peak:F3} DIP.");
+    }
+
     private static async Task CheckColdWheelFramesAsync(MainWindow window, LatexEditor editor)
     {
         Keyboard.Focus(editor.TextArea);
@@ -1478,6 +1551,7 @@ internal static partial class Program
         await CheckTabbedCodeApproachAsync(window, editor, output, lead);
         await CheckNeighboringCodeAsync(window, editor, output);
         await CheckCodeSpacingAsync(window, editor, output);
+        await CheckColdPictureAsync(window, editor, output);
         await CheckColdWheelFramesAsync(window, editor);
         editor.ScrollToHome();
         await SettleMarkdownAsync(window, editor);
