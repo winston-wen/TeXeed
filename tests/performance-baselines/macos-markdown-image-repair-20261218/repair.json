@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "e5c28ff6",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.104666,
+      "milliseconds": 299.283583,
+      "netLiveMallocBytes": 630064,
+      "typeBytes": 184256,
+      "typeMS": 212.799291
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.050333,
+      "milliseconds": 395.562166,
+      "netLiveMallocBytes": 626016,
+      "typeBytes": 161648,
+      "typeMS": 200.238416
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.996917,
+      "milliseconds": 293.809416,
+      "netLiveMallocBytes": 613168,
+      "typeBytes": 169776,
+      "typeMS": 203.350375
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.034375,
+      "milliseconds": 305.8765,
+      "netLiveMallocBytes": 634272,
+      "typeBytes": 112432,
+      "typeMS": 203.966125
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.931291,
+      "milliseconds": 311.845042,
+      "netLiveMallocBytes": 580464,
+      "typeBytes": 243216,
+      "typeMS": 204.539708
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.041416,
+      "milliseconds": 314.748791,
+      "netLiveMallocBytes": 707824,
+      "typeBytes": -174096,
+      "typeMS": 200.919791
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.469084,
+      "milliseconds": 327.052958,
+      "netLiveMallocBytes": 424976,
+      "typeBytes": 171712,
+      "typeMS": 204.360625
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.282625,
+      "milliseconds": 335.944875,
+      "netLiveMallocBytes": 415520,
+      "typeBytes": 113072,
+      "typeMS": 206.577084
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.105708,
+      "milliseconds": 312.129875,
+      "netLiveMallocBytes": 573440,
+      "typeBytes": 154096,
+      "typeMS": 211.169917
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.057208,
+      "milliseconds": 299.352042,
+      "netLiveMallocBytes": 555088,
+      "typeBytes": 154576,
+      "typeMS": 208.646083
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.348542,
+      "milliseconds": 314.778458,
+      "netLiveMallocBytes": 175248,
+      "typeBytes": 377536,
+      "typeMS": 198.786334
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.924,
+      "milliseconds": 322.270625,
+      "netLiveMallocBytes": 394672,
+      "typeBytes": 104016,
+      "typeMS": 204.55175
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.252041,
+      "milliseconds": 311.175083,
+      "netLiveMallocBytes": 580608,
+      "typeBytes": 104000,
+      "typeMS": 203.594875
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 3.041125,
+      "milliseconds": 309.843,
+      "netLiveMallocBytes": 597456,
+      "typeBytes": 156848,
+      "typeMS": 210.055875
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 311.845042,
+      "candidateMedian": 312.129875,
+      "pairedDeltaMedian": 5.542625999999984
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 626016,
+      "candidateMedian": 555088,
+      "pairedDeltaMedian": -127216
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 203.966125,
+      "candidateMedian": 206.577084,
+      "pairedDeltaMedian": 2.6750839999999982
+    },
+    "typeBytes": {
+      "beforeMedian": 169776,
+      "candidateMedian": 154096,
+      "pairedDeltaMedian": -14864
+    },
+    "immediateMS": {
+      "beforeMedian": 3.041416,
+      "candidateMedian": 3.105708,
+      "pairedDeltaMedian": 0.06029100000000032
+    },
+    "images": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    }
+  },
+  "control": "repair-picture"
+}

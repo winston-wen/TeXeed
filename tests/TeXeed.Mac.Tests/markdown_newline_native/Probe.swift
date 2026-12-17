@@ -47,7 +47,7 @@ import Darwin
         let textView = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing actual Markdown editor")
         try check(editor.isPresentingMarkdown && exact(textView.string, authored), "The native document did not retain its exact original source")
         let menus = NSApp.mainMenu
-        if CommandLine.arguments.contains(where: { $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0 == "--repair-picture" || $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -928,6 +928,106 @@ import Darwin
             view.mouseDown(with: try need(NSEvent.mouseEvent(with: .leftMouseDown, location: point,
                 modifierFlags: command ? .command : [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 1, clickCount: 1, pressure: 1), "Click picture"))
+        }
+        if CommandLine.arguments.contains("--repair-picture") {
+            _ = try fixture("small.png", width: 160)
+            let prefix = "Intro\r\n\r\n", suffix = "\r\n\r\nEnd"
+            let broken = "![chart](mall.png)"
+            let doc = prefix + broken + suffix
+            let initial = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let target = try await open(doc, 1)
+            let manager = try need(target.layoutManager, "Layout")
+            let container = try need(target.textContainer, "Container")
+            manager.ensureLayout(for: container)
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            func rect(_ view: NSTextView, _ offset: Int) -> NSRect {
+                let glyph = view.layoutManager!.glyphIndexForCharacter(at: offset)
+                return view.layoutManager!.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: view.textContainer!)
+                    .offsetBy(dx: view.textContainerOrigin.x, dy: view.textContainerOrigin.y)
+            }
+            func row(_ view: NSTextView) -> CGFloat {
+                rect(view, (view.string as NSString).range(of: "End").location).minY - view.visibleRect.minY
+            }
+            func point(_ view: NSTextView, _ offset: Int) -> NSPoint {
+                let box = rect(view, offset)
+                return view.convert(NSPoint(x: box.minX + 1, y: box.midY), to: nil)
+            }
+            func select(_ view: NSTextView, _ offset: Int, length: Int = 0) throws {
+                func mouse(_ type: NSEvent.EventType, _ at: Int) throws -> NSEvent {
+                    try need(NSEvent.mouseEvent(with: type, location: point(view, at), modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                        eventNumber: 1, clickCount: 1, pressure: 1), "Image source event")
+                }
+                NSApp.postEvent(try mouse(.leftMouseUp, offset + length), atStart: true)
+                if length > 0 {
+                    for step in (1...length).reversed() { NSApp.postEvent(try mouse(.leftMouseDragged, offset + step), atStart: true) }
+                }
+                view.mouseDown(with: try mouse(.leftMouseDown, offset))
+                editor.layoutSubtreeIfNeeded()
+                try check(view.selectedRange() == NSRange(location: offset, length: length), "Path \(offset) + \(length) got \(view.selectedRange())")
+            }
+            func verify(_ view: NSTextView, _ expected: String, valid: Bool) throws {
+                try check(exact(view.string, expected) && editor.probePictures.count == (valid ? 1 : 0) &&
+                          editor.probeUnreadable == (valid ? 0 : 1), "Image \(view.string) valid \(valid), \(editor.probePictures.count), \(editor.probeUnreadable)")
+            }
+            let path = (doc as NSString).range(of: "mall.png").location
+            let before = row(target)
+            let heap = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            // Match the source position on both versions. A real click on
+            // this path cannot reach that position in the old renderer.
+            if CommandLine.arguments.contains("--measure") { target.setSelectedRange(NSRange(location: path, length: 0)) }
+            else {
+                try verify(target, doc, valid: false)
+                try select(target, path)
+                try check(abs(row(target) - before) <= 1, "Moved after click")
+            }
+            target.insertText("s", replacementRange: target.selectedRange())
+            let immediate = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            try await waitForMarkdownLayout(editor, view: target)
+            if !baseline { try check(editor.probePreview != nil || editor.probePictures.count == 1, "Repair preview") }
+            target.setSelectedRange(NSRange(location: 1, length: 0))
+            manager.ensureLayout(for: container)
+            editor.layoutSubtreeIfNeeded()
+            let total = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let net = mallocBytes() - heap
+            let data: [String: Any] = ["milliseconds": duration, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": total, "typeBytes": net, "immediateMS": immediate, "images": editor.probePictures.count]
+            let repaired = doc.replacingOccurrences(of: "mall.png", with: "small.png")
+            if baseline { return data }
+            try verify(target, repaired, valid: true)
+            if CommandLine.arguments.contains("--measure") { return data }
+            target.undoManager?.undo()
+            try await waitForMarkdownLayout(editor, view: target)
+            try verify(target, doc, valid: false)
+            target.undoManager?.redo()
+            try await waitForMarkdownLayout(editor, view: target)
+            target.setSelectedRange(NSRange(location: 1, length: 0))
+            try verify(target, repaired, valid: true)
+            for (i, fragment) in [broken, "Before " + broken + " after", "> > ![图](mall.png)",
+                                  "![](very-long-" + String(repeating: "a", count: 180) + "/mall.png)", broken + "  "].enumerated() {
+                let original = prefix + fragment + suffix
+                let view = try await open(original, 1)
+                let at = (original as NSString).range(of: "mall.png").location
+                try verify(view, original, valid: false)
+                try capture(view, "repair-\(i)")
+                if i == 3 { try check(rect(view, at).minY - rect(view, prefix.utf16.count).minY >= 26, "Long path not wrapped") }
+                try select(view, at + 3)
+                let origin = row(view)
+                for n in 1...4 {
+                    view.insertText("z", replacementRange: view.selectedRange())
+                    try check(abs(row(view) - origin) <= 1, "Path jumped during typing")
+                    try await waitForMarkdownLayout(editor, view: view)
+                    try verify(view, (original as NSString).replacingCharacters(in: NSRange(location: at + 3, length: 0),
+                        with: String(repeating: "z", count: n)), valid: false)
+                    try check(abs(row(view) - origin) <= 1, "Path jumped after typing")
+                }
+                view.setSelectedRange(NSRange(location: 1, length: 0))
+                try select(view, at, length: 5)
+                try check((view.string as NSString).substring(with: view.selectedRange()) == "malzz", "Path drag")
+            }
+            return data
         }
         if CommandLine.arguments.contains("--picture-upward") {
             _ = try fixture("picture-upward.png", width: 860, height: 500)

@@ -180,8 +180,8 @@ import AppKit
             source.selectedRange() == NSRange(location: graphic.location + 2, length: 3) && !projected(graphic)
         }
         let missingImages = [
-            ("![本地坏图](missing-parity.png)", "[图片] 本地坏图 · 无法读取此图片格式或地址"),
-            ("![内联坏图](missing-inline.png)", "[图片] 内联坏图 · 无法读取此图片格式或地址"),
+            ("![本地坏图](missing-parity.png)", ")  无法读取"),
+            ("![内联坏图](missing-inline.png)", ")  无法读取"),
             ("![远程图片](https://invalid.example/parity.png)", "[图片] 远程图片")
         ]
         for (markup, caption) in missingImages {
@@ -189,18 +189,35 @@ import AppKit
             try check(range.location != NSNotFound, "Missing image fixture was not installed")
             move(plain.location + 1)
             source.scrollRangeToVisible(range)
-            try await until("Markdown image should render the fallback \(caption)") { projected(range) }
-            let glyph = layout.glyphIndexForCharacter(at: range.location)
+            let local = markup.contains("missing-")
+            let object = local ? NSRange(location: NSMaxRange(range) - 1, length: 1) : range
+            try await until("Markdown image should render the fallback \(caption)") { projected(object) }
+            let glyph = layout.glyphIndexForCharacter(at: object.location)
             let row = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
             let position = layout.location(forGlyphAt: glyph)
             let bounds = layout.delegate?.layoutManager?(layout, boundingBoxForControlGlyphAt: glyph, for: container,
                                                         proposedLineFragment: row, glyphPosition: position,
-                                                        characterIndex: range.location) ?? .zero
+                                                        characterIndex: object.location) ?? .zero
             let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont ?? .systemFont(ofSize: 15)
-            let captionWidth = NSAttributedString(string: caption, attributes: [.font: font]).size().width
+            let label = NSMutableAttributedString(string: caption, attributes: [.font: font])
+            if local {
+                label.addAttribute(.font, value: NSFont.systemFont(ofSize: font.pointSize * 0.85),
+                                   range: NSRange(location: 1, length: label.length - 1))
+            }
+            let captionWidth = label.size().width
             try check(abs(bounds.width - captionWidth) < 2, "Unexpected fallback width for \(caption): \(bounds.width), expected \(captionWidth)")
             if markup.contains("missing-parity.png") {
                 try capture(workspace, to: file.deletingLastPathComponent().appendingPathComponent("markdown-image-fallback.png"))
+            }
+            if local {
+                let path = original.range(of: "missing-", options: .literal, range: range)
+                let run = layout.glyphRange(forCharacterRange: path, actualCharacterRange: nil)
+                let box = layout.boundingRect(forGlyphRange: run, in: container)
+                try check(!projected(range) && box.width > 0, "Local image path must be readable before a click")
+                clickAndRelease(source, at: source.convert(NSPoint(x: inset.x + box.minX + 1, y: inset.y + box.midY), to: nil), in: window)
+                try check(source.selectedRange() == NSRange(location: path.location, length: 0) && window.firstResponder === source &&
+                          projected(object) && source.string == authored, "Local path click changed the document or warning")
+                continue
             }
             let point = source.convert(NSPoint(x: inset.x + row.minX + position.x + bounds.width * 0.75,
                                                y: inset.y + row.minY + position.y - bounds.midY), to: nil)

@@ -812,6 +812,22 @@ struct MarkdownEditorLayout: Decodable {
                   let range = completeLineRange(for: block.range, in: source) else { return nil }
             return (block, range)
         }
+        // Keep the path as ordinary selectable source. The closing delimiter
+        // carries the warning without inserting any text into the document.
+        func unreadable(_ range: NSRange) {
+            var end = NSMaxRange(range)
+            while end > range.location && (source.character(at: end - 1) == 32 || source.character(at: end - 1) == 9) { end -= 1 }
+            guard end > range.location else { return }
+            let last = NSRange(location: end - 1, length: 1)
+            let marker = source.substring(with: last)
+            guard marker == ")" || marker == "]" else { return }
+            let text = NSMutableAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
+            text.append(NSAttributedString(string: "  无法读取", attributes: [
+                .font: NSFont.systemFont(ofSize: readingFont.pointSize * 0.85), .foregroundColor: color.withAlphaComponent(0.75)]))
+            let size = text.size()
+            let bounds = NSRect(x: 0, y: readingFont.descender, width: ceil(size.width), height: ceil(size.height))
+            next.append(Decoration(range: last, reveal: nil, object: Object(content: .imageCaption(text), bounds: bounds)))
+        }
         for (block, range) in rich {
             let object: Object?
             switch block.kind {
@@ -819,7 +835,9 @@ struct MarkdownEditorLayout: Decodable {
                 let spec = AIMathSpec(source: block.value ?? "", display: true)
                 specs.append(spec)
                 object = formula(spec, width: width)
-            case .image: object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: width)
+            case .image:
+                object = image(block.value, alternative: layout.imageAlternativeText?[block.start], width: width)
+                if object == nil { unreadable(block.range) }
             case .thematicBreak: object = Object(content: .rule, bounds: NSRect(x: 0, y: -3, width: width, height: 13))
             default: object = nil
             }
@@ -866,6 +884,7 @@ struct MarkdownEditorLayout: Decodable {
             case .image:
                 let indent = pictureIndents[item.start] ?? 0
                 object = image(item.value, alternative: layout.imageAlternativeText?[item.start], width: max(1, width - indent - 14), inline: true)
+                if object == nil { unreadable(item.range) }
                 if let object, case .image = object.content,
                    let photo = MarkdownPicture(item.range, in: source, standalone: false, indent: indent) { photos.append(photo) }
             default: object = nil
@@ -947,8 +966,8 @@ struct MarkdownEditorLayout: Decodable {
             let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
             return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -4, width: size.width + (inline ? 6 : 0), height: size.height))
         }
-        var caption = "[图片] " + (alternative ?? "")
-        if url != nil { caption += " · 无法读取此图片格式或地址" }
+        guard url == nil else { return nil }
+        let caption = "[图片] " + (alternative ?? "")
         let text = NSAttributedString(string: caption, attributes: [.font: readingFont, .foregroundColor: color])
         let size = text.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin]).size
         return Object(content: .imageCaption(text), bounds: NSRect(x: 0, y: -3, width: min(width, ceil(size.width)), height: ceil(size.height)))
