@@ -1,6 +1,14 @@
 import AppKit
 import Darwin
 
+private final class EquationWheelEvent: NSEvent {
+    var point = NSPoint.zero
+    var dx: CGFloat = 0
+    override var locationInWindow: NSPoint { point }
+    override var scrollingDeltaX: CGFloat { dx }
+    override var scrollingDeltaY: CGFloat { 0 }
+}
+
 @MainActor private final class MarkdownProbeWindow: TeXeedWindow {
     override var isKeyWindow: Bool { true }
     override func order(_ place: OrderingMode, relativeTo otherWin: Int) {}
@@ -1901,6 +1909,71 @@ import Darwin
             if !baseline { try check(failures.isEmpty, failures.prefix(12).joined(separator: "\n")) }
             return ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
                     "typeMS": total, "typeBytes": net, "correct": passed, "failures": Array(failures.prefix(12))]
+        }
+        if CommandLine.arguments.contains("--equation-wide") {
+            let sum = (1...32).map { "a_{\($0)}^2" }.joined(separator: "+")
+            let doc = "开头\r\n\r\n$$\r\n" + sum + "\\tag{A}\r\n$$\r\n\r\n结束"
+            let initial = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(doc)
+            try await waitForMarkdownLayout(editor, view: view)
+            _ = try await until("wide display") {
+                editor.resolvedDisplay(sum) && !editor.probePictures.isEmpty ? true : nil
+            }
+            editor.layoutSubtreeIfNeeded()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            func drag(_ box: NSRect, reverse: Bool) throws {
+                func event(_ type: NSEvent.EventType, _ x: CGFloat) throws -> NSEvent {
+                    let point = view.convert(NSPoint(x: x, y: box.maxY - 6), to: nil)
+                    return try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Thumb drag")
+                }
+                let x = reverse ? box.minX : box.maxX
+                NSApp.postEvent(try event(.leftMouseUp, x), atStart: true)
+                view.mouseDown(with: try event(.leftMouseDown, reverse ? box.midX : box.minX + 6))
+                view.mouseDragged(with: try event(.leftMouseDragged, x))
+                view.mouseUp(with: try event(.leftMouseUp, x))
+                view.displayIfNeeded()
+            }
+            let frame = try need(editor.probePictures.first, "Long formula")
+            let selection = view.selectedRange()
+            try capture(view, "wide-left")
+            let before = DispatchTime.now().uptimeNanoseconds, bytes = mallocBytes()
+            try drag(frame, reverse: false)
+            let duration = Double(DispatchTime.now().uptimeNanoseconds - before) / 1_000_000
+            let net = mallocBytes() - bytes
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                "typeMS": duration, "typeBytes": net, "offset": editor.probeOffset]
+            if baseline { return data }
+            let offset = editor.probeOffset
+            try check(offset > 100 && view.selectedRange() == selection, "Drag \(offset) \(frame) \(view.selectedRange())")
+            try capture(view, "wide-right")
+            view.setSelectedRange((doc as NSString).range(of: "a_"))
+            editor.layoutSubtreeIfNeeded()
+            let preview = try need(editor.probePreview, "Long formula preview")
+            try check(editor.probeOffset == offset, "Lost offset on reveal")
+            try drag(preview, reverse: true)
+            try check(editor.probeOffset == 0 && exact(view.string, doc), "Preview drag")
+            try capture(view, "wide-preview")
+            let wheel = EquationWheelEvent()
+            wheel.point = view.convert(NSPoint(x: preview.midX, y: preview.midY), to: nil)
+            wheel.dx = -48
+            view.scrollWheel(with: wheel)
+            try check(editor.probeOffset == 48, "Preview wheel")
+            let plain = try await open("开头\n\n$$\n" + sum + "\n$$\n\n结束")
+            try await waitForMarkdownLayout(editor, view: plain)
+            let box = try await until("untagged display") {
+                editor.probeOffset >= 0 ? editor.probePictures.first : nil
+            }
+            wheel.point = plain.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
+            plain.scrollWheel(with: wheel)
+            try check(editor.probeOffset == 48, "Display wheel")
+            wheel.dx = 96
+            plain.scrollWheel(with: wheel)
+            try check(editor.probeOffset == 0, "Clamp at left")
+            return data
         }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--equation-") }) {
             let control = CommandLine.arguments.contains("--equation-control")

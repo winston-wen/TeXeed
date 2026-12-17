@@ -2090,7 +2090,7 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
         userInteraction?(event)
         let modifiers = event.modifierFlags
         let point = convert(event.locationInWindow, from: nil)
-        if markdownHistory?.code.beginDrag(at: point) == true { return }
+        if markdownHistory?.beginEquationDrag(at: point) == true || markdownHistory?.code.beginDrag(at: point) == true { return }
         if modifiers.contains(.command), openMarkdownLink?(point) == true { return }
         if modifiers.isDisjoint(with: [.shift, .option, .control, .command]), revealMarkdownObject?(point) == true { return }
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
@@ -2122,16 +2122,19 @@ private final class EditorTextView: NSTextView, TeXeedWindowContextMenu {
 
     override func scrollWheel(with event: NSEvent) {
         if abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY),
+           markdownHistory?.wheelEquation(at: convert(event.locationInWindow, from: nil), delta: event.scrollingDeltaX) == true ||
            markdownHistory?.code.wheel(at: convert(event.locationInWindow, from: nil), delta: event.scrollingDeltaX) == true { return }
         super.scrollWheel(with: event)
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if markdownHistory?.dragEquation(to: convert(event.locationInWindow, from: nil), finished: false) == true { return }
         if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: false) == true { return }
         if caretGesture != nil { moveCaretGesture(event) } else { super.mouseDragged(with: event) }
     }
 
     override func mouseUp(with event: NSEvent) {
+        if markdownHistory?.dragEquation(to: convert(event.locationInWindow, from: nil), finished: true) == true { return }
         if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: true) == true { return }
         if caretGesture != nil {
             endCaretGesture(event)

@@ -169,6 +169,7 @@ struct MarkdownEditorLayout: Decodable {
         enum Content { case label(NSAttributedString), image(NSImage), imageCaption(NSAttributedString), table(MarkdownNativeTable), rule }
         let content: Content
         let bounds: NSRect
+        var overflow: EquationScroll? = nil
     }
 
     private let textView: NSTextView
@@ -1032,26 +1033,94 @@ struct MarkdownEditorLayout: Decodable {
 
     // A label and its equation share one box in reading and editing modes.
     // Reserve the tag before sizing the TeX image so neither covers the other.
+    private final class EquationScroll {
+        let width: CGFloat
+        let limit: CGFloat
+        var offset: CGFloat = 0
+        init(width: CGFloat, natural: CGFloat) {
+            self.width = width
+            limit = natural - width
+        }
+        var thumb: CGFloat { min(width, max(24, width * width / (width + limit))) }
+        var travel: CGFloat { width - thumb }
+        var left: CGFloat { offset * travel / limit }
+    }
+
+    private var equationDrag: (scroll: EquationScroll, frame: NSRect, anchor: CGFloat)?
+
+    private func equationHit(_ point: NSPoint) -> (EquationScroll, NSRect)? {
+        if let scroll = sourcePreview?.object.overflow, let frame = previewFrame(), frame.contains(point) {
+            return (scroll, frame)
+        }
+        let origin = textView.textContainerOrigin
+        let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
+        guard manager.isValidGlyphIndex(glyph) else { return nil }
+        let index = manager.characterIndexForGlyph(at: glyph)
+        guard let object = objects[index], let scroll = object.overflow else { return nil }
+        let frame = objectFrame(from: index, bounds: object.bounds)
+        return frame.contains(point) ? (scroll, frame) : nil
+    }
+
+    func wheelEquation(at point: NSPoint, delta: CGFloat) -> Bool {
+        guard let (scroll, frame) = equationHit(point) else { return false }
+        scroll.offset = min(scroll.limit, max(0, scroll.offset - delta))
+        textView.setNeedsDisplay(frame)
+        return true
+    }
+
+    func beginEquationDrag(at point: NSPoint) -> Bool {
+        guard let (scroll, frame) = equationHit(point), point.y >= frame.maxY - 12,
+              point.x < frame.minX + scroll.width, scroll.travel > 0 else { return false }
+        let x = point.x - frame.minX - scroll.left
+        equationDrag = (scroll, frame, (0...scroll.thumb).contains(x) ? x : scroll.thumb / 2)
+        return dragEquation(to: point, finished: false)
+    }
+
+    func dragEquation(to point: NSPoint, finished: Bool) -> Bool {
+        guard let (scroll, frame, anchor) = equationDrag else { return false }
+        if finished { equationDrag = nil }
+        scroll.offset = min(scroll.limit, max(0, (point.x - frame.minX - anchor) * scroll.limit / scroll.travel))
+        textView.setNeedsDisplay(frame)
+        return true
+    }
+
     private func displayFormula(_ spec: AIMathSpec, tag: String?, width: CGFloat) -> Object? {
-        guard let tag else { return formula(spec, width: width) }
-        let font = NSFont(name: "CambriaMath", size: readingFont.pointSize)
-            ?? NSFont(name: "TimesNewRomanPSMT", size: readingFont.pointSize) ?? readingFont
-        let style = NSMutableParagraphStyle()
-        style.lineBreakMode = .byTruncatingTail
-        style.alignment = .right
-        let label = NSAttributedString(string: "(" + tag + ")", attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
-        let labelSize = label.size()
+        guard let body = formula(spec, width: .greatestFiniteMagnitude), case let .image(image) = body.content else { return nil }
+        if tag == nil && image.size.width <= width { return body }
+        let label = tag.map { value in
+            let font = NSFont(name: "CambriaMath", size: readingFont.pointSize)
+                ?? NSFont(name: "TimesNewRomanPSMT", size: readingFont.pointSize) ?? readingFont
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            style.alignment = .right
+            return NSAttributedString(string: "(" + value + ")", attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
+        }
+        let labelSize = label?.size() ?? .zero
         let reserve = min(ceil(labelSize.width) + 2, width * 0.5)
-        guard let body = formula(spec, width: max(1, width - reserve - 12)), case let .image(image) = body.content else { return nil }
-        let size = NSSize(width: width, height: ceil(max(body.bounds.height, labelSize.height)))
-        let composed = NSImage(size: size, flipped: true) { box in
-            let ink = NSRect(x: box.minX, y: box.midY - image.size.height / 2, width: image.size.width, height: image.size.height)
+        let available = label == nil ? width : max(1, width - reserve - 12)
+        let scroll = image.size.width > available ? EquationScroll(width: available, natural: image.size.width) : nil
+        let height = ceil(max(body.bounds.height, labelSize.height))
+        let size = NSSize(width: width, height: height + (scroll == nil ? 0 : 12))
+        let composed = NSImage(size: size, flipped: true) { [color] box in
+            let mid = box.minY + height / 2
+            let ink = NSRect(x: box.minX - (scroll?.offset ?? 0), y: mid - image.size.height / 2, width: image.size.width, height: image.size.height)
+            NSGraphicsContext.saveGraphicsState()
+            NSRect(x: box.minX, y: box.minY, width: available, height: height).clip()
             image.draw(in: ink, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-            label.draw(in: NSRect(x: box.maxX - reserve, y: box.midY - labelSize.height / 2, width: reserve, height: ceil(labelSize.height)))
+            NSGraphicsContext.restoreGraphicsState()
+            label?.draw(in: NSRect(x: box.maxX - reserve, y: mid - labelSize.height / 2, width: reserve, height: ceil(labelSize.height)))
+            if let scroll {
+                let track = NSRect(x: box.minX, y: box.maxY - 9, width: available, height: 6)
+                color.withAlphaComponent(0.11).setFill()
+                NSBezierPath(roundedRect: track, xRadius: 3, yRadius: 3).fill()
+                let thumb = NSRect(x: track.minX + scroll.left, y: track.minY, width: scroll.thumb, height: 6)
+                color.withAlphaComponent(0.55).setFill()
+                NSBezierPath(roundedRect: thumb, xRadius: 3, yRadius: 3).fill()
+            }
             return true
         }
         composed.cacheMode = .never
-        return Object(content: .image(composed), bounds: NSRect(origin: NSPoint(x: 0, y: -4), size: size))
+        return Object(content: .image(composed), bounds: NSRect(origin: NSPoint(x: 0, y: -4), size: size), overflow: scroll)
     }
 
     private func formula(_ spec: AIMathSpec, width: CGFloat) -> Object? {
