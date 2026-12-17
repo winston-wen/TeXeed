@@ -9,21 +9,49 @@ final class MarkdownTableProse {
     let limit: Int
     let fromBody: Bool
     let entry: Int
+    let nested: Bool
+    let continuation: String
+    var atTableEdge = false
     var position: Int
     private weak var manager: NSLayoutManager?
     private var painted: NSRange?
 
-    init?(view: NSTextView, table: NSRange, blocks: [MarkdownEditorLayout.Block], before: Bool,
-          anchor: Int? = nil, entry: Int? = nil) {
-        let text = view.string as NSString
-        let boundary = before ? table.location : NSMaxRange(table)
-        guard boundary <= text.length else { return nil }
+    static func prefix(_ text: NSString, line: NSRange) -> String {
+        guard line.length > 0 else { return "" }
+        switch text.character(at: line.location) {
+        case 9, 32, 42, 43, 45, 48...57, 62: break
+        default: return ""
+        }
+        let content = text.substring(with: line)
+        guard let range = content.range(of: #"^[ \t]*(?:>[ \t]*)*(?:(?:[-+*]|[0-9]+[.)])[ \t]+(?:\[[xX ]\][ \t]+)?)?"#,
+                                        options: .regularExpression) else { return "" }
+        return String(content[range])
+    }
+
+    /// A quote separator can contain several visible guides but no editable text.
+    static func neighbor(_ text: NSString, boundary: Int, before: Bool) -> Int {
         var cursor = boundary
         while before ? cursor > 0 : cursor < text.length {
             let c = text.character(at: before ? cursor - 1 : cursor)
-            if c != 13 && c != 10 { break }
-            cursor += before ? -1 : 1
+            if c == 13 || c == 10 {
+                cursor += before ? -1 : 1
+                continue
+            }
+            guard [9, 32, 62].contains(c) else { break }
+            let line = text.lineRange(for: NSRange(location: before ? cursor - 1 : cursor, length: 0))
+            let units = text.substring(with: line).utf16
+            guard units.contains(62), units.allSatisfy({ [9, 10, 13, 32, 62].contains($0) }) else { break }
+            cursor = before ? line.location : NSMaxRange(line)
         }
+        return cursor
+    }
+
+    init?(view: NSTextView, table: NSRange, blocks: [MarkdownEditorLayout.Block], before: Bool,
+          embedded: Bool, anchor: Int? = nil, entry: Int? = nil) {
+        let text = view.string as NSString
+        let boundary = before ? table.location : NSMaxRange(table)
+        guard boundary <= text.length else { return nil }
+        var cursor = Self.neighbor(text, boundary: boundary, before: before)
         let limit = before
             ? blocks.last(where: { NSMaxRange($0.range) <= boundary }).map { NSMaxRange($0.range) } ?? 0
             : blocks.first(where: { $0.start >= boundary })?.start ?? text.length
@@ -35,13 +63,15 @@ final class MarkdownTableProse {
             outer += before ? 1 : -1
         }
         let line = text.lineRange(for: NSRange(location: cursor, length: 0))
-        let content = text.substring(with: line)
-        let prefix = content.range(of: #"^[ \t]*(?:>[ \t]?)*(?:(?:[-+*]|[0-9]+[.)])[ \t]+(?:\[[xX ]\][ \t]+)?)?"#, options: .regularExpression)
-        if let prefix {
-            let count = content[prefix].utf16.count
-            if count > 0 {
-                if before { outer = line.location + count }
-                else { cursor += count }
+        let lead = Self.prefix(text, line: line)
+        nested = embedded || !lead.isEmpty
+        continuation = lead.isEmpty ? "" : MarkdownEditing.fenceContinuation(lead)
+        if nested {
+            if before { outer = max(outer, line.location + lead.utf16.count) }
+            else {
+                cursor += lead.utf16.count
+                outer = min(outer, NSMaxRange(line))
+                while outer > cursor && [10, 13].contains(text.character(at: outer - 1)) { outer -= 1 }
             }
         }
         let point = anchor ?? cursor

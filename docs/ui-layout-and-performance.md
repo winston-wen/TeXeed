@@ -4197,3 +4197,18 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 | [宽公式](../tests/performance-baselines/macos-markdown-middle-20261218/wide.json) | 821.23 → 824.11 | 2751568 → 2764288 | 0.199 → 0.873 | 3344 → −19456 | 127.84 → 125.97 | 544960 → 526736 |
 
 两版启动前均为 7 个可见视图，新版启动时为 8 个。[正文初测](../tests/performance-baselines/macos-markdown-middle-20261218/initial.json)与[公式初测](../tests/performance-baselines/macos-markdown-middle-20261218/wide-initial.json)启动分别为 0.805 和 0.818 ms。正式复测启动的配对差为 +0.645 和 +0.676 ms。正文启动的净堆增量七对均为正，范围 9712 至 13200 B，中位数 +10224 B，来自临时指示视图、滚动状态和事件监听。静止时不运行定时器。宽公式启动的净堆差范围 −523280 至 +484832 B，包含排版后释放与缓存变化，不能用净值推算累计分配。打开阶段的配对耗时差分别为 +1.14 与 +12.26 ms，尚未创建滚动组件。
+
+### macOS 0.7.33 嵌套表格与相邻正文
+
+按 Windows `a6a468f2` 的 `MarkdownNestedSelectionTests.cs` 回放 14 组 LF、CRLF 文稿。运行 `markdown_newline_native/run.py --cells --control boundary-nested`，逐组从 A 向左、从 Bravo 向右跨段，核对复制、收回选区、删除、替换、粘贴两行及整篇撤销。从 List 尾字前按键进入表格，再用鼠标拖至 B 前，验证复制末尾的 Tab 及收回选区后的插入点。对独立列表项的表格取阅读和编辑两张位图，检查标记与 B 的可见字形中线相差不超过 2 点。另将连续编号改为重复的 1，再把首项改为 6，分别撤销，逐次核对源文和第二项编号的像素。
+
+以 0.7.32（`1b14724f`）为对照，各预热一对，交错运行七对。嵌套场景打开无序列表，进入 A 末尾后计时，连续四次 Shift+左，复制并等候排版。旧版多选了 List 的 s，新版只选末字 t、段落分隔与 A。普通场景沿用[正文与表格的跨区域选择](#正文与表格的跨区域选择)中的 `--control boundary`，从 Intro 进入首格。净堆为 malloc 在用字节差。
+
+[嵌套初测](../tests/performance-baselines/macos-markdown-nested-selection-20261218/initial.json)扩选配对差中位数 −0.118 ms、+16 B。[普通初测](../tests/performance-baselines/macos-markdown-nested-selection-20261218/boundary-initial.json)为 −0.031 ms、+2800 B，七对中六对净堆增加。普通正文首字不可能是容器标记时，跳过整行复制、正则匹配与续行字符串构造。复测中位数如下。
+
+| 场景 | 首显 ms | 首显净堆 B | 扩选及复制 ms | 扩选净堆 B | 可见控件 |
+| --- | --- | --- | --- | --- | --- |
+| [嵌套](../tests/performance-baselines/macos-markdown-nested-selection-20261218/nested.json) | 359.80 → 360.44 | 141728 → 146992 | 3.542 → 3.632 | 271120 → 271072 | 3 → 3 |
+| [普通](../tests/performance-baselines/macos-markdown-nested-selection-20261218/boundary.json) | 363.60 → 359.76 | 159200 → 161936 | 2.279 → 2.128 | 113632 → 85472 | 3 → 3 |
+
+普通扩选七对均减少，净堆配对差中位数 −28240 B，用时 −0.098 ms。嵌套扩选需要解析列表标记并保留跨段端点，配对差 +288 B、+0.075 ms，初测与复测耗时差方向相反。首显净堆配对差分别为 +5424 和 +1824 B，存在约 11 MB 的单次波动，两组均未新增控件。普通场景的 0.7.7 历史样本为首显 206.67 ms、扩选 3.71 ms、扩选净堆 111072 B。当前首显仍较慢，本次与 0.7.32 同机对照的首显耗时配对差为 −7.44 ms，不能据此归因此前版本累计的耗时变化。

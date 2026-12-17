@@ -65,6 +65,9 @@ private final class EquationWheelEvent: NSEvent {
         }
         let menus = NSApp.mainMenu
         if CommandLine.arguments.contains(where: { $0 == "--repair-picture" || $0 == "--picture-upward" || $0.hasPrefix("--continuation") || $0.hasPrefix("--listed") || $0.hasPrefix("--web") || $0.hasPrefix("--pictures") || $0.hasPrefix("--transfer") }) { return try await pictureInput(baseline: baseline) }
+        if CommandLine.arguments.contains("--boundary-nested") {
+            return try await nestedBoundary(editor, window: window, baseline: baseline)
+        }
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
@@ -554,6 +557,209 @@ private final class EquationWheelEvent: NSEvent {
         let kinds = editor.probeInlineKinds
         try check(kinds.filter { $0 == "task" }.count == 1 && kinds.filter { $0 == "link" }.count == 2, "Task links \(kinds)")
         return data
+    }
+
+    private static func nestedBoundary(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        var result: [String: Any] = [:]
+        let cases = [
+            ("bullet", "- ", "  ", "", "\r\n"), ("quote", "> ", "> ", ">", "\n"),
+            ("ordered", "1. ", "   ", "", "\n"), ("deep", "- Parent\n  1. ", "     ", "", "\n"),
+            ("double", "> > ", "> > ", "> >", "\r\n"), ("siblings", "- ", "  ", "", "\n"),
+            ("digits", "9. ", "    ", "", "\r\n"), ("nested-items", "- Parent\n  1. ", "     ", "", "\n"),
+            ("child-table", "- ", "     ", "", "\n"), ("four-level", "- Root\r\n  1. Branch\r\n     - ", "          ", "", "\r\n"),
+            ("child-quote", "> ", "> > ", ">", "\n"), ("outer-quote", "> > ", "> ", ">", "\r\n"),
+            ("plain-around", "", "> ", "", "\n"), ("quote-around", "> ", "", "", "\r\n")]
+        for (name, lead, indent, gap, nl) in cases {
+            let (marker, next) = ["siblings": ("- ", "- "), "digits": ("10. ", "11. "),
+                "nested-items": ("  2. ", "  3. "), "child-table": ("  1. ", "- "),
+                "four-level": ("       1. ", "- "), "child-quote": (indent, "> "), "outer-quote": (indent, "> > "),
+                "plain-around": (indent, ""), "quote-around": (indent, "> ")][name] ?? (indent, indent)
+            let between = ["siblings", "child-table", "four-level"].contains(name) ? nl : nl + gap + nl
+            let continuation = ["digits": "   ", "child-table": "  ", "four-level": "       ", "child-quote": "> ",
+                                "quote-around": "> ", "outer-quote": "> > ", "plain-around": ""][name] ?? indent
+            let original = "Intro" + nl + nl + lead + "List" + between + marker + "| A | B |" + nl
+                + indent + "|---|---|" + nl + indent + "| Alpha | Bravo |" + between + next + "Next" + nl + nl + "End"
+            let anchor = (original as NSString).range(of: "List").location + 3
+            let initial = mallocBytes()
+            let start = DispatchTime.now().uptimeNanoseconds
+            editor.openDocument(path: "/fixture/nested-\(name).md", text: original)
+            let view = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Missing document")
+            func place(_ offset: Int) {
+                window.makeFirstResponder(view)
+                view.setSelectedRange(NSRange(location: offset, length: 0))
+            }
+            func focused() throws -> NSTextView {
+                try need(window.firstResponder as? NSTextView, "No text focus")
+            }
+            func press(_ code: UInt16, _ flags: NSEvent.ModifierFlags = .shift) throws {
+                let keys: [UInt16: String] = [123: "\u{f702}", 124: "\u{f703}", 125: "\u{f701}", 126: "\u{f700}", 51: "\u{7f}"]
+                try focused().keyDown(with: key(code, keys[code]!, modifiers: flags, window: window))
+            }
+            func copy() throws -> String {
+                board.clearContents()
+                let input = try focused()
+                _ = input.writeSelection(to: board, types: input.writablePasteboardTypes)
+                return board.string(forType: .string) ?? ""
+            }
+            func undo() async throws {
+                editor.undoMarkdownTableEdit(redo: false)
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(view.string == original, "Joint undo \(view.string)")
+            }
+            func point(_ text: NSTextView, _ index: Int) -> NSPoint {
+                let box = text.firstRect(forCharacterRange: NSRange(location: index, length: 0), actualRange: nil)
+                return window.convertPoint(fromScreen: NSPoint(x: box.minX + 0.5, y: box.midY))
+            }
+            func mouse(_ kind: NSEvent.EventType, _ point: NSPoint) throws -> NSEvent {
+                try need(NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 3, clickCount: 1, pressure: 1), "Pointer")
+            }
+            func table() async throws -> MarkdownNativeTable {
+                try await until("\(name) grid") {
+                    views(editor).compactMap { $0 as? MarkdownNativeTable }.first { !$0.visibleRect.isEmpty }
+                }
+            }
+            func markerPixels(_ grid: MarkdownNativeTable, phase: String) throws -> [Int] {
+                let view = try need(grid.superview as? NSTextView, "Document")
+                let rect = view.visibleRect
+                let bitmap = try need(view.bitmapImageRepForCachingDisplay(in: rect), "Bitmap")
+                view.cacheDisplay(in: rect, to: bitmap)
+                let folder = URL(fileURLWithPath: CommandLine.arguments[1]).deletingLastPathComponent()
+                try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("\(name)-\(phase).png"))
+                let surface = try need(views(grid).compactMap { $0 as? NSTextView }.first, "Table")
+                let range = (surface.string as NSString).range(of: "B")
+                let header = view.convert(window.convertFromScreen(surface.firstRect(forCharacterRange: range, actualRange: nil)), from: nil)
+                let scale = CGFloat(bitmap.pixelsWide) / rect.width
+                func ink(x: CGFloat, width: CGFloat) throws -> ([Int], CGFloat) {
+                    let x0 = Int((x - rect.minX) * scale)
+                    let y0 = Int((grid.frame.minY - rect.minY) * scale)
+                    var pixels = [Int](), rows = [Int]()
+                    for y in 0..<Int(32 * scale) {
+                        for dx in 0..<Int(width * scale) {
+                            guard let color = bitmap.colorAt(x: x0 + dx, y: y0 + y)?.usingColorSpace(.sRGB) else { continue }
+                            pixels.append(Int(color.greenComponent * 255))
+                            if color.greenComponent > 0.6 { rows.append(y) }
+                        }
+                    }
+                    let first = try need(rows.first, "\(name) \(phase) no ink at \(x) \(grid.frame)")
+                    return (pixels, CGFloat(first + rows.last!) / (2 * scale))
+                }
+                let label = try ink(x: grid.frame.minX - 35, width: 34)
+                let title = try ink(x: header.minX, width: header.width)
+                try check(abs(label.1 - title.1) <= 2, "\(name) \(phase) marker \(label.1) header \(title.1)")
+                return label.0
+            }
+            place(anchor)
+            try await waitForMarkdownLayout(editor, view: view)
+            _ = try await table()
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            let live = mallocBytes() - initial
+            for paste in [false, true] {
+                let grid = try await table()
+                if marker != indent && !paste { _ = try markerPixels(grid, phase: "idle") }
+                grid.focusFirstCell(header: true)
+                let field = try focused()
+                try check(field.string == "A", "\(name) header")
+                field.setSelectedRange(NSRange(location: 1, length: 0))
+                try await waitForMarkdownLayout(editor, view: view)
+                let bytes = mallocBytes()
+                let begin = DispatchTime.now().uptimeNanoseconds
+                for _ in 0..<4 { try press(123) }
+                let copied = try copy()
+                try await waitForMarkdownLayout(editor, view: view)
+                let typed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1_000_000
+                let net = mallocBytes() - bytes
+                if result.isEmpty {
+                    let count = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+                    result = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": count,
+                              "typeMS": typed, "typeBytes": net, "copied": copied]
+                    if baseline { return result }
+                }
+                try check(copied == "t\r\nA", "\(name) reverse [\(copied)]")
+                if CommandLine.arguments.contains("--measure") { return result }
+                if marker != indent && !paste { _ = try markerPixels(grid, phase: "editing") }
+                try press(124)
+                try press(124)
+                try check(try copy() == "A", "\(name) retract [\(try copy())]")
+                try press(123)
+                try press(123)
+                if paste {
+                    board.clearContents()
+                    board.setString("甲\r\n乙", forType: .string)
+                    try check(grid.pasteCells(from: board), "\(name) paste")
+                } else { try press(51, []) }
+                try await waitForMarkdownLayout(editor, view: view)
+                let expected = original.replacingOccurrences(of: "List", with: paste ? "Lis甲" + nl + continuation + "乙" : "Lis")
+                    .replacingOccurrences(of: "| A |", with: "|  |")
+                try check(view.string == expected, "\(name) reverse edit [\(view.string)]")
+                try await undo()
+            }
+            place((original as NSString).range(of: "Next").location)
+            try press(123, [])
+            let last = try focused()
+            try check(last.string == "Bravo", "\(name) enter from Next [\(last.string)]")
+            last.setSelectedRange(NSRange(location: 4, length: 0))
+            for _ in 0..<4 { try press(124) }
+            try check(try copy() == "o\r\nN", "\(name) forward [\(try copy())]")
+            last.insertText("X", replacementRange: last.selectedRange())
+            try await waitForMarkdownLayout(editor, view: view)
+            try check(view.string == original.replacingOccurrences(of: "Bravo", with: "BravX")
+                .replacingOccurrences(of: "Next", with: "ext"), "\(name) forward edit [\(view.string)]")
+            try await undo()
+            place(anchor)
+            for _ in 0..<3 { try press(124) }
+            try check(try copy() == "t\r\nA", "\(name) enter [\(try copy())]")
+            try press(123)
+            try press(123)
+            try check(window.firstResponder === view && view.selectedRange() == NSRange(location: anchor, length: 1), "\(name) return")
+            place(anchor)
+            let surface = try need(views(try await table()).compactMap { $0 as? NSTextView }.first, "Grid surface")
+            let from = point(view, anchor)
+            let to = point(surface, (surface.string as NSString).range(of: "B").location)
+            NSApp.postEvent(try mouse(.leftMouseUp, to), atStart: true)
+            NSApp.postEvent(try mouse(.leftMouseDragged, to), atStart: true)
+            view.mouseDown(with: try mouse(.leftMouseDown, from))
+            try check(try copy() == "t\r\nA\t", "\(name) drag [\(try copy())]")
+            try press(123, [])
+            try check(window.firstResponder === view && view.selectedRange() == NSRange(location: anchor, length: 0), "\(name) collapse")
+            if name == "siblings" {
+                let numbered = "Intro\n\n1. List\n2. | A | B |\n   |---|---|\n   | Alpha | Bravo |\n3. Next\n\nEnd"
+                let repeated = numbered.replacingOccurrences(of: "2.", with: "1.").replacingOccurrences(of: "3.", with: "1.")
+                editor.openDocument(path: "/fixture/numbers.md", text: numbered)
+                let document = try need(views(editor).compactMap { $0 as? NSTextView }.first, "Numbers document")
+                window.makeFirstResponder(document)
+                func pixels(_ phase: String) async throws -> [Int] {
+                    document.setSelectedRange(NSRange(location: 0, length: 0))
+                    try await waitForMarkdownLayout(editor, view: document)
+                    return try markerPixels(try await table(), phase: phase)
+                }
+                let expected = try await pixels("numbers")
+                let clip = SourceEditor.menuBoard
+                defer { clip.releaseGlobally() }
+                func replace(_ range: NSRange, with text: String) {
+                    document.setSelectedRange(range)
+                    clip.clearContents()
+                    clip.setString(text, forType: .string)
+                    document.paste(nil)
+                }
+                replace(NSRange(location: 0, length: numbered.utf16.count), with: repeated)
+                let same = try await pixels("repeated")
+                try check(document.string == repeated && same == expected, "Repeated list numbering")
+                replace(NSRange(location: (repeated as NSString).range(of: "1.").location, length: 1), with: "6")
+                let changed = try await pixels("changed")
+                try check(changed != expected, "List start")
+                document.undoManager?.undo()
+                let restored = try await pixels("undo")
+                try check(document.string == repeated && restored == expected, "Number undo \(document.string)")
+                document.undoManager?.undo()
+                try await waitForMarkdownLayout(editor, view: document)
+                try check(document.string == numbered, "Original numbers")
+            }
+        }
+        result["cases"] = cases.count
+        return result
     }
 
     private static func boundaryKeys(_ editor: SourceEditor, window: NSWindow, baseline: Bool) async throws -> [String: Any] {

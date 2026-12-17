@@ -15,6 +15,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     private(set) var preferredHeight: CGFloat = 0
     var margin = MarkdownTextPresentation.BlockMargin()
+    private(set) var markerTop: CGFloat?
     var isEditing: Bool { active != nil }
 
     fileprivate struct Address: Hashable {
@@ -85,7 +86,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func adjacent(_ before: Bool, anchor: Int? = nil, entry: Int? = nil) -> MarkdownTableProse? {
         guard let model, let body, let presentation else { return nil }
         return MarkdownTableProse(view: body, table: model.range, blocks: presentation.atomicBlocks,
-                                  before: before, anchor: anchor, entry: entry)
+                                  before: before, embedded: margin.inset > 0, anchor: anchor, entry: entry)
     }
 
     private func edge(_ before: Bool) -> Address? {
@@ -141,7 +142,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         farProse = nil
     }
 
-    private func extendOutside(before: Bool, anchor: Int, point: NSPoint? = nil) -> Bool {
+    private func extendOutside(before: Bool, anchor: Int, word: Bool = false, point: NSPoint? = nil) -> Bool {
         guard let target = edge(before), let cell = cell(at: target) else { return false }
         if let origin = prose, origin.fromBody && origin.before == before {
             let position = point.flatMap { p in body?.characterIndexForInsertion(at: p) } ?? origin.entry
@@ -154,6 +155,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             farProse = side
         } else {
             releaseProse()
+            side.atTableEdge = side.nested && point == nil && verticalX == nil && !word
             prose = side
         }
         select(to: target, offset: before ? 0 : cell.editingText.utf16.count, anchor: anchor)
@@ -181,6 +183,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         guard flags == .shift || flags == [.control, .shift],
               let moving = farProse ?? (origin.fromBody ? nil : origin) else { return false }
         if key >= 125 {
+            moving.atTableEdge = false
             if verticalProse(moving, up: back, entering: false) { return true }
             moving.clear()
             if farProse != nil { farProse = nil } else { prose = nil }
@@ -190,6 +193,13 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             }
             return true
         }
+        // Embedded tables have distinct stops at the cell edge and the paragraph separator.
+        if moving === origin, moving.nested, moving.position == moving.edge, flags == .shift,
+           (back == moving.before) == moving.atTableEdge {
+            moving.atTableEdge.toggle()
+            return true
+        }
+        moving.atTableEdge = false
         if back != moving.before && moving.position == moving.edge {
             moving.clear()
             if farProse != nil { farProse = nil } else { prose = nil }
@@ -206,8 +216,9 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let start = model.start
         let end = NSMaxRange(model.range)
         guard end <= source.length, source.substring(with: model.range).utf16.elementsEqual(model.source.utf16) else { return false }
+        let continuation = (prose.before ? prose : farProse)?.continuation ?? ""
         let insertion = value.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-            .replacingOccurrences(of: "\n", with: model.source.contains("\r\n") ? "\r\n" : "\n")
+            .replacingOccurrences(of: "\n", with: (model.source.contains("\r\n") ? "\r\n" : "\n") + continuation)
         let range: NSRange
         let replacement: String
         let caret: Int
@@ -219,7 +230,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             caret = lower + insertion.utf16.count
         } else if let next, prose.before {
             let gap = NSRange(location: prose.edge, length: start - prose.edge)
-            let removeGap = insertion.isEmpty && prose.position == prose.limit && prose.limit == 0 &&
+            let removeGap = !prose.nested && insertion.isEmpty && prose.position == prose.limit && prose.limit == 0 &&
                 (gap.length == 2 && source.substring(with: gap) == "\n\n" ||
                  gap.length == 4 && source.substring(with: gap) == "\r\n\r\n")
             range = NSRange(location: prose.position, length: end - prose.position)
@@ -227,7 +238,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             caret = prose.position + insertion.utf16.count
         } else if let next {
             var through = prose.position
-            if through > prose.edge && through < source.length {
+            if !prose.nested && through > prose.edge && through < source.length {
                 let gap = source.substring(with: NSRange(location: through, length: min(4, source.length - through)))
                 if gap.hasPrefix("\r\n\r\n") { through += 4 }
                 else if gap.hasPrefix("\n\n") { through += 2 }
@@ -332,7 +343,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         let next = index(end) + (back ? -1 : 1)
         let width = model.columns.count
         guard (0..<(model.rows.count * width)).contains(next) else {
-            return extendOutside(before: back, anchor: anchor) || span != nil
+            return extendOutside(before: back, anchor: anchor, word: word) || span != nil
         }
         let address = Address(row: next / width, column: next % width)
         let length = cell(at: address)?.editingText.utf16.count ?? 0
@@ -483,9 +494,10 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         guard let model, case let .native(editor) = editingMode, let range = selectionRange() else { return false }
         do {
             if farProse != nil { return replaceBoundary(value, next: nil) }
+            let mixed = prose?.atTableEdge == false
             guard let next = try editor.editRange(model.source, first: range.first, start: range.start, last: range.last,
-                                                  end: range.end, operation: operation, value: prose?.before == true ? "" : value) else { return false }
-            if prose != nil { return replaceBoundary(value, next: next) }
+                                                  end: range.end, operation: operation, value: mixed && prose?.before == true ? "" : value) else { return false }
+            if mixed { return replaceBoundary(value, next: next) }
             install(next, previous: model, moving: false, firstColumn: false)
             return true
         } catch {
@@ -554,7 +566,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 html += "<td>\(escaped)</td>"
             }
         }
-        for side in [prose, farProse].compactMap({ $0 }) {
+        for side in [prose, farProse].compactMap({ $0 }) where !side.atTableEdge {
             text = side.before ? side.text + "\r\n" + text : text + "\r\n" + side.text
         }
         board.clearContents()
@@ -1145,6 +1157,14 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     private func placeLayout(remeasure: Bool = true) {
         let next = table.preferredHeight
         table.place(in: NSRect(x: 0, y: 0, width: availableWidth, height: bounds.height > 0 ? bounds.height : next))
+        // Follow the first typeset header line, including TextKit's cell padding and baseline.
+        if margin.marker != nil, let header = ranges.first, let manager = surface.layoutManager,
+           let index = header.indices.first(where: { active != Address(row: 0, column: $0) && header[$0].length > 1 }) {
+            let glyph = manager.glyphIndexForCharacter(at: header[index].location)
+            let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let baseline = surface.textContainerOrigin.y + line.minY + manager.location(forGlyphAt: glyph).y
+            markerTop = baseline - manager.defaultBaselineOffset(for: sourceFont)
+        }
         if remeasure && positionInput() { render(); return }
         if abs(next - preferredHeight) > 0.5 {
             preferredHeight = next

@@ -711,18 +711,16 @@ struct MarkdownEditorLayout: Decodable {
         let text = storage.mutableString
         if !vertical {
             let index = back ? offset - 1 : offset
-            guard index >= 0, index < text.length, [10, 13].contains(text.character(at: index)) else { return false }
+            guard index >= 0, index < text.length,
+                  (back ? [9, 10, 13, 32, 62] : [10, 13]).contains(text.character(at: index)) else { return false }
         }
         let line = text.lineRange(for: NSRange(location: offset, length: 0))
         var end = NSMaxRange(line)
         while end > line.location && [10, 13].contains(text.character(at: end - 1)) { end -= 1 }
-        if !vertical && offset != (back ? line.location : end) { return false }
-        var cursor = back ? line.location : end
-        while back ? cursor > 0 : cursor < text.length {
-            let c = text.character(at: back ? cursor - 1 : cursor)
-            if c != 10 && c != 13 { break }
-            cursor += back ? -1 : 1
+        if !vertical && offset != (back ? line.location : end) {
+            guard back, offset == line.location + MarkdownTableProse.prefix(text, line: line).utf16.count else { return false }
         }
+        let cursor = MarkdownTableProse.neighbor(text, boundary: back ? line.location : end, before: back)
         guard let model = tables.first(where: { back ? NSMaxRange($0.range) == cursor : $0.start == cursor }),
               let table = tableViews[model.start] else { return false }
         var x: CGFloat?
@@ -1572,7 +1570,7 @@ struct MarkdownEditorLayout: Decodable {
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
             case let .table(view):
-                drawMargin(view.margin, frame)
+                drawMargin(view.margin, frame, markerTop: view.markerTop)
             case .rule:
                 color.withAlphaComponent(0.25).setFill()
                 NSRect(x: frame.minX, y: frame.midY, width: frame.width, height: 1).fill()
@@ -1580,7 +1578,7 @@ struct MarkdownEditorLayout: Decodable {
         }
     }
 
-    private func drawMargin(_ margin: BlockMargin, _ frame: NSRect) {
+    private func drawMargin(_ margin: BlockMargin, _ frame: NSRect, markerTop: CGFloat? = nil) {
         color.withAlphaComponent(0.35).setFill()
         for edge in margin.edges where edge < margin.inset {
             NSRect(x: frame.minX + edge, y: frame.minY, width: 3, height: frame.height).fill()
@@ -1588,7 +1586,7 @@ struct MarkdownEditorLayout: Decodable {
         if let marker = margin.marker {
             let label = NSAttributedString(string: marker, attributes: [.font: readingFont, .foregroundColor: color])
             let edge = margin.markerEdge
-            label.draw(at: NSPoint(x: frame.minX + edge - label.size().width - 8, y: frame.minY + 6))
+            label.draw(at: NSPoint(x: frame.minX + edge - label.size().width - 8, y: frame.minY + (markerTop ?? 6)))
         }
     }
 
