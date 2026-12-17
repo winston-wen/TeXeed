@@ -946,8 +946,14 @@ public sealed partial class LatexEditor
                     if (block.Kind == MarkdownBlockKind.Quote)
                     {
                         decoration.QuoteDepth++;
+                        if (block.Level > 0)
+                        {
+                            decoration.ListedQuotes++;
+                            decoration.QuoteListDepth = (ushort)block.Level;
+                        }
                         _lineLayout.HasGuides = true;
-                        decoration.QuotePrefix = QuotePrefixLength(source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth);
+                        decoration.QuotePrefix = MarkdownDocumentLayout.QuotePrefixLength(
+                            source.AsSpan(line.Offset, line.Length), decoration.QuoteDepth, decoration.ListedQuotes > 0);
                     }
                     if (line == last) break;
                 }
@@ -1079,7 +1085,8 @@ public sealed partial class LatexEditor
         private static bool SamePresentation(LineDecoration old, LineDecoration next, LineDecoration? previousLine, int previousColumn, int caret)
         {
             if (old.Heading != next.Heading || old.ListDepth != next.ListDepth || old.PreviousListColumn != next.PreviousListColumn || old.CodeLine != next.CodeLine ||
-                old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix) return false;
+                old.QuoteDepth != next.QuoteDepth || old.QuotePrefix != next.QuotePrefix ||
+                old.ListedQuotes != next.ListedQuotes || old.QuoteListDepth != next.QuoteListDepth) return false;
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
                     current.Source == rich.Source && current.Decoration.Value == rich.Decoration.Value && (!rich.RevealOnCaret ||
@@ -1289,7 +1296,7 @@ public sealed partial class LatexEditor
             preview?.TryGetTarget(out var box) == true && box is MarkdownObjectBorder { PictureError: true };
 
         private static bool Reveals(int start, int end, MarkdownInlineDecoration item, int caret) =>
-            item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent or MarkdownDocumentLayout.ListIndent } ? false :
+            item is { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.ListIndent } ? false :
             item.RevealStart >= 0 ? caret >= item.RevealStart && caret <= item.RevealStart + item.RevealLength
                 : caret >= start && caret <= end;
 
@@ -1537,7 +1544,7 @@ public sealed partial class LatexEditor
 
         private double BlockIndent(MarkdownBlockDecoration decoration) =>
             decoration.Container is { } container
-                ? (container.Quotes > 0 ? _lineLayout.Width(container.Quotes) : 0)
+                ? _lineLayout.QuoteWidth(container.Quotes, container.ListedQuotes)
                     + VisualSize * 2 * container.ListDepth
                 : decoration is { Kind: MarkdownBlockKind.Table or MarkdownBlockKind.Math or MarkdownBlockKind.Image, Level: > 0 }
                 ? _lineLayout.Width(decoration.Level) : 0;
@@ -2597,8 +2604,8 @@ public sealed partial class LatexEditor
         {
             // An inline image can wrap to the next row. Limit it by the whole
             // continuation row so preceding words never shrink the picture.
-            var indent = (line.QuoteDepth > 0 ? _lineLayout.Width(line.QuoteDepth) : 0)
-                + line.ListDepth * VisualSize * 2;
+            var indent = _lineLayout.QuoteWidth(line.QuoteDepth, line.ListedQuotes)
+                + Math.Max(line.ListDepth, line.QuoteListDepth) * VisualSize * 2;
             // Allow for AvalonEdit's end-of-line caret and a trailing space.
             const double lineEnd = 8;
             var column = _editor._measuringMarkdownWidth > 0 ? _editor._measuringMarkdownWidth :
@@ -3113,6 +3120,8 @@ public sealed partial class LatexEditor
             internal int LayoutEnd { get; } = line.EndOffset;
             internal int OffsetDelta => Line.Offset - LayoutOffset;
             internal byte Heading { get; set; }
+            internal byte ListedQuotes { get; set; }
+            internal ushort QuoteListDepth { get; set; }
             internal int QuoteDepth { get; set; }
             internal int QuotePrefix { get; set; }
             internal ushort ListDepth { get; set; }
@@ -3371,10 +3380,9 @@ public sealed partial class LatexEditor
                         item.Value == MarkdownDocumentLayout.CodePadding,
                         item.RevealLength <= item.Length || _line!.Heading > 0 && owner._document.GetCharAt(offset) == '#'
                             ? null : item.Start == item.RevealStart),
-                    { Kind: MarkdownInlineKind.Marker, Value: MarkdownDocumentLayout.QuoteIndent } indent => new QuoteIndentElement(indent.Length),
                     { Kind: MarkdownInlineKind.Marker or MarkdownInlineKind.Task } item
                         when _line is { ListDepth: > 0 } && item.Start == _line.LayoutOffset + _line.QuotePrefix =>
-                        new ListMarker(item.Length, item.Value!, _line.ListDepth, owner.VisualSize),
+                        new ListMarker(item.Length, item.Value!, _line.ListDepth * owner.VisualSize * 2, owner.VisualSize),
                     { Kind: MarkdownInlineKind.Marker } item => new FormattedTextElement(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Task } item => new TaskMarker(item.Value ?? "", item.Length),
                     { Kind: MarkdownInlineKind.Image } item => new InlineObjectElement(item.Length, owner.RenderInline(_line!, item)),
@@ -3547,13 +3555,6 @@ public sealed partial class LatexEditor
                     return new(Math.Max(metrics.Width, width - 1), metrics.Height, metrics.Baseline);
                 }
             }
-        }
-
-        // Let AvalonEdit inherit the quote margin on wrapped rows while keeping
-        // the original marker at its real document offset.
-        private sealed class QuoteIndentElement(int length) : FormattedTextElement(MarkdownDocumentLayout.QuoteIndent, length)
-        {
-            public override bool IsWhitespace(int visualColumn) => true;
         }
 
         private sealed class HiddenMarker(int length, bool codePadding, bool? opening) : VisualLineElement(1, length)

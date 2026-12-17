@@ -168,6 +168,11 @@ public sealed partial class LatexEditor
         {
             var newline = TextUtilities.GetNewLineFromDocument(_document, info.Line.LineNumber);
             if (info.QuoteDepth == 0 && info.ListDepth == 0) return newline + newline;
+            if (info.ListedQuotes > 0)
+            {
+                var continuation = ListedQuoteContinuation(info.Line, info.QuoteDepth);
+                return newline + continuation.TrimEnd() + newline + continuation;
+            }
             var text = _document.GetText(info.Line);
             var prefix = QuotePrefixLength(text, info.QuoteDepth);
             var quote = text[..prefix];
@@ -209,8 +214,9 @@ public sealed partial class LatexEditor
         internal bool TryPasteInlineSource(string text)
         {
             // Ignore line endings copied with a complete line of code or TeX.
-            if (text[0] is not ('\r' or '\n') && text[^1] is not ('\r' or '\n')) return false;
-            return ReplaceInlineSelection(text, paste: true);
+            if ((text[0] is '\r' or '\n' || text[^1] is '\r' or '\n') &&
+                ReplaceInlineSelection(text, paste: true)) return true;
+            return TryPasteQuotedItem(text);
         }
 
         private bool ReplaceInlineSelection(string text, bool paste)

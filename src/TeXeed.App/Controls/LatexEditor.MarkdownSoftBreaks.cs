@@ -60,6 +60,11 @@ public sealed partial class LatexEditor
                 if (start + length < line.EndOffset)
                     prefix = new string('#', info.Heading) + " ";
             }
+            else if (info is { ListedQuotes: > 0 })
+            {
+                prefix = ListedQuoteContinuation(line, info.QuoteDepth);
+                depth = info.QuoteListDepth;
+            }
             else if (depth > 0 || info is { QuoteDepth: > 0 } || !Current)
             {
                 var text = _document.GetText(line);

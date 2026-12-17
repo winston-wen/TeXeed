@@ -76,7 +76,8 @@ public sealed partial class LatexEditor
                 exit.Prefix.Contains('>') || (exit.AtEnd ? row.Length != 0 || row.NextLine != null :
                     row.Length != exit.Prefix.Length || _document.GetText(row) != exit.Prefix)) return 0;
             var item = exit.AtEnd ? row.PreviousLine : row.PreviousLine?.PreviousLine;
-            return item != null && _lines.TryGetValue(item, out var prior) ? Math.Max(0, prior.ListDepth - 1) : 0;
+            return item != null && _lines.TryGetValue(item, out var prior)
+                ? Math.Max(prior.QuoteListDepth, prior.ListDepth - 1) : 0;
         }
 
         private bool TryWriteAfterList(int offset, string text, int? caretInText)
@@ -185,6 +186,7 @@ public sealed partial class LatexEditor
             if (info is { Code: true } or { Rich: not null } or { Heading: > 0 }) return false;
             if (key == Key.Enter)
             {
+                if (!Current && content.AsSpan(match.Length).StartsWith(">") && TryContinueQuote()) return true;
                 if (match.Length == content.Length)
                 {
                     if (!_editor.CanReplaceRange(line.Offset, line.Length, true)) return false;
@@ -285,28 +287,28 @@ public sealed partial class LatexEditor
             return (number == 999999999 ? 1 : number + 1).ToString(CultureInfo.InvariantCulture) + marker[^1];
         }
 
-        private sealed class ListMarker(int length, string marker, int depth, double size) : VisualLineElement(1, length)
+        private sealed class ListMarker(int length, string marker, double labelEnd, double size, double quote = 0) : VisualLineElement(1, length)
         {
             public override bool IsWhitespace(int visualColumn) => true;
             public override TextRun CreateTextRun(int startVisualColumn, ITextRunConstructionContext context) =>
                 marker == MarkdownDocumentLayout.ListIndent
-                    ? new MarkdownLineLayout.Space(1, depth * size * 2, TextRunProperties, context.TextView, 0)
-                    : new MarkerRun(marker, depth, size, TextRunProperties, context.TextView);
+                    ? new MarkdownLineLayout.Space(1, labelEnd, TextRunProperties, context.TextView, 0)
+                    : new MarkerRun(marker, labelEnd, size, TextRunProperties, context.TextView, quote);
         }
 
-        private sealed class MarkerRun(string marker, int depth, double size, TextRunProperties properties, TextView view) : TextEmbeddedObject
+        private sealed class MarkerRun(string marker, double labelEnd, double size, TextRunProperties properties, TextView view, double quote) : TextEmbeddedObject
         {
             private readonly FormattedText _label = new(marker, properties.CultureInfo, FlowDirection.LeftToRight,
                 marker is "☑" or "☐" ? CheckBoxTypeface : ReadingTypeface, size,
                 properties.ForegroundBrush, VisualTreeHelper.GetDpi(view).PixelsPerDip);
-            private double Width => Math.Max(depth * size * 2, _label.Width + size * .45);
+            private double Width => Math.Max(labelEnd, _label.Width + size * .45);
             public override LineBreakCondition BreakBefore => LineBreakCondition.BreakRestrained;
             public override LineBreakCondition BreakAfter => LineBreakCondition.BreakRestrained;
             public override bool HasFixedSize => true;
             public override CharacterBufferReference CharacterBufferReference => new();
             public override int Length => 1;
             public override TextRunProperties Properties => properties;
-            public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) => new(Width, _label.Height, _label.Baseline);
+            public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth) => new(Width + quote, _label.Height, _label.Baseline);
             public override Rect ComputeBoundingBox(bool rightToLeft, bool sideways) => new(0, -_label.Baseline, Width, _label.Height);
             public override void Draw(DrawingContext context, Point origin, bool rightToLeft, bool sideways) =>
                 context.DrawText(_label, new Point(origin.X + Width - size * .45 - _label.Width, origin.Y - _label.Baseline));

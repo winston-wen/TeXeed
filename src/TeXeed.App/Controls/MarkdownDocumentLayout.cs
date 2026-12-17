@@ -34,7 +34,6 @@ internal sealed class MarkdownDocumentLayout
 {
     internal const string ListIndent = "\u200b";
     internal const string CodePadding = "\u00a0";
-    internal const string QuoteIndent = "\u3000\u3000\u3000";
     internal static readonly MarkdownPipeline Pipeline = CreatePipeline();
 
     private static MarkdownPipeline CreatePipeline()
@@ -198,9 +197,25 @@ internal sealed class MarkdownDocumentLayout
             }
     }
 
-    internal static int QuotePrefixLength(ReadOnlySpan<char> source, int depth)
+    internal static int QuotePrefixLength(ReadOnlySpan<char> source, int depth, bool inList = false)
     {
         var end = 0;
+        if (inList)
+        {
+            // Markdig has identified a quote inside an item. Consume only
+            // through that quote, leaving a possible child list intact.
+            var limit = MarkdownBlockContainer.PrefixLength(source);
+            for (int i = 0; i < limit && depth > 0; i++)
+            {
+                if (source[i] != '>') continue;
+                depth--;
+                end = i + 1;
+                if (end < limit && source[end] is ' ' or '\t') end++;
+            }
+            if (end == 0)
+                while (end < limit && source[end] is ' ' or '\t') end++;
+            return end;
+        }
         for (var level = 0; level < depth; level++)
         {
             var i = end;
@@ -270,7 +285,7 @@ internal sealed class MarkdownDocumentLayout
                     AddList(list);
                     return;
                 case QuoteBlock quote:
-                    AddQuote(quote, start, end);
+                    AddBlock(start, end, MarkdownBlockKind.Quote, ListDepth(quote));
                     break;
                 case ParagraphBlock when topLevel && source[start] is '-' or '*' or '+' or >= '0' and <= '9':
                     if (LineStart(start) == start && TryEmptyMarker(start, end, 1, out var next))
@@ -327,7 +342,7 @@ internal sealed class MarkdownDocumentLayout
             var opening = MarkdownBlockContainer.PrefixLength(raw);
             if (opening == 0 || opening >= raw.Length) return false;
             var depth = ListDepth(block);
-            var container = new MarkdownBlockContainer(raw, opening, depth);
+            var container = new MarkdownBlockContainer(raw, opening, depth, ListedQuotes(block));
             if (kind == MarkdownBlockKind.Table)
             {
                 if (MarkdownTableLayout.Parse(container.Source) is not { } layout ||
@@ -412,21 +427,12 @@ internal sealed class MarkdownDocumentLayout
             }
         }
 
-        private void AddQuote(QuoteBlock quote, int start, int end)
+        private static int ListedQuotes(Block block)
         {
-            if (quote.Parent is MarkdownDocument or QuoteBlock)
-            {
-                AddBlock(start, end, MarkdownBlockKind.Quote);
-                return;
-            }
-            // Quotes inside list items can start after a non-whitespace marker.
-            foreach (var line in quote.QuoteLines)
-            {
-                if (!line.QuoteChar) continue;
-                var marker = line.TriviaBefore.End + 1;
-                if (marker >= start && marker < end && source[marker] == '>')
-                    AddInline(marker, marker + 1, MarkdownInlineKind.Marker, QuoteIndent);
-            }
+            int count = 0;
+            for (var parent = block.Parent; parent != null; parent = parent.Parent)
+                if (parent is QuoteBlock && ListDepth(parent) > 0) count++;
+            return count;
         }
 
         // An empty marker followed by indented text can be returned as one
@@ -558,7 +564,8 @@ internal sealed class MarkdownDocumentLayout
             int first = LineStart(start);
             int last = LineEnd(end);
             var open = fence.ClosingFencedCharCount == 0;
-            var container = open ? null : new MarkdownBlockContainer(source.AsSpan(first, last - first), start - first, ListDepth(fence));
+            var container = open ? null : new MarkdownBlockContainer(source.AsSpan(first, last - first), start - first,
+                ListDepth(fence), ListedQuotes(fence));
             _blocks.Add(new(first, last - first, MarkdownBlockKind.Code, fence.OpeningFencedCharCount, fence.Info,
                 OpenFence: open, Fenced: true, Container: container));
         }

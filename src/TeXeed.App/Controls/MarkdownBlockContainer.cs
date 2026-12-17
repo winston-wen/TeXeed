@@ -11,15 +11,17 @@ internal sealed class MarkdownBlockContainer
     internal string Continuation { get; }
     internal string Label { get; }
     internal int Quotes { get; }
+    internal int ListedQuotes { get; }
     internal int ListDepth { get; }
     internal int PrefixAt(int row) => _rows[row].Removed - (row == 0 ? 0 : _rows[row - 1].Removed);
 
-    internal MarkdownBlockContainer(ReadOnlySpan<char> block, int opening, int listDepth = 0)
+    internal MarkdownBlockContainer(ReadOnlySpan<char> block, int opening, int listDepth = 0, int listedQuotes = 0)
     {
         ListDepth = listDepth;
         var prefix = block[..opening];
         Continuation = Continue(prefix);
         Quotes = prefix.Count('>');
+        ListedQuotes = Math.Min(Quotes, listedQuotes);
         Label = prefix.ToString().Replace(">", "").Trim();
         var body = new StringBuilder(block.Length);
         for (int start = 0; start < block.Length;)

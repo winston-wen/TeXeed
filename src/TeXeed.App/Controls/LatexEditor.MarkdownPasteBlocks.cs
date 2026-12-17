@@ -38,7 +38,8 @@ public sealed partial class LatexEditor
                 return true;
             }
 
-            var prefix = start == line.Offset ? "" : _document.GetText(line.Offset, info?.QuotePrefix ?? 0);
+            var prefix = start == line.Offset ? "" : info is { ListedQuotes: > 0 }
+                ? ListedQuoteContinuation(line, info.QuoteDepth) : _document.GetText(line.Offset, info?.QuotePrefix ?? 0);
             if (prefix.EndsWith('>')) prefix += " ";
             var separator = nl + prefix.TrimEnd(' ') + nl;
             if (blocks.Only && info is { ListDepth: > 0 } && start >= ProseStart(line) && line == last)

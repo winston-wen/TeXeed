@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.TextFormatting;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 
 namespace TeXeed.App.Controls;
@@ -16,6 +17,60 @@ public sealed partial class LatexEditor
     {
         private static int QuotePrefixLength(ReadOnlySpan<char> source, int depth) =>
             MarkdownDocumentLayout.QuotePrefixLength(source, depth);
+
+        // The marker on the first row belongs to the parent item. Further
+        // rows need its indentation, including lazy lines with no explicit >.
+        private string ListedQuoteContinuation(DocumentLine row, int depth)
+        {
+            for (var current = row; current != null; current = current.PreviousLine)
+            {
+                var text = _document.GetText(current);
+                var prefix = text.AsSpan(0, MarkdownDocumentLayout.QuotePrefixLength(text, depth, true));
+                if (prefix.Count('>') != depth) continue;
+                var marker = MarkdownBlockContainer.Continue(prefix);
+                return marker.EndsWith('>') ? marker + " " : marker;
+            }
+            return string.Concat(Enumerable.Repeat("> ", depth));
+        }
+
+        private bool TryPasteQuotedItem(string text)
+        {
+            if (!Current || _editor.IsReadOnly || _editor.HasMultipleCarets ||
+                _editor.TextArea.Selection is RectangleSelection) return false;
+            int length = _editor.SelectionLength;
+            int start = length == 0 ? _editor.CaretOffset : _editor.SelectionStart;
+            var row = _document.GetLineByOffset(start);
+            if (_lines.GetValueOrDefault(row) is not { QuoteDepth: > 0, Code: false, Rich: null } info ||
+                start + length > row.EndOffset || start < ProseStart(row) || !text.AsSpan().ContainsAny('\r', '\n') ||
+                !_editor.CanReplaceRange(start, length, true)) return false;
+
+            var nl = TextUtilities.GetNewLineFromDocument(_document, row.LineNumber);
+            string prefix;
+            var suffix = "";
+            if (info.ListedQuotes > 0)
+                prefix = ListedQuoteContinuation(row, info.QuoteDepth);
+            else
+            {
+                // A list inside a quote continues the text in this item, then
+                // starts the remainder of the original sentence as its peer.
+                if (info.ListDepth == 0) return false;
+                var source = _document.GetText(row);
+                var quote = source[..info.QuotePrefix];
+                var content = source[info.QuotePrefix..];
+                var item = ItemPrefix.Match(content);
+                if (!item.Success) return false;
+                var marker = item.Groups["marker"];
+                prefix = quote + new string(' ', marker.Index + marker.Length + 1);
+                if (start + length < row.EndOffset) suffix = nl + quote + NextItemPrefix(content, item);
+            }
+            if ((long)prefix.Length * text.AsSpan().Count('\n') > 4_000_000) return false;
+            var value = text.ReplaceLineEndings(nl + prefix);
+            _document.Replace(start, length, value + suffix);
+            _editor.TextArea.ClearSelection();
+            _editor.CaretOffset = start + value.Length;
+            RevealListCaret();
+            return true;
+        }
 
         internal bool TryQuoteHome()
         {
@@ -49,7 +104,9 @@ public sealed partial class LatexEditor
             if (paragraph == null) return false;
             var depth = 0;
             for (var parent = paragraph.Parent; parent is QuoteBlock; parent = parent.Parent) depth++;
-            if (depth != info.QuoteDepth || QuotePrefixLength(_document.GetText(line), depth) != info.QuotePrefix)
+            var listed = info.ListedQuotes > 0;
+            if (depth != (listed ? info.ListedQuotes : info.QuoteDepth) ||
+                MarkdownDocumentLayout.QuotePrefixLength(_document.GetText(line), info.QuoteDepth, listed) != info.QuotePrefix)
                 return false;
             var first = _document.GetLineByOffset(paragraph.Span.Start);
             var last = _document.GetLineByOffset(paragraph.Span.End);
@@ -62,15 +119,18 @@ public sealed partial class LatexEditor
             else
             {
                 var next = new StringBuilder();
-                var outer = QuotePrefixLength(_document.GetText(line), depth - 1);
+                int Keep(ReadOnlySpan<char> raw, int consumed) => listed
+                    ? Math.Max(0, raw[..consumed].LastIndexOf('>')) : QuotePrefixLength(raw, depth - 1);
+                var outer = Keep(_document.GetText(line), info.QuotePrefix);
                 caret = line.Offset + outer;
                 var length = last.EndOffset - line.Offset;
                 for (var current = line; current != null; current = current.NextLine)
                 {
                     var raw = _document.GetText(current.Offset, current == last ? current.Length : current.TotalLength);
-                    var keep = QuotePrefixLength(raw, depth - 1);
+                    var consumed = MarkdownDocumentLayout.QuotePrefixLength(raw, info.QuoteDepth, listed);
+                    var keep = Keep(raw, consumed);
                     next.Append(raw, 0, keep);
-                    next.Append(raw.AsSpan(QuotePrefixLength(raw, depth)));
+                    next.Append(raw.AsSpan(consumed));
                     if (current == last) break;
                 }
                 _document.Replace(line.Offset, length, next.ToString());
@@ -87,26 +147,32 @@ public sealed partial class LatexEditor
             var line = _document.GetLineByOffset(offset);
             var info = _lines.GetValueOrDefault(line);
             var depth = info?.QuoteDepth ?? 0;
+            var listed = info?.ListedQuotes > 0;
             if (Current && depth == 0) return false;
             var source = _document.GetText(line);
             var singleBreak = info?.Code == true || info?.Rich?.Decoration.Kind == MarkdownBlockKind.Math &&
                 (line != info.Rich.Last || offset < line.EndOffset);
             if (!Current)
             {
-                if (depth == 0 && QuotePrefixLength(source, 1) == 0) return false;
+                if (depth == 0 && !source.AsSpan(0, MarkdownBlockContainer.PrefixLength(source)).Contains('>')) return false;
                 // A fast Enter can precede the background parse of a newly typed marker.
                 depth = 0;
+                listed = false;
                 singleBreak = false;
                 foreach (var block in MarkdownDocumentLayout.Parse(_document.Text).Blocks)
                 {
                     if (block.Start > line.EndOffset) break;
                     if (block.End < line.Offset) continue;
-                    if (block.Kind == MarkdownBlockKind.Quote) depth++;
+                    if (block.Kind == MarkdownBlockKind.Quote)
+                    {
+                        depth++;
+                        listed |= block.Level > 0;
+                    }
                     if (block.Kind == MarkdownBlockKind.Code || block.Kind == MarkdownBlockKind.Math && block.End > offset) singleBreak = true;
                 }
             }
             if (depth == 0) return false;
-            var prefix = QuotePrefixLength(source, depth);
+            var prefix = MarkdownDocumentLayout.QuotePrefixLength(source, depth, listed);
             if (offset < line.Offset + prefix) return false;
             if (!singleBreak && prefix > 0 && _editor.TryCompleteMarkdownDisplay(prefix)) return true;
             if (!singleBreak && offset == line.EndOffset && prefix > 0 && source.AsSpan(prefix).StartsWith("|") &&
@@ -119,26 +185,40 @@ public sealed partial class LatexEditor
             {
                 // Remove one level, including the empty separator of the new paragraph.
                 start = line.Offset;
-                var outer = source[..QuotePrefixLength(source, depth - 1)];
+                var outer = listed && source.AsSpan(0, prefix).LastIndexOf('>') is >= 0 and var last
+                    ? source[..last] : source[..QuotePrefixLength(source, depth - 1)];
                 replacement = outer;
                 if (line.PreviousLine is { } previous && _document.GetText(previous) == source[..prefix].TrimEnd())
                 {
                     start = previous.Offset;
-                    replacement = outer.TrimEnd() + newline + outer;
+                    var spacer = listed && previous.PreviousLine is { } prior &&
+                        _document.GetText(prior).StartsWith(outer, StringComparison.Ordinal) ? outer : outer.TrimEnd();
+                    replacement = spacer + newline + outer;
                 }
                 count = line.EndOffset - start;
             }
             else
             {
-                var marker = source[..prefix];
+                var marker = listed ? ListedQuoteContinuation(line, depth) : source[..prefix];
                 var missing = depth - marker.Count(ch => ch == '>');
                 if (marker.Length > 0 && marker[^1] == '>') marker += " ";
                 if (missing > 0) marker += string.Concat(Enumerable.Repeat("> ", missing));
                 replacement = singleBreak ? newline + marker : newline + marker.TrimEnd() + newline + marker;
             }
-            _document.Replace(start, count, replacement);
-            _editor.CaretOffset = start + replacement.Length;
-            _editor.TextArea.Caret.BringCaretToView();
+            if (!_editor.CanReplaceRange(start, count, true)) return false;
+            using (_document.RunUpdate())
+            {
+                _document.Replace(start, count, replacement);
+                _editor.CaretOffset = start + replacement.Length;
+                if (listed && count > 0 && _editor.TextArea.Caret.Column > 1)
+                {
+                    var history = new ListExitHistory(this, _editor.CaretOffset,
+                        _document.GetText(_document.GetLineByOffset(_editor.CaretOffset)), false);
+                    history.Redo();
+                    _document.UndoStack.PushOptional(history);
+                }
+            }
+            RevealListCaret();
             return true;
         }
 
@@ -194,7 +274,7 @@ public sealed partial class LatexEditor
                 if (_indentPending && _softIndent > 0)
                 {
                     _indentPending = false;
-                    var quote = _line is { QuoteDepth: > 0 } quoted ? Width(quoted.QuoteDepth) : 0;
+                    var quote = _line is { QuoteDepth: > 0 } quoted ? QuoteWidth(quoted.QuoteDepth, quoted.ListedQuotes) : 0;
                     return new Indent(CurrentContext.VisualLine.FirstDocumentLine.Length,
                         quote + owner.VisualSize * 2 * _softIndent, 0);
                 }
@@ -205,7 +285,12 @@ public sealed partial class LatexEditor
                 if (line.Rich is { Decoration.Container: { } container } block)
                     return new Indent(container.PrefixAt(line.Line.LineNumber - block.First.LineNumber),
                         owner.BlockIndent(block.Decoration), 0);
-                double width = line.QuoteDepth == 0 ? 0 : Width(line.QuoteDepth);
+                double width = QuoteWidth(line.QuoteDepth, line.ListedQuotes) + line.QuoteListDepth * owner.VisualSize * 2;
+                if (line.ListedQuotes > 0 && line.ListDepth > 0 &&
+                    line.Inlines is [{ Kind: MarkdownInlineKind.Marker, Value: { } label } item, ..] &&
+                    item.End <= line.LayoutOffset + line.QuotePrefix && label != MarkdownDocumentLayout.ListIndent)
+                    return new ListMarker(line.QuotePrefix, label, width - line.ListedQuotes * ListedWidth,
+                        owner.VisualSize, line.ListedQuotes * ListedWidth);
                 if (line.CodeLine > 0)
                 {
                     var digits = Math.Max(2, 1 + (int)Math.Log10(owner._document.LineCount));
@@ -215,6 +300,9 @@ public sealed partial class LatexEditor
             }
 
             internal double Width(int depth) => owner.VisualSize * (3.75 + (depth - 1) * .95);
+            private double ListedWidth => owner.VisualSize * 1.18;
+            internal double QuoteWidth(int depth, int listed) =>
+                (depth > listed ? Width(depth - listed) : 0) + listed * ListedWidth;
 
             internal bool HasGuides { get; set; }
             public KnownLayer Layer => KnownLayer.Background;
@@ -257,7 +345,8 @@ public sealed partial class LatexEditor
                             top -= owner.VisualSize * (text == "•" ? .19 : .11);
                             gap = owner.VisualSize * .45;
                         }
-                        drawing.DrawText(label, new Point(owner.BlockIndent(block.Decoration) - label.Width - gap - view.HorizontalOffset, top));
+                        drawing.DrawText(label, new Point(owner.BlockIndent(block.Decoration) - container.ListedQuotes * ListedWidth -
+                            label.Width - gap - view.HorizontalOffset, top));
                     }
                     if (line is { CodeLine: > 0 })
                     {
@@ -273,7 +362,10 @@ public sealed partial class LatexEditor
                     var last = Math.Round((y + visual.Height) * dpi.DpiScaleY) / dpi.DpiScaleY;
                     for (var level = 0; level < depth; level++)
                     {
-                        var x = Math.Round((Width(level) - view.HorizontalOffset) * dpi.DpiScaleX) / dpi.DpiScaleX;
+                        int outer = depth - line!.ListedQuotes;
+                        var left = level < outer ? Width(level) :
+                            QuoteWidth(outer, 0) + line.QuoteListDepth * owner.VisualSize * 2 + (level - outer) * ListedWidth;
+                        var x = Math.Round((left - view.HorizontalOffset) * dpi.DpiScaleX) / dpi.DpiScaleX;
                         drawing.DrawRectangle(guide, null, new Rect(x - 3, first, 3, last - first));
                     }
                 }
