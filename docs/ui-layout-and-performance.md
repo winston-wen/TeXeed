@@ -4302,3 +4302,13 @@ Windows 行为基准为 [0.7.150 列表键盘处理](https://github.com/winston-
 
 - [启用](../tests/performance-baselines/macos-currency-input-20261218/enabled.json)时用「设￥x€为整数。」与旧版直接键入美元符号生成相同公式。定位 376.43 → 379.25，净堆 −213152 → −210064 B。同步输入 118.66 → 108.91，含延迟 329.41 → 321.79，净堆 11718160 → 11732032 B，配对差中位数 −528 B。
 - [关闭](../tests/performance-baselines/macos-currency-input-20261218/disabled.json)时两端都保留原字符。定位 379.31 → 382.11，净堆 −217712 → −221904 B。同步输入 111.50 → 120.06，含延迟 318.80 → 328.60，净堆 22961600 → 22957712 B。[与回归同时运行的复测](../tests/performance-baselines/macos-currency-input-20261218/disabled-concurrent.json)含延迟 328.27 → 334.84，净堆 22958560 → 22959216 B。关闭时短路跳过 Unicode 扫描，仍经过输入分派和防止粘贴二次转换的状态保护。两组各有正负耗时差，保留约 7–10 ms 的输入增量观察。净堆个别配对相差约 11 或 22 MB，方向不一致，不能据此推算单次字符转换分配。
+
+## macOS 0.7.40 行内代码和任务列表
+
+[原生复测](../tests/TeXeed.Mac.Tests/markdown_newline_native/run.py) 以 eaced918 为基线，`--cells --control` 分别选 inline-code、inline-edge 和 checkbox。预热一对，交替七对，记录中位数。时间单位 ms，净堆指 malloc 存活字节变化。打开包含等待 Markdown 布局，交互包括操作触发的布局刷新。
+
+[跨行代码](../tests/performance-baselines/macos-markdown-code-tasks-20261218/code.json) 首次记录这一夹具。打开 375.72 → 382.46，净堆 938624 → 925072 B，可见控件 1。36 次光标定位和显示 10.07 → 11.36，净堆 855232 → 1060288 B。反引号隐藏后占 4.25 点，移动时重算标记宽度，逐行按实际断点画底色。[逐块创建路径](../tests/performance-baselines/macos-markdown-code-tasks-20261218/bezier.json) 的配对净堆增量 316672 B；[改用绘图上下文](../tests/performance-baselines/macos-markdown-code-tasks-20261218/arcs.json) 后为 205040 B。去掉临时数组后为 205056 B，截图字节相同。剩余增量稳定，包含 TextKit 排版和绘制开销，未单独归因。
+
+[边缘点击](../tests/performance-baselines/macos-markdown-code-tasks-20261218/edge.json) 打开 383.41 → 384.74，净堆 318160 → 321792 B，可见控件 2。36 次点击 20.76 → 19.86，净堆 771344 → 773024 B。[同批较快样本](../tests/performance-baselines/macos-markdown-code-tasks-20261218/first-edge.json) 为 18.28 和 771248 B。较早的 [0.7.21 样本](../tests/performance-baselines/macos-markdown-inline-edge-20261218/edge.json) 为 20.66 和 773296 B。复选框检查在普通单击时增加一次命中查询，点击耗时差方向不一。
+
+[任务复选框](../tests/performance-baselines/macos-markdown-code-tasks-20261218/tasks.json) 首次用相同文档对比。旧版向标记位置直接输入字符并恢复选区，新版发送按下与松开事件。打开 391.37 → 384.64，净堆 499776 → 556432 B，打开阶段配对差 −38320 至 +100416 B。可见控件均为 1，沿用排版对象命中，未逐项创建按钮。四次修改和四次撤销分别等排版完成，总计 1656.15 → 1658.80，净堆 599664 → 578160 B。包含八轮解析等待，不能视为单击响应时间。

@@ -393,6 +393,19 @@ struct MarkdownEditorLayout: Decodable {
     var onTableContextMenu: ((NSPoint) -> NSMenu?)?
     var onError: ((String) -> Void)?
     private var hidden = IndexSet()
+    // Keep the original source offsets for edge clicks and selection. Only
+    // the first glyph of a collapsed backtick run occupies horizontal space.
+    private var codePadding = IndexSet()
+    static let codeInset: CGFloat = 4.25
+
+    func codeEdges(_ range: NSRange) -> (left: Bool, right: Bool) {
+        let end = NSMaxRange(range)
+        guard range.location < storage.length, end <= storage.length else { return (false, false) }
+        let source = storage.mutableString
+        return (range.location > 0 && source.character(at: range.location - 1) == 96,
+                end < source.length && source.character(at: end) == 96)
+    }
+
     private var objects: [Int: Object] = [:]
     private var revealed: IndexSet = []
     private var caret = -1
@@ -1333,6 +1346,7 @@ struct MarkdownEditorLayout: Decodable {
             }
             changed = old.dropFirst(stable).map(\.range) + decorations.dropFirst(stable).map(\.range)
             hidden = codePrefixes
+            codePadding.removeAll()
             for frame in code.frames where !frame.continuation.isEmpty && NSMaxRange(frame.range) > prefix {
                 changed.append(frame.range)
             }
@@ -1342,6 +1356,7 @@ struct MarkdownEditorLayout: Decodable {
             for index in revealed.subtracting(shows) { showDecoration(decorations[index]); changed.append(decorations[index].range) }
             for index in shows.subtracting(revealed) {
                 let item = decorations[index]
+                codePadding.remove(item.range.location)
                 hidden.remove(integersIn: item.range.location..<NSMaxRange(item.range))
                 objects.removeValue(forKey: item.range.location)
                 changed.append(item.range)
@@ -1379,6 +1394,10 @@ struct MarkdownEditorLayout: Decodable {
     private func showDecoration(_ decoration: Decoration) {
         let range = decoration.range
         if let object = decoration.object { objects[range.location] = object }
+        if decoration.object == nil, decoration.reveal != nil, range.location < storage.length,
+           storage.mutableString.character(at: range.location) == 96 {
+            codePadding.insert(range.location)
+        }
         let start = range.location + (decoration.object == nil ? 0 : 1)
         hidden.insert(integersIn: start..<NSMaxRange(range))
     }
@@ -1845,6 +1864,22 @@ struct MarkdownEditorLayout: Decodable {
         return NSWorkspace.shared.open(url)
     }
 
+    func taskIndex(at point: NSPoint) -> Int? {
+        guard !needsLayout, textView.isEditable, !textView.hasMarkedText() else { return nil }
+        let origin = textView.textContainerOrigin
+        let glyph = manager.glyphIndex(for: NSPoint(x: point.x - origin.x, y: point.y - origin.y), in: container)
+        guard manager.isValidGlyphIndex(glyph) else { return nil }
+        let start = manager.characterIndexForGlyph(at: glyph)
+        guard let object = objects[start], case .label = object.content,
+              objectFrame(from: start, bounds: object.bounds).contains(point),
+              let item = layout?.inlines.first(where: { $0.start == start && $0.kind == .task }) else { return nil }
+        let index = NSMaxRange(item.range) - 2
+        let source = storage.mutableString
+        guard index > start, index + 1 < source.length, source.character(at: index - 1) == 91,
+              source.character(at: index + 1) == 93, [32, 88, 120].contains(source.character(at: index)) else { return nil }
+        return index
+    }
+
     func revealObject(at point: NSPoint) -> Bool {
         if let preview = sourcePreview, previewFrame()?.contains(point) == true {
             textView.window?.makeFirstResponder(textView)
@@ -1878,10 +1913,10 @@ struct MarkdownEditorLayout: Decodable {
         var properties = Array(UnsafeBufferPointer(start: props, count: range.length))
         var rendered = Array(UnsafeBufferPointer(start: glyphs, count: range.length))
         for (index, character) in characters.enumerated() {
-            if hidden.contains(character) {
+            if hidden.contains(character) && !codePadding.contains(character) {
                 properties[index].insert(.null)
                 rendered[index] = 0
-            } else if objects[character] != nil {
+            } else if objects[character] != nil || codePadding.contains(character) {
                 properties[index].insert(.controlCharacter)
                 rendered[index] = 0xffff
             }
@@ -1896,6 +1931,7 @@ struct MarkdownEditorLayout: Decodable {
 
     func layoutManager(_ layoutManager: NSLayoutManager, shouldUse action: NSLayoutManager.ControlCharacterAction,
                        forControlCharacterAt index: Int) -> NSLayoutManager.ControlCharacterAction {
+        if codePadding.contains(index) { return .whitespace }
         if hidden.contains(index) { return .zeroAdvancement }
         return objects[index] != nil ? .whitespace : action
     }
@@ -1903,6 +1939,7 @@ struct MarkdownEditorLayout: Decodable {
     func layoutManager(_ layoutManager: NSLayoutManager, boundingBoxForControlGlyphAt glyphIndex: Int,
                        for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect,
                        glyphPosition: NSPoint, characterIndex: Int) -> NSRect {
+        if codePadding.contains(characterIndex) { return NSRect(x: 0, y: 0, width: Self.codeInset, height: 0) }
         guard var bounds = objects[characterIndex]?.bounds else { return .zero }
         // TextKit hit testing must cover the right edge of the indented object.
         if let margin = richMargins[characterIndex] { bounds.size.width += margin.inset }

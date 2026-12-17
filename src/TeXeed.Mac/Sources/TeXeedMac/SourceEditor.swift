@@ -1841,6 +1841,7 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
     private var carets: [EditorCaret] = []
     private var caretGesture: CaretGesture?
     private var markdownClick: (point: NSPoint, hit: Int, time: TimeInterval)?
+    private var pressedMarkdownTask: Int?
     private var markdownEdge: (from: Int, caret: [NSValue])?
     private var markdownWord: (range: NSRange, start: Int)?
     private var sourceSelectionAnchor: (range: NSRange, offset: Int)?
@@ -2208,12 +2209,18 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
     func readingDragDidMove(finished: Bool) {}
 
     override func mouseDown(with event: NSEvent) {
+        pressedMarkdownTask = nil
         markdownHistory?.cancelPasteReveal()
         userInteraction?(event)
         let modifiers = event.modifierFlags
         let point = convert(event.locationInWindow, from: nil)
         if markdownHistory?.beginEquationDrag(at: point) == true || markdownHistory?.code.beginDrag(at: point) == true { return }
         if modifiers.contains(.command), openMarkdownLink?(point) == true { return }
+        if modifiers.isDisjoint(with: [.shift, .option, .control, .command]), NSEvent.pressedMouseButtons & 2 == 0,
+           let index = markdownHistory?.taskIndex(at: point) {
+            pressedMarkdownTask = index
+            return
+        }
         if modifiers.isDisjoint(with: [.shift, .option, .control, .command]), revealMarkdownObject?(point) == true { return }
         if usesTeXCompletion, modifiers.contains(.option), modifiers.isDisjoint(with: [.shift, .control, .command]) {
             beginCaretGesture(event, additive: true)
@@ -2251,12 +2258,25 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
     }
 
     override func mouseDragged(with event: NSEvent) {
+        if pressedMarkdownTask != nil { return }
         if markdownHistory?.dragEquation(to: convert(event.locationInWindow, from: nil), finished: false) == true { return }
         if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: false) == true { return }
         if caretGesture != nil { moveCaretGesture(event) } else { super.mouseDragged(with: event) }
     }
 
     override func mouseUp(with event: NSEvent) {
+        if let index = pressedMarkdownTask {
+            pressedMarkdownTask = nil
+            guard NSEvent.pressedMouseButtons & 2 == 0,
+                  markdownHistory?.taskIndex(at: convert(event.locationInWindow, from: nil)) == index else { return }
+            // A checkbox may be far from the caret. Preserve the current selection and viewport.
+            let value = (string as NSString).character(at: index) == 32 ? "x" : " "
+            _ = withSeparateUndoGroup(isolateEvent: true) {
+                replaceSourceRange(NSRange(location: index, length: 1), with: value,
+                                   selection: selectedRange(), revealSelection: false)
+            }
+            return
+        }
         if markdownHistory?.dragEquation(to: convert(event.locationInWindow, from: nil), finished: true) == true { return }
         if markdownHistory?.code.drag(to: convert(event.locationInWindow, from: nil), finished: true) == true { return }
         if caretGesture != nil {

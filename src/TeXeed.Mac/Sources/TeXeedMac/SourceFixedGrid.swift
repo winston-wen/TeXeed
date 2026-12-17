@@ -55,8 +55,7 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
     // and search highlights at their normal TextKit dimensions.
     override func fillBackgroundRectArray(_ rects: UnsafePointer<NSRect>, count: Int,
                                           forCharacterRange range: NSRange, color: NSColor) {
-        guard delegate is MarkdownTextPresentation, count > 0,
-              UnsafeBufferPointer(start: rects, count: count).contains(where: { $0.height > 27 }),
+        guard let markdown = delegate as? MarkdownTextPresentation, count > 0,
               let storage = textStorage, range.location < storage.length,
               storage.attribute(.backgroundColor, at: range.location, effectiveRange: nil) as? NSColor == color,
               let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont,
@@ -65,16 +64,46 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
             return
         }
         let origin = view.textContainerOrigin
-        let height = max(27, defaultLineHeight(for: font))
+        let edges = markdown.codeEdges(range)
         color.setFill()
-        for rect in UnsafeBufferPointer(start: rects, count: count) {
-            guard rect.height > height else { rect.fill(); continue }
-            let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
-            let glyph = glyphIndex(for: point, in: container)
-            guard isValidGlyphIndex(glyph) else { rect.fill(); continue }
-            let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
-            let top = baseline - (height + font.ascender + font.descender) / 2
-            NSRect(x: rect.minX, y: min(rect.maxY - height, max(rect.minY, top)), width: rect.width, height: height).fill()
+        for (index, rect) in UnsafeBufferPointer(start: rects, count: count).enumerated() {
+            let height = min(rect.height - 2, font.pointSize * 4 / 3)
+            guard height > 0, rect.width > 0 else { continue }
+            var center = rect.midY
+            if rect.height > 27 {
+                let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
+                let glyph = glyphIndex(for: point, in: container)
+                if isValidGlyphIndex(glyph) {
+                    let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
+                    center = baseline - (font.ascender + font.descender) / 2
+                }
+            }
+            let left = index == 0 && edges.left
+            let right = index == count - 1 && edges.right
+            let inset = MarkdownTextPresentation.codeInset
+            let x = left ? max(origin.x, rect.minX - inset) : rect.minX
+            let y = min(rect.maxY - height, max(rect.minY, center - height / 2))
+            let box = NSRect(x: x, y: y, width: rect.maxX - x + (right ? inset : 0), height: height)
+            guard left || right else { box.fill(); continue }
+            let radius = min(4.5, box.width / 2)
+            guard let context = NSGraphicsContext.current?.cgContext else { box.fill(); continue }
+            context.beginPath()
+            context.move(to: CGPoint(x: box.midX, y: box.minY))
+            func side(_ x: CGFloat, _ y: CGFloat, _ next: CGFloat, rounded: Bool) {
+                let corner = CGPoint(x: x, y: y)
+                let end = CGPoint(x: x, y: next)
+                if rounded {
+                    context.addArc(tangent1End: corner, tangent2End: end, radius: radius)
+                    context.addArc(tangent1End: end, tangent2End: CGPoint(x: box.midX, y: next), radius: radius)
+                } else {
+                    context.addLine(to: corner)
+                    context.addLine(to: end)
+                }
+            }
+            side(box.maxX, box.minY, box.maxY, rounded: right)
+            side(box.minX, box.maxY, box.minY, rounded: left)
+            context.closePath()
+            context.fillPath()
         }
     }
 

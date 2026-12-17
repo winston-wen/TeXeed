@@ -80,7 +80,7 @@ private final class EquationWheelEvent: NSEvent {
         if CommandLine.arguments.contains("--boundary") || CommandLine.arguments.contains("--boundary-warm") {
             return try await boundaryKeys(editor, window: window, baseline: baseline)
         }
-        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--footnote" || $0 == "--word-click" || $0.hasPrefix("--display-") || $0.hasPrefix("--equation-") || $0 == "--inline-edge" }) { return try await mathInput(baseline: baseline) }
+        if CommandLine.arguments.contains(where: { $0.hasPrefix("--math") || $0 == "--footnote" || $0 == "--word-click" || $0.hasPrefix("--display-") || $0.hasPrefix("--equation-") || $0 == "--inline-edge" || $0 == "--inline-code" || $0 == "--checkbox" }) { return try await mathInput(baseline: baseline) }
         if CommandLine.arguments.contains("--split") { return try await split(baseline: baseline) }
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--emphasis") }) {
             return try await emphasis(baseline: baseline)
@@ -3062,6 +3062,137 @@ private final class EquationWheelEvent: NSEvent {
                     String(describing: type(of: $0)) == "AutoScrollIndicator"
                 } == false, "Middle click on link")
             }
+            return data
+        }
+        if CommandLine.arguments.contains("--checkbox") {
+            let body = "前文\r\n\r\n- [ ] 第一项\r\n  - [X] 子项\r\n- [x](x) 链接\r\n\r\n> - [ ] 引用\r\n\r\n1. [x] 有序"
+            let initial = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let view = try await open(body)
+            let layout = try need(view.layoutManager, "Task layout")
+            let container = try need(view.textContainer, "Task container")
+            layout.ensureLayout(for: container)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            func mouse(_ start: Int, _ type: NSEvent.EventType) throws {
+                let glyph = layout.glyphIndexForCharacter(at: start)
+                let rect = layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container)
+                let point = view.convert(NSPoint(x: rect.midX + view.textContainerOrigin.x, y: rect.midY + view.textContainerOrigin.y), to: nil)
+                let event = try need(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 1), "Task click")
+                if type == .leftMouseDown { view.mouseDown(with: event) } else { view.mouseUp(with: event) }
+            }
+            let anchor = NSRange(location: 0, length: 1)
+            view.setSelectedRange(anchor)
+            let heap = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            for marker in ["- [ ] 第一", "- [X]", "- [ ] 引用", "1. [x]"] {
+                let at = (body as NSString).range(of: marker).location
+                let offset = at + (marker as NSString).range(of: "[").location + 1
+                let range = NSRange(location: offset, length: 1)
+                let value = (body as NSString).character(at: offset) == 32 ? "x" : " "
+                if baseline {
+                    view.insertText(value, replacementRange: range)
+                    view.setSelectedRange(anchor)
+                } else {
+                    try mouse(at, .leftMouseDown)
+                    try check(exact(view.string, body), "Task changed on press")
+                    try mouse(at, .leftMouseUp)
+                }
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, (body as NSString).replacingCharacters(in: range, with: value)) &&
+                          view.selectedRange() == anchor, "Toggle \\(marker): \\(view.string) \\(view.selectedRange())")
+                view.undoManager?.undo()
+                view.setSelectedRange(anchor)
+                try await waitForMarkdownLayout(editor, view: view)
+                try check(exact(view.string, body), "Checkbox undo")
+            }
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                                       "typeMS": Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6, "typeBytes": mallocBytes() - heap]
+            if !baseline {
+                let at = (body as NSString).range(of: "- [ ]").location
+                try mouse(at, .leftMouseDown)
+                try mouse((body as NSString).range(of: "- [X]").location, .leftMouseUp)
+                try check(exact(view.string, body), "Released over another task")
+                try mouse(at, .leftMouseDown)
+                editor.isEditable = false
+                try mouse(at, .leftMouseUp)
+                try check(exact(view.string, body), "Read-only task changed")
+                editor.isEditable = true
+                try capture(view, "tasks")
+            }
+            return data
+        }
+        if CommandLine.arguments.contains("--inline-code") {
+            let samples = ["甲`abc\ndef`乙", "甲``abc\nq\ndef``乙", "> 甲`abc\n> def`乙",
+                           "- 甲`abc\n  def`乙", "> - 甲`abc\n>   def`乙", "- > 甲`abc\n  > def`乙"]
+            let body = "前文\n\n" + samples.joined(separator: "\n\n") + "\n\n甲`" + String(repeating: "word ", count: 32) + "end`乙"
+            let initial = mallocBytes(), begin = DispatchTime.now().uptimeNanoseconds
+            let target = try await open(body)
+            let manager = try need(target.layoutManager, "Code layout")
+            let container = try need(target.textContainer, "Code container")
+            manager.ensureLayout(for: container)
+            let elapsed = Double(DispatchTime.now().uptimeNanoseconds - begin) / 1e6
+            let live = mallocBytes() - initial
+            let controls = views(editor).filter { ($0 is NSControl || $0 is NSTextView) && !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty }.count
+            let heap = mallocBytes(), start = DispatchTime.now().uptimeNanoseconds
+            for _ in 0..<12 {
+                for offset in [5, 9, 0] {
+                    target.setSelectedRange(NSRange(location: offset, length: 0))
+                    manager.ensureLayout(for: container)
+                    target.displayIfNeeded()
+                }
+            }
+            let total = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+            let data: [String: Any] = ["milliseconds": elapsed, "netLiveMallocBytes": live, "controls": controls,
+                                       "typeMS": total, "typeBytes": mallocBytes() - heap]
+            if CommandLine.arguments.contains("--measure") { return data }
+            try capture(target, "inline-code")
+            for nl in ["\n", "\r\n"] {
+                for sample in samples {
+                    let value = ("前文\n\n" + sample + "\n\n后文").replacingOccurrences(of: "\n", with: nl)
+                    let view = try await open(value)
+                    let layout = try need(view.layoutManager, "Layout")
+                    let text = value as NSString
+                    for word in ["abc", "def"] {
+                        let at = text.range(of: word).location
+                        let mark = word == "abc" ? text.range(of: "`").location : at + 3
+                        let width = sample.contains("``") ? 2 : 1
+                        func advance() -> CGFloat {
+                            let first = layout.glyphIndexForCharacter(at: mark)
+                            let after = layout.glyphIndexForCharacter(at: mark + width)
+                            return layout.location(forGlyphAt: after).x - layout.location(forGlyphAt: first).x
+                        }
+                        let pad = advance()
+                        try check(abs(pad - 4.25) < 0.1, "Preview padding \\(pad) \\(sample) \\(word)")
+                        try check(view.textStorage?.attribute(.backgroundColor, at: at, effectiveRange: nil) != nil, "Missing code shade")
+                        view.setSelectedRange(NSRange(location: at + 1, length: 0))
+                        try check(advance() > 4.25, "Missing delimiter")
+                        view.insertText("X", replacementRange: view.selectedRange())
+                        try check(view.string == text.replacingCharacters(in: NSRange(location: at + 1, length: 0), with: "X"), "Code insertion")
+                        view.undoManager?.undo()
+                        try check(exact(view.string, value), "Code undo")
+                        view.setSelectedRange(NSRange(location: 0, length: 0))
+                        try await waitForMarkdownLayout(editor, view: view)
+                    }
+                }
+            }
+            let original = "前文\r\n\r\n甲`abc\r\ndef`乙\r\n\r\n后文"
+            for soft in [false, true] {
+                let view = try await open(original)
+                view.setSelectedRange(NSRange(location: (original as NSString).range(of: "ef").location, length: 0))
+                if soft { view.keyDown(with: try key(36, "\r", modifiers: .shift, window: window)) }
+                else { view.insertNewline(nil) }
+                try check(exact(view.string, original.replacingOccurrences(of: "def", with: soft ? "d`\r\n`ef" : "d`\r\n\r\n`ef")), "Code split \\(view.string)")
+                view.undoManager?.undo()
+                try check(exact(view.string, original), "Code split undo")
+            }
+            let view = try await open(original)
+            view.setSelectedRange((original as NSString).range(of: "bc\r\nde"))
+            paste(view, "\nZ\n")
+            try check(exact(view.string, original.replacingOccurrences(of: "bc\r\nde", with: "Z")), "Code paste")
+            view.undoManager?.undo()
+            try check(exact(view.string, original), "Code paste undo")
             return data
         }
         if CommandLine.arguments.contains("--inline-edge") {
