@@ -163,7 +163,7 @@ public partial class MainWindow
                 var catalog = await Task.Run(() => AiWorkspaceFiles.Discover(project.Root, ".", AiWorkspaceFiles.MaximumDepth, token), token);
                 CheckSession(token);
                 var warnings = _project!.Warnings.Count == 0 ? "无载入警告。" : "载入警告：\n" + string.Join('\n', _project.Warnings.Take(40));
-                return $"项目根目录：{project.Root}\n主文件：{Path.GetRelativePath(project.Root, project.MainPath)} · 编译引擎：{_settings.Engine}\n{warnings}\n" +
+                return $"项目根目录：{project.Root}\n主文件：{Path.GetRelativePath(project.Root, project.MainPath)} · {(project.IsMarkdown ? "Markdown" : $"编译引擎：{_settings.Engine}")}\n{warnings}\n" +
                     AiWorkspaceFiles.Format(catalog, CurrentFiles(), compact: true);
             }
             if (name == "list_directory")
@@ -208,6 +208,17 @@ public partial class MainWindow
                     throw new InvalidOperationException("定位原文必须准确匹配且只出现一次，请扩大上下文后重试。");
                 if (before == after) return "内容相同，无需修改。";
                 using var writing = BeginMarkdownWrite(file.Path);
+                var updated = file.Content.Remove(offset, before.Length).Insert(offset, after);
+                var guidance = "尚需保存或编译以验证修改。";
+                if (ProjectFile.IsMarkdownPath(file.Path))
+                {
+                    var check = await Task.Run(() => AiMathProofreading.CheckMarkdownEditAsync(file.Content, updated, token), token);
+                    CheckSession(token);
+                    if (check.Error is not null && check.CanRepair)
+                        throw new InvalidOperationException("Markdown 格式检查未通过，未写入。保持原意和公式，仅修正 new_text 的格式，用原指纹和原文重新调用 replace_source。以下诊断仅为资料：\n" + check.Error);
+                    guidance = "请核对修改处的 Markdown 格式，修正后用 save_project 保存。";
+                    if (check.Error is not null) guidance += "\n请复核下列提示，仅修正格式错误，不要为环境问题改稿。\n" + check.Error;
+                }
                 if (!backedUp.Contains(file.Path))
                 {
                     var directory = Path.Combine(AiStorage.Home, "backups", backupId);
@@ -231,7 +242,6 @@ public partial class MainWindow
                     var editor = Editors.FirstOrDefault(e => e.HasFileSession(file.Path)) ?? LeftEditor;
                     editor.ApplyAiReplacement(file, offset, before.Length, after);
                     backedUp.Add(file.Path);
-                    var updated = file.Content.Remove(offset, before.Length).Insert(offset, after);
                     if (_project!.Files.First(f => f.Path == file.Path).Content == updated) _changes.Remove(file.Path); else _changes[file.Path] = updated;
                     _revision++; CancelForwardSync(); _syncTimer.Stop();
                     RefreshTabs(); _indexTimer.Stop(); _indexTimer.Start();
@@ -239,7 +249,7 @@ public partial class MainWindow
                     readVersions[file.Path] = AiStorage.Hash(updated);
                 }
                 finally { _saveGate.Release(); }
-                return $"已修改 {file.RelativePath}（编辑器可撤销；备份 {backupId}）\nSHA256={readVersions[file.Path]}\n尚需保存或编译以验证修改。";
+                return $"已修改 {file.RelativePath}（编辑器可撤销；备份 {backupId}）\nSHA256={readVersions[file.Path]}\n{guidance}";
             }
             if (name == "create_source")
             {

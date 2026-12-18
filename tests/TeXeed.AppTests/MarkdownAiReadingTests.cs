@@ -96,6 +96,17 @@ internal static partial class Program
             throw new Exception("Cancellation left embedded editors locked");
         var file = "reading.md";
         await runner("read_source", JsonSerializer.Serialize(new { file, start_line = 1, line_count = 20 }), CancellationToken.None);
+        var original = editor.Text;
+        try
+        {
+            await runner("replace_source", JsonSerializer.Serialize(new
+            {
+                file, expected_sha256 = AiStorage.Hash(original), old_text = "Appended by fixture", new_text = "~~~tex\nexample"
+            }), CancellationToken.None);
+            throw new Exception("Unclosed Markdown fence accepted");
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("代码围栏未闭合")) { }
+        if (editor.Text != original || editor.IsReadOnly) throw new Exception("Failed preflight changed or locked the draft");
         var gate = (SemaphoreSlim)Field(window, "_saveGate")!;
         await gate.WaitAsync();
         Task<string> replacement;
@@ -111,7 +122,8 @@ internal static partial class Program
                 throw new Exception("Direct Markdown edit did not retain the reading view");
         }
         finally { gate.Release(); }
-        await replacement;
+        var feedback = await replacement;
+        if (!feedback.Contains("save_project") || feedback.Contains("编译")) throw new Exception(feedback);
         await SettleMarkdownAsync(window, editor);
         if (editor.IsReadOnly || !editor.Text.EndsWith("Revised", StringComparison.Ordinal))
             throw new Exception("Direct Markdown edit left a stale buffer or lock");

@@ -59,6 +59,18 @@ internal static partial class Program
         Console.WriteLine("PASS: bare numbers stay text while explicitly delimited numbers render and count toward proofreading.");
     }
 
+    private static async Task CheckMarkdownProofreadingAsync()
+    {
+        const string old = @"已有 $\unknownmacro{x}$。";
+        var sample = old + "\n\n~~~tex\n$\\badcommand$\n~~~\n\n";
+        var bad = await AiMathProofreading.CheckMarkdownEditAsync(old, sample + @"新增 $\frac{a}$。", CancellationToken.None);
+        if (bad.Count != 1 || bad.Error is null || !bad.CanRepair) throw new Exception("Missing Markdown formula diagnostic: " + bad);
+        var good = await AiMathProofreading.CheckMarkdownEditAsync(old, sample + "$$\n\\frac{a}{b}\n$$", CancellationToken.None);
+        if (good.Count != 1 || good.Error is not null) throw new Exception("Markdown formula repair failed: " + good);
+        var unclosed = await AiMathProofreading.CheckMarkdownEditAsync(old, sample + @"新增 \[x", CancellationToken.None);
+        if (unclosed.Error is null || unclosed.CanRepair) throw new Exception("Expected a delimiter warning");
+    }
+
     private static async Task CheckAiMathProofreadingAsync(MainWindow window, string output)
     {
         new AiCredentials { UseApiKey = true, ApiKey = "isolated-math-test-not-a-real-key" }.Save();

@@ -168,6 +168,7 @@ internal static partial class Program
                         await CheckMarkdownSamplesAsync(window, output, folder);
                     else
                     {
+                        await CheckMarkdownProofreadingAsync();
                         await CheckLongMarkdownFormulasAsync(window, output);
                         // Display editing verifies actual TeX output and needs the
                         // same latex and dvisvgm tools as long-formula rendering.

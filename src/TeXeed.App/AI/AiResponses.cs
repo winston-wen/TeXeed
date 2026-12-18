@@ -11,7 +11,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
 {
     private const string DisplayInstructions = "回答采用清晰的只读块式 Markdown：标题、连贯段落、列表、引用、管道表格。克制使用加粗，仅突出确有必要的关键词或关键结论，不给整段或大量句子加粗。同一论点尽量写成 2–4 句的长段落，不把“令”“其中”“所以”和短公式各自拆段；预计宽度不超过五个汉字且不含等号的短公式融入相邻句子。标题、正文和表格中单独出现的纯数字优先直接写作普通文本，保留前导零，例如“取 512 或 64”。算式和上下标按完整公式书写，如 $x=512$、$b_0$。引用原文或用户明确指定排版时，保留相应写法。公式使用 $…$、$$…$$、\\(…\\)、\\[…\\]，显示公式可用 \\tag{编号} 指定编号。" +
         EquationReferenceInstructions +
-        "需要并排对比时，使用独占行的 :::: columns，内部每栏用 ::: column 与 ::: 包围，最后用 :::: 结束。不要输出 HTML。公式采用标准 LaTeX/AMS 数学命令，括号和定界符必须闭合；中文说明放在 \\text{...} 内，不自造宏。宿主会真实编译检查排版，若收到失败诊断，须修复后返回完整回答。";
+        "需要并排对比时，使用独占行的 :::: columns，内部每栏用 ::: column 与 ::: 包围，最后用 :::: 结束。不要输出 HTML。公式采用标准 LaTeX/AMS 数学命令，括号和定界符必须闭合；中文说明放在 \\text{...} 内，不自造宏。宿主会检查会话回答中的公式排版，若收到失败诊断，须修复后返回完整回答。";
     private const string EquationReferenceInstructions =
         """解释某一步如何计算、推导或使用一个量时，主动在相应分句末引用本回答中给出该步骤的公式。给被引用的行间公式加唯一的 \label{标识}，在数学定界符外写“如公式 \eqref{标识} 所示”。例如，定义 $w'$ 的公式标作 \label{eq:receiver-w}，后文写“接收方算出 $w'$，如公式 \eqref{eq:receiver-w} 所示”。""" +
         """同一分句对同一公式只引一次。仅引用确实对应的公式，沿用已有标签，无对应公式时省略引用。""" +
@@ -74,10 +74,10 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         [
         {"type":"function","name":"shell","description":"Execute real PowerShell code with current Windows user file and network access. Use for Git log/show/history, scripts, dependency/font checks, downloads, and file operations beyond the source tools. Not restricted to project directory. working_directory: empty for project root, or an absolute/relative directory. timeout_seconds: 1-600. Each call starts a fresh noninteractive process. Returns actual exit code and bounded stdout/stderr. Source buffers are saved before execution and refreshed afterwards. Ask mode uses host confirmation unless a matching session grant already exists.","parameters":{"type":"object","properties":{"intent":{"type":"string","description":"Short plain-language purpose, not code."},"impact":{"type":"string","description":"Plain-language read/write/network scope and affected paths."},"command":{"type":"string"},"working_directory":{"type":"string"},"timeout_seconds":{"type":"integer"}},"required":["intent","impact","command","working_directory","timeout_seconds"],"additionalProperties":false},"strict":true},
         {"type":"function","name":"list_directory","description":"Inspect a project-relative directory, including unreferenced templates and assets. Use path '.' for root; depth 1-8; offset 0 for first page then the returned next offset. Hidden, generated and dependency directories are excluded.","parameters":{"type":"object","properties":{"path":{"type":"string"},"depth":{"type":"integer"},"offset":{"type":"integer"}},"required":["path","depth","offset"],"additionalProperties":false},"strict":true},
-        {"type":"function","name":"replace_source","description":"Apply one exact replacement to a project source buffer. Read the file first and supply its SHA256. The old text must match exactly once. Edits are undoable and backed up. Use the returned SHA256 for the next edit. Save or compile afterwards.","parameters":{"type":"object","properties":{"file":{"type":"string"},"expected_sha256":{"type":"string"},"old_text":{"type":"string"},"new_text":{"type":"string"}},"required":["file","expected_sha256","old_text","new_text"],"additionalProperties":false},"strict":true},
+        {"type":"function","name":"replace_source","description":"Apply one exact replacement to a project source buffer. Read the file first and supply its SHA256. The old text must match exactly once. Edits are undoable and backed up. Use the returned SHA256 for the next edit. For Markdown, correct formatting issues and call save_project. For TeX, verify the relevant entry.","parameters":{"type":"object","properties":{"file":{"type":"string"},"expected_sha256":{"type":"string"},"old_text":{"type":"string"},"new_text":{"type":"string"}},"required":["file","expected_sha256","old_text","new_text"],"additionalProperties":false},"strict":true},
         {"type":"function","name":"create_source","description":"Create a new UTF-8 .tex, .bib, .sty or .cls file inside the project. Never overwrites an existing file. A new file can be an independent entry, a shared resource, or a referenced fragment; connect it to another entry only when the task requires that relationship.","parameters":{"type":"object","properties":{"file":{"type":"string"},"content":{"type":"string"}},"required":["file","content"],"additionalProperties":false},"strict":true},
         {"type":"function","name":"save_project","description":"Save current project edits with external-change conflict checks.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":false},"strict":true},
-        {"type":"function","name":"compile_project","description":"Save and compile using the configured TeX engine. Use entry_file='' for the current entry, or a project-relative existing .tex file to verify another entry/wrapper without changing the user's default entry. Returns actual target, success, diagnostics and log excerpts; updates the PDF preview. Only that target is verified.","parameters":{"type":"object","properties":{"entry_file":{"type":"string"}},"required":["entry_file"],"additionalProperties":false},"strict":true}
+        {"type":"function","name":"compile_project","description":"For TeX only, not Markdown validation. Save and compile using the configured TeX engine. Use entry_file='' for the current entry, or a project-relative existing .tex file to verify another entry/wrapper without changing the user's default entry. Returns actual target, success, diagnostics and log excerpts; updates the PDF preview. Only that target is verified.","parameters":{"type":"object","properties":{"entry_file":{"type":"string"}},"required":["entry_file"],"additionalProperties":false},"strict":true}
         ]
         """)!.AsArray()) functions.Add(tool!.DeepClone());
         functions.Add(JsonNode.Parse("""
@@ -218,6 +218,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         }
         var totalCharacters = 0;
         var editsAwaitingCompile = false;
+        var markdownAwaitingSave = false;
         var verificationReminderSent = false;
         var revisionAttempted = false;
         var presentingQuestion = false;
@@ -435,7 +436,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 if (!text!.HasText) throw new InvalidOperationException("服务器结束了请求，但未返回回答或可执行工具。本次问题仍保留，可重试；这不是登录失败。");
                 if (steering?.HasPending == true)
                 {
-                    if (editsAwaitingCompile) verificationReminderSent = false;
+                    if (editsAwaitingCompile || markdownAwaitingSave) verificationReminderSent = false;
                     AppendOutput(includeText: true);
                     continue;
                 }
@@ -451,10 +452,12 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                     revisionReminderSent = true;
                     reminder = "[TeXeed 改稿状态] 原回答尚未保存。请读取目标并用 apply_answer_revision 写回。若确需澄清，请用 await_revision_reply 保留任务并提出问题。";
                 }
-                else if (!presentingQuestion && toolRunner is not null && editsAwaitingCompile && !verificationReminderSent)
+                else if (!presentingQuestion && toolRunner is not null && (editsAwaitingCompile || markdownAwaitingSave) && !verificationReminderSent)
                 {
                     verificationReminderSent = true;
-                    reminder = "[TeXeed 工作状态] 本轮已成功修改源码，最后一次修改之后尚未尝试 compile_project。请完成用户允许的实际验证；若用户禁止编译或存在具体阻碍，明确说明哪些内容未验证，不要声称已通过。不要重复已完成的修改。";
+                    reminder = !editsAwaitingCompile
+                        ? "[TeXeed 工作状态] Markdown 修改尚未确认保存。核对本次修改的格式，必要时直接修正，然后用 save_project 保存。遵守用户的保存限制，遇到冲突保留用户编辑。"
+                        : "[TeXeed 工作状态] 本轮已成功修改 TeX 相关源码，最后一次修改之后尚未尝试 compile_project。请完成用户允许的实际验证；若用户禁止编译或存在具体阻碍，明确说明哪些内容未验证，不要声称已通过。不要重复已完成的修改。";
                 }
                 if (reminder is null && proofread is not null)
                 {
@@ -476,7 +479,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 }
                 if (steering?.HasPending == true)
                 {
-                    if (editsAwaitingCompile) verificationReminderSent = false;
+                    if (editsAwaitingCompile || markdownAwaitingSave) verificationReminderSent = false;
                     AppendOutput(includeText: true);
                     continue;
                 }
@@ -535,7 +538,13 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException or System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException)
                 { result = "操作失败：" + ex.Message; }
                 if (shortName == "replace_source" && result.StartsWith("已修改", StringComparison.Ordinal) ||
-                    shortName == "create_source" && result.StartsWith("已创建", StringComparison.Ordinal)) editsAwaitingCompile = true;
+                    shortName == "create_source" && result.StartsWith("已创建", StringComparison.Ordinal))
+                {
+                    if (ProjectFile.IsMarkdownPath(ToolFile(arguments))) markdownAwaitingSave = true;
+                    else editsAwaitingCompile = true;
+                    verificationReminderSent = false;
+                }
+                if (shortName == "save_project" && result == "已保存项目修改。") markdownAwaitingSave = false;
                 activity?.Invoke(new(eventId, "activity", ToolSummary(name, label, result), Details: ToolDetails(name, arguments, result)));
                 JsonNode toolOutput = JsonValue.Create(shortName == "compile_project" ? CompileObservation(result) : result)!;
                 if (shortName == "read_attachment_media")
@@ -666,6 +675,13 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             activity?.Invoke(new(message.SegmentId, "text", isSuffix ? addition : value, isSuffix));
         }
     }
+    private static string? ToolFile(string arguments)
+    {
+        string? file = null;
+        try { using var json = JsonDocument.Parse(arguments); if (json.RootElement.TryGetProperty("file", out var value) && value.ValueKind == JsonValueKind.String) file = value.GetString(); } catch (Exception ex) when (ex is JsonException or InvalidOperationException) { }
+        return file;
+    }
+
     private static string ToolLabel(string name, string arguments)
     {
         switch (name.Split('.').Last())
@@ -679,8 +695,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         {
             try { var args = JsonNode.Parse(arguments); return args?["intent"]?.ToString() is { Length: > 0 } intent ? intent : "执行项目命令"; } catch (JsonException) { }
         }
-        string? file = null;
-        try { using var json = JsonDocument.Parse(arguments); if (json.RootElement.TryGetProperty("file", out var value) && value.ValueKind == JsonValueKind.String) file = value.GetString(); } catch (Exception ex) when (ex is JsonException or InvalidOperationException) { }
+        var file = ToolFile(arguments);
         var label = name.Split('.').Last() switch { "shell" => "正在执行 PowerShell", "read_source" => "正在读取源码", "search_source" => "正在检索源码", "list_files" => "正在检查项目", "list_directory" => "正在查找目录与模板", "list_attachments" => "正在列出附件", "list_attachment_directory" => "正在查看引用文件夹", "read_attachment" or "read_attachment_media" => "正在读取附件", "search_attachments" => "正在搜索附件", "replace_source" => "正在修改", "create_source" => "正在创建文件", "save_project" => "正在保存项目", "compile_project" => "正在编译并检查结果", _ => "正在处理" };
         return file is null ? label : label + " · " + file;
     }
