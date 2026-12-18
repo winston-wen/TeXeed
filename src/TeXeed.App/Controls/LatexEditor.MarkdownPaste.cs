@@ -22,6 +22,12 @@ public sealed partial class LatexEditor
             if (e.CommandCancelled || !ReferenceEquals(e.OriginalSource, TextArea) || !MarkdownPasteTarget ||
                 e.FormatToApply != DataFormats.UnicodeText && e.FormatToApply != DataFormats.Text ||
                 e.DataObject.GetData(e.FormatToApply) is not string { Length: > 0 } text || _markdown == null) return;
+            if (!e.IsDragDrop && e.SourceDataObject.GetDataPresent(MarkdownTableEditor.TableFormat, false) &&
+                _markdown.TryPasteTable(text))
+            {
+                e.CancelCommand();
+                return;
+            }
             if (_markdown.TryInsertOutsideBlock(text) || !e.IsDragDrop && _markdown.TryPasteInlineSource(text))
                 e.CancelCommand();
             else if (!e.IsDragDrop)

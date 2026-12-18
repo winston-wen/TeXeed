@@ -61,11 +61,24 @@ internal sealed partial class MarkdownTableEditor
         _restructure(Source, firstColumn ? change with { Column = 0 } : change);
     }
 
-    private void CopyTable() => CopyText(Source);
+    internal const string TableFormat = "TeXeed.Markdown.Table.v1";
+    internal Action<string, Func<bool>>? CutWholeTable { get; init; }
+    internal Action<string, MouseButtonEventArgs>? DragWholeTable { get; init; }
 
-    private bool CopyText(string text, string? html = null)
+    private void CopyTable() => CopyText(Source, wholeTable: true);
+
+    private void CutTable()
+    {
+        if (!IsHitTestVisible) return;
+        var source = Source;
+        CutWholeTable?.Invoke(source, () => CopyText(source, wholeTable: true));
+    }
+
+    private bool CopyText(string text, string? html = null, bool wholeTable = false)
     {
         var data = new DataObject(DataFormats.UnicodeText, text);
+        // External applications still receive the unmodified Markdown text.
+        if (wholeTable) data.SetData(TableFormat, new System.IO.MemoryStream([1]), false);
         if (html != null) data.SetData(DataFormats.Html, html, false);
         var copying = new DataObjectCopyingEventArgs(data, false);
         RaiseEvent(copying);
@@ -97,6 +110,10 @@ internal sealed partial class MarkdownTableEditor
             _tools.Add("\uE8E4", "左对齐", _ => Execute(TableAction.AlignLeft));
             _tools.Add("\uE8E3", "居中对齐", _ => Execute(TableAction.AlignCenter));
             _tools.Add("\uE8E2", "右对齐", _ => Execute(TableAction.AlignRight));
+            var move = _tools.Add("\uE7C2", "拖动以移动表格", _ => { });
+            move.Cursor = Cursors.SizeAll;
+            move.PreviewMouseLeftButtonDown += (_, e) => DragWholeTable?.Invoke(Source, e);
+            _tools.Add("\uE8C6", "剪切表格", _ => CutTable());
             _tools.Add("\uE74D", "删除表格", _ => Execute(TableAction.DeleteTable), true);
             _tools.Add("\uE712", "更多表格操作", button =>
             {
@@ -216,6 +233,7 @@ internal sealed partial class MarkdownTableEditor
             _menu.Items.Add(new Separator());
             Add("默认对齐", () => Change(TableAction.AlignDefault));
             Add("调整表格大小", owner.ResizeTable);
+            Add("剪切表格", owner.CutTable);
             Add("复制表格", owner.CopyTable);
             Add("格式化表格源码", () => Change(TableAction.Format));
             _menu.Items.Add(new Separator());
@@ -334,7 +352,7 @@ internal sealed partial class MarkdownTableEditor
             AddLogicalChild(_bar);
             _bar.SetResourceReference(BackgroundProperty, "EditorBackground");
         }
-        internal void Add(string glyph, string label, Action<Button> run, bool right = false)
+        internal Button Add(string glyph, string label, Action<Button> run, bool right = false)
         {
             var button = new Button
             {
@@ -347,6 +365,7 @@ internal sealed partial class MarkdownTableEditor
             button.Click += (_, _) => run(button);
             DockPanel.SetDock(button, right ? Dock.Right : Dock.Left);
             _bar.Children.Add(button);
+            return button;
         }
 
         internal void Highlight(TableColumnAlign? alignment)

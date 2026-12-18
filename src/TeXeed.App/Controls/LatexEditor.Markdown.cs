@@ -1694,6 +1694,8 @@ public sealed partial class LatexEditor
                     (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, (key, control) => LeaveBlock(block, key, control),
                     (source, change) => RestructureTable(block, source, change))
                 {
+                    CutWholeTable = (source, copy) => CutTable(block, source, copy),
+                    DragWholeTable = (source, e) => BeginTableMove(block, source, e),
                     AdjacentProse = before => SelectTableProse(block, before)
                 };
                 preview = new Border { MaxWidth = width, Focusable = false, Margin = new Thickness(indent, 0, 0, 0),
@@ -3259,6 +3261,7 @@ public sealed partial class LatexEditor
             CloseFormulaTip();
             CloseFootnote();
             _recentCode = _recentTables = null;
+            CancelTableMove();
             _attached = false;
             _editCaret = null;
             _request++;
