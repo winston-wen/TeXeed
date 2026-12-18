@@ -656,9 +656,39 @@ function closeTab(id){if(annotationOwner?.id===id)commitAnnotation();if(id==='se
 function showSettings(){closePopups(true);showView('settings');}
 function showChat(){openConversation(state.active);}
 function showHistory(){closePopups(true);showView('history');}
-function showAiMenu(){const b=$('ai-menu-button'),menu=$('ai-menu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));$('ai-history-menu').hidden=true;if(!menu.hidden){const r=b.getBoundingClientRect();menu.style.top=r.bottom+'px';menu.style.left=r.left+'px';menu.querySelector('button').focus();}}
-function hideAiMenu(){$('ai-menu').hidden=$('ai-history-menu').hidden=true;$('ai-menu-button').setAttribute('aria-expanded','false');$('ai-recent').setAttribute('aria-expanded','false');}
-function showRecent(){const menu=$('ai-history-menu'),b=$('ai-recent');menu.innerHTML=recentConversations(state.conversations).map(c=>'<button role="menuitem" data-recent="'+esc(c.id)+'" title="'+esc(c.title)+' · 最后发送：'+esc(time(lastSend(c)))+'">'+esc(tabTitle(c.title))+'</button>').join('')||'<button disabled>暂无发送记录</button>';menu.innerHTML+='<hr><button role="menuitem" data-manage>管理 AI 会话历史</button>';const r=b.getBoundingClientRect();menu.hidden=false;menu.style.left=Math.min(r.right,innerWidth-menu.offsetWidth-6)+'px';menu.style.top=Math.min(r.top,innerHeight-menu.offsetHeight-6)+'px';b.setAttribute('aria-expanded','true');}
+function conversationMenuItem(c){
+ const button=document.createElement('button');
+ button.setAttribute('role','menuitem');button.dataset.recent=c.id;
+ button.textContent=tabTitle(c.title);button.title=c.title+'\n最后发送：'+time(lastSend(c));
+ return button;
+}
+function showAiMenu(){
+ const b=$('ai-menu-button'),menu=$('ai-menu');
+ if(!menu.hidden){hideAiMenu();return;}
+ const recent=recentConversations(state.conversations,6);
+ $('ai-recent-items').replaceChildren(...recent.slice(0,5).map(conversationMenuItem));
+ $('ai-recent').disabled=recent.length<=5;
+ menu.hidden=false;b.setAttribute('aria-expanded','true');
+ const r=b.getBoundingClientRect();
+ menu.style.top=Math.min(r.bottom,innerHeight-menu.offsetHeight-6)+'px';
+ menu.style.left=Math.min(r.left,innerWidth-menu.offsetWidth-6)+'px';
+ menu.querySelector('button').focus();
+}
+function hideOther(){
+ $('ai-history-menu').hidden=true;$('ai-recent').setAttribute('aria-expanded','false');
+}
+function hideAiMenu(){
+ hideOther();$('ai-menu').hidden=true;$('ai-menu-button').setAttribute('aria-expanded','false');
+}
+function showOther(){
+ const menu=$('ai-history-menu'),b=$('ai-recent');
+ if(b.disabled||!menu.hidden)return;
+ menu.replaceChildren(...recentConversations(state.conversations,Infinity).slice(5).map(conversationMenuItem));
+ menu.hidden=false;b.setAttribute('aria-expanded','true');
+ const r=b.getBoundingClientRect();
+ menu.style.left=Math.max(6,Math.min(r.right,innerWidth-menu.offsetWidth-6))+'px';
+ menu.style.top=Math.max(6,Math.min(r.top,innerHeight-menu.offsetHeight-6))+'px';
+}
 $('workspace-tabs').onclick=e=>{const close=e.target.closest('[data-close-tab]');if(close){closeTab(close.dataset.closeTab);return;}const tab=e.target.closest('[data-tab]');if(tab){const id=tab.dataset.tab;if(['settings','history'].includes(id))showView(id);else openConversation(id);}};
 $('workspace-tabs').onmousedown=e=>{if(e.button===1&&e.target.closest('[data-tab]'))e.preventDefault();};
 $('workspace-tabs').onauxclick=e=>{if(e.button!==1)return;const tab=e.target.closest('[data-tab]');if(tab){e.preventDefault();closeTab(tab.dataset.tab);}};
@@ -686,8 +716,21 @@ $('ai-menu-button').onclick=showAiMenu;$('ai-new').onclick=()=>{
   return;
  }
  newConversation();
-};$('ai-settings').onclick=()=>{hideAiMenu();showSettings();};$('ai-recent').onclick=showRecent;
-$('ai-history-menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;hideAiMenu();if(b.hasAttribute('data-manage'))showHistory();else if(b.dataset.recent)openConversation(b.dataset.recent);};
+};$('ai-settings').onclick=()=>{hideAiMenu();showSettings();};$('ai-recent').onclick=showOther;
+$('ai-recent').onpointerenter=showOther;
+$('ai-menu').onpointerover=e=>{if(e.target.closest('button:not(#ai-recent)'))hideOther();};
+$('ai-recent').onkeydown=e=>{
+ if(e.key==='ArrowRight'&&!e.currentTarget.disabled){
+  e.preventDefault();showOther();$('ai-history-menu').querySelector('button')?.focus();
+ }
+};
+$('ai-history-menu').onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='Escape'){e.preventDefault();e.stopPropagation();hideOther();$('ai-recent').focus();}
+};
+for(const menu of [$('ai-menu'),$('ai-history-menu')])menu.onclick=e=>{
+ const b=e.target.closest('[data-recent],[data-manage]');if(!b)return;
+ hideAiMenu();if(b.hasAttribute('data-manage'))showHistory();else openConversation(b.dataset.recent);
+};
 function openLab(){$('provenance').textContent=DATA.provenance;$('lab-transcripts').textContent='合成示例问题：\n'+DATA.turns.map(t=>t.question).join('\n\n')+'\n\n预编续答：\n'+DATA.playback.answer;$('lab-events').textContent=JSON.stringify(state.events,null,2);$('lab').showModal();}
 async function copy(text){try{await navigator.clipboard.writeText(text);}catch{$('copy-text').value=text;$('copy-dialog').showModal();$('copy-text').select();}closePopups();}
 function mdMath(text){return text.replace(/\\\[([\s\S]*?)\\\]/g,(_,s)=>'$$\n'+s.trim()+'$$\n').replace(/\\\(([\s\S]*?)\\\)/g,(_,s)=>' $'+s.trim()+'$ ');}

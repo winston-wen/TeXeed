@@ -33,7 +33,7 @@ internal static partial class Program
         var ai = (AiPanel)Field(window, "_aiPanel")!;
         var menu = (MenuItem)window.FindName("AiMenuItem");
         Check(ReferenceEquals(((Menu)window.FindName("MainMenu")).Items.Cast<object>().Last(), menu), "AI must be the final main menu");
-        Check(menu.Items.OfType<MenuItem>().Select(i=>i.Header.ToString()).SequenceEqual(new[]{"AI 对话","AI 设置","AI 历史"}), "AI submenu layout differs"); Invoke(window,"OpenAiTab"); window.UpdateLayout();
+        Check(menu.Items.OfType<MenuItem>().Select(i=>i.Header.ToString()).SequenceEqual(new[]{"AI 对话","AI 设置","其他","管理 AI 会话历史"}), "AI submenu layout differs"); Invoke(window,"OpenAiTab"); window.UpdateLayout();
         var aiKey = TabWorkspace.AiConversationKey(ai.ConversationId);
         Check(tabs.Owner(aiKey) == TabSide.Right && ai.IsVisible, "AI button did not open right AI tab");
         Check(!tabs.Sources.Contains(aiKey), "AI tab treated as source file");

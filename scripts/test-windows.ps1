@@ -134,6 +134,8 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-follow-up-panel-offscreen'
                 Invoke-WpfCheck '--revision-editor-only' -Offscreen
                 Invoke-WpfCheck '--ai-relations-surface-only' -Offscreen
+                Invoke-WpfCheck '--ai-history-only' -Offscreen
+                Invoke-WpfCheck '--ai-history-placement' -Offscreen
                 Invoke-WpfCheck '--new-markdown-only' -Offscreen
                 Invoke-WpfCheck '--workspace-restore-only' -Offscreen
                 Invoke-WpfCheck '--ai-lazy-storage-only'

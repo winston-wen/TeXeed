@@ -118,6 +118,12 @@ public partial class MainWindow
             panel.Dispose();
         }
         _aiPanels.Clear(); _closingAi.Clear(); _deletingAi.Clear();
+        // Drop cached titles when leaving a project, including the unopened overflow list.
+        var start = AiMenuItem.Items.IndexOf(AiHistorySeparator) + 1;
+        while (AiMenuItem.Items[start] != AiOtherMenu) AiMenuItem.Items.RemoveAt(start);
+        AiOtherMenu.Items.Clear();
+        AiOtherMenu.Items.Add(new MenuItem { IsEnabled = false });
+        AiOtherMenu.IsEnabled = false;
         if (_aiStore is not null) _aiStore.Changed -= AiStoreChanged;
         _aiStore = null;
     }
@@ -310,17 +316,53 @@ public partial class MainWindow
     }
     private void AiSettings_Click(object sender,RoutedEventArgs e) { HideMainMenu(false); OpenAiSettings(); }
     private void AiHistory_Click(object sender,RoutedEventArgs e) { HideMainMenu(false); OpenAiHistory(); }
-    private void AiRecent_Opened(object sender,RoutedEventArgs e)
+    private const int RecentLimit = 5;
+
+    private void AiRecent_Opened(object sender, RoutedEventArgs e)
     {
-        AiRecentMenu.Items.Clear();
-        var recent=_aiStore?.Book.Conversations.Where(c=>c.LastSend is not null).OrderByDescending(c=>c.LastSend).Take(5).ToArray() ?? [];
-        foreach(var conversation in recent)
+        // SubmenuOpened bubbles from the overflow menu too.
+        if (e.OriginalSource != AiMenuItem) return;
+        var sent = _aiStore?.Book.Conversations.Where(c => c.LastSend is not null)
+            .OrderByDescending(c => c.LastSend).Take(RecentLimit + 1).ToArray() ?? [];
+        var start = AiMenuItem.Items.IndexOf(AiHistorySeparator) + 1;
+        SetConversationItems(AiMenuItem, start, AiMenuItem.Items.IndexOf(AiOtherMenu) - start, sent.Take(RecentLimit));
+        AiOtherMenu.IsEnabled = sent.Length > RecentLimit;
+    }
+
+    private void AiOther_Opened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource != AiOtherMenu || _aiStore is null) return;
+        var remaining = _aiStore.Book.Conversations.Where(c => c.LastSend is not null)
+            .OrderByDescending(c => c.LastSend).Skip(RecentLimit);
+        SetConversationItems(AiOtherMenu, 0, AiOtherMenu.Items.Count, remaining);
+    }
+
+    private void SetConversationItems(MenuItem parent, int start, int count, IEnumerable<AiConversation> conversations)
+    {
+        var index = 0;
+        foreach (var conversation in conversations)
         {
-            var item=new MenuItem {Header=conversation.TabTitle,ToolTip=conversation.Title+"\n最后发送："+AiTimestamp.Full(conversation.LastSend!.Value)};
-            item.Click+=async(_,_)=>{HideMainMenu(false);await OpenAiConversationCoreAsync(conversation.Id, null, ActiveAiConversationPane);}; AiRecentMenu.Items.Add(item);
+            MenuItem item;
+            if (index < count) item = (MenuItem)parent.Items[start + index];
+            else
+            {
+                item = new MenuItem();
+                parent.Items.Insert(start + index, item);
+            }
+            if (item.Tag is null) item.Click += OpenRecentConversation_Click;
+            item.IsEnabled = true;
+            item.Tag = conversation.Id;
+            item.Header = conversation.TabTitle;
+            item.ToolTip = conversation.Title + "\n最后发送：" + AiTimestamp.Full(conversation.LastSend!.Value);
+            index++;
         }
-        if(recent.Length==0)AiRecentMenu.Items.Add(new MenuItem{Header="暂无发送记录",IsEnabled=false});
-        AiRecentMenu.Items.Add(new Separator());
-        var manage=new MenuItem{Header="管理 AI 会话历史"};manage.Click+=AiHistory_Click;AiRecentMenu.Items.Add(manage);
+        while (count > index) parent.Items.RemoveAt(start + --count);
+    }
+
+    private async void OpenRecentConversation_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string id }) return;
+        HideMainMenu(false);
+        await OpenAiConversationCoreAsync(id, null, ActiveAiConversationPane);
     }
 }

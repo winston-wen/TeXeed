@@ -1,6 +1,6 @@
 'use strict';
 function lastSend(c){const cached=typeof conversationStorage!=="undefined"?conversationStorage.cachedLastSend(c):undefined;if(cached!==undefined)return cached;return Math.max(0,...[c.lastSentAt,...c.turns.map(t=>t.sentAt||t.createdAt)].filter(Boolean).map(x=>Date.parse(x)||0));}
-function recentConversations(all){return all.filter(c=>lastSend(c)>0).sort((a,b)=>lastSend(b)-lastSend(a)).slice(0,5);}
+function recentConversations(all,limit=5){return all.filter(c=>lastSend(c)>0).sort((a,b)=>lastSend(b)-lastSend(a)).slice(0,limit);}
 
 class HistoryPage {
  constructor(getConversations){this.getConversations=getConversations;this.selected=new Set();this.matches=[];this.first=0;this.capacity=1;}

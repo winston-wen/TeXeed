@@ -115,20 +115,62 @@ internal static partial class Program
         Check(tabs.Owner(TabWorkspace.AiConversationKey("history-9")) == custom, "A history row opened outside the custom pane");
 
         await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Left, project, false);
-        Invoke(window, "AiRecent_Opened", window, new RoutedEventArgs());
-        var recent = (MenuItem)window.FindName("AiRecentMenu");
+        var aiMenu = (MenuItem)window.FindName("AiMenuItem");
+        for (var n = 0; n < 6; n++)
+        {
+            var before = GC.GetTotalAllocatedBytes(true);
+            var stamp = Stopwatch.GetTimestamp();
+            aiMenu.IsSubmenuOpen = true;
+            await Idle();
+            var popup = (System.Windows.Controls.Primitives.Popup)aiMenu.Template.FindName("PART_Popup", aiMenu);
+            var visual = (FrameworkElement)popup.Child;
+            visual.UpdateLayout();
+            var elapsed = Stopwatch.GetElapsedTime(stamp).TotalMilliseconds;
+            var allocation = GC.GetTotalAllocatedBytes(true) - before;
+            Console.WriteLine($"Menu {n} {elapsed:F3} {allocation} {Descendants<Control>(visual).Count(c => c.IsVisible)}");
+            if (n == 1)
+            {
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(visual.ActualWidth * 2),
+                    (int)Math.Ceiling(visual.ActualHeight * 2), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(visual);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var file = File.Create(Path.Combine(output, "ai-menu.png"));
+                encoder.Save(file);
+            }
+            aiMenu.IsSubmenuOpen = false;
+            await Idle();
+        }
+        aiMenu.IsSubmenuOpen = true;
+        await Idle();
         var recentTitle = book.Conversations.Single(c => c.Id == "history-1").TabTitle;
-        var item = recent.Items.OfType<MenuItem>().FirstOrDefault(menu => Equals(menu.Header, recentTitle));
+        var item = aiMenu.Items.OfType<MenuItem>().FirstOrDefault(menu => Equals(menu.Header, recentTitle));
         Check(item is not null, "Recent history had no closed conversation");
         item!.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        aiMenu.IsSubmenuOpen = false;
         await WaitUntilAsync(() => tabs.FocusedTab == TabWorkspace.AiConversationKey("history-1"), "Recent conversation did not open");
         SameTwoPanes();
         Check(tabs.FocusedSide == TabSide.Left, "Recent conversation did not use the active pane");
         Capture(window, Path.Combine(output, "history-placement.png"));
+        aiMenu.IsSubmenuOpen = true;
+        await Idle();
+        var other = (MenuItem)window.FindName("AiOtherMenu");
+        other.IsSubmenuOpen = true;
+        await Idle();
+        var older = other.Items.OfType<MenuItem>().Single(m => Equals(m.Tag, "history-6"));
+        older.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        aiMenu.IsSubmenuOpen = false;
+        await WaitUntilAsync(() => tabs.FocusedTab == TabWorkspace.AiConversationKey("history-6"), "Overflow conversation did not open");
+        SameTwoPanes();
+        Check(tabs.FocusedSide == TabSide.Left && ((TextBox)((AiPanel)Field(window, "_aiPanel")!).FindName("Composer")).Text == "草稿 6",
+            "Overflow conversation opened in wrong pane or lost draft");
         Invoke(window, "CloseTabs", historyKey, TabCloseScope.This);
         await WaitUntilAsync(() => tabs.Owner(historyKey) is null, "History did not close");
         await CallAsync(window, "SelectWorkspaceTabAsync", TabSide.Left, project, false);
-        Invoke(window, "OpenAiHistory");
+        aiMenu.IsSubmenuOpen = true;
+        await Idle();
+        aiMenu.Items.OfType<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        aiMenu.IsSubmenuOpen = false;
         await Idle();
         SameTwoPanes();
         Check(tabs.Owner(historyKey) == TabSide.Left && history.IsVisible, "Opening the history list itself created a third pane");
@@ -137,7 +179,13 @@ internal static partial class Program
         Check(history.IsVisible, "Moved history view did not show");
         var sibling = Path.Combine(Directory.CreateDirectory(Path.Combine(output, "other")).FullName, "main.md");
         File.WriteAllText(sibling, "# 另一个项目");
-        await CallAsync(window, "OpenAsync", sibling);
+        await CallAsync(window, "OpenSeparateProjectAsync", sibling);
+        Check(!ReferenceEquals(store, Field(window, "_aiStore")), "Sibling project is still using the original store");
+        aiMenu.IsSubmenuOpen = true;
+        await Idle();
+        Check(!other.IsEnabled && aiMenu.Items.OfType<MenuItem>().Select(m => m.Header)
+            .SequenceEqual(new[] { "AI 对话", "AI 设置", "其他", "管理 AI 会话历史" }), "Empty project retained recent titles");
+        aiMenu.IsSubmenuOpen = false;
         await CallAsync(window, "OpenAsync", project);
         await Idle();
         Check(Field(window, "_aiHistory") is AiHistoryView { IsVisible: true } && tabs.Owner(historyKey) is { } restored &&

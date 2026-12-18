@@ -66,8 +66,9 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[],await page.evaluate(()=>window.lastRead));
     const historyTab = page.locator('#workspace-tabs [data-tab="history"]');
     await page.locator('#ai-menu-button').click();
-    await page.locator('#ai-recent').click();
-    await page.locator('#ai-history-menu [data-manage]').click();
+    assert.equal(await page.locator('#ai-menu [data-recent]').count(),0);
+    assert.equal(await page.locator('#ai-recent').isDisabled(),true);
+    await page.locator('#ai-menu [data-manage]').click();
     const historyRow = page.getByRole('button', {name:'打开对话：会话2', exact:true});
     await historyRow.click();
     await page.waitForFunction(() => activeView === 'chat-2');
@@ -76,6 +77,23 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     await historyRow.press('Enter');
     await page.waitForFunction(() => activeView === 'chat-2');
     assert.deepEqual(await page.evaluate(() => openTabs), ['history', 'chat-2']);
+    await page.evaluate(()=>{
+      state.conversations.push(...Array.from({length:7},(_,i)=>({
+        id:'recent-'+i,title:'最近会话'+i+'甲乙丙丁戊己庚辛壬癸😀末尾',entries:[],turns:[],draft:'保留草稿'+i,
+        lastSentAt:new Date(2000000000000-i*60000).toISOString()
+      })));
+    });
+    await page.locator('#ai-menu-button').click();
+    assert.deepEqual(await page.locator('#ai-menu [data-recent]').allTextContents(),
+      Array.from({length:5},(_,i)=>'最近会话'+i+'甲乙丙丁戊己庚辛壬癸…'));
+    if(process.env.TEXEED_MENU_CAPTURE)await page.locator('#ai-menu').screenshot({path:process.env.TEXEED_MENU_CAPTURE});
+    await page.locator('#ai-recent').hover();
+    assert.equal(await page.locator('#ai-history-menu [data-recent]').count(),2);
+    await page.locator('[data-recent="recent-6"]').click();
+    assert.equal(await page.locator('#composer').inputValue(),'保留草稿6');
+    await page.locator('#ai-menu-button').click();
+    await page.locator('[data-recent="recent-1"]').click();
+    assert.equal(await page.locator('#composer').inputValue(),'保留草稿1');
     assert.deepEqual(errors,[]);
     console.log('PASS five expanded 100 × 1000 conversations: 2 open bodies, position-only writes, same paragraph and offset, 0 bodies with no tabs.');
   } finally { await browser.close(); }

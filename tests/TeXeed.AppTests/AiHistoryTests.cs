@@ -104,9 +104,18 @@ internal static partial class Program
         Check(Equals(tab.ToolTip,fullTitle),"Truncated tab lost its complete title");
         Check(new AiConversation{Title=new string('汉',15)}.TabTitle==new string('汉',15),"Exactly 15 characters were truncated");
         Check(new AiConversation{Title="😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"}.TabTitle=="😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…","Truncation split a text element");
-        Invoke(main,"AiRecent_Opened",main,new RoutedEventArgs());
-        var recent=(MenuItem)main.FindName("AiRecentMenu");
-        Check(recent.Items.OfType<MenuItem>().Take(5).Select(i=>i.Header.ToString()).SequenceEqual(store.Book.Conversations.Where(c=>c.LastSend is not null).OrderByDescending(c=>c.LastSend).Take(5).Select(c=>c.TabTitle)),"Recent five are not sorted by last send");
+        var recent=(MenuItem)main.FindName("AiMenuItem");
+        recent.IsSubmenuOpen = true;
+        main.UpdateLayout();
+        Check(recent.Items.OfType<MenuItem>().Skip(2).Take(5).Select(i=>i.Header.ToString()).SequenceEqual(store.Book.Conversations.Where(c=>c.LastSend is not null).OrderByDescending(c=>c.LastSend).Take(5).Select(c=>c.TabTitle)),"Recent five are not sorted by last send");
+        var other = (MenuItem)main.FindName("AiOtherMenu");
+        Check(recent.Items.OfType<MenuItem>().Skip(7).Select(i => i.Header).SequenceEqual(new[] { "其他", "管理 AI 会话历史" }), "AI menu order");
+        Check(recent.Items.OfType<MenuItem>().ElementAt(2).ToolTip!.ToString()!.StartsWith(fullTitle), "Missing unabridged title");
+        other.IsSubmenuOpen = true;
+        main.UpdateLayout();
+        Check(other.Items.OfType<MenuItem>().Select(i => i.Tag).SequenceEqual(store.Book.Conversations
+            .Where(c => c.LastSend is not null).OrderByDescending(c => c.LastSend).Skip(5).Select(c => c.Id)), "Overflow mismatch");
+        recent.IsSubmenuOpen = false;
         var originalSend=store.Book.Conversations.Single(c=>c.Id=="multi-0").LastSend;
         await CallAsync(main,"RenameAiConversationAsync","multi-20","改名不应挤进最近记录");
         Check(store.Book.Conversations.Single(c=>c.Id=="multi-0").LastSend==originalSend&&store.Book.Conversations.Single(c=>c.Id=="multi-20").LastSend<originalSend,"Rename changed send ordering");
