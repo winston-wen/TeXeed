@@ -87,6 +87,7 @@ public partial class AiPanel
     {
         if (_project is null || _operation is null || !QueueButton.IsEnabled || _followUpsClosing || _followUpSaving || _formGradeCommitPending || kind == "steer" && (_steering is null || FollowUpTurnId is null)) return;
         if (BlockPendingFormAttachmentRead(_book.Active)) return;
+        var activeSource = ComposerSource;
         var draft = Composer.Text;
         var prompt = draft.Trim();
         var parts = SelectedEntryParts();
@@ -102,14 +103,14 @@ public partial class AiPanel
         {
             AiFollowUpMessage? item = null;
             var targetTurnId = kind == "steer" ? FollowUpTurnId! : null;
-            await MutateFollowUpsAsync(book, queue => { item = queue.Enqueue(kind, prompt, entries, targetTurnId); return true; });
+            await MutateFollowUpsAsync(book, queue => { item = queue.Enqueue(kind, prompt, entries, targetTurnId, activeSource); return true; });
             if (Composer.Text == draft) { DetachUnsentMentions(parts.Where(x => x.Attachment).Select(x => x.Entry)); _editingMention = true; try { Composer.Clear(); } finally { _editingMention = false; } }
             ConsumeAcceptedEntries(book, parts.Select(part => part.Entry).ToArray(), entries);
             Rebind();
             await SaveAsync();
             if (kind == "steer")
             {
-                if (controller?.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries)) == true)
+                if (controller?.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries, item.ActiveSource)) == true)
                 {
                     _followUpBuffer?.Add(new("steer-" + item.Id, "activity", "引导：" + (prompt.Length > 0 ? prompt : "引用与附件")));
                     StatusText.Text = SteeringHandoffStatus;
@@ -218,7 +219,7 @@ public partial class AiPanel
         var turnId = FollowUpTurnId;
         AiFollowUpMessage? item = null;
         if (!await MutateFollowUpsAsync(book, queue => (item = queue.ConvertToSteer(id, turnId)) is not null)) return;
-        if (controller.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries)))
+        if (controller.TryEnqueue(new AiSteeringMessage(item!.Id, item.Prompt, item.Entries, item.ActiveSource)))
         {
             _followUpBuffer?.Add(new("steer-" + item.Id, "activity", "引导：" + (item.Prompt.Length > 0 ? item.Prompt : "引用与附件")));
             StatusText.Text = ConvertedSteeringHandoffStatus;

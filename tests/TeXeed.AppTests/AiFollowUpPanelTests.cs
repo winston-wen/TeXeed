@@ -78,6 +78,7 @@ internal static partial class Program
         {
             var send = (Button)panel.FindName("SubmitButton");
             var composer = (TextBox)panel.FindName("Composer");
+            panel.SetActiveSource("notes/active.md");
             if (!await panel.AddComposerDropAsync([file], false) || composer.Text != "")
                 throw new Exception("Could not drop a file into the empty composer");
             var entry = panel.AnnotationEntries.Single();
@@ -94,10 +95,14 @@ internal static partial class Program
                 Field(panel, "_foldingLiveTurn") is not AiTurn { Prompt: "" } live || live.SentAnnotations.Single().Files.Single().BlobId != blob)
                 throw new Exception("The file-only request or the accepted snapshot was incorrect");
             host.UpdateLayout(); Capture(host, Path.Combine(output, "attachment-only-live.png"));
+            panel.SetActiveSource("chapters/queued.tex");
             if (!await panel.AddComposerDropAsync([next], false)) throw new Exception("Could not add the next file");
             ((Button)panel.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await WaitUntilAsync(() => !(bool)Field(panel, "_followUpSaving")!, "Attachment queue save did not settle");
             var pending = AiFollowUpQueue.Load(panel.Conversation).Items.Single();
+            if (pending.ActiveSource != "chapters/queued.tex" || !handler.Bodies[0].Contains("notes/active.md"))
+                throw new Exception("Active editor missing from attachment-only send or queue");
+            panel.SetActiveSource("changed.md");
             if (pending.Prompt != "" || pending.Entries.Single().Files.Single().Name != "next.txt" || panel.AnnotationEntries.Count != 0)
                 throw new Exception("Wrong file-only queued snapshot or pending attachments");
             composer.Text = "保留下一条草稿";
@@ -107,6 +112,8 @@ internal static partial class Program
             await panel.StopAndSaveAsync();
             var restored = AiStorage.Load(project);
             if (handler.Requests != 2 || !handler.Bodies[1].Contains("QUEUED_ATTACHMENT_ONLY") ||
+                !handler.Bodies[1].Contains("chapters/queued.tex") || handler.Bodies[1].Contains("changed.md") ||
+                restored.Turns.Last().ActiveSource != "chapters/queued.tex" ||
                 restored.Turns.Count != 2 || restored.Turns.Any(t => t.Prompt != "" || t.IsIncomplete) ||
                 restored.Turns[0].SentAnnotations.Single().Files.Single().BlobId != blob ||
                 restored.Turns[1].SentAnnotations.Single().Files.Single().Name != "next.txt" ||
@@ -164,11 +171,13 @@ internal static partial class Program
             if (Parts(0).Single(p => p?["type"]?.ToString() == "input_image")!["image_url"]!.ToString() != "data:image/png;base64," + encoded)
                 throw new Exception("Image-only request changed the pasted PNG");
             if (!await panel.AddComposerDropAsync([steer], false)) throw new Exception("Could not attach a file for steering");
+            panel.SetActiveSource("steering.md");
             Click("SteerButton");
+            panel.SetActiveSource(null);
             await WaitUntilAsync(() => !(bool)Field(panel, "_followUpSaving")!, "Steering was not saved");
             handler.Release.TrySetResult();
             await Sent(2);
-            if (!Text(1).Contains("STEER_FILE_BODY") || panel.Conversation.Turns.Count != 1)
+            if (!Text(1).Contains("steering.md") || !Text(1).Contains("STEER_FILE_BODY") || panel.Conversation.Turns.Count != 1)
                 throw new Exception("File-only steering did not reach the same turn");
             if (!panel.AddFileReferences([path])) throw new Exception("Could not add a live file reference");
             File.WriteAllText(path, "CURRENT_PATH_BODY");

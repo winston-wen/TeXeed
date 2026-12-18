@@ -508,7 +508,9 @@
     if (pending) { const text = document.createElement('div'); text.className = 'context-text'; const strong = document.createElement('strong'); strong.textContent = pending.kind === 'branch' ? '新开追问型会话' : '引用到当前会话'; text.append(strong, document.createTextNode('　' + pending.quote)); if (pending.sourceKind === 'math') renderReferencePreview(text, { kind: 'math', quote: pending.quote, svg: pending.svg, large: pending.large }); box.appendChild(text); const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '取消'; cancel.id = 'cancel-context'; box.appendChild(cancel); }
     composer.placeholder = pending && pending.kind === 'branch' ? '写下追问；发送后创建追问会话……' : '继续当前会话……';
   }
+  const editorContext = setupActiveSource(current, ['main.tex', 'qa.md']);
   function setComposer() {
+    editorContext.render();
     $('mention-menu').hidden = true;
     const pending = state.pending && state.pending.parentId === state.active ? state.pending : null;
     composer.value = pending && pending.kind === 'branch' ? (pending.draft || '') : (current().draft || '');
@@ -612,7 +614,7 @@
     const { question, refs, selected, files, hasContent } = composerSubmission();
     if (!hasContent) { composer.focus(); return; }
     if (!queued && !current().turns.length) { $('status').textContent = '没有可引导的模拟轮次。'; return; }
-    const before = JSON.stringify(state), item = { id: uid(), question, references: structuredClone(selected), attachments: structuredClone(files) };
+    const before = JSON.stringify(state), item = { id: uid(), activeSource: editorContext.selected(), question, references: structuredClone(selected), attachments: structuredClone(files) };
     current().references = refs.filter(ref => ref.sourceLocked || ref.selected === false); current().references.filter(ref => ref.sourceLocked && ref.selected !== false).forEach(ref => { ref.selected = false; }); current().attachments = []; current().draft = '';
     if (queued) { state.followups ||= {}; (state.followups[current().id] ||= []).push(item); }
     else { const turn = current().turns.at(-1); if (!turn) { $('status').textContent = '没有可引导的模拟轮次。'; return; } (turn.steers ||= []).push(item); }
@@ -806,6 +808,7 @@
     const hadInitialSource = !current().turns.length && Boolean(current().source);
     const previousState = JSON.stringify(state);
     const previousSessionId = state.active;
+    const activeSource = editorContext.selected();
     const sentReferences = JSON.parse(JSON.stringify(selected)), sentAttachments = JSON.parse(JSON.stringify(files));
     const formResponses = openForms.map(turn => ({ turnId: turn.id, values: structuredClone(turn.formValues) }));
     const formAssessment = gradeDemo(question, formResponses);
@@ -816,9 +819,9 @@
       const parent = current();
       const child = { id: uid(), title: (question || selected[0]?.comment || '追问').slice(0, 36), parent: parent.id, source: { blockId: pending.blockId, endBlockId: pending.endBlockId, endTextOffset: pending.endTextOffset, textOffset: pending.sourceTextOffset, quote: pending.quote, kind: pending.sourceKind, svg: pending.svg, src: pending.src }, draft: '', references: [], attachments: [], turns: [], model: sessionModel(parent), effort: sessionEffort(parent) };
       if (state.pendingBySession) delete state.pendingBySession[parent.id]; state.sessions.push(child); state.active = child.id; state.selected = child.id; state.pending = null;
-      child.turns.push({ id: uid(), question, references: sentReferences, attachments: sentAttachments, answer: demoAnswer(question, pending.quote), demo: true });
+      child.turns.push({ id: uid(), question, activeSource, references: sentReferences, attachments: sentAttachments, answer: demoAnswer(question, pending.quote), demo: true });
     } else {
-      current().turns.push({ id: uid(), question: question || (hasFormValues ? '已提交填写内容' : ''), references: sentReferences, attachments: sentAttachments, formResponses, formAssessment, quote: pending && pending.kind === 'quote' ? pending.quote : '', answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(question, pending && pending.quote), demo: true });
+      current().turns.push({ id: uid(), question: question || (hasFormValues ? '已提交填写内容' : ''), activeSource, references: sentReferences, attachments: sentAttachments, formResponses, formAssessment, quote: pending && pending.kind === 'quote' ? pending.quote : '', answer: formAssessment ? [block('paragraph', '示例判题已标在原表格中；这只是原型预设结果。')] : demoAnswer(question, pending && pending.quote), demo: true });
       current().draft = ''; current().attachments = []; state.pending = null;
     }
     if (!save()) { state = JSON.parse(previousState); $('status').textContent = '无法保存本次问题，输入内容已保留。'; composer.focus(); return; }

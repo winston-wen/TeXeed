@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="branching.css">
 <link rel="stylesheet" href="reading-fonts.css">
 <script defer src="reading-font-status.js"></script>
+<link rel="stylesheet" href="active-source.css">
+<script src="active-source.js"></script>
 </head>
 <body>
 <div class="app">
@@ -27,6 +29,7 @@
       <span class="toolbar-spacer"></span>
       <button id="bookmark-paragraph" class="quiet" type="button" title="先点击正文中的段落" disabled>为段落加书签</button>
       <button id="bookmarks-toggle" class="quiet" type="button" aria-expanded="false">书签</button>
+      <select id="source-picker" aria-label="当前编辑文件"><option value="">未打开文件</option></select>
       <button id="demo-assets" class="quiet" type="button">添加图文示例</button>
       <button id="demo-forms" class="quiet" type="button">填写控件示例</button>
       <button id="demo-running" class="quiet" type="button" aria-pressed="false" title="演示运行中的引导和排队">模拟运行</button>
@@ -59,7 +62,7 @@
     </section>
     <div id="demo-running-status" class="status demo-running-status" role="status" hidden>模拟运行中 <span class="demo-running-dot" aria-hidden="true"></span><button id="demo-stop" type="button">模拟中止</button></div>
     <div id="status" class="status" role="status" aria-live="polite"></div>
-    <div class="composer-references"><button id="references-toggle" type="button">引用 · 0</button><button id="attachments-toggle" type="button">附件 · 0</button></div>
+    <div class="composer-references"><button id="references-toggle" type="button">引用 · 0</button><button id="attachments-toggle" type="button">附件 · 0</button><button id="active-source" hidden><svg width="10" height="13" viewBox="0 0 12 15" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M1 1H7L11 5V14H1Z M7 1V5H11 M3 8H9 M3 11H7"/></svg><span></span><i></i></button></div>
     <section id="composer-pane" class="composer-pane" aria-label="提问">
       <div id="followup-queue" class="followup-queue" aria-label="排队消息" hidden></div>
       <div id="composer-context" class="composer-context" hidden></div>

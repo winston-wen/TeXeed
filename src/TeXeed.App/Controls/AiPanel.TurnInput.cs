@@ -98,7 +98,7 @@ public partial class AiPanel
                     .Select(t => WithSteeringContext(t, steers)).ToArray();
                 var projectFiles = ProjectFiles?.Invoke().ToArray() ?? [];
                 var toolRunner = CreateToolRunner?.Invoke();
-                await Task.Run(() => new AiResponses(_connection).RunAsync(model.Id, batch, history, projectFiles, _ => { }, _ => { },
+                await Task.Run(() => new AiResponses(_connection) { ActiveSource = running.ActiveSource }.RunAsync(model.Id, batch, history, projectFiles, _ => { }, _ => { },
                     token, effort, toolRunner, evt =>
                     {
                         buffer.Add(evt);

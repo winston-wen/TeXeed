@@ -90,6 +90,7 @@ public partial class MainWindow
         if (_updatingWorkspace) return;
         _activeEditor = editor;
         _workspaceTabs.Focus(SideForEditor(editor));
+        RefreshAiEditorContext();
         UpdateMarkdownChrome();
         RefreshOutlineTarget();
         ActiveOutline.MarkCaret(editor.CurrentLocation); BookmarkTree.MarkCaret(editor.CurrentLocation);
@@ -343,6 +344,7 @@ public partial class MainWindow
         }
         finally { _updatingWorkspace = false; }
         if (!Editor.IsVisible && Editors.FirstOrDefault(editor => editor.IsVisible) is { } visible) _activeEditor = visible;
+        RefreshAiEditorContext();
         RefreshOutlineTarget();
         ActiveOutline.MarkCaret(Editor.CurrentLocation); BookmarkTree.MarkCaret(Editor.CurrentLocation);
         ActiveOutline.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null); BookmarkTree.HighlightViewport(Editor.IsVisible ? Editor.VisibleSourceRange : null);

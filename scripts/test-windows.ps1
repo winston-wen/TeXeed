@@ -52,6 +52,7 @@ function Invoke-BrowserChecks {
         'settings-login-browser'
         'composer-grid-browser'
         'source-link-browser'
+        'active-source-browser'
         'saved-answers'
         'answer-headings'
         'branching-references-browser'

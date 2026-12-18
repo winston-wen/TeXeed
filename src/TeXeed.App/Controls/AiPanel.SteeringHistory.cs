@@ -24,7 +24,7 @@ public partial class AiPanel
         if (items.Count == 0) return turn;
         return turn with
         {
-            Question = turn.Question + string.Concat(items.Select(item => "\n引导：" + item.Prompt)),
+            Question = turn.Question + string.Concat(items.Select(item => "\n引导：" + item.Prompt + AiResponses.HistoricalSource(item.ActiveSource))),
             SentAnnotations = turn.SentAnnotations.Concat(items.SelectMany(item => item.Entries)).Select(entry => entry.Snapshot()).ToList()
         };
     }

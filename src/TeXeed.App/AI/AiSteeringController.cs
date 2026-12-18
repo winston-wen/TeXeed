@@ -1,6 +1,6 @@
 namespace TeXeed.App.AI;
 
-internal sealed record AiSteeringMessage(string Id, string Prompt, IReadOnlyList<AiEntry> Entries);
+internal sealed record AiSteeringMessage(string Id, string Prompt, IReadOnlyList<AiEntry> Entries, string? ActiveSource = null);
 
 // The host must persist a message before offering it to the running turn.
 internal sealed class AiSteeringController(

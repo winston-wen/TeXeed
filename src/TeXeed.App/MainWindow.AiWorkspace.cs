@@ -53,6 +53,24 @@ public partial class MainWindow
         panel.GotKeyboardFocus += (_,_) => SetAiTarget(panel);
         return panel;
     }
+    private string? _lastAiSourcePath;
+    private void RefreshAiEditorContext()
+    {
+        // Selecting chat can hide the last editor and switch Editor to a
+        // different visible pane. Preserve the user's actual file selection.
+        if (_workspaceTabs.FocusedTab is { } focused && TabWorkspace.IsSource(focused))
+            _lastAiSourcePath = focused;
+        else if (_lastAiSourcePath is null || _workspaceTabs.Owner(_lastAiSourcePath) is null)
+            _lastAiSourcePath = Editor.CurrentFilePath;
+        if (_aiPanels.Count == 0) return;
+        var path = _lastAiSourcePath;
+        var file = path is not null && _workspaceTabs.Owner(path) is not null
+            ? _project?.Files.FirstOrDefault(f => f.IsEditable && string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase))
+            : null;
+        var relative = file?.RelativePath.Replace('\\', '/');
+        foreach (var panel in _aiPanels.Values) panel.SetActiveSource(relative);
+    }
+
     private void SetAiTarget(AiPanel panel)
     {
         if (ReferenceEquals(_aiPanel,panel)) return;
@@ -98,6 +116,7 @@ public partial class MainWindow
     }
     private async Task InitializeAiProjectAsync(string project)
     {
+        _lastAiSourcePath = null;
         await StopAiWorkspaceAsync();
         _aiStore = await AiWorkspaceStore.LoadDirectoryAsync(project);
         if (_aiStore.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");

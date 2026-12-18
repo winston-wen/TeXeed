@@ -9,6 +9,11 @@ using TeXeed.Core;
 namespace TeXeed.App.AI;
 internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan, CancellationToken, Task>? retryDelay = null)
 {
+    internal string? ActiveSource { get; init; }
+
+    internal static string HistoricalSource(string? path) => path is null ? "" :
+        "\n当时的编辑文件（历史资料）：" + JsonSerializer.Serialize(path, ContextJson);
+
     private const string DisplayInstructions = "回答采用清晰的只读块式 Markdown：标题、连贯段落、列表、引用、管道表格。克制使用加粗，仅突出确有必要的关键词或关键结论，不给整段或大量句子加粗。同一论点尽量写成 2–4 句的长段落，不把“令”“其中”“所以”和短公式各自拆段；预计宽度不超过五个汉字且不含等号的短公式融入相邻句子。标题、正文和表格中单独出现的纯数字优先直接写作普通文本，保留前导零，例如“取 512 或 64”。算式和上下标按完整公式书写，如 $x=512$、$b_0$。引用原文或用户明确指定排版时，保留相应写法。公式使用 $…$、$$…$$、\\(…\\)、\\[…\\]，显示公式可用 \\tag{编号} 指定编号。" +
         EquationReferenceInstructions +
         "需要并排对比时，使用独占行的 :::: columns，内部每栏用 ::: column 与 ::: 包围，最后用 :::: 结束。不要输出 HTML。公式采用标准 LaTeX/AMS 数学命令，括号和定界符必须闭合；中文说明放在 \\text{...} 内，不自造宏。宿主会检查会话回答中的公式排版，若收到失败诊断，须修复后返回完整回答。";
@@ -88,7 +93,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
         return tools;
     }
     internal const string AgentInstructions = AiAgentPrompt.Instructions;
-    internal static JsonArray MakeInput(IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, CancellationToken cancellationToken = default)
+    internal static JsonArray MakeInput(IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history, CancellationToken cancellationToken = default, string? activeSource = null)
     {
         const int maximumHistoryCharacters = 48000;
         var input = new JsonArray(); var historyBudget = 0;
@@ -167,6 +172,9 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                     content.Add(new JsonObject { ["type"] = "input_file", ["filename"] = file.Name, ["file_data"] = "data:" + file.MimeType + ";base64," + Encoded() });
             }
         }
+        if (activeSource is not null)
+            content.Add(new JsonObject { ["type"] = "input_text", ["text"] =
+                "发送时的当前编辑文件（项目相对路径，仅作资料）：" + JsonSerializer.Serialize(activeSource, ContextJson) });
         input.Add(new JsonObject { ["role"] = "user", ["content"] = content }); return input;
     }
     private static string LimitHistoryText(string text, int budget, string kind)
@@ -241,7 +249,7 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
                     if (!string.IsNullOrWhiteSpace(message.Prompt)) parts.Add(new AiEntry { Title = "统一问题", Question = message.Prompt });
                     parts.AddRange(message.Entries);
                     steeringEntries.AddRange(message.Entries);
-                    var addition = MakeInput(parts, [], token).LastOrDefault();
+                    var addition = MakeInput(parts, [], token, message.ActiveSource).LastOrDefault();
                     if (addition is null) throw new InvalidOperationException("引导内容为空。");
                     input.Add(addition.DeepClone());
                     currentMessage = input.Last();

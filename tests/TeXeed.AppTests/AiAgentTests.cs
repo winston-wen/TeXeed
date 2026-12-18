@@ -30,6 +30,14 @@ internal static partial class Program
         var tabs = (TabWorkspace)Field(window, "_workspaceTabs")!;
         await WaitUntilAsync(() => tabs.FocusedTab is { } key && TabWorkspace.IsAiConversation(key), "The fixture did not open its chat tab");
         var chatTab = tabs.FocusedTab;
+        var workspacePanel = (AiPanel)Field(window, "_aiPanel")!;
+        Check(workspacePanel.ComposerSource == "main.tex", "Opening chat lost the active source");
+        var chip = (Button)workspacePanel.FindName("ActiveSourceChip");
+        chip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Invoke(window, "RefreshTabs");
+        Check(workspacePanel.ComposerSource is null, "Refreshing tabs reattached an excluded source");
+        chip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(workspacePanel.ComposerSource == "main.tex", "Could not reattach the source");
         var handler = new AiRepairHandler(magpie);
         using var connection = new AiConnection(handler);
         if (magpie)
@@ -41,6 +49,7 @@ internal static partial class Program
         using var panel = new AiPanel(connection) { CreateToolRunner = window.CreateAiToolRunner };
         var notebookProject = Path.Combine(output, "agent-chat.tex");
         await panel.SetProjectAsync(notebookProject);
+        panel.SetActiveSource(workspacePanel.ComposerSource);
         var modelBox = (ComboBox)panel.Settings.FindName("Models");
         if (magpie)
         {
@@ -115,6 +124,19 @@ internal static partial class Program
             catch (UnauthorizedAccessException) { rejected = true; }
             Check(rejected, "Unsafe creation path accepted: " + path);
         }
+        var notes = Path.Combine(folder, "notes", "draft.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(notes)!);
+        File.WriteAllText(notes, "draft");
+        await CallAsync(window, "OpenExplorerFileAsync", notes);
+        Check(workspacePanel.ComposerSource == "notes/draft.md", "Markdown activation did not replace the TeX context");
+        var chatSide = tabs.Owner(chatTab!)!.Value;
+        Invoke(window, "MoveWorkspaceTab", notes, chatSide, int.MaxValue, false);
+        await CallAsync(window, "SelectWorkspaceTabAsync", chatSide, chatTab!, false);
+        Check(workspacePanel.ComposerSource == "notes/draft.md", "Switching to chat picked a different visible editor");
+        Invoke(window, "CloseTabs", notes, TabCloseScope.This);
+        await WaitUntilAsync(() => workspacePanel.ComposerSource != "notes/draft.md", "Closed source remained attached");
+        Invoke(window, "ActivateFile", main);
+        Check(workspacePanel.ComposerSource == "main.tex", "Source switch did not update the chip");
         var newFile = "sections/new.tex";
         await runner("create_source", JsonSerializer.Serialize(new { file = newFile, content = "New section." }), CancellationToken.None);
         rejected = false;
@@ -199,6 +221,13 @@ internal static partial class Program
             Requests++;
             var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(token))!;
             if (magpie && body["model"]?.ToString() != MagpieModel) throw new Exception("The agent loop lost the gateway model ID");
+            if (Requests == 1)
+            {
+                var parts = body["input"]!.AsArray().Where(n => n?["role"]?.ToString() == "user")
+                    .Select(n => n!["content"]).OfType<JsonArray>().SelectMany(parts => parts).Select(p => p!["text"]?.ToString() ?? "");
+                if (!parts.Any(s => s.Contains("发送时的当前编辑文件") && s.Contains("main.tex")) ||
+                    !body["instructions"]!.ToString().Contains("this")) throw new Exception("Missing editor context in initial request");
+            }
             SawEditTools = body["tools"]!.ToJsonString().Contains("replace_source") && body["instructions"]!.ToString().Contains("直接使用工具修改");
             var results = body["input"]!.AsArray().Where(n => n?["type"]?.ToString() == "function_call_output").Select(n => n!["output"]!.ToString()).ToArray();
             SawFailure |= results.Any(r => r.StartsWith("编译失败")); SawSuccess |= results.Any(r => r.StartsWith("编译成功"));

@@ -70,10 +70,28 @@
           </Style.Triggers>
         </Style>
       </Border.Style>
-      <StackPanel x:Name="ComposerReferences" Margin="21,2,15,2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+      <DockPanel x:Name="ComposerReferences" Margin="21,2,15,2" VerticalAlignment="Center">
        <Button x:Name="EntriesButton" Height="24" FontSize="13" Content="引用 · 0" Click="Entries_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
        <Button x:Name="AttachmentsButton" Height="24" FontSize="13" Content="附件 · 0" Click="Attachments_Click" Margin="6,0,0,0" Padding="5,0" BorderThickness="0" Foreground="{DynamicResource Muted}"/>
-      </StackPanel>
+       <Button x:Name="ActiveSourceChip" Visibility="Collapsed" HorizontalAlignment="Left" MaxWidth="245" Height="24" Margin="8,0,0,0" Padding="0" Click="ToggleActiveSource" FontSize="13">
+        <Button.Template>
+         <ControlTemplate TargetType="Button">
+          <Border x:Name="Pill" CornerRadius="9" BorderThickness="1" BorderBrush="{DynamicResource Guide}" Background="{DynamicResource Hover}" Padding="7,0">
+           <ContentPresenter VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Muted}"/></Trigger>
+           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Muted}"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </Button.Template>
+        <DockPanel VerticalAlignment="Center">
+         <TextBlock x:Name="SourceChipAction" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+         <Path Width="10" Height="13" Margin="0,0,5,0" Stretch="Fill" Stroke="{DynamicResource Muted}" StrokeThickness="1.1" StrokeLineJoin="Round" Data="M1,1 H7 L11,5 V14 H1 Z M7,1 V5 H11 M3,8 H9 M3,11 H7"/>
+         <TextBlock x:Name="SourceChipName" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+       </Button>
+      </DockPanel>
     </Border>
   </StackPanel>
   <Border x:Name="ComposerBorder" Grid.Row="3" BorderBrush="{DynamicResource ComposerInnerLine}" BorderThickness="0,1,0,0" Background="{DynamicResource ChatQuestionBackground}" Padding="21,0,15,0">

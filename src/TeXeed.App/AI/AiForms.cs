@@ -186,7 +186,7 @@ internal static class AiForms
     }
     internal static string HistoryQuestion(AiTurn turn)
     {
-        var question = turn.Question;
+        var question = turn.Question + AiResponses.HistoricalSource(turn.ActiveSource);
         foreach (var reply in turn.InputReplies)
         {
             question += "\n\n本轮用户依次确认的作答：" +

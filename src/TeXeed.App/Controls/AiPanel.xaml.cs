@@ -45,6 +45,35 @@ public partial class AiPanel : UserControl, IDisposable
     private readonly ChatOrdinalAlignment _liveOrdinalAlignment;
     private int _ordinalGutter;
     public Func<IReadOnlyList<ProjectFile>>? ProjectFiles { get; set; }
+    private string? _activeSource;
+    private bool _sourceExcluded;
+    internal string? ComposerSource => _sourceExcluded ? null : _activeSource;
+
+    internal void SetActiveSource(string? path)
+    {
+        if (_activeSource == path) return;
+        _activeSource = path;
+        _sourceExcluded = false;
+        RefreshSourceChip();
+    }
+
+    private void ToggleActiveSource(object sender, RoutedEventArgs e)
+    {
+        _sourceExcluded = !_sourceExcluded;
+        RefreshSourceChip();
+        Composer.Focus();
+    }
+
+    private void RefreshSourceChip()
+    {
+        ActiveSourceChip.Visibility = _activeSource is null ? Visibility.Collapsed : Visibility.Visible;
+        SourceChipName.Text = _sourceExcluded ? "当前文件" : Path.GetFileName(_activeSource);
+        SourceChipAction.Text = _sourceExcluded ? "+" : "×";
+        var hint = _sourceExcluded ? "恢复当前文件上下文" : "当前文件 · 点击移出上下文";
+        ActiveSourceChip.ToolTip = _activeSource + "\n" + hint;
+        System.Windows.Automation.AutomationProperties.SetName(ActiveSourceChip, hint + " " + _activeSource);
+    }
+
     public AiPanel() : this(new AiConnection()) { }
     internal AiPanel(AiConnection connection, AiSettingsPanel? sharedSettings = null)
     {
@@ -443,6 +472,7 @@ public partial class AiPanel : UserControl, IDisposable
         if (BlockPendingFormAttachmentRead(_book.Active)) return;
         if (retry is not null && (_book.Turns.LastOrDefault()?.Id != retry.Id || !retry.IsIncomplete)) return;
         if (Settings.IsBusy) { StatusText.Text = "AI 设置正在连接，请等待完成或在设置中取消。"; return; }
+        var activeSource = queued is not null ? queued.ActiveSource : retry is not null ? retry.ActiveSource : ComposerSource;
         var submittedDraft = Composer.Text;
         var prompt = queued is not null ? queued.Prompt : retry is null ? submittedDraft.Trim() : retry.Prompt ?? (retry.SentAnnotations.Count == 0 ? retry.DisplayQuestion : "");
         var selectedParts = retry is null && queued is null ? SelectedEntryParts() : [];
@@ -499,7 +529,7 @@ public partial class AiPanel : UserControl, IDisposable
             if (book.Turns.Count == 0 && book.Active.Title == "新对话") book.Active.Title = AiConversation.MakeTitle(question);
             book.Active.UpdatedAt = DateTimeOffset.UtcNow;
             var buffer = new AiStreamBuffer();
-            var pendingTurn = AiForms.WithSubmissions(new AiTurn(question, "[本轮未完成]") { Id = queued?.DispatchTurnId ?? Guid.NewGuid().ToString("N"), CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Prompt = prompt, ConnectionProfileId = connection.ProfileId, RevisionRequest = revision, SentAnnotations = sentAnnotations }, submittedForms);
+            var pendingTurn = AiForms.WithSubmissions(new AiTurn(question, "[本轮未完成]") { Id = queued?.DispatchTurnId ?? Guid.NewGuid().ToString("N"), CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Prompt = prompt, ActiveSource = activeSource, ConnectionProfileId = connection.ProfileId, RevisionRequest = revision, SentAnnotations = sentAnnotations }, submittedForms);
             foreach (var submission in submittedForms) batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pendingTurn.Id + "\n" + AiForms.Describe(submission) });
             _followUpBuffer = buffer;
             _steering = CreateSteeringController(book, pendingTurn.Id);
@@ -607,7 +637,7 @@ public partial class AiPanel : UserControl, IDisposable
                 var toolRunner = CreateToolRunner?.Invoke();
                 var acceptedSteers = AiFollowUpQueue.Load(book.Active).History;
                 var history = book.Active.InheritedTurns.Concat(book.Turns).Select(turn => WithSteeringContext(turn, acceptedSteers)).ToArray();
-                await Task.Run(() => new AiResponses(_connection).RunAsync(model.Id, batch, history, files,
+                await Task.Run(() => new AiResponses(_connection) { ActiveSource = activeSource }.RunAsync(model.Id, batch, history, files,
                     _ => { }, _ => { }, token, effort, toolRunner, evt =>
                     {
                         buffer.Add(evt);

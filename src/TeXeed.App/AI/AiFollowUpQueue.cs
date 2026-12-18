@@ -10,6 +10,7 @@ internal sealed class AiFollowUpMessage
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Kind { get; set; } = "queue";
     public string Prompt { get; set; } = "";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ActiveSource { get; set; }
     public List<AiEntry> Entries { get; set; } = [];
     public string State { get; set; } = "pending";
     public string? TargetTurnId { get; set; }
@@ -20,7 +21,7 @@ internal sealed class AiFollowUpMessage
 
     internal AiFollowUpMessage Snapshot() => new()
     {
-        Id = Id, Kind = Kind, Prompt = Prompt, Entries = Entries.Select(e => e.Snapshot()).ToList(),
+        Id = Id, Kind = Kind, Prompt = Prompt, ActiveSource = ActiveSource, Entries = Entries.Select(e => e.Snapshot()).ToList(),
         State = State, TargetTurnId = TargetTurnId, DispatchTurnId = DispatchTurnId,
         Error = Error, CreatedAt = CreatedAt, AdditionalData = AdditionalData is null ? null : new(AdditionalData)
     };
@@ -68,14 +69,14 @@ internal sealed class AiFollowUpQueue
         catch (NotSupportedException ex) { throw new InvalidDataException("无法读取排队数据。", ex); }
     }
 
-    internal AiFollowUpMessage Enqueue(string kind, string prompt, IReadOnlyList<AiEntry> entries, string? targetTurnId = null)
+    internal AiFollowUpMessage Enqueue(string kind, string prompt, IReadOnlyList<AiEntry> entries, string? targetTurnId = null, string? activeSource = null)
     {
         if (kind is not ("queue" or "steer")) throw new ArgumentException("未知消息类型。", nameof(kind));
         ArgumentNullException.ThrowIfNull(prompt);
         ArgumentNullException.ThrowIfNull(entries);
         if (string.IsNullOrWhiteSpace(prompt) && entries.Count == 0) throw new ArgumentException("消息不能为空。", nameof(prompt));
         if (kind == "steer" && string.IsNullOrWhiteSpace(targetTurnId)) throw new ArgumentException("引导必须关联正在运行的轮次。", nameof(targetTurnId));
-        var item = new AiFollowUpMessage { Kind = kind, Prompt = prompt, Entries = entries.Select(e => e.Snapshot()).ToList(), TargetTurnId = targetTurnId };
+        var item = new AiFollowUpMessage { Kind = kind, Prompt = prompt, ActiveSource = activeSource, Entries = entries.Select(e => e.Snapshot()).ToList(), TargetTurnId = targetTurnId };
         _data.Items.Add(item);
         return item.Snapshot();
     }
