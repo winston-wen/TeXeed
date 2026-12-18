@@ -27,6 +27,7 @@ internal static partial class Program
         try
         {
             var project = Path.Combine(output, "reference-navigation-" + Guid.NewGuid().ToString("N") + ".tex");
+            File.WriteAllText(project, @"\documentclass{article}\begin{document}Test\end{document}");
             await panel.SetProjectAsync(project);
             var book = (AiNotebook)Field(panel, "_book")!;
             var parent = book.Active;
@@ -176,6 +177,10 @@ internal static partial class Program
                 try
                 {
                     upstreamButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    // A closed parent reads its transcript asynchronously. Keep the write gate locked throughout.
+                    if (reopenParent)
+                        await WaitUntilAsync(() => ((AiPanel)Field(owner, "_aiPanel")!).ConversationId == parent.Id,
+                            "The closed parent did not reopen while storage was blocked");
                     targetPanel = (AiPanel)Field(owner, "_aiPanel")!;
                     if (targetPanel.ConversationId != parent.Id) throw new Exception("Upstream tab was not made visible before saving");
                     targetScroll = (ScrollViewer)targetPanel.FindName("MessagesScroll");
@@ -183,7 +188,11 @@ internal static partial class Program
                     for (var i = 0; i < 100 && targetScroll.ScrollableHeight < 240; i++)
                     { owner.UpdateLayout(); await Task.Delay(20); }
                     if (targetScroll.ScrollableHeight < 240) throw new Exception("The interrupted parent did not finish rendering");
+                    // Let the wheel command reach layout before issuing a separate absolute scroll.
+                    await owner.Dispatcher.InvokeAsync(owner.UpdateLayout, DispatcherPriority.ApplicationIdle);
                     targetScroll.ScrollToVerticalOffset(120); owner.UpdateLayout();
+                    await owner.Dispatcher.InvokeAsync(owner.UpdateLayout, DispatcherPriority.ApplicationIdle);
+                    if (Math.Abs(targetScroll.VerticalOffset - 120) > 1) throw new Exception("Scroll did not reach 120 before releasing the save gate");
                     targetComposer = (TextBox)targetPanel.FindName("Composer");
                     focused = targetComposer.Focus();
                 }

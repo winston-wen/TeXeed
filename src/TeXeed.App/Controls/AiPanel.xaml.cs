@@ -663,6 +663,16 @@ public partial class AiPanel : UserControl, IDisposable
         if (_foldingLiveTurn is not { } turn) return;
         ChangeTurnFold(turn, LiveSentTime);
     }
-    public async Task StopAndSaveAsync() { await StopFollowUpsAsync(); _operation?.Cancel(); _lifetime.Cancel(); if (_operationDone is { } pending) await pending.Task; if (_ownsSettings) await Settings.StopAsync(); await SaveAsync(); }
+    public async Task StopAndSaveAsync()
+    {
+        await StopFollowUpsAsync();
+        _operation?.Cancel();
+        _lifetime.Cancel();
+        if (_operationDone is { } pending) await pending.Task;
+        if (_ownsSettings) await Settings.StopAsync();
+        // Merely opening a document prepares a hidden metadata panel. It has no edits to publish.
+        if (_transcriptDeferred && !_contentDirty) await FlushPositionAsync();
+        else await SaveAsync();
+    }
     public void Dispose() { CancelLayoutAnchor(); _disposed = true; CancelAnswerMarking(); CancelAnswerExitHint(); ClearBookmarkMarkers(); _autoScroll.Dispose(); _liveOrdinalAlignment.Dispose(); _operation?.Cancel(); _lifetime.Cancel(); _saveTimer.Stop(); Settings.ConnectionChanged -= _settingsChanged; Settings.WorkspaceLabelChanged -= WorkspaceLabel_Changed; if (_ownsSettings) { Settings.Dispose(); _connection.Dispose(); } _lifetime.Dispose(); }
 }

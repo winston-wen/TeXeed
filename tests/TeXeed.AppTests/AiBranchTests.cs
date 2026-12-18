@@ -69,6 +69,7 @@ internal static partial class Program
         host.Show();
         try
         {
+            File.WriteAllText(project, @"\documentclass{article}\begin{document}Test\end{document}");
             await panel.SetProjectAsync(project);
             var book = (AiNotebook)Field(panel, "_book")!;
             var root = book.Active;
