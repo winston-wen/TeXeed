@@ -85,6 +85,7 @@ function requestFixture(mode){
  const timers=[],cancelled=[],records=[];
  const noop=()=>{};
  const runtime=vm.createContext({
+  setupActiveSource:()=>({selected:()=>'flight.md',render:noop}),
   connections:{active:()=>({id:'personal',type:'oauth'})},prototypeModels:()=>[['gpt-6.1-sol','GPT-6.1-Sol']],
   running:null,editing:null,requests:new Map(),state:{active:conversation.id},activeView:'conversation',
   current:()=>conversation,$:id=>nodes[id],clone:value=>JSON.parse(JSON.stringify(value)),
@@ -105,6 +106,7 @@ function requestFixture(mode){
 
 for(const mode of ['normal','program-failure']){
  const request=requestFixture(mode);
+ assert.equal(request.turn.request.activeSource,'flight.md','Submission must capture the editor file');
  request.timers[0]();
  const expected=mode==='program-failure'?'程序中止':'答复';
  assert.equal(context.turnEnd(request.turn).action,expected,'Completion action for '+mode);
