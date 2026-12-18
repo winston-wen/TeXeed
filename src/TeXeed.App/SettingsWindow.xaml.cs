@@ -28,6 +28,7 @@ public partial class SettingsWindow : Window
         ProjectNameSection.Visibility = project is null ? Visibility.Collapsed : Visibility.Visible;
         ProjectNameBox.Text = ProjectName ?? "";
         ProjectNameHint.Text = project is null ? "" : $"留空使用主文件所在目录名：{new DirectoryInfo(project.Root).Name}";
+        if (project?.IsMarkdown == true) UseTitleButton.Visibility = Visibility.Collapsed;
         UseTitleButton.IsEnabled = !string.IsNullOrWhiteSpace(project?.DocumentTitle);
         UseTitleButton.ToolTip = UseTitleButton.IsEnabled ? project!.DocumentTitle : "主文件没有可用的 \\title";
         Closing += (_, e) => { if (_saving) e.Cancel = true; };

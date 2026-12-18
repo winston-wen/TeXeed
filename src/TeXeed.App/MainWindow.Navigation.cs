@@ -111,6 +111,15 @@ public partial class MainWindow
     {
         if (_closing || _allowClose) return;
         _menuAltAlone = false;
+        // Fullscreen removes WindowChrome, so double-clicks arrive as client input.
+        if (_fullscreen && _project != null && CaptionTitle.IsVisible && e.ChangedButton == MouseButton.Left &&
+            e.ClickCount == 2 && new Rect(CaptionTitle.RenderSize).Contains(e.GetPosition(CaptionTitle)))
+        {
+            e.Handled = true;
+            EditCaption();
+            return;
+        }
+        if (_captionEditor is { } editor && !IsWithin(e.OriginalSource as DependencyObject, editor)) FinishCaption(true);
         if (!IsWithin(e.OriginalSource as DependencyObject, MainMenu)
             && !IsWithin(e.OriginalSource as DependencyObject, _compactPanel)
             && !IsWithin(e.OriginalSource as DependencyObject, CompactMenuButton)) CloseTitleMenus();

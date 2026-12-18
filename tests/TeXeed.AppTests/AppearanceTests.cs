@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using TeXeed.App;
 using TeXeed.App.Controls;
@@ -30,6 +32,52 @@ internal static partial class Program
         await service.SetNameAsync(await service.LoadAsync(path), "");
         await CallAsync(window, "OpenAsync", path);
         if (window.Title != "ristretto-project — TeXeed") throw new Exception("Window title did not default to the project folder");
+        var caption = (TextBlock)window.FindName("CaptionTitle");
+        var hwnd = new WindowInteropHelper(window).Handle;
+        async Task Rename(string name, Key key)
+        {
+            await window.Dispatcher.InvokeAsync(() => window.UpdateLayout(), DispatcherPriority.ContextIdle);
+            var screen = caption.PointToScreen(new Point(caption.ActualWidth / 2, caption.ActualHeight / 2));
+            var state = window.WindowState;
+            var point = CaptionPoint(screen);
+            if (CaptionMessage(hwnd, 0x84, 0, point) != 2) throw new Exception("Project title must remain draggable");
+            CaptionMessage(hwnd, 0xA3, 2, point);
+            window.UpdateLayout();
+            if (Field(window, "_captionEditor") is not TextBox box || !box.IsVisible || box.SelectedText + " — TeXeed" != window.Title ||
+                state != window.WindowState) throw new Exception("Native double click did not select project name");
+            box.SelectedText = name;
+            await window.Dispatcher.InvokeAsync(() => window.UpdateLayout(), DispatcherPriority.ContextIdle);
+            if (name == "研究笔记") CaptureOutline((FrameworkElement)window.FindName("TitleBar"), Path.Combine(output, "caption-alias.png"));
+            box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, Environment.TickCount, key)
+                { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            await (Task)Field(window, "_captionSave")!;
+            if (!caption.IsVisible || Field(window, "_captionEditor") != null) throw new Exception("Caption edit did not finish");
+        }
+        var mdRoot = Directory.CreateDirectory(Path.Combine(output, "markdown-project")).FullName;
+        var note = Path.Combine(mdRoot, "note.md");
+        File.WriteAllText(note, "正文");
+        await service.SetNameAsync(await service.LoadAsync(note), "");
+        await CallAsync(window, "OpenAsync", note);
+        if (window.Title != "markdown-project — TeXeed") throw new Exception("Markdown title did not use its folder");
+        await Rename("我的笔记", Key.Enter);
+        if (window.Title != "我的笔记 — TeXeed" || File.ReadAllText(note) != "正文")
+            throw new Exception("Markdown alias changed the document");
+        await CallAsync(window, "OpenAsync", path);
+        await CallAsync(window, "OpenAsync", note);
+        if (window.Title != "我的笔记 — TeXeed") throw new Exception("Lost Markdown alias on reopening");
+        await CallAsync(window, "OpenAsync", path);
+        var md = Path.Combine(root, "notes.md");
+        File.WriteAllText(md, "正文");
+        await Rename("研究笔记", Key.Enter);
+        if (window.Title != "研究笔记 — TeXeed" || (await service.LoadAsync(md)).Name != "研究笔记")
+            throw new Exception("Caption alias did not reach the Markdown entry");
+        await Rename("临时名称", Key.Escape);
+        if (window.Title != "研究笔记 — TeXeed" || (await service.LoadAsync(path)).Name != "研究笔记")
+            throw new Exception("Caption cancellation changed the project");
+        await Rename("", Key.Enter);
+        if (window.Title != "ristretto-project — TeXeed" || (await service.LoadAsync(md)).Name != "ristretto-project")
+            throw new Exception("Clearing the alias did not restore folder name");
+        Console.WriteLine("PASS: native title double-click, rename, cancel, clear and shared Markdown/TeX project alias.");
         var outline = (DocumentOutline)window.FindName("OutlineTree");
         window.UpdateLayout(); await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
         var titles = Descendants<LatexTitleBlock>(outline).ToArray();

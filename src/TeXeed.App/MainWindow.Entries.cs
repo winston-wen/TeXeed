@@ -388,9 +388,17 @@ public partial class MainWindow
             var relative = Path.GetRelativePath(root, full);
             if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !Path.GetExtension(full).Equals(".tex", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("请选择当前项目目录内的 .tex 文件。");
+            await _captionSave;
+            if (_project is null || _session != session) return;
+            var alias = _project.ConfiguredName;
             var project = await LoadCompileEntryAsync(_project, relative, CancellationToken.None);
             if (_project is null || _session != session || !string.Equals(_project.Root, root, StringComparison.OrdinalIgnoreCase) || _closing || _transitioning) return;
             if (_building || _switchingEntryPreview) { Status("请等待当前编译或预览切换完成。"); return; }
+            if (_project.ConfiguredName == alias && project.ConfiguredName != alias)
+            {
+                _project = _project with { ConfiguredName = project.ConfiguredName };
+                RefreshCaption();
+            }
             foreach (var file in project.Files.Where(f => f.IsEditable))
                 if (!_project.Files.Any(existing => existing.Path.Equals(file.Path, StringComparison.OrdinalIgnoreCase)))
                     _project = _project with { Files = [.. _project.Files, file] };

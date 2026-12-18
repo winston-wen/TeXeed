@@ -174,6 +174,8 @@ public partial class MainWindow : Window
         _transitioning = true; foreach (var sourceEditor in Editors) sourceEditor.IsEnabled = false;
         try
         {
+            FinishCaption(true);
+            await _captionSave;
             await PauseWorkAsync();
             if (!await ConfirmLeaveAsync()) return;
             SaveReadingHistory();
@@ -236,7 +238,7 @@ public partial class MainWindow : Window
             _settings = _settings with { RecentProjects = new[] { requested }.Concat(_settings.RecentProjects.Where(p => !string.Equals(Path.GetDirectoryName(p), project.Root, StringComparison.OrdinalIgnoreCase))).Take(10).ToArray() };
             PersistSettings(); UpdateRecent();
             if (previewProject is null || initialInputs is null)
-            { openedMarkdown = true; Status($"已打开 {project.Name}"); return; }
+            { openedMarkdown = true; Status($"已打开 {Path.GetFileName(project.MainPath)}"); return; }
             Status(project.Warnings.Count > 0 ? string.Join("；", project.Warnings) : $"已打开 {project.Name} · {project.Files.Count} 个文件");
             var cached = await _compiler.GetCachedPreviewAsync(previewProject, _settings);
             if (cached is not null)
@@ -319,6 +321,10 @@ public partial class MainWindow : Window
     private void RefreshTabs()
     {
         RefreshWorkspaceViews();
+        RefreshCaption();
+    }
+    private void RefreshCaption()
+    {
         Title = (_changes.Count > 0 ? "● " : "") + (_project?.Name ?? "") + " — TeXeed";
     }
     private void OnEdited()
@@ -393,7 +399,7 @@ public partial class MainWindow : Window
             var retained = _project!.Files.Where(f => !updated.Files.Any(next => next.Path.Equals(f.Path, StringComparison.OrdinalIgnoreCase)) &&
                 (_tabs.Contains(f.Path, StringComparer.OrdinalIgnoreCase) || liveEdits.ContainsKey(f.Path)))
                 .Select(f => snapshot.TryGetValue(f.Path, out var saved) ? f with { Content = saved } : f);
-            _project = updated with { Files = baselines.Concat(retained).ToArray(), IsolateEntryOutputs = original.IsolateEntryOutputs };
+            _project = updated with { ConfiguredName = _project?.ConfiguredName, Files = baselines.Concat(retained).ToArray(), IsolateEntryOutputs = original.IsolateEntryOutputs };
             _changes.Clear();
             foreach (var file in _project.Files)
             {
@@ -934,12 +940,14 @@ public partial class MainWindow : Window
         try { if (!Path.GetFullPath(dialog.FileName).Equals(Path.GetFullPath(_pdfPath), StringComparison.OrdinalIgnoreCase)) File.Copy(_pdfPath, dialog.FileName, true); Status("PDF 已导出：" + dialog.FileName); }
         catch (Exception ex) { Error(ex); }
     }
-    private void Settings_Click(object sender, RoutedEventArgs e)
+    private async void Settings_Click(object sender, RoutedEventArgs e)
     {
-        var project = _project is { IsMarkdown: false } latex ? latex with { Files = CurrentFiles().ToArray() } : null;
+        FinishCaption(true);
+        await _captionSave;
+        var project = _project is { IsMarkdown: false } latex ? latex with { Files = CurrentFiles().ToArray() } : _project;
         var dialog = new SettingsWindow(_settings, project, CurrentPreviewOptions, ApplyPreviewOptions, Preview) { Owner = this, ShowActivated = ShowActivated };
         if (dialog.ShowDialog() != true) return;
-        if (_project is { IsMarkdown: false }) { _project = _project with { ConfiguredName = dialog.ProjectName }; RefreshTabs(); }
+        if (_project != null) { _project = _project with { ConfiguredName = dialog.ProjectName }; RefreshCaption(); }
         _settings = dialog.Settings; CurrencyInput.Enabled = _settings.ReplaceCurrencySymbols;
         PersistSettings(); LiveMenuItem.IsChecked = _settings.LivePreview;
         foreach (var sourceEditor in Editors) { sourceEditor.FontSize = _settings.FontSize; sourceEditor.FontFamily = new FontFamily(_settings.EditorFontFamily); sourceEditor.FontWeight = EditorTypography.WeightFor(_settings.EditorFontFamily); }
@@ -966,6 +974,7 @@ public partial class MainWindow : Window
     private void About_Click(object sender, RoutedEventArgs e) => MessageBox.Show(this, $"TeXeed {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}\n原生 Windows LaTeX 工作区\n\nC# · .NET 10 · WPF\nAvalonEdit / WpfMath (MIT) · PDFiumCore (Apache-2.0) · PDFium\n\n第三方许可随发行包提供。", "关于 TeXeed", MessageBoxButton.OK, MessageBoxImage.Information);
     private async void Window_KeyDown(object sender, KeyEventArgs e)
     {
+        if (_captionEditor?.IsKeyboardFocusWithin == true) return;
         if (e.Key == Key.Escape && AutoScrollController.StopForWindow(this))
         { e.Handled = true; return; }
         if (_aiMarking && e.Key == Key.Escape)
@@ -1041,6 +1050,8 @@ public partial class MainWindow : Window
             // Even idle/save-free shutdown must leave WPF's Closing callback before
             // invoking Close again; awaited cleanup may otherwise complete inline.
             await Dispatcher.Yield(DispatcherPriority.Background);
+            FinishCaption(true);
+            await _captionSave;
             await PauseWorkAsync();
             if (!await ConfirmLeaveAsync()) return;
             SaveReadingHistory();

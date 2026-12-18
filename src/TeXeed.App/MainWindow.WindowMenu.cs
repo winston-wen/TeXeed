@@ -21,6 +21,7 @@ public partial class MainWindow
     {
         var local = TitleBar.PointFromScreen(screen);
         if (!new Rect(TitleBar.RenderSize).Contains(local)) return false;
+        if (_captionEditor is { } editor && new Rect(editor.RenderSize).Contains(editor.PointFromScreen(screen))) return false;
         foreach (var control in new FrameworkElement[] { MainMenu, CompactMenuButton })
         {
             if (!control.IsVisible) continue;
@@ -54,6 +55,17 @@ public partial class MainWindow
                 handled = true;
             }
             return 0;
+        }
+        // Retain native caption dragging and double-click maximize outside the title text.
+        if (message == 0xA3 && wParam == 2 && !_closing && !_allowClose && _project != null && CaptionTitle.IsVisible)
+        {
+            var point = new Point(unchecked((short)(long)lParam), unchecked((short)((long)lParam >> 16)));
+            if (new Rect(CaptionTitle.RenderSize).Contains(CaptionTitle.PointFromScreen(point)))
+            {
+                handled = true;
+                EditCaption();
+                return 0;
+            }
         }
         // Caption areas use non-client messages, whereas window
         // buttons route WPF right clicks. Consume WindowChrome's default menu

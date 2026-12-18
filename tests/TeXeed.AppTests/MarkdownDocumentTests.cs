@@ -1261,7 +1261,7 @@ internal static partial class Program
         var tabs = (TabWorkspace)Field(window, "_workspaceTabs")!;
         if (!editor.TextArea.IsKeyboardFocused || editor.CurrentFilePath != file || document.Text.ReplaceLineEndings("\r\n") != original ||
             editor.IsMarkdownSourceMode || tabs.Owner(TabWorkspace.PreviewKey) is not null ||
-            !window.Title.Contains(Path.GetFileName(file), StringComparison.Ordinal))
+            window.Title != new FileInfo(file).Directory!.Name + " — TeXeed")
         {
             Capture(window, Path.Combine(output, "markdown-open-failure.png"));
             throw new Exception($"Standalone Markdown open: keyboard focus={editor.TextArea.IsKeyboardFocused}, " +
