@@ -29,7 +29,7 @@ internal static partial class Program
         }
 
         const string sample = "💡 signer_id 指明 👩🏽‍💻 🇨🇳 ❤️ 1️⃣";
-        const string source = "# 示例 💡\n\n💡 `signer_id` 指明 👩🏽‍💻 🇨🇳 ❤️ 1️⃣\n\n~~~js\n// " + sample + "\n~~~\n\n| 备注 | 示例 |\n|---|---|\n| " + sample + " | 是 |";
+        const string source = "# 示例 💡\n\n💡 `signer_id` 指明 👩🏽‍💻 🇨🇳 ❤️ 1️⃣\n\n~~~js\n// " + sample + "\n~~~\n\n| 备注 | 示例 |\n|---|---|\n| " + sample + " | `💡 👩🏽‍💻` |";
         var path = Path.Combine(output, "sample.md");
         File.WriteAllText(path, source);
         await CallAsync(window, "OpenAsync", path);
@@ -99,6 +99,7 @@ internal static partial class Program
             RequireColor(Descendants<MarkdownCodeEditor>(md).Single().Body, "code");
             var table = Descendants<MarkdownTableEditor>(md).Single();
             RequireColor(table, "preview cell");
+            RequireColor(Descendants<FrameworkElement>(table).Single(c => c.GetType().Name == "CodeEmoji"), "cell code");
             var cells = (System.Collections.IList)Field(table, "_cells")!;
             Invoke(table, "Activate", cells[2]!, null!, 0);
             await SettleMarkdownAsync(window, md);

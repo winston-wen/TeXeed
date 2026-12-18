@@ -144,7 +144,9 @@ internal sealed partial class MarkdownTableEditor : Grid
         protected override Size MeasureOverride(Size constraint)
         {
             var size = base.MeasureOverride(constraint);
-            if (Parts is not { } parts || Child is not TextBlock text) return size;
+            if (Parts is not { } parts) return size;
+            var text = Child is CodeCell code ? code.Text : Child as TextBlock;
+            if (text == null) return size;
 
             var multiline = text.DesiredSize.Height > 1.5 * text.LineHeight;
             if (multiline == HasBreaks) return size;
@@ -165,7 +167,51 @@ internal sealed partial class MarkdownTableEditor : Grid
             }
             HasBreaks = multiline;
             if (!changed) Parts = null;
+            if (changed && Child is CodeCell overlay) overlay.Layer.InvalidateVisual();
             return changed ? base.MeasureOverride(constraint) : size;
+        }
+    }
+
+    // Retain the original Run for wrapping and selection, including the zero-width
+    // breaks inserted between graphemes when an identifier spans several rows.
+    private sealed class CodeCell : Grid
+    {
+        internal readonly TextBlock Text;
+        internal readonly FrameworkElement Layer;
+
+        internal CodeCell(TextBlock text, bool header)
+        {
+            Text = text;
+            Layer = new CodeEmoji(text, header) { IsHitTestVisible = false };
+            Children.Add(Text);
+            Children.Add(Layer);
+            IsHitTestVisible = false;
+            VerticalAlignment = VerticalAlignment.Center;
+        }
+    }
+
+    private sealed class CodeEmoji(TextBlock text, bool header) : FrameworkElement
+    {
+        protected override void OnRender(DrawingContext context)
+        {
+            foreach (var run in text.Inlines.OfType<Run>())
+            {
+                var source = run.Text;
+                for (int i = 0; i < source.Length;)
+                {
+                    var next = EditorEmoji.Next(source.AsSpan(i), out var length, out var image);
+                    if (next < 0) break;
+                    i += next;
+                    var start = run.ContentStart.GetPositionAtOffset(i)!.GetCharacterRect(LogicalDirection.Forward);
+                    i += length;
+                    var end = run.ContentStart.GetPositionAtOffset(i)!.GetCharacterRect(LogicalDirection.Backward);
+                    if (start.IsEmpty || end.IsEmpty || start.Top != end.Top) continue;
+                    var bounds = new Rect(start.TopLeft, end.BottomRight);
+                    var size = Math.Min(run.FontSize, Math.Min(bounds.Height, bounds.Width));
+                    context.DrawRectangle(run.Background ?? (Brush)FindResource(header ? "PanelBackground" : "EditorBackground"), null, bounds);
+                    context.DrawImage(image, new Rect(bounds.X + (bounds.Width - size) / 2, bounds.Y + (bounds.Height - size) / 2, size, size));
+                }
+            }
         }
     }
 
@@ -263,7 +309,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         cell.Container.Parts = (value as MarkdownTableCell.WithCode)?.Parts;
         cell.Container.HasBreaks = false;
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
-        if (EditorEmoji.HasMarker(value.Markdown) || value is not MarkdownTableCell.WithCode && NeedsMarkup(value.Markdown))
+        if (value is not MarkdownTableCell.WithCode && (EditorEmoji.HasMarker(value.Markdown) || NeedsMarkup(value.Markdown)))
         {
             if (SimpleMathPreview(cell, value.Markdown, weight) is { } preview) return preview;
             var rich = new MarkdownView
@@ -299,6 +345,7 @@ internal sealed partial class MarkdownTableEditor : Grid
                 run.SetResourceReference(TextElement.BackgroundProperty, "PanelBackground");
                 text.Inlines.Add(run);
             }
+            if (EditorEmoji.HasMarker(value.Markdown)) return new CodeCell(text, cell.Header);
         }
         return text;
     }
