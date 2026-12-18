@@ -455,6 +455,51 @@ public sealed partial class LatexEditor
         return true;
     }
 
+    partial void BeginMarkdownMark(DependencyObject source)
+    {
+        if (IsLiveMarkdown)
+            for (var node = source; node is Visual && node != TextArea.TextView;
+                 node = VisualTreeHelper.GetParent(node))
+                if (node is MarkdownTableEditor or MarkdownCodeEditor)
+                {
+                    _markingBlock = (FrameworkElement)node;
+                    return;
+                }
+    }
+
+    partial void InitializeMarkdownMarking()
+    {
+        // A cross-cell selection consumes PreviewMouseUp. Wait for its
+        // endpoint to settle without relying on a bubbling MouseUp.
+        AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Left || _markingBlock is not { } block) return;
+            _markingBlock = null;
+            var version = Document.Version;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (Document?.Version == version && _aiMarking && block.IsLoaded && IsAncestorOf(block))
+                    FinishBlockMark(block);
+            }, DispatcherPriority.Input);
+        }), true);
+
+        void FinishBlockMark(FrameworkElement block)
+        {
+            if (block is MarkdownTableEditor table)
+            {
+                var ranges = table.AnnotationSegments();
+                if (ranges.Length == 1 && ranges[0].Length > 0)
+                    AiMarked?.Invoke(this, new(ranges[0].StartOffset, ranges[0].Length, false));
+            }
+            else if (block is MarkdownCodeEditor code && code.Body.SelectionLength > 0)
+            {
+                var start = MarkdownCodeOffset(code, code.Body.SelectionStart);
+                var end = MarkdownCodeOffset(code, code.Body.SelectionStart + code.Body.SelectionLength);
+                if (start >= 0 && end > start) AiMarked?.Invoke(this, new(start, end - start, false));
+            }
+        }
+    }
+
     internal int MarkdownCodeOffset(MarkdownCodeEditor code, int offset) =>
         _markdown?.CodeOffset(code, offset) ?? -1;
 
