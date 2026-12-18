@@ -263,7 +263,7 @@ internal sealed partial class MarkdownTableEditor : Grid
         cell.Container.Parts = (value as MarkdownTableCell.WithCode)?.Parts;
         cell.Container.HasBreaks = false;
         var weight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
-        if (value is not MarkdownTableCell.WithCode && NeedsMarkup(value.Markdown))
+        if (EditorEmoji.HasMarker(value.Markdown) || value is not MarkdownTableCell.WithCode && NeedsMarkup(value.Markdown))
         {
             if (SimpleMathPreview(cell, value.Markdown, weight) is { } preview) return preview;
             var rich = new MarkdownView

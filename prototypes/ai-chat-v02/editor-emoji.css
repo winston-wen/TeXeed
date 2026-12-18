@@ -1,0 +1,7 @@
+/* @fontsource/noto-color-emoji 5.3.4, OFL 1.1. Leave ordinary digits and punctuation in the editor face. */
+@font-face {
+  font-family: 'TeXeed Emoji';
+  src: url('./fonts/emoji/noto-color-emoji-emoji-400-normal.woff2') format('woff2');
+  unicode-range: U+1F000-1FAFF,U+200D,U+20E3,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F;
+  font-display: swap;
+}

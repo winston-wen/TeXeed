@@ -86,6 +86,7 @@ public sealed class AiActivityView : Expander
             foreach (var numbers in _details.TextArea.LeftMargins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>())
                 numbers.Margin = new Thickness(0, 0, 8, 0);
             _details.SetResourceReference(ForegroundProperty, "Muted");
+            _details.TextArea.TextView.ElementGenerators.Insert(0, new EmojiGenerator());
             _details.SetResourceReference(TextEditor.LineNumbersForegroundProperty, "Muted");
             _details.TextArea.SetResourceReference(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionBrushProperty, "TextSelectionBackground");
             _details.TextArea.SetResourceReference(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionForegroundProperty, "TextSelectionForeground");

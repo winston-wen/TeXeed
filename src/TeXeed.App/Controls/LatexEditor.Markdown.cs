@@ -589,6 +589,7 @@ public sealed partial class LatexEditor
         private readonly TextDocument _document;
         private readonly string? _path;
         private readonly MarkdownElements _elements;
+        private readonly EmojiGenerator _emoji = new();
         private readonly MarkdownLineLayout _lineLayout;
         private DocumentLine? _pendingFenceHeader;
         private DocumentLine? _typedFence;
@@ -628,6 +629,7 @@ public sealed partial class LatexEditor
         internal void Attach()
         {
             _attached = true;
+            _view.ElementGenerators.Insert(0, _emoji);
             _view.ElementGenerators.Insert(0, _elements);
             _view.ElementGenerators.Insert(0, _lineLayout);
             _view.BackgroundRenderers.Add(_lineLayout);
@@ -3266,6 +3268,7 @@ public sealed partial class LatexEditor
                 .OfType<InlineObjectElement>().Select(item => item.Element).ToArray() : [];
             ClearCollapsed();
             _view.ElementGenerators.Remove(_elements);
+            _view.ElementGenerators.Remove(_emoji);
             _view.ElementGenerators.Remove(_lineLayout);
             _view.BackgroundRenderers.Remove(_lineLayout);
             _view.LineTransformers.Remove(_typography);

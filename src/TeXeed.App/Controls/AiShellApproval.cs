@@ -24,6 +24,7 @@ internal static class AiShellApproval
         if (command is not null)
         {
             var editor = new TextEditor { Text = command, IsReadOnly = true, ShowLineNumbers = true, FontFamily = new FontFamily("Cascadia Code, Consolas"), FontSize = 13, WordWrap = true, Height = Math.Clamp((command.Count(c => c == '\n') + 2) * 20, 90, 230), Padding = new Thickness(8), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            editor.TextArea.TextView.ElementGenerators.Insert(0, new EmojiGenerator());
             editor.SetResourceReference(Control.BackgroundProperty, "EditorBackground");
             editor.SetResourceReference(Control.ForegroundProperty, "EditorForeground");
             editor.TextArea.SetResourceReference(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionBrushProperty, "Selection");

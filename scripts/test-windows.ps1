@@ -112,6 +112,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-formula-cjk-only' -Offscreen
                 Invoke-WpfCheck '--ai-annotation-focus-only' -Offscreen
                 Invoke-WpfCheck '--ai-retry-only' -Offscreen
+                Invoke-WpfCheck '--editor-emoji-only' -Offscreen
                 Invoke-WpfCheck '--ai-heading-prompt-only' -Offscreen
             }
             Workspace {

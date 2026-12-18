@@ -1,6 +1,8 @@
 # Emoji 资源与索引
 
-AI 回答阅读区、行内追问与源码编辑器使用离线 Noto Emoji，缺少对应图像时使用 Twemoji。原文仍保存 Unicode 字符；图像仅用于显示。普通原生标签和输入框目前仍由系统绘制。素材及归属、许可文本在 `src/TeXeed.App/Assets/Emoji/`，发布时一并携带。
+AI 回答、追问链接、TeX 和 Markdown 源码、Markdown 即时编辑、代码块、表格及回答整理区使用离线 Noto Emoji，缺少对应图像时使用 Twemoji。原文、选区和撤销记录保留 Unicode 字符。原生 TextBox 输入区，包括 AI 输入、批注和练习，在可见文本范围内按完整字素叠加图像，保留原控件的输入与命中测试。普通标签、显式文字变体和图集外字符沿用系统字体。素材及归属、许可文本在 `src/TeXeed.App/Assets/Emoji/`，发布时一并携带。
+
+浏览器原型的编辑字体在 emoji 码位优先加载 `@fontsource/noto-color-emoji@5.3.4` 的离线 WOFF2。字体与 OFL 许可位于 `prototypes/ai-chat-v02/fonts/emoji/`，由浏览器完成组合字形排版。
 
 `noto.png` 和 `twemoji.png` 分别取自 `emoji-datasource-google@16.0.0` 和 `emoji-datasource-twitter@16.0.0` 的 `img/.../sheets-clean/32.png`；两者按同一组坐标排布，每格边长 34 像素，外围各有一像素透明边。`index.json` 将一个完整 Unicode 字素映射为 `[横向格号, 纵向格号, 来源]`，来源 `0` 为 Noto、`1` 为 Twemoji。存在文字展示变体的非限定字符串默认仍按文字处理；emoji 默认展示的非限定别名保留。
 

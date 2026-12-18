@@ -47,6 +47,7 @@ internal sealed class RevisionLineEditor : TextEditor
         }
         TextArea.TextEntering += CurrencyInput.OnEntering;
         TextArea.ReadOnlySectionProvider = new ProtectedSections(this);
+        TextArea.TextView.ElementGenerators.Insert(0, new EmojiGenerator());
         TextArea.TextView.ElementGenerators.Insert(0, new AtomRenderer(this));
         TextArea.Caret.CaretBrush = Brushes.Transparent;
         var caret = new SourceCaret(TextArea);

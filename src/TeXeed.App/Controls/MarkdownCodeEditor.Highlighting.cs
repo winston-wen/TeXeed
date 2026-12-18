@@ -12,6 +12,8 @@ internal sealed partial class MarkdownCodeEditor
 {
     private sealed class CodeTextEditor : TextEditor
     {
+        internal CodeTextEditor() => TextArea.TextView.ElementGenerators.Insert(0, new EmojiGenerator());
+
         protected override IVisualLineTransformer CreateColorizer(IHighlightingDefinition definition)
             => new CodeColorizer(definition);
     }

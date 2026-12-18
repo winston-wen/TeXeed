@@ -538,6 +538,11 @@ internal static partial class Program
                     await CheckAiEmphasisAsync(window, output);
                     await CloseAndObserveAsync(window, "AI wavy emphasis"); result = 0; return;
                 }
+                if (args.Contains("--editor-emoji-only"))
+                {
+                    await CheckEditorEmojiAsync(window, output);
+                    await CloseAndObserveAsync(window, "editor emoji"); result = 0; return;
+                }
                 if (args.Contains("--ai-heading-prompt-only"))
                 {
                     await CheckAiHeadingPromptAsync();

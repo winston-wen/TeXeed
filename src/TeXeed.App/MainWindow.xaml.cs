@@ -50,6 +50,8 @@ public partial class MainWindow : Window
         private set => SetValue(HasCompileErrorsProperty, value);
     }
 
+    static MainWindow() => TextBoxEmoji.Register();
+
     public MainWindow(string? initialPath = null)
     {
         try { ThemeManager.Apply(_settings.ThemeId); }
