@@ -285,6 +285,44 @@ internal sealed partial class MarkdownTableEditor
         _selection = range;
     }
 
+    // Map the visible range back to the original Markdown, including escaped
+    // pipes and the synthetic line breaks displayed after <br> tags.
+    internal (int StartOffset, int EndOffset, int Length)[] AnnotationSegments(bool whole = false)
+    {
+        if (AnnotationOffset == null) return [];
+        if (whole)
+        {
+            var first = AnnotationOffset(Source, 0);
+            var last = AnnotationOffset(Source, Source.Length);
+            return [(first, last, last - first)];
+        }
+        var range = _selection;
+        if (range == null && _activeCell is { } cell && _sourceEditor is { SelectionLength: > 0 } input)
+            range = new(Index(cell), SourceIndex(input.Text, input.SelectionStart),
+                Index(cell), SourceIndex(input.Text, input.SelectionStart + input.SelectionLength));
+        if (range is not { } selection) return [];
+
+        int Physical(int index, int offset)
+        {
+            var field = _layout.Rows[index / _layout.Columns.Count].Cells[index % _layout.Columns.Count];
+            if ((uint)offset > field.Text.Length) return -1;
+            var raw = 0;
+            for (var n = 0; n < offset; n++, raw++)
+                if (field.Text[n] == '|' && field.Markdown[raw] == '\\') raw++;
+            return AnnotationOffset(Source, field.Start + raw);
+        }
+        var start = Physical(selection.First, selection.Start);
+        var end = Physical(selection.Last, selection.End);
+        if (start < 0 || end < 0) return [(-1, -1, 0)];
+        foreach (var prose in new[] { _prose, _farProse })
+            if (prose is { AtTableEdge: false })
+            {
+                if (prose.Before) start = prose.Position;
+                else end = prose.Position;
+            }
+        return end > start ? [(start, end, end - start)] : [];
+    }
+
     private static int SourceIndex(string text, int index)
     {
         var prefix = text.AsSpan(0, index);

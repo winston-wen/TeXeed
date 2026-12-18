@@ -18,6 +18,7 @@ namespace TeXeed.App.Controls;
 
 public sealed partial class LatexEditor
 {
+    internal Action<ContextMenu, MarkdownTableEditor>? AddTableAnnotations { get; set; }
     private AutoScrollController? _markdownAutoScroll;
     private MarkdownPresentation? _markdown;
     private MarkdownPresentation? _retainedMarkdown;
@@ -1694,6 +1695,13 @@ public sealed partial class LatexEditor
                     (source, edits, next) => ReplaceTableCells(block, source, edits, next), UndoTable, (key, control) => LeaveBlock(block, key, control),
                     (source, change) => RestructureTable(block, source, change))
                 {
+                    HostEditor = _editor,
+                    AnnotationOffset = (source, offset) =>
+                    {
+                        if (!_attached || !Current || block.First.IsDeleted ||
+                            _lines.GetValueOrDefault(block.First)?.Rich is not { } live || live.Source != source) return -1;
+                        return TableOffset(live, offset);
+                    },
                     CutWholeTable = (source, copy) => CutTable(block, source, copy),
                     DragWholeTable = (source, e) => BeginTableMove(block, source, e),
                     AdjacentProse = before => SelectTableProse(block, before)
@@ -2336,12 +2344,19 @@ public sealed partial class LatexEditor
             }, DispatcherPriority.Loaded);
         }
 
+        private int TableOffset(RichBlock block, int offset)
+        {
+            if (block.Decoration.Level <= 0) return block.First.Offset + block.Decoration.Start - block.LayoutStart + offset;
+            var preceding = block.Source.AsSpan(0, offset);
+            var row = _document.GetLineByNumber(block.First.LineNumber + preceding.Count('\n'));
+            return row.Offset + TablePrefix(block, row) + offset - preceding.LastIndexOf('\n') - 1;
+        }
+
         private bool ReplaceTableCells(RichBlock anchor, string source, ReadOnlySpan<MarkdownTableEdit> edits, string next)
         {
             if (!_attached || !Current || _editor.IsReadOnly ||
                 _lines.GetValueOrDefault(anchor.First)?.Rich is not { } block || block.Last != anchor.Last ||
                 block.Source != source) return false;
-            var start = block.First.Offset + block.Decoration.Start - block.LayoutStart;
             if (next == source) return true;
             _cellUpdate = (block, next);
             try
@@ -2352,13 +2367,7 @@ public sealed partial class LatexEditor
                 for (int i = edits.Length - 1; i >= 0; i--)
                 {
                     var edit = edits[i];
-                    var offset = start + edit.Start;
-                    if (block.Decoration.Level > 0)
-                    {
-                        var preceding = source.AsSpan(0, edit.Start);
-                        var row = _document.GetLineByNumber(block.First.LineNumber + preceding.Count('\n'));
-                        offset = row.Offset + TablePrefix(block, row) + edit.Start - preceding.LastIndexOf('\n') - 1;
-                    }
+                    var offset = TableOffset(block, edit.Start);
                     _document.Replace(offset, edit.Length, edit.Text);
                 }
             }

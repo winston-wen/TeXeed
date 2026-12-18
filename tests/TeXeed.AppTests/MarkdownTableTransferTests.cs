@@ -132,6 +132,78 @@ internal static partial class Program
         }
         editor.Text = initial;
         await Settle();
+        async Task<ContextMenu> OpenMenu(FrameworkElement origin, Point hit)
+        {
+            await MarkdownDragAsync(window, origin, hit, default, null, contextMenu: true);
+            await Settle();
+            var menu = PresentationSource.CurrentSources.OfType<System.Windows.Interop.HwndSource>()
+                .Where(s => s.Dispatcher == window.Dispatcher && s.RootVisual != null)
+                .SelectMany(s => Descendants<ContextMenu>(s.RootVisual)).SingleOrDefault(m => m.IsOpen)
+                ?? throw new Exception("No Markdown menu at " + origin);
+            if (menu.Items.OfType<MenuItem>().First(i => i.IsVisible) is not { IsEnabled: true, Header: "AI 圈点" })
+                throw new Exception("AI action is not first at " + origin);
+            return menu;
+        }
+        async Task Mark(ContextMenu menu, string name = "AI 圈点")
+        {
+            var command = menu.Items.OfType<MenuItem>().Single(i => i.IsVisible && Equals(i.Header, name));
+            menu.IsOpen = false;
+            command.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            await Settle();
+        }
+        var panel = (AiPanel)Field(window, "_aiPanel")!;
+        var composer = (TextBox)panel.FindName("Composer");
+        composer.Text = "草稿";
+        var layers = (Dictionary<LatexEditor, AiAnnotationLayer>)Field(window, "_sourceAnnotations")!;
+        var popup = (System.Windows.Controls.Primitives.Popup)Field(layers[editor], "_popup")!;
+        async Task Verify(string selected)
+        {
+            var entry = panel.AnnotationEntries.LastOrDefault();
+            if (!popup.IsOpen || entry?.Sources.Single().Text != selected || composer.Text != "草稿" || editor.Text != initial)
+                throw new Exception($"Expected {selected}, got {entry?.Sources.FirstOrDefault()?.Text}, popup={popup.IsOpen}");
+            AnnotationVisuals<Button>(popup.Child).Single(b => b.Name == "AnnotationConfirm").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Settle();
+        }
+        var view = editor.TextArea.TextView;
+        (await OpenMenu(view, new Point(12, 10))).IsOpen = false;
+        await Settle();
+        (await OpenMenu(view, new Point(view.ActualWidth - 30, view.ActualHeight - 40))).IsOpen = false;
+        await Settle();
+        var menu = await OpenMenu(Table(), new Point(25, Table().ActualHeight * .75));
+        CaptureOutline(menu, Path.Combine(output, "table-mark-menu.png"));
+        await Mark(menu);
+        if (!editor.IsAiMarking) throw new Exception("Table did not start AI marking");
+        var input = (TextBox)Field(Table(), "_sourceEditor")!;
+        Point At(int index)
+        {
+            var rect = input.GetRectFromCharacterIndex(index);
+            return new Point(rect.X + 1, rect.Y + rect.Height / 2);
+        }
+        await MarkdownDragAsync(window, input, At(0), At(3) - At(0), null, steps: 5);
+        await Settle();
+        await Verify("左\\|右");
+        await MarkdownDragAsync(window, Table(), new Point(2, Table().ActualHeight * .75),
+            new Vector(Table().ActualWidth - 12, Table().ActualHeight * .15), null, steps: 7);
+        await Settle();
+        await Verify("左\\|右 | 3<br>4");
+        editor.SetAiMarking(false);
+        Table().FocusCell(1, 1, 0, 7);
+        await Settle();
+        input = (TextBox)Field(Table(), "_sourceEditor")!;
+        input.SelectAll();
+        await Mark(await OpenMenu(input, At(1)));
+        await Verify("3<br>4");
+        await Mark(await OpenMenu(Table(), new Point(30, 15)), "AI 圈点整表");
+        await Verify(table);
+        editor.TextArea.Focus();
+        editor.Text = "前文\n\n```text\n一行代码\n```\n\n后文";
+        await Settle();
+        var body = Descendants<MarkdownCodeEditor>(editor).Single().Body;
+        (await OpenMenu(body.TextArea.TextView, new Point(10, 30))).IsOpen = false;
+        await Settle();
+        editor.Text = initial;
+        await Settle();
+        Console.WriteLine("PASS: live Markdown prose, blank area, table and cell context menus, selection before/after marking, raw source and draft.");
         Console.WriteLine("PASS: table paste into empty, start, middle, end, LF/CRLF and fallback locations.");
     }
 }

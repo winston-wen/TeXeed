@@ -182,6 +182,8 @@ internal sealed partial class MarkdownTableEditor
         editor.Select(Math.Min(editor.Text.Length, offset), 0);
     }
 
+    internal LatexEditor? HostEditor { get; init; }
+    internal Func<string, int, int>? AnnotationOffset { get; init; }
     private TableMenu? _tableMenu;
 
     private void ShowMenu(Cell cell, FrameworkElement origin, bool pointer, Point? point = null)
@@ -214,6 +216,11 @@ internal sealed partial class MarkdownTableEditor
                 return item;
             }
             void Change(TableAction action, int target = 0) => owner.ExecuteAt(_target, action, target);
+            if (owner.HostEditor?.AddTableAnnotations is { } addAnnotations)
+            {
+                addAnnotations(_menu, owner);
+                _menu.Items.Add(new Separator());
+            }
             _cut = Add("剪切", () => ApplicationCommands.Cut.Execute(null, owner._sourceEditor), "Ctrl+X");
             _copy = Add("复制", () => ApplicationCommands.Copy.Execute(null, owner._sourceEditor), "Ctrl+C");
             _paste = Add("粘贴", () => owner._sourceEditor!.Paste(), "Ctrl+V");
@@ -283,7 +290,7 @@ internal sealed partial class MarkdownTableEditor
 
     private bool StartDrag(Cell cell, MouseButtonEventArgs e)
     {
-        if (Edge(cell, e) is not bool column || !CaptureMouse()) return false;
+        if (HostEditor?.IsAiMarking == true || Edge(cell, e) is not bool column || !CaptureMouse()) return false;
         _drag = (cell, column, e.GetPosition(this));
         return true;
     }

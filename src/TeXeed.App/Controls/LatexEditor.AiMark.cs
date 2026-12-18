@@ -11,6 +11,7 @@ public sealed partial class LatexEditor
 {
     private bool _aiMarking;
     private int? _aiMarkStart;
+    private FrameworkElement? _markingBlock;
     public event EventHandler<SourceAiMark>? AiMarked;
     internal event EventHandler? AiMarkingEnded;
     public bool IsAiMarking => _aiMarking;
@@ -18,6 +19,7 @@ public sealed partial class LatexEditor
     public void SetAiMarking(bool enabled)
     {
         _aiMarking = enabled;
+        _markingBlock = null;
         _aiMarkStart = null;
         if (TextArea.IsMouseCaptured) TextArea.ReleaseMouseCapture();
         Mouse.UpdateCursor();
@@ -38,6 +40,17 @@ public sealed partial class LatexEditor
         {
             if (!_aiMarking || Keyboard.Modifiers != ModifierKeys.None || CurrentFilePath is null || Document is null
                 || e.OriginalSource is not DependencyObject source || !IsInsideTextView(source)) return;
+            // Let embedded editors select in their own coordinates. The outer
+            // AvalonEdit view only sees the inline element, not its glyphs.
+            _markingBlock = null;
+            if (IsLiveMarkdown)
+                for (var node = source; node is System.Windows.Media.Visual && node != TextArea.TextView;
+                     node = System.Windows.Media.VisualTreeHelper.GetParent(node))
+                    if (node is MarkdownTableEditor or MarkdownCodeEditor)
+                    {
+                        _markingBlock = (FrameworkElement)node;
+                        return;
+                    }
             _aiMarkStart = HitAiMark(e.GetPosition(TextArea.TextView));
             ResetMultiCaret();
             TextArea.Focus(); TextArea.CaptureMouse();
@@ -69,7 +82,36 @@ public sealed partial class LatexEditor
             if (!_aiMarking || e.Key != Key.Escape) return;
             SetAiMarking(false); e.Handled = true;
         };
+        // A cross-cell selection consumes PreviewMouseUp. Wait for its
+        // endpoint to settle without relying on a bubbling MouseUp.
+        AddHandler(Mouse.PreviewMouseUpEvent, new MouseButtonEventHandler((_, e) =>
+        {
+            if (e.ChangedButton != MouseButton.Left || _markingBlock is not { } block) return;
+            _markingBlock = null;
+            var version = Document.Version;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (Document?.Version == version && _aiMarking && block.IsLoaded && IsAncestorOf(block))
+                    FinishBlockMark(block);
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }), true);
         TextArea.LostMouseCapture += (_, _) => _aiMarkStart = null;
+
+        void FinishBlockMark(FrameworkElement block)
+        {
+            if (block is MarkdownTableEditor table)
+            {
+                var ranges = table.AnnotationSegments();
+                if (ranges.Length == 1 && ranges[0].Length > 0)
+                    AiMarked?.Invoke(this, new(ranges[0].StartOffset, ranges[0].Length, false));
+            }
+            else if (block is MarkdownCodeEditor code && code.Body.SelectionLength > 0)
+            {
+                var start = MarkdownCodeOffset(code, code.Body.SelectionStart);
+                var end = MarkdownCodeOffset(code, code.Body.SelectionStart + code.Body.SelectionLength);
+                if (start >= 0 && end > start) AiMarked?.Invoke(this, new(start, end - start, false));
+            }
+        }
     }
 
     private int HitAiMark(Point viewportPoint) => HitMultiCaret(viewportPoint + TextArea.TextView.ScrollOffset).Start;

@@ -1,0 +1,311 @@
+{
+  "windows": "10.0.26300",
+  "scenario": "Five open AI conversation tabs and one closed session, source context menu in a 1200 \u8133 820 DIP WPF window on a private input desktop.",
+  "measurement": "Eight opens after one warm-up, through WPF ApplicationIdle. UI thread bytes and visible root MenuItems. The closed overflow children are excluded.",
+  "command": "TeXeed.AppTests.exe --ai-annotation-targets-baseline --output <directory>",
+  "versions": {
+    "0.7.161": [
+      {
+        "samples": [
+          {
+            "milliseconds": 157.6361,
+            "bytes": 33640,
+            "visible": 16
+          },
+          {
+            "milliseconds": 109.4771,
+            "bytes": 31776,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.3585,
+            "bytes": 32992,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.6846,
+            "bytes": 31776,
+            "visible": 16
+          },
+          {
+            "milliseconds": 217.3449,
+            "bytes": 32992,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.087,
+            "bytes": 31776,
+            "visible": 16
+          },
+          {
+            "milliseconds": 218.5255,
+            "bytes": 32992,
+            "visible": 16
+          },
+          {
+            "milliseconds": 111.6324,
+            "bytes": 31632,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 134.63425,
+          "bytes": 32384.0,
+          "visible": 16.0
+        }
+      },
+      {
+        "samples": [
+          {
+            "milliseconds": 301.9641,
+            "bytes": 3672744,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.7345,
+            "bytes": 31912,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.1206,
+            "bytes": 32992,
+            "visible": 16
+          },
+          {
+            "milliseconds": 114.031,
+            "bytes": 31776,
+            "visible": 16
+          },
+          {
+            "milliseconds": 223.0806,
+            "bytes": 32992,
+            "visible": 16
+          },
+          {
+            "milliseconds": 109.5103,
+            "bytes": 31776,
+            "visible": 16
+          },
+          {
+            "milliseconds": 217.848,
+            "bytes": 32848,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.3401,
+            "bytes": 31632,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 218.48430000000002,
+          "bytes": 32380.0,
+          "visible": 16.0
+        }
+      },
+      {
+        "samples": [
+          {
+            "milliseconds": 273.9866,
+            "bytes": 3672640,
+            "visible": 16
+          },
+          {
+            "milliseconds": 220.4583,
+            "bytes": 31808,
+            "visible": 16
+          },
+          {
+            "milliseconds": 218.7812,
+            "bytes": 32888,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.1648,
+            "bytes": 31672,
+            "visible": 16
+          },
+          {
+            "milliseconds": 218.155,
+            "bytes": 32888,
+            "visible": 16
+          },
+          {
+            "milliseconds": 111.3742,
+            "bytes": 31672,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.3828,
+            "bytes": 32888,
+            "visible": 16
+          },
+          {
+            "milliseconds": 112.2146,
+            "bytes": 31672,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 218.4681,
+          "bytes": 32348.0,
+          "visible": 16.0
+        }
+      }
+    ],
+    "0.7.162": [
+      {
+        "samples": [
+          {
+            "milliseconds": 268.8265,
+            "bytes": 3672864,
+            "visible": 16
+          },
+          {
+            "milliseconds": 218.1998,
+            "bytes": 32032,
+            "visible": 16
+          },
+          {
+            "milliseconds": 220.4997,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 112.7039,
+            "bytes": 31896,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.3482,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.7167,
+            "bytes": 31896,
+            "visible": 16
+          },
+          {
+            "milliseconds": 220.5979,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 109.4699,
+            "bytes": 31896,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 218.774,
+          "bytes": 32572.0,
+          "visible": 16.0
+        }
+      },
+      {
+        "samples": [
+          {
+            "milliseconds": 142.0815,
+            "bytes": 33760,
+            "visible": 16
+          },
+          {
+            "milliseconds": 108.7309,
+            "bytes": 31896,
+            "visible": 16
+          },
+          {
+            "milliseconds": 224.7266,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 109.8664,
+            "bytes": 31896,
+            "visible": 16
+          },
+          {
+            "milliseconds": 219.113,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 108.8115,
+            "bytes": 31896,
+            "visible": 16
+          },
+          {
+            "milliseconds": 220.3367,
+            "bytes": 33112,
+            "visible": 16
+          },
+          {
+            "milliseconds": 110.7709,
+            "bytes": 31896,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 126.4262,
+          "bytes": 32504.0,
+          "visible": 16.0
+        }
+      },
+      {
+        "samples": [
+          {
+            "milliseconds": 291.5654,
+            "bytes": 3674096,
+            "visible": 16
+          },
+          {
+            "milliseconds": 217.2044,
+            "bytes": 31928,
+            "visible": 16
+          },
+          {
+            "milliseconds": 218.618,
+            "bytes": 33008,
+            "visible": 16
+          },
+          {
+            "milliseconds": 111.992,
+            "bytes": 31792,
+            "visible": 16
+          },
+          {
+            "milliseconds": 217.3558,
+            "bytes": 33008,
+            "visible": 16
+          },
+          {
+            "milliseconds": 107.2612,
+            "bytes": 31792,
+            "visible": 16
+          },
+          {
+            "milliseconds": 220.5875,
+            "bytes": 33008,
+            "visible": 16
+          },
+          {
+            "milliseconds": 112.4372,
+            "bytes": 31648,
+            "visible": 16
+          }
+        ],
+        "median": {
+          "milliseconds": 217.2801,
+          "bytes": 32468.0,
+          "visible": 16.0
+        }
+      }
+    ]
+  },
+  "order": [
+    "161/162",
+    "162/161",
+    "161/162"
+  ]
+}

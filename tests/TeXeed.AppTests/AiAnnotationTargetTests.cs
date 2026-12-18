@@ -153,7 +153,7 @@ internal static partial class Program
         Check(panels["target-3"].AnnotationEntries.Count == 0 && source.AnnotationEntries.Count == 0,
             "An unselected conversation received an annotation");
 
-        var restored = AiStorage.Load(path);
+        var restored = AiStorage.Load(AiStorage.DirectoryKey(path));
         var saved = restored.Conversations.Single(c => c.Id == other.ConversationId);
         var persisted = saved.Entries.Single();
         Check(persisted.Question == "跨会话批注内容" &&
@@ -161,6 +161,29 @@ internal static partial class Program
             "The persisted answer annotation lost its comment or source conversation");
         Check(restored.Conversations.Where(c => c.Id.StartsWith("target-", StringComparison.Ordinal))
             .All(c => c.Draft == "保留草稿 " + c.Id[^1]), "Existing composer drafts changed");
+        var markdown = Path.Combine(output, "matrix.md");
+        const string rawTable = "| 名称 | 数量 |\n| --- | --- |\n| 甲 | 5 |";
+        File.WriteAllText(markdown, rawTable);
+        await CallAsync(window, "OpenAsync", markdown);
+        await Idle();
+        var activeEditor = (LatexEditor)window.FindName("Editor");
+        await SettleMarkdownAsync(window, activeEditor);
+        var table = Descendants<MarkdownTableEditor>(activeEditor).Single();
+        table.FocusCell(1, 0);
+        await Idle();
+        var tools = Descendants<MarkdownTableEditor.TableTools>(window).Single();
+        Descendants<Button>(tools).Single(b => Equals(b.ToolTip, "更多表格操作")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Idle();
+        var tableMenu = (ContextMenu)Field(Field(table, "_tableMenu")!, "_menu")!;
+        Check(Items(tableMenu).Take(3).All(item => item.Tag is string) && Items(tableMenu).ElementAt(3).Header as string == "批注到会话",
+            "Named table annotation targets must precede editing commands");
+        var whole = Find(tableMenu, "AI 圈点整表");
+        var destination = Items(whole).Single(i => Equals(i.Tag, "target-3"));
+        Click(tableMenu, destination);
+        await Idle();
+        Check(panels["target-3"].AnnotationEntries.Single().Sources.Single().Text == rawTable &&
+            source.AnnotationEntries.Count == 0, "Table annotation did not reach the chosen target");
+        ((Dictionary<LatexEditor, AiAnnotationLayer>)Field(window, "_sourceAnnotations")!)[activeEditor].CloseEditor();
         Console.WriteLine("PASS annotation targets: source direct and overflow, mark mode binding, answer owner and source, PDF overflow, persistence and existing drafts.");
     }
 }

@@ -60,10 +60,21 @@ public partial class MainWindow
         {
             if (!editor.IsMarkdownDocument) editor.CaptureAnnotationContext(e.GetPosition(editor.TextArea.TextView));
         };
+        void AddAnnotations(ContextMenu context, MarkdownCodeEditor? code = null, MarkdownTableEditor? table = null)
+        {
+            var single = AiAnnotationMenu.Add(context, "批注到当前会话", () => AnnotationTargets(_aiPanel),
+                () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
+                target => AnnotateSource(editor, target ?? _aiPanel, code, table),
+                table == null ? null : target => AnnotateSource(editor, target ?? _aiPanel, table: table, whole: true));
+            context.Opened += (_, _) =>
+            {
+                var label = editor.IsMarkdownDocument && !editor.IsMarkdownSourceMode ? "AI 圈点" : "批注到当前会话";
+                if (!Equals(single.Header, label)) single.Header = label;
+            };
+        }
+        editor.AddTableAnnotations = (context, table) => AddAnnotations(context, table: table);
         var menu = new ContextMenu();
-        AiAnnotationMenu.Add(menu, "批注到当前会话", () => AnnotationTargets(_aiPanel),
-            () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
-            target => AnnotateSource(editor, target ?? _aiPanel));
+        AddAnnotations(menu);
         menu.Items.Add(new Separator());
         void Command(string title, RoutedCommand command, string gesture)
         {
@@ -89,10 +100,7 @@ public partial class MainWindow
             {
                 if (node is not MarkdownCodeEditor code) continue;
                 e.Handled = true;
-                code.OpenCodeMenu(editor, e.CursorLeft >= 0, m =>
-                    AiAnnotationMenu.Add(m, "批注到当前会话", () => AnnotationTargets(_aiPanel),
-                        () => _project is not null && editor.CurrentFilePath is not null && !_transitioning,
-                        target => AnnotateSource(editor, target ?? _aiPanel, code)),
+                code.OpenCodeMenu(editor, e.CursorLeft >= 0, m => AddAnnotations(m, code),
                     () => Status("剪贴板暂时无法访问，请重试。"));
                 break;
             }
@@ -130,13 +138,14 @@ public partial class MainWindow
             if (!ReferenceEquals(panel, keepAnswer)) panel.CancelAnswerMarking();
         _aiMarking = keepPdf is not null && ReferenceEquals(keepPdf, Preview) && keepPdf.IsAiSelecting;
     }
-    private void AnnotateSource(LatexEditor editor, AiPanel target, MarkdownCodeEditor? code = null)
+    private void AnnotateSource(LatexEditor editor, AiPanel target, MarkdownCodeEditor? code = null, MarkdownTableEditor? table = null, bool whole = false)
     {
         if (_project is null || _transitioning || editor.CurrentFilePath is not { } path || editor.Document is null) return;
         if (code != null && (!code.IsLoaded || code.Anchor.IsDeleted)) return;
         var area = code?.Body.TextArea ?? editor.TextArea;
         int SourceOffset(int offset) => code == null ? offset : editor.MarkdownCodeOffset(code, offset);
-        var segments = area.Selection.Segments.Where(segment => segment.Length > 0)
+        if (table != null && !table.IsLoaded) return;
+        var segments = table != null ? table.AnnotationSegments(whole) : area.Selection.Segments.Where(segment => segment.Length > 0)
             .Select(s => (StartOffset: SourceOffset(s.StartOffset), EndOffset: SourceOffset(s.EndOffset)))
             .Select(s => (s.StartOffset, s.EndOffset, Length: s.EndOffset - s.StartOffset)).ToArray();
         if (segments.Any(s => s.StartOffset < 0 || s.Length <= 0)) return;
@@ -144,7 +153,8 @@ public partial class MainWindow
         if (segments.Length == 0)
         {
             _sourceMarkTarget = (editor, target);
-            editor.SetAiMarking(true); editor.TextArea.Focus();
+            editor.SetAiMarking(true);
+            if (table == null && code == null) editor.TextArea.Focus();
             Status("源码 AI 批注：拖动选择文字；Esc 退出");
             return;
         }

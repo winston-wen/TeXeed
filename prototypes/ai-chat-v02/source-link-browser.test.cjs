@@ -93,6 +93,15 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.deepEqual(await page.locator('#source-lines .selected .source-number').allTextContents(), ['5', '6', '7']);
     await close();
     assert.equal(await page.locator('#composer').inputValue(), '保留这条草稿');
+    const table='| 方案 | 数据 |\n| --- | --- |\n| 甲 | 2 |';
+    await page.evaluate(raw=>{ DATA.sourceFiles['LEDGER-RNG.MD']=raw; },table);
+    await click('ledger-rng.md');
+    await page.locator('#source-line-3 .source-code').click({button:'right'});
+    await page.locator('#source-mark-table').click();
+    if(await dialog.isVisible())await page.locator('#source-mark-menu [data-annotation-target]').first().click();
+    await page.locator('#annotation-input').waitFor();
+    assert.equal(await page.evaluate(()=>current().entries.at(-1).sources[0].text),table);
+    assert.equal(await page.locator('#composer').inputValue(), '保留这条草稿');
     assert.deepEqual(errors, []);
     console.log('PASS: source links resolve relative paths, unique names and drafts, open read-only ranges and preserve unrelated status.');
   } finally { await browser.close(); }

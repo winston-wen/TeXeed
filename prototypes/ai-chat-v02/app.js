@@ -431,10 +431,64 @@ function openSource(ref){
  $('source-title').textContent=found.path+target.suffix;
  $('source-kind').textContent=found.files===DATA.sourceDrafts?'示例项目的未保存草稿 · 只读预览':'收集的只读源码快照 · 文件内容不会随项目改动而更新';
  $('source-lines').innerHTML=lines.map((line,i)=>'<div class="source-line '+(i+1>=start&&i+1<=end?'selected':'')+'" id="source-line-'+(i+1)+'"><span class="source-number">'+(i+1)+'</span><span class="source-code">'+esc(line||' ')+'</span></div>').join('');
+ setupSourceAnnotations(found.path,lines);
  $('source-dialog').showModal();
  requestAnimationFrame(()=>$('source-line-'+start)?.scrollIntoView({block:'center'}));
 }
 
+function setupSourceAnnotations(path,lines){
+ const dialog=$('source-dialog'),view=$('source-lines'),menu=$('source-mark-menu');
+ let armed=null,tables=null;
+ function reset(){menu.hidden=true;armed=null;view.style.cursor='';}
+ reset();
+ dialog.onclose=reset;
+ dialog.onpointerdown=e=>{if(!menu.contains(e.target))menu.hidden=true;};
+ dialog.oncancel=e=>{if(armed||!menu.hidden){e.preventDefault();reset();}};
+ function selection(){
+  const sel=getSelection();
+  if(!sel.rangeCount||sel.isCollapsed||!view.contains(sel.anchorNode)||!view.contains(sel.focusNode))return;
+  const range=sel.getRangeAt(0),parts=[];
+  for(const span of view.querySelectorAll('.source-code')){
+   if(!range.intersectsNode(span))continue;
+   const part=document.createRange();part.selectNodeContents(span);
+   if(span.contains(range.startContainer))part.setStart(range.startContainer,range.startOffset);
+   if(span.contains(range.endContainer))part.setEnd(range.endContainer,range.endOffset);
+   parts.push(part.toString());
+  }
+  return parts.join('\n');
+ }
+ function collect(owner,text){
+  menu.hidden=true;
+  if(!text?.trim()){armed=owner;view.style.cursor='crosshair';return;}
+  if(!openTabs.includes(owner.id))return;
+  const entry={id:crypto.randomUUID(),number:owner.next++,title:path+' · 源码批注',question:'',selected:true,state:'待提交',sources:[{path,text}],pdf:[]};
+  owner.entries.push(entry);dialog.close();renderEntries();record('add-source-annotation',{number:entry.number});openEditor(entry.id,owner);
+ }
+ view.onpointerup=e=>{if(armed&&e.button===0&&selection())collect(armed,selection());};
+ view.oncontextmenu=e=>{
+  if(!/\.(md|markdown)$/i.test(path))return;
+  e.preventDefault();reset();
+  const line=e.target.closest('.source-line'),index=line?Number(line.id.slice('source-line-'.length))-1:-1;
+  tables??=window.markdownit().parse(lines.join('\n'),{}).filter(t=>t.type==='table_open');
+  const table=tables.find(t=>t.map[0]<=index&&index<t.map[1]);
+  const selected=getSelection(),inside=selected.rangeCount&&Array.from(selected.getRangeAt(0).getClientRects()).some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+  const targets=annotationTargets(),fallback=$('source-mark'),whole=$('source-mark-table');
+  function choices(text){
+   fallback.onclick=()=>collect(targets[0],text);
+   renderAnnotationTargets(fallback,targets,owner=>collect(owner,text));
+  }
+  choices(inside?selection():null);
+  whole.hidden=!table;
+  whole.onclick=()=>{
+   const text=lines.slice(...table.map).join('\n');
+   if(targets.length===1)collect(targets[0],text);
+   else{whole.hidden=true;choices(text);}
+  };
+  menu.hidden=false;
+  menu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-menu.offsetWidth-6))+'px';
+  menu.style.top=Math.max(4,Math.min(e.clientY,innerHeight-menu.offsetHeight-6))+'px';
+ };
+}
 function contextText(e){return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
 function renderEntries(){
  current().entries.forEach((e,i)=>e.number=i+1);current().next=current().entries.length+1;
