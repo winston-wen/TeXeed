@@ -35,6 +35,10 @@ internal static partial class Program
                     !instruction.Contains(@"公式 \eqref{eq:first}、\eqref{eq:second} 说明了") ||
                     !instruction.Contains("每条依据分别引用"))
                     throw new Exception($"Equation reference guidance is missing from the {mode} request.");
+                if (!instruction.Contains("不要用 LaTeX 公式拼出流程图、关系图或普通表格") ||
+                    !instruction.Contains("顺序流程优先用有序列表") || !instruction.Contains("前后对比和结构化数据优先用 Markdown 管道表格") ||
+                    !instruction.Contains("图表中确有算式时只标记算式本身"))
+                    throw new Exception($"Diagram and math guidance missing from {mode} request.");
                 if (!instruction.Contains("纯数字优先直接写作普通文本") || !instruction.Contains("取 512 或 64") ||
                     !instruction.Contains("$x=512$") || !instruction.Contains("用户明确指定排版"))
                     throw new Exception($"The number-writing preference or its exceptions are missing from the {mode} system instructions.");

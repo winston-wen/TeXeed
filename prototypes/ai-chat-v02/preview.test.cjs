@@ -5,6 +5,8 @@ const index=fs.readFileSync(__dirname+'/index.html','utf8').replace(/\r\n/g,'\n'
 assert.ok(start>='const DATA='.length&&end>start,'Built prototype must contain its generated data');
 assert.deepEqual(JSON.parse(index.slice(start,end)).prompts,prompts,'Built prototype must use current default instructions');
 assert.match(prompts.answer,/克制使用加粗/);
+assert.match(prompts.answer,/不要用 LaTeX 公式拼出流程图、关系图或普通表格/);
+assert.match(prompts.answer,/顺序流程优先用有序列表.*前后对比和结构化数据优先用 Markdown 管道表格/);
 assert.match(prompts.answer,/纯数字优先直接写作普通文本/);
 assert.ok(prompts.answer.includes('主动在相应分句末引用本回答中给出该步骤的公式') &&
  prompts.answer.includes('如公式 \\eqref{eq:receiver-w} 所示') && prompts.answer.includes('无对应公式时省略引用'));
