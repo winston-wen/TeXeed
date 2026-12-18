@@ -52,10 +52,10 @@ internal static partial class Program
             scroll.ScrollToEnd();
             await SettleFoldLayoutAsync(host);
             var views = (Dictionary<string, AiTurnView>)Field(panel, "_turnViews")!;
-            void WheelUp()
+            void Wheel(int delta = 120)
             {
                 var hit = scroll.InputHitTest(new Point(scroll.ViewportWidth * .71, scroll.ViewportHeight * .47));
-                var e = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
+                var e = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
                 if (hit is UIElement element) element.RaiseEvent(e);
                 else if (hit is ContentElement text) text.RaiseEvent(e);
                 else throw new Exception("No reader target under the wheel.");
@@ -85,7 +85,7 @@ internal static partial class Program
                     {
                         var tick = Stopwatch.GetTimestamp();
                         var bytes = GC.GetAllocatedBytesForCurrentThread();
-                        WheelUp();
+                        Wheel();
                         syncTicks += Stopwatch.GetTimestamp() - tick;
                         syncBytes += GC.GetAllocatedBytesForCurrentThread() - bytes;
                         await Task.Delay(1);
@@ -147,7 +147,7 @@ internal static partial class Program
                         var answer = views[book.Turns[0].Id].Answers.Single();
                         if (answer.TranslatePoint(new Point(0, answer.ActualHeight), scroll).Y > scroll.ViewportHeight * .8) break;
                     }
-                    WheelUp();
+                    Wheel();
                     Observe("wheel");
                     await Task.Delay(1);
                 }
@@ -179,6 +179,24 @@ internal static partial class Program
             await SettleFoldLayoutAsync(host);
             if (!views.TryGetValue(book.Turns[9].Id, out var target) || target.TranslatePoint(new Point(), scroll).Y >= scroll.ViewportHeight ||
                 target.TranslatePoint(new Point(0, target.ActualHeight), scroll).Y <= 0) throw new Exception("The navigation target was not visible.");
+            // After the cold pass, cross the same boundary in both directions.
+            // Check the rendered answer independently of the scroll offset.
+            var extent = scroll.ExtentHeight;
+            var thumb = Descendants<System.Windows.Controls.Primitives.ScrollBar>(scroll)
+                .First(b => b.Orientation == Orientation.Vertical && b.TemplatedParent == scroll).Track.Thumb;
+            var length = thumb.ActualHeight;
+            var bodyView = target.Answers.Single();
+            foreach (var direction in new[] { 1, -1, 1, -1 })
+            {
+                var y = bodyView.TranslatePoint(new Point(), scroll).Y;
+                var offset = scroll.VerticalOffset;
+                for (int k = 0; k < 4; k++) Wheel(direction * 120);
+                await SettleFoldLayoutAsync(host);
+                var dy = bodyView.TranslatePoint(new Point(), scroll).Y - y;
+                if (direction * dy <= 0 || Math.Abs(dy + scroll.VerticalOffset - offset) > 1 ||
+                    Math.Abs(scroll.ExtentHeight - extent) > 1 || Math.Abs(thumb.ActualHeight - length) > 1)
+                    throw new Exception($"Wheel reversal lost alignment: body {dy}, offset {scroll.VerticalOffset - offset}, extent {scroll.ExtentHeight}, thumb {thumb.ActualHeight}");
+            }
             Console.WriteLine("PASS: upward wheel crosses short, folded and long turns with no reversal.");
         }
         finally { host.Content = null; host.Close(); }

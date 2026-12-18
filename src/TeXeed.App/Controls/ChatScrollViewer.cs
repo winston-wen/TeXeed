@@ -42,15 +42,11 @@ public sealed class ChatScrollViewer : ScrollViewer
         var step = lines < 0 ? panel.ViewportHeight : 16d;
         trackLayoutAnchor?.Invoke(-units * step);
 
-        // Relative WPF commands retain the visible container as their anchor while the
-        // panel revises its extent. Setting an absolute offset aborts that pending anchor.
-        var notches = Math.DivRem(Math.Abs(units), unitsPerNotch, out var extraLines);
-        for (long i = 0; i < notches; i++)
-            if (units > 0) panel.MouseWheelUp(); else panel.MouseWheelDown();
-        for (long i = 0; i < extraLines; i++)
-            if (units > 0) panel.LineUp(); else panel.LineDown();
+        panel.MoveBy(-units * step);
         return true;
     }
+
+    internal double PendingMovement => (ScrollInfo as ChatVirtualizingPanel)?.PendingMovement ?? 0;
 
     internal void KeepContentPosition(double viewportMovement)
     {

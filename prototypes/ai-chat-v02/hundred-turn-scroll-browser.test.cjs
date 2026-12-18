@@ -35,6 +35,31 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
       });
     });
     assert(samples.every(sample => sample.matches && sample.reads <= 20), JSON.stringify(samples));
+    await page.evaluate(() => {
+      const turns = current().turns = current().turns.slice(0, 11);
+      turns[0].answer = turns[0].answer.repeat(9);
+      turns.slice(3, 7).forEach(t => t.collapsed = true);
+      renderConversation();
+    });
+    await page.waitForFunction(() => !restoring);
+    const reader = page.locator('#reader');
+    await reader.hover();
+    await reader.evaluate(area => {
+      const row = area.querySelectorAll('.turn')[7];
+      area.scrollTop += row.getBoundingClientRect().top - area.getBoundingClientRect().top;
+    });
+    const measure = () => reader.evaluate(area => [area.scrollTop, area.scrollHeight,
+      area.querySelectorAll('.turn')[7].getBoundingClientRect().top]);
+    let previous = await measure();
+    for (const delta of [-192, 144, -144, 192]) {
+      await page.mouse.wheel(0, delta);
+      await page.waitForFunction(y => Math.abs($('reader').scrollTop - y) <= 1, previous[0] + delta);
+      await page.waitForTimeout(150);
+      const next = await measure();
+      assert.equal(previous[1], next[1]);
+      assert(Math.abs(next[2] - previous[2] + delta) <= 1);
+      previous = next;
+    }
     if (process.env.TEXEED_SCROLL_SCREENSHOT) await page.locator('#reader').screenshot({path: process.env.TEXEED_SCROLL_SCREENSHOT});
     console.log('PASS: restored anchors match the first visible paragraph across 100 expanded turns', samples);
   } finally { await browser.close(); }

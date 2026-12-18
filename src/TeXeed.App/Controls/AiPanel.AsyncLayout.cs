@@ -90,7 +90,11 @@ public partial class AiPanel
         var originalOffset = MessagesScroll.VerticalOffset;
         var conversation = _book.Active;
         var version = ++_layoutAnchorVersion;
-        var anchor = new LayoutAnchor(owner, pointer, originalY, originalOffset);
+        // A wheel event may already have changed IScrollInfo while the text
+        // still occupies its previous screen position until Arrange runs.
+        var pending = MessagesScroll.PendingMovement;
+        var anchor = new LayoutAnchor(owner, pointer, originalY - pending, originalOffset + pending)
+            { FollowedWheel = Math.Abs(pending) > .01 };
         _layoutAnchor = anchor;
         _layoutAnchorPending = true;
         Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
