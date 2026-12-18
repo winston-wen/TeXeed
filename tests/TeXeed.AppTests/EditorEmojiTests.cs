@@ -80,9 +80,15 @@ internal static partial class Program
             input.TextWrapping = TextWrapping.Wrap;
             await Measure("append", () => input.AppendText("字"), input);
             RequireColor(input, "after typing");
-            input.Text = string.Concat(Enumerable.Repeat("测试换行 ", 120)) + sample;
+            // The wrapped prefix depends on installed fonts. Start a fresh final
+            // row so the bulb cannot land on a clipped penultimate line.
+            input.Text = string.Concat(Enumerable.Repeat("测试换行 ", 120)) + "\r\n" + sample;
+            input.UpdateLayout();
             input.ScrollToEnd();
             await input.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var bulb = input.GetRectFromCharacterIndex(input.Text.Length - sample.Length);
+            if (input.VerticalOffset <= 0 || bulb.IsEmpty || bulb.Top < 0 || bulb.Bottom > input.ActualHeight)
+                throw new Exception($"Expected fully visible bulb after scrolling, got {bulb}");
             RequireColor(input, "scrolled");
             input.ScrollToHome();
             await input.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
