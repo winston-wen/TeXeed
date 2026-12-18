@@ -129,6 +129,22 @@ internal static partial class Program
             throw new Exception("Direct Markdown edit left a stale buffer or lock");
         await runner("save_project", "{}", CancellationToken.None);
         if (File.ReadAllText(path) != editor.Text) throw new Exception("AI edit did not persist");
+        Task<string> Edit(AiToolRunner taskRunner, string expected, string from, string to) =>
+            taskRunner("replace_source", JsonSerializer.Serialize(new { file, expected_sha256 = expected, old_text = from, new_text = to }), CancellationToken.None);
+        await Edit(runner, AiStorage.Hash(original), "Revised", "Updated");
+        await Edit(runner, "", "Updated", "Final draft");
+        var other = window.CreateAiToolRunner(AiPermission.FullAccess);
+        await other("read_source", JsonSerializer.Serialize(new { file, start_line = 1, line_count = 20 }), CancellationToken.None);
+        await Edit(other, AiStorage.Hash(editor.Text), "Final draft", "Concurrent edit");
+        try
+        {
+            await Edit(runner, "", "Concurrent edit", "Lost edit");
+            throw new Exception("Another task inherited an AI write");
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("重新 read_source")) { }
+        await other("save_project", "{}", CancellationToken.None);
+        if (!File.ReadAllText(path).EndsWith("Concurrent edit", StringComparison.Ordinal)) throw new Exception("Concurrent edit was lost");
+        Console.WriteLine("PASS: chained Markdown replacements survive save and stop on another task's edit.");
         Console.WriteLine($"PASS: AI shell, read-only Markdown, wheel, scrollbar, reload at {reached} DIP and cancellation.");
     }
 }

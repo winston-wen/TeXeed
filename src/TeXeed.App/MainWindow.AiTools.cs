@@ -41,7 +41,9 @@ public partial class MainWindow
         approvals ??= [];
         var session = _session;
         var project = _project ?? throw new InvalidOperationException("请先打开项目。");
-        var readVersions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // One runner owns one task. Only its successful writes can supersede
+        // a model-supplied fingerprint, and only while that buffer is unchanged.
+        var versions = new Dictionary<string, (string Hash, bool Written)>(StringComparer.OrdinalIgnoreCase);
         var backedUp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var backupId = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8];
 
@@ -143,7 +145,7 @@ public partial class MainWindow
                                 if (key is not null && _workspaceTabs.Owner(key) == side) _workspaceTabs.Select(side, key);
                             if (focusedTab is not null && _workspaceTabs.Owner(focusedTab) is { } focus) _workspaceTabs.Focus(focus);
                             RefreshTabs();
-                            readVersions.Clear(); // Shell may have changed any source on disk.
+                            versions.Clear(); // Shell may have changed any source on disk.
                         }
                     }
                     finally
@@ -189,13 +191,19 @@ public partial class MainWindow
                 var hash = AiStorage.Hash(file.Content);
                 if (name == "read_source")
                 {
-                    readVersions[file.Path] = hash;
+                    if (!versions.TryGetValue(file.Path, out var prior) || prior.Hash != hash)
+                        versions[file.Path] = (hash, false);
                     return AiResponses.ExecuteTool(name, arguments, [file]);
                 }
                 if (!AiWorkspaceFiles.IsSource(file.Path) && !files.Any(f => string.Equals(f.Path, file.Path, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException("README、构建脚本和其他项目资料仅可读取；修改工具仅用于 TeX、BibTeX 和本地样式源码。");
-                if (!readVersions.TryGetValue(file.Path, out var read) || read != hash || args.GetProperty("expected_sha256").GetString() != hash)
+                if (!versions.TryGetValue(file.Path, out var version) || version.Hash != hash)
+                {
+                    versions.Remove(file.Path);
                     throw new InvalidOperationException("源码已改变或尚未读取，请重新 read_source 后修改；未覆盖当前编辑。");
+                }
+                if (!version.Written && args.GetProperty("expected_sha256").GetString() != hash)
+                    throw new InvalidOperationException("首次修改请使用 read_source 返回的当前 SHA256。");
                 var before = args.GetProperty("old_text").GetString() ?? "";
                 var after = args.GetProperty("new_text").GetString() ?? "";
                 if (before.Length == 0 || before.Length + after.Length > 160_000)
@@ -246,10 +254,10 @@ public partial class MainWindow
                     _revision++; CancelForwardSync(); _syncTimer.Stop();
                     RefreshTabs(); _indexTimer.Stop(); _indexTimer.Start();
                     if (_settings.LivePreview) ScheduleLiveBuild();
-                    readVersions[file.Path] = AiStorage.Hash(updated);
+                    versions[file.Path] = (AiStorage.Hash(updated), true);
                 }
                 finally { _saveGate.Release(); }
-                return $"已修改 {file.RelativePath}（编辑器可撤销；备份 {backupId}）\nSHA256={readVersions[file.Path]}\n{guidance}";
+                return $"已修改 {file.RelativePath}（编辑器可撤销；备份 {backupId}）\nSHA256={versions[file.Path].Hash}\n{guidance}";
             }
             if (name == "create_source")
             {
@@ -267,9 +275,10 @@ public partial class MainWindow
                     using (var writer = new StreamWriter(stream, new UTF8Encoding(false))) writer.Write(content);
                     RetainSource(new ProjectFile(path, Path.GetRelativePath(project.Root, path), AiWorkspaceFiles.Kind(path), content));
                     _revision++; RefreshTabs(); RefreshIndex();
+                    versions[path] = (AiStorage.Hash(content), true);
                 }
                 finally { _saveGate.Release(); }
-                return $"已创建 {relative}。可按文稿用途单独编译，或在需要时从其他文件引用。\nSHA256={AiStorage.Hash(content)}";
+                return $"已创建 {relative}。可按文稿用途单独编译，或在需要时从其他文件引用。\nSHA256={versions[path].Hash}";
             }
             if (name is "save_project" or "compile_project")
             {

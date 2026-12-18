@@ -93,6 +93,16 @@ internal static partial class Program
         var runner = window.CreateAiToolRunner();
         var read = await runner("read_source", "{\"file\":\"main.tex\",\"start_line\":1,\"line_count\":100}", CancellationToken.None);
         var hash = Regex.Match(read, "SHA256=([A-F0-9]+)").Groups[1].Value;
+        Task<string> Replace(string expected, string from, string to) => runner("replace_source",
+            JsonSerializer.Serialize(new { file = "main.tex", expected_sha256 = expected, old_text = from, new_text = to }), CancellationToken.None);
+        var firstRejected = false;
+        try { await Replace("", "Keep this sentence.", "Wrong."); }
+        catch (InvalidOperationException) { firstRejected = true; }
+        Check(firstRejected && editor.Text.Contains("Keep this sentence."), "First edit bypassed the read fingerprint");
+        await Replace(hash, "Keep this sentence.", "Intermediate version.");
+        await Replace(hash, "Intermediate version.", "Second version.");
+        await Replace("", "Second version.", "Keep this sentence.");
+        Check(editor.Text.Contains("Keep this sentence."), "AI could not continue its own edits");
         editor.Document.Insert(0, "% user change\r\n");
         var beforeConflict = editor.Text;
         var rejected = false;
@@ -111,7 +121,9 @@ internal static partial class Program
         try { await runner("create_source", JsonSerializer.Serialize(new { file = newFile, content = "overwrite" }), CancellationToken.None); }
         catch (IOException) { rejected = true; }
         Check(rejected && File.ReadAllText(Path.Combine(folder, newFile)) == "New section.", "create_source overwrote an existing file");
+        await runner("replace_source", JsonSerializer.Serialize(new { file = newFile, expected_sha256 = "", old_text = "New section.", new_text = "Revised section." }), CancellationToken.None);
         await runner("save_project", "{}", CancellationToken.None);
+        Check(File.ReadAllText(Path.Combine(folder, newFile)) == "Revised section.", "AI could not edit its newly created file");
         Check((await runner("list_files", "{}", CancellationToken.None)).Contains(newFile.Replace('/', Path.DirectorySeparatorChar)), "Saving dropped an unreferenced newly created source");
         File.AppendAllText(main, "% external change\r\n"); editor.Document.Insert(0, "% unsaved\r\n");
         rejected = false;
