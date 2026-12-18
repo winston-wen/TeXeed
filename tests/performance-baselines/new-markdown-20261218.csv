@@ -1,0 +1,3 @@
+version,fixture,open_ms,settled_ms,allocated_bytes,visible_controls,preserved
+0.7.150,new-markdown-offscreen,57.54,468.46,1929168,32,false
+0.7.151,new-markdown-offscreen,11.88,419.79,260872,69,true

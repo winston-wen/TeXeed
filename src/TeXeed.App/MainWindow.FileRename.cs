@@ -60,16 +60,6 @@ public partial class MainWindow
         {
             await PauseWorkAsync();
             await _priorityGate.WaitAsync(); priorityLocked = true;
-            if (isMain && _aiStore is not null)
-            {
-                await _aiStore.SaveAsync(); var snapshot = _aiStore.Book.Snapshot();
-                await Task.Run(() =>
-                {
-                    var target = AiStorage.NotebookPath(next);
-                    if (File.Exists(target)) File.Copy(target, target + ".rename-backup-" + Guid.NewGuid().ToString("N"));
-                    AiStorage.Save(next, snapshot);
-                });
-            }
             await Task.Run(() => File.Move(previous, next));
             _project = _project with
             {
@@ -92,8 +82,6 @@ public partial class MainWindow
             foreach (var editor in Editors) editor.RenameFileSession(previous, next);
             if (isMain)
             {
-                _aiStore?.Retarget(next);
-                foreach (var panel in _aiPanels.Values) panel.RetargetProject(next);
                 _settings = _settings with { RecentProjects = _settings.RecentProjects.Select(path => path.Equals(previous, StringComparison.OrdinalIgnoreCase) ? next : path).ToArray() };
                 PersistSettings(); UpdateRecent();
             }

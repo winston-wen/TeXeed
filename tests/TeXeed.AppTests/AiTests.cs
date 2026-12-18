@@ -63,7 +63,7 @@ internal static partial class Program
         Check(editor.ContextMenu.Items.OfType<MenuItem>().Count() >= 12, "Editor context menu missing edit commands");
         book.Entries[0].Question = "解释这一行"; await ai.SaveAsync();
         var project = (TexProject)Field(window, "_project")!;
-        var restored = AiStorage.Load(project.MainPath); Check(restored.Entries.Single().Question == "解释这一行", "Project AI notebook did not persist");
+        var restored = AiStorage.Load(AiStorage.DirectoryKey(project.MainPath)); Check(restored.Entries.Single().Question == "解释这一行", "Project AI notebook did not persist");
         var pasted = new AiEntry { Question = "解释图片" };
         var bitmap = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[] { 20, 40, 60, 255 }, 4);
         Check(AiAnnotationImages.Add(pasted, bitmap, out _) && pasted.Images.Count == 1, "Annotation clipboard image was not captured");

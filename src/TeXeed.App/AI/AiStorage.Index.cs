@@ -59,9 +59,12 @@ internal static partial class AiStorage
             return previous;
         }
         using var db = new AiNotebookDatabase(path);
+        db.Execute("BEGIN");
         var json = db.Read("SELECT value FROM catalog WHERE id=1") ?? throw new InvalidDataException("缺少会话目录。");
         var index = JsonSerializer.Deserialize<Catalog>(json) ?? throw new InvalidDataException("无法读取会话目录。");
         var book = new AiNotebook { ActiveConversationId = index.ActiveConversationId, AdditionalData = index.AdditionalData };
+        book.StorageRevision = db.Read("SELECT value FROM catalog WHERE id=3");
+        db.Execute("COMMIT");
         foreach (var row in index.Conversations)
         {
             var c = row.Header;
@@ -84,6 +87,8 @@ internal static partial class AiStorage
         var create = !File.Exists(path);
         var target = create ? path + "." + Guid.NewGuid().ToString("N") + ".tmp" : path;
         var removed = new List<string>();
+        var revision = book.StorageRevision;
+        var directoryStore = ProjectIdentity.IsWorkspace(project);
         try
         {
             using (var db = new AiNotebookDatabase(target, true))
@@ -95,6 +100,9 @@ internal static partial class AiStorage
                     db.Execute("CREATE TABLE changed_quotes(owner TEXT, citing TEXT, entry TEXT, PRIMARY KEY(owner,citing,entry))");
                     db.Execute("CREATE TABLE transcripts(id TEXT PRIMARY KEY,digest TEXT NOT NULL,body TEXT NOT NULL)");
                 }
+                // A stale second window must never prune a newer directory snapshot.
+                if (directoryStore && db.Read("SELECT value FROM catalog WHERE id=3") != revision)
+                    throw new IOException("其他窗口已更新此目录的 AI 会话。请保留当前草稿，重新打开项目后再保存。");
                 db.Execute("CREATE TEMP TABLE retained(id TEXT PRIMARY KEY)");
                 var changedBodies = new HashSet<string>();
                 var rows = new List<Row>();
@@ -132,11 +140,18 @@ internal static partial class AiStorage
                 }
                 if (changedBodies.Count > 0 || removed.Count > 0) UpdateQuotations(db, book, changedBodies);
                 var catalog = JsonSerializer.Serialize(new Catalog(book.ActiveConversationId, rows, book.AdditionalData));
-                if (db.Read("SELECT value FROM catalog WHERE id=1") != catalog)
+                var catalogChanged = db.Read("SELECT value FROM catalog WHERE id=1") != catalog;
+                if (directoryStore && (catalogChanged || changedBodies.Count != 0 || removed.Count != 0))
+                {
+                    revision = Guid.NewGuid().ToString("N");
+                    db.Execute("INSERT OR REPLACE INTO catalog VALUES(3,?)", revision);
+                }
+                if (catalogChanged)
                     db.Execute("INSERT OR REPLACE INTO catalog VALUES(1,?)", catalog);
                 db.Execute("COMMIT");
             }
             if (create) File.Move(target, path);
+            book.StorageRevision = revision;
             foreach (var id in removed)
             {
                 try { File.Delete(PositionPath(project, id)); }

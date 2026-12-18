@@ -148,17 +148,20 @@ public partial class MainWindow : Window
         var answer = MessageBox.Show(this, "保存当前工作区中的修改？", "未保存的修改", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return answer == MessageBoxResult.No || answer == MessageBoxResult.Yes && await SaveAsync(true) && _changes.Count == 0;
     }
+    private bool IsInsideProject(string path)
+    {
+        if (_project is null) return false;
+        var relative = Path.GetRelativePath(_project.Root, path);
+        return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    }
+
     private Task OpenAsync(string path)
     {
         path = Path.GetFullPath(path);
-        if (_project is not null)
+        if (IsInsideProject(path))
         {
-            var relative = Path.GetRelativePath(_project.Root, path);
-            if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            {
-                if (ProjectFile.IsMarkdownPath(path)) return OpenExplorerFileAsync(path);
-                if (!_project.IsMarkdown && Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase)) return OpenProjectEntryAsync(path);
-            }
+            if (ProjectFile.IsMarkdownPath(path)) return OpenExplorerFileAsync(path);
+            if (!_project!.IsMarkdown && Path.GetExtension(path).Equals(".tex", StringComparison.OrdinalIgnoreCase)) return OpenProjectEntryAsync(path);
         }
         return SwitchProjectAsync(path, false);
     }
@@ -172,7 +175,13 @@ public partial class MainWindow : Window
             await PauseWorkAsync();
             if (!await ConfirmLeaveAsync()) return;
             SaveReadingHistory();
-            if (createNew) await File.WriteAllTextAsync(path, ProjectFile.IsMarkdownPath(path) ? "" : NewDocument);
+            if (createNew) CreateEmptyDocument(path);
+            var history = ProjectReadingStore.Load(path);
+            var requested = path;
+            if (ProjectFile.IsMarkdownPath(path) && history?.Entry is { } previous &&
+                Path.GetDirectoryName(previous)?.Equals(Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase) == true &&
+                File.Exists(previous) && Path.GetExtension(previous).Equals(".tex", StringComparison.OrdinalIgnoreCase))
+                path = previous;
             var project = await Task.Run(() => _projects.LoadAsync(path));
             var preparedIndex = new ProjectIndexCache();
             var iconOrder = await Task.Run(() =>
@@ -183,7 +192,8 @@ public partial class MainWindow : Window
             _session++; _revision = 0; _pdfRevision = -1; _pdfGeneration++; _navigationRequest++;
             _followAwaitingSourceInteraction = false; _previewUserOwnsView = false;
             _externalChangePending = false; _assetChangePending = false;
-            await InitializeAiProjectAsync(project.MainPath);
+            if (_aiStore is null || !_aiStore.Project.Equals(AI.AiStorage.DirectoryKey(project.MainPath), StringComparison.OrdinalIgnoreCase))
+                await InitializeAiProjectAsync(project.MainPath);
             SetAiMarking(false);
             DisposeAdditionalPreviews();
             _pendingFollowSources.Clear(); _pendingFollowPreviews.Clear();
@@ -204,15 +214,24 @@ public partial class MainWindow : Window
             ResetPreviewDocks(); _workspaceTabs.Reset(main.Path); _activeEditor = LeftEditor;
             if (project.IsMarkdown) _workspaceTabs.Close(TabWorkspace.PreviewKey, TabCloseRange.This);
             _pendingPreviewPosition = null;
-            if (!await RestoreReadingHistoryAsync(ProjectReadingStore.Load(project.MainPath)))
+            if (!await RestoreReadingHistoryAsync(history))
             { ActivateFile(main.Path); RefreshIndex(); }
+            if (history?.Entry is { } last && !last.Equals(requested, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!CurrentFiles().Any(f => f.Path.Equals(requested, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var document = await AI.AiWorkspaceFiles.ReadAsync(project.Root, Path.GetRelativePath(project.Root, requested), CancellationToken.None);
+                    _project = _project! with { Files = [.. _project.Files, document] };
+                }
+                ActivateFile(requested);
+            }
             project = _project!;
             var previewProject = project.IsMarkdown ? null : project.IsolateEntryOutputs
                 ? await LoadCompileEntryAsync(project, Path.GetRelativePath(project.Root, project.MainPath), CancellationToken.None) : project;
             var initialInputs = previewProject is null ? null : new CompileInputSnapshot(previewProject);
             _previewInputs = initialInputs;
             SetupWatcher();
-            _settings = _settings with { RecentProjects = new[] { project.MainPath }.Concat(_settings.RecentProjects.Where(p => !p.Equals(project.MainPath, StringComparison.OrdinalIgnoreCase))).Take(10).ToArray() };
+            _settings = _settings with { RecentProjects = new[] { requested }.Concat(_settings.RecentProjects.Where(p => !string.Equals(Path.GetDirectoryName(p), project.Root, StringComparison.OrdinalIgnoreCase))).Take(10).ToArray() };
             PersistSettings(); UpdateRecent();
             if (previewProject is null || initialInputs is null)
             { openedMarkdown = true; Status($"已打开 {project.Name}"); return; }
@@ -791,20 +810,48 @@ public partial class MainWindow : Window
         var dialog = new OpenFileDialog { Title = "打开文档", Filter = "支持的文档 (*.tex;*.md;*.markdown)|*.tex;*.md;*.markdown|LaTeX 文档 (*.tex)|*.tex|Markdown 文档 (*.md;*.markdown)|*.md;*.markdown", CheckFileExists = true };
         if (dialog.ShowDialog(this) == true) await OpenAsync(dialog.FileName);
     }
-    private Task OpenSeparateProjectAsync(string path) => SwitchProjectAsync(path, false);
+    private Task OpenSeparateProjectAsync(string path) =>
+        _project is not null && _project.Root.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), StringComparison.OrdinalIgnoreCase)
+            ? OpenAsync(path) : SwitchProjectAsync(path, false);
     private async void OpenSeparateProject_Click(object sender, RoutedEventArgs e)
     {
         if (_transitioning || _closing) return;
-        var dialog = new OpenFileDialog { Title = "作为独立项目打开", Filter = "LaTeX 文档 (*.tex)|*.tex", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = "作为独立项目打开", Filter = "支持的文档 (*.tex;*.md;*.markdown)|*.tex;*.md;*.markdown", CheckFileExists = true };
         if (dialog.ShowDialog(this) == true) await OpenSeparateProjectAsync(dialog.FileName);
     }
     private async void New_Click(object sender, RoutedEventArgs e)
     {
         if (_transitioning || _closing) return;
-        var dialog = new SaveFileDialog { Title = "新建文档", Filter = "LaTeX 文档 (*.tex)|*.tex|Markdown 文档 (*.md)|*.md", FileName = "main" };
+        var dialog = new SaveFileDialog { Title = "新建文档", Filter = "LaTeX 文档 (*.tex)|*.tex|Markdown 文档 (*.md)|*.md", FileName = "main", InitialDirectory = _project?.Root ?? "", OverwritePrompt = false };
         if (dialog.ShowDialog(this) != true) return;
-        await SwitchProjectAsync(dialog.FileName, true);
+        await CreateDocumentAsync(dialog.FileName);
     }
+
+    private static void CreateEmptyDocument(string path)
+    {
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        if (!ProjectFile.IsMarkdownPath(path)) stream.Write(System.Text.Encoding.UTF8.GetBytes(NewDocument));
+    }
+
+    private async Task CreateDocumentAsync(string path)
+    {
+        if (_transitioning || _closing || _switchingEntryPreview) return;
+        path = Path.GetFullPath(path);
+        if (File.Exists(path)) { await OpenAsync(path); Status("文件已存在，已保留原内容。"); return; }
+        if (_project is null || !IsInsideProject(path) ||
+            (!ProjectFile.IsMarkdownPath(path) && _project.IsMarkdown))
+        {
+            await SwitchProjectAsync(path, true);
+            return;
+        }
+        try
+        {
+            CreateEmptyDocument(path);
+            await OpenAsync(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Error(ex); }
+    }
+
     private async void Save_Click(object sender, RoutedEventArgs e) => await SaveCurrentDocumentAsync();
 
     private async Task SaveCurrentDocumentAsync()

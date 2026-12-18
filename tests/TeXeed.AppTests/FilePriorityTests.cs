@@ -134,7 +134,7 @@ internal static partial class Program
         await CallAsync(window, "RenameExplorerFileAsync", main, "renamed_main.tex");
         var nextMain = Path.Combine(root, "renamed_main.tex");
         Check(((TexProject)Field(window, "_project")!).MainPath == nextMain && File.Exists(nextMain) && !File.Exists(main), "Main-file rename did not update the project entry");
-        Check(store.Project == nextMain && AiStorage.Load(nextMain).Active.Draft == "主文件改名也要保留会话", "Main-file rename lost or detached conversation state");
+        Check(store.Project == AiStorage.DirectoryKey(nextMain) && AiStorage.Load(store.Project).Active.Draft == "主文件改名也要保留会话", "Main-file rename lost or detached conversation state");
         Check(((AppSettings)Field(window, "_settings")!).RecentProjects.Contains(nextMain), "Main-file rename did not update recent projects");
 
         await Task.Delay(900); await EnsureDirectoryTreeAsync(window);

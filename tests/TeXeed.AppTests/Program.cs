@@ -810,6 +810,12 @@ internal static partial class Program
                     await CloseAndObserveAsync(window, "middle-button autoscroll performance");
                     result = 0; return;
                 }
+                if (args.Contains("--new-markdown-only"))
+                {
+                    await CheckNewMarkdownAsync(window, output);
+                    await CloseAndObserveAsync(window, "new markdown");
+                    result = 0; return;
+                }
                 if (args.Contains("--workspace-restore-only"))
                 {
                     await CheckWorkspaceRestoreAsync(window, root, output);

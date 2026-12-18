@@ -47,11 +47,29 @@ public partial class MainWindow
         { Status("浏览位置暂未保存：" + ex.Message); }
     }
 
+    private static ProjectReadingState RemapEntryPreviews(ProjectReadingState state, string prior, string current)
+    {
+        // The unqualified preview key belongs to the previous TeX entry.
+        string Map(string key) => key == TabWorkspace.PreviewKey ? TabWorkspace.PreviewKeyFor(prior)
+            : current.Equals(TabWorkspace.PreviewEntry(key), StringComparison.OrdinalIgnoreCase) ? TabWorkspace.PreviewKey : key;
+        string? Active(string? key) => key is null ? null : Map(key);
+        return state with
+        {
+            LeftTabs = (state.LeftTabs ?? []).OfType<string>().Select(Map).ToArray(), LeftActive = Active(state.LeftActive),
+            RightTabs = (state.RightTabs ?? []).OfType<string>().Select(Map).ToArray(), RightActive = Active(state.RightActive),
+            PreviewDocks = (state.PreviewDocks ?? []).OfType<PreviewDockState>().Select(d => d with
+                { Tabs = (d.Tabs ?? []).OfType<string>().Select(Map).ToArray(), Active = Active(d.Active) }).ToArray(),
+            Preview = null
+        };
+    }
+
     private async Task<bool> RestoreReadingHistoryAsync(ProjectReadingState? state)
     {
         if (state is null || _project is null) return false;
         var root = _project.Root;
         var markdownWorkspace = _project.IsMarkdown;
+        if (!markdownWorkspace && state.Entry is { } prior && !prior.Equals(_project.MainPath, StringComparison.OrdinalIgnoreCase))
+            state = RemapEntryPreviews(state, prior, _project.MainPath);
         var entries = markdownWorkspace ? [] : state.MainEntries ?? [];
         foreach (var entry in entries.Where(p => !string.IsNullOrWhiteSpace(p)).Take(100))
         {

@@ -75,7 +75,8 @@ internal static partial class Program
             return path;
         }
         var root = Path.Combine(output, "shortcut-" + Guid.NewGuid().ToString("N"));
-        var project = Fixture(Path.Combine(root, "first"));
+        var entry = Fixture(Path.Combine(root, "first"));
+        var project = AiStorage.DirectoryKey(entry);
         var other = Fixture(Path.Combine(root, "other"));
         const string paragraph = "**同一句话**，含有 $A$。";
         var turn = new AiTurn("辨认相同段落", paragraph + "\n\n过渡。\n\n" + paragraph);
@@ -88,7 +89,7 @@ internal static partial class Program
 
         async Task<AiPanel> Open()
         {
-            await CallAsync(window, "OpenAsync", project);
+            await CallAsync(window, "OpenAsync", entry);
             var panel = (AiPanel)Field(window, "_aiPanel")!;
             await CallAsync(window, "OpenAiConversationAsync", panel.ConversationId);
             await Layout();

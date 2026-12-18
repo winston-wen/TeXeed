@@ -39,7 +39,7 @@ internal static class ProjectExplorerSettings
 
     internal static void SaveSidebarOrder(string root, string[] order) => Write(root, "sidebar-order.json", order);
 
-    private static void Write<T>(string root, string fileName, T settings)
+    internal static void Write<T>(string root, string fileName, T settings)
     {
         var path = SettingsPath(root, fileName); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -50,7 +50,7 @@ internal static class ProjectExplorerSettings
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
-    private static string SettingsPath(string root, string fileName)
+    internal static string SettingsPath(string root, string fileName)
     {
         var directory = Path.Combine(root, ".texeed"); var path = Path.Combine(directory, fileName);
         if (Directory.Exists(directory) && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0

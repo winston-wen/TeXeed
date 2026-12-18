@@ -401,6 +401,7 @@ public sealed class AiNotebook
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? AdditionalData { get; set; }
     internal bool RequiresSave { get; set; }
+    internal string? StorageRevision { get; set; }
     public List<AiConversation> Conversations { get; set; } = [];
     public string ActiveConversationId { get; set; } = "";
     [JsonIgnore] public AiConversation Active
@@ -458,13 +459,13 @@ public sealed class AiNotebook
         return true;
     }
     internal AiNotebook Snapshot() => new()
-    { ActiveConversationId = Active.Id, Conversations = Conversations.Select(c => c.Snapshot()).ToList(), AdditionalData = AdditionalData is null ? null : new(AdditionalData) };
+    { StorageRevision = StorageRevision, ActiveConversationId = Active.Id, Conversations = Conversations.Select(c => c.Snapshot()).ToList(), AdditionalData = AdditionalData is null ? null : new(AdditionalData) };
 }
 internal static partial class AiStorage
 {
     internal static string Home => Path.Combine(Environment.GetEnvironmentVariable("TEXEED_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TeXeed"), "ai");
     internal static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
-    internal static string LegacyPath(string project) => Path.Combine(Home, "projects", Hash(Path.GetFullPath(project).ToUpperInvariant()) + ".json");
+    internal static string LegacyPath(string project) => Path.Combine(Home, "projects", ProjectIdentity.StorageId(project) + ".json");
     private static AiNotebook LoadLegacy(string project, string path)
     {
         var text = AtomicFile.ReadTextIfPresent(path);

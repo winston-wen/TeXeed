@@ -138,7 +138,7 @@ internal static partial class Program
         Check(!popup.IsOpen && ((System.Collections.ICollection)Field(sourceLayer, "_positions")!).Count == 1 && book.Entries.Contains(sourceEntry),
             "The accepted source pin or editor remained, or its unsent neighbour disappeared");
         await ai.SaveAsync();
-        Check(AiStorage.Load(project.MainPath).Entries.Single().Number == 1, "Draft number did not persist");
+        Check(AiStorage.Load(AiStorage.DirectoryKey(project.MainPath)).Entries.Single().Number == 1, "Draft number did not persist");
 
         book.Turns.Add(new AiTurn("解释映射", MathFixture));
         Invoke(window, "OpenAiTab"); Invoke(ai, "RefreshTranscript");
@@ -205,7 +205,7 @@ internal static partial class Program
         Capture(window, Path.Combine(output, "ai-answer-bubble.png"));
         Check(AiResponses.MakeInput([answerEntry], []).ToJsonString().Contains(answerEntry.AnswerAnchor!.TurnId), "Answer quote was not sent with its identity");
         await ai.SaveAsync();
-        var savedAnswerEntry = AiStorage.Load(project.MainPath).Entries.Last();
+        var savedAnswerEntry = AiStorage.Load(AiStorage.DirectoryKey(project.MainPath)).Entries.Last();
         Check(AiAnswerAnchor.SamePayload(savedAnswerEntry.AnswerAnchor, answerEntry.AnswerAnchor) && savedAnswerEntry.Images.Count == 1, "Answer annotation or image failed persistence");
         var duplicate = answerEntry.Snapshot(); duplicate.Id = Guid.NewGuid().ToString("N");
         ai.AddEntry(duplicate, false); answerLayers[answer].Edit(duplicate);

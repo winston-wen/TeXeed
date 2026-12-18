@@ -99,7 +99,7 @@ public partial class MainWindow
     private async Task InitializeAiProjectAsync(string project)
     {
         await StopAiWorkspaceAsync();
-        _aiStore = await AiWorkspaceStore.LoadAsync(project);
+        _aiStore = await AiWorkspaceStore.LoadDirectoryAsync(project);
         if (_aiStore.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");
         _aiStore.Changed += AiStoreChanged;
         _aiHistory = null;

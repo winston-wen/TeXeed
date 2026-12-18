@@ -196,7 +196,7 @@ internal static partial class Program
             handler.StartReply.SetResult(); handler.FinishReply.SetResult();
             await WaitUntilAsync(() => !panel.HasActiveOperation, "TODO reply did not finish");
             await panel.SaveAsync();
-            var stored = (await AiWorkspaceStore.LoadAsync(path)).View(panel.ConversationId).Turns.Last();
+            var stored = (await AiWorkspaceStore.LoadDirectoryAsync(path)).View(panel.ConversationId).Turns.Last();
             if (stored.Prompt != "" || stored.SentAnnotations.Single().Sources.Single().Text != todo || stored.SentAnnotations[0].Question != "")
                 throw new Exception("Reopening lost the uncommented source TODO");
             Capture(window, Path.Combine(output, "source-todo.png"));

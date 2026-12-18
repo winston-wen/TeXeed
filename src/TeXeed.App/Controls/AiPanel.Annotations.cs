@@ -39,7 +39,6 @@ public partial class AiPanel
     private DispatcherTimer? _answerExitHintTimer;
     private DependencyPropertyDescriptor? _answerExitHintDescriptor;
     internal bool HasActiveOperation => _operation is not null;
-    internal void RetargetProject(string path) => _project = path;
     private readonly Dictionary<MarkdownView, AiAnnotationLayer> _answerLayers = [];
     private void AnnotationChanged(object? sender, PropertyChangedEventArgs e)
     {

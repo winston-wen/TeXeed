@@ -7,20 +7,26 @@ namespace TeXeed.App.AI;
 internal sealed class AiWorkspaceStore(string project, AiNotebook book)
 {
     private readonly SemaphoreSlim _gate = new(1);
-    internal string Project { get; private set; } = project;
-    internal void Retarget(string newProject)
+    internal string Project { get; } = project;
+    internal static async Task<AiWorkspaceStore> LoadDirectoryAsync(string entry)
     {
-        Project = newProject;
-        foreach (var c in Book.Conversations)
-            if (c.DeferredBody is { } body) c.DeferredBody = body with { Path = AiStorage.NotebookPath(newProject) };
+        await Task.Run(() => AiStorage.ImportDirectory(entry));
+        return await LoadAsync(AiStorage.DirectoryKey(entry));
     }
     internal AiNotebook Book { get; } = book;
     internal bool EmptyCleanupBackupFailed { get; private set; }
     internal event Action? Changed;
+    private async Task SaveSnapshotAsync()
+    {
+        var snapshot = Book.Snapshot();
+        await Task.Run(() => AiStorage.Save(Project, snapshot));
+        Book.StorageRevision = snapshot.StorageRevision;
+    }
+
     internal async Task SaveAsync()
     {
         await _gate.WaitAsync();
-        try { var snapshot = Book.Snapshot(); await Task.Run(() => AiStorage.Save(Project, snapshot)); }
+        try { await SaveSnapshotAsync(); }
         finally { _gate.Release(); }
         Changed?.Invoke();
     }
@@ -29,7 +35,7 @@ internal sealed class AiWorkspaceStore(string project, AiNotebook book)
         await _gate.WaitAsync();
         try
         {
-            try { mutate(); var snapshot = Book.Snapshot(); await Task.Run(() => AiStorage.Save(Project, snapshot)); }
+            try { mutate(); await SaveSnapshotAsync(); }
             catch { rollback(); throw; }
         }
         finally { _gate.Release(); }

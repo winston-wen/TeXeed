@@ -104,7 +104,7 @@ internal static partial class Program
         var first = book.Conversations[0].Turns[0];
         book.Conversations[0].Turns[0] = first with { Prompt = first.Question, SentAnnotations = [entry] };
         book.ActiveConversationId = "chat-5";
-        AiStorage.Save(project, book);
+        AiStorage.Save(AiStorage.DirectoryKey(project), book);
         // Compare both persisted formats on the identical five-conversation fixture, with warm filesystem caches.
         var legacyProject = Path.Combine(output, "legacy-perf.md");
         File.WriteAllText(AiStorage.LegacyPath(legacyProject), System.Text.Json.JsonSerializer.Serialize(book));
@@ -116,7 +116,7 @@ internal static partial class Program
             {
                 var allocated = GC.GetAllocatedBytesForCurrentThread();
                 var stamp = Stopwatch.GetTimestamp();
-                var read = AiStorage.Load(path, lazy:true);
+                var read = AiStorage.Load(path == project ? AiStorage.DirectoryKey(path) : path, lazy:true);
                 foreach (var c in read.Conversations.Take(count)) c.Materialize();
                 if (sample==0) continue;
                 times.Add(Stopwatch.GetElapsedTime(stamp).TotalMilliseconds);
@@ -125,9 +125,9 @@ internal static partial class Program
             Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { label, times, bytes }));
             Console.WriteLine($"Storage read {label}: median {times.Order().ElementAt(2):F2} ms, {bytes.Order().ElementAt(2):N0} managed bytes");
         }
-        if (!AiStorage.HasChangedQuotation(project,"chat-1",first.Id,entry.Id))
+        if (!AiStorage.HasChangedQuotation(AiStorage.DirectoryKey(project),"chat-1",first.Id,entry.Id))
             throw new Exception("Missing revision badge for a closed source");
-        var database = AiStorage.NotebookPath(project);
+        var database = AiStorage.NotebookPath(AiStorage.DirectoryKey(project));
         // Deliberately fail SQL evaluation of off-limits bodies, even if their result would be discarded.
         void Allow(params string[] ids)
         {
@@ -193,12 +193,12 @@ internal static partial class Program
         await Task.Delay(1100); await Idle();
         var a = StorageAnchor(Panel("chat-1")); var b = StorageAnchor(Panel("chat-3"));
         foreach (var id in new[] {"chat-1","chat-3"})
-            if (!File.Exists(AiStorage.PositionPath(project,id))) throw new Exception("Missing saved position for " + id);
+            if (!File.Exists(AiStorage.PositionPath(AiStorage.DirectoryKey(project),id))) throw new Exception("Missing saved position for " + id);
         if (original != Fingerprint() || modified != File.GetLastWriteTimeUtc(database)) throw new Exception("Scrolling wrote the conversation database");
         Console.WriteLine($"PASS: 321 wheel events, separate positions, unchanged database hash and modification time. Before reopen: {a}, {b}. Open {elapsed:F1} ms");
         Capture(window, Path.Combine(output, "before-switch.png"));
         await CallAsync(window, "OpenAsync", other);
-        var positions = new[] { "chat-1", "chat-3" }.Select(id => AiStorage.PositionPath(project, id))
+        var positions = new[] { "chat-1", "chat-3" }.Select(id => AiStorage.PositionPath(AiStorage.DirectoryKey(project), id))
             .ToDictionary(path => path, File.ReadAllBytes);
         var state = ProjectReadingStore.Load(project)!;
         if (Environment.GetCommandLineArgs().Contains("--measure-reading-restore"))
