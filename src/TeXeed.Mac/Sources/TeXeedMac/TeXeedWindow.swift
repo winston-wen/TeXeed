@@ -103,6 +103,7 @@ class TeXeedWindow: NSWindow {
     private var placementRevision = 0
     private var layingOutForFullscreen = false
     var canRestoreProjectPlacement: (() -> Bool)?
+    var editProjectTitle: ((NSPoint) -> Bool)?
     var onPrimaryPointer: ((NSPoint) -> Void)?
     var onSecondaryPointer: (() -> Void)?
     var onTabGridPress: ((String) -> Void)?
@@ -390,6 +391,8 @@ class TeXeedWindow: NSWindow {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, event.clickCount == 2, !event.modifierFlags.contains(.control),
+           event.locationInWindow.y >= contentLayoutRect.maxY, editProjectTitle?(event.locationInWindow) == true { return }
         if handleReadingDrag(event) { return }
         defer { if event.type == .leftMouseDown { finishReadingDragTracking() } }
         if event.type == .scrollWheel {

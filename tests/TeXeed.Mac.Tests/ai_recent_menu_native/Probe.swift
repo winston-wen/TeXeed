@@ -27,17 +27,23 @@ private struct RecentMenuProbe {
         window.isReleasedWhenClosed = false
         let delegate = AppDelegate(window: window)
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
-        let menu = try need(app.mainMenu?.item(withTitle: "AI")?.submenu?.item(withTitle: "AI 历史")?.submenu, "native system submenu")
+        let ai = try need(app.mainMenu?.item(withTitle: "AI")?.submenu, "native AI menu")
+        let legacy = ai.item(withTitle: "AI 历史")?.submenu
+        let menu = legacy ?? ai
+        let startIndex = legacy == nil ? 2 : 0
+        let count = legacy == nil ? 9 : 7
         let initial = menu.items.map(\.title)
         let prior = heap(), begin = ContinuousClock.now
         delegate.application(app, open: [main])
-        try await until("project menu result") { menu.items.count == 7 }
+        try await until("project menu result") { menu.items.count == count }
         let loaded = elapsed(begin)
         let old = menu.items
+        let rows = Array(old.dropFirst(startIndex))
+        let more = menu.item(withTitle: "其他")?.submenu?.items.map(\.title) ?? []
         let titles = old.map(\.title)
-        let captions = old.prefix(5).map { $0.toolTip ?? "" }
-        let recentIDs = old.prefix(5).map { $0.representedObject as? String ?? "" }
-        let emojiFaces: [String] = old[3].attributedTitle.map {
+        let captions = rows.prefix(5).map { $0.toolTip ?? "" }
+        let recentIDs = rows.prefix(5).map { $0.representedObject as? String ?? "" }
+        let emojiFaces: [String] = rows[3].attributedTitle.map {
             let line = CTLineCreateWithAttributedString($0)
             return (CTLineGetGlyphRuns(line) as? [CTRun] ?? []).compactMap { run in
                 guard let face = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as? NSFont,
@@ -57,14 +63,14 @@ private struct RecentMenuProbe {
         let unchangedFocusDuringMenu = window.firstResponder === active
         let tracked = elapsed(start)
         menu.delegate?.menuDidClose?(menu)
-        try await until("next menu shows the rename") { menu.items.count == 7 && menu.items[1].title == "会话二已改名" }
+        try await until("next menu shows the rename") { menu.items.count == count && menu.items[startIndex + 1].title == "会话二已改名" }
         let new = menu.items
         delegate.menuWillOpen(menu)
         try await Task.sleep(for: .milliseconds(240))
         menu.delegate?.menuDidClose?(menu)
         let stableUnchanged = zip(new,menu.items).allSatisfy { $0.0 === $0.1 }
         let loadDelta = elapsed(start)
-        let item = menu.items[0]
+        let item = menu.items[startIndex]
         let action = try need(item.action,"native target action")
         guard app.sendAction(action, to: item.target, from: item) else { throw Failure(reason: "actual command dispatch") }
         try await until("recent tab became visible") {
@@ -75,7 +81,7 @@ private struct RecentMenuProbe {
         let node = window.firstResponder
         let noComposer = node === window
         let existing = window.attachedSheet == nil && !app.windows.contains { $0 !== window && $0.isVisible }
-        return ["emojiFaces":emojiFaces,"initialTitles":initial,"titles":titles,"captions":captions,"recentIDs":recentIDs,
+        return ["other":more, "emojiFaces":emojiFaces,"initialTitles":initial,"titles":titles,"captions":captions,"recentIDs":recentIDs,
                 "stableDuringRefresh":stable,"stableUnchanged":stableUnchanged,"sameProjectResponderDuringMenu":unchangedFocusDuringMenu,
                 "mainWindowFocus":noComposer,"noNewWindow":existing,"loadedMs":loaded,"trackingRefreshMs":tracked,
                 "twoRefreshesMs":loadDelta,"netHeapBytes":heap()-prior,"menuCommands":menu.items.count]

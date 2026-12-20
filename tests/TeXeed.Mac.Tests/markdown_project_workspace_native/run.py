@@ -19,7 +19,7 @@ CELL_SELECTION_PHASES = ("undo-cell-selection-zero", "undo-cell-selection-above"
                          "undo-cell-selection-range", "undo-cell-selection-active", "undo-cell-selection-fast")
 
 
-def build(source_root, directory):
+def build(source_root, directory, directory_test=False):
     sources = directory / "sources"
     shutil.copytree(source_root / SOURCES, sources)
     application = sources / "AppDelegate.swift"
@@ -33,7 +33,7 @@ def build(source_root, directory):
     application.write_text(code.replace(launch, "", 1))
     binary = directory / "probe"
     subprocess.run(["swiftc", "-O", "-j", "6", "-swift-version", "5", "-parse-as-library",
-                    *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary],
+                    *(["-DDIRECTORY_WORKSPACE"] if directory_test else []), *sorted(sources.glob("*.swift")), HERE / "Probe.swift", "-o", binary],
                    check=True, timeout=180)
     return binary
 
@@ -113,6 +113,7 @@ def main():
     parser.add_argument("--paired-before", type=Path)
     scenario = parser.add_mutually_exclusive_group()
     scenario.add_argument("--save-attribution", action="store_true")
+    scenario.add_argument("--directory", action="store_true")
     scenario.add_argument("--source-undo", action="store_true")
     scenario.add_argument("--tab-order", action="store_true")
     scenario.add_argument("--cell-undo-groups", action="store_true")
@@ -129,7 +130,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="native-", dir=args.output.resolve()))
     print(directory, flush=True)
-    binary = args.binary.resolve() if args.binary else build(args.source_root.resolve(), directory)
+    binary = args.binary.resolve() if args.binary else build(args.source_root.resolve(), directory, args.directory)
     bridge = args.bridge.resolve()
     if args.paired_before:
         if args.tab_order:
@@ -163,6 +164,8 @@ def main():
             phases = CELL_SELECTION_PHASES
         elif args.cell_undo_selection_fast:
             phases = ("undo-cell-selection-fast",)
+        elif args.directory:
+            phases = ("directory",)
         elif args.source_undo:
             phases = ("undo-edit", "undo-tabs", "undo-table")
         else:

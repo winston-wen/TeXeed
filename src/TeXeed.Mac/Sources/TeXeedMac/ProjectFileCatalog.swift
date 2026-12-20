@@ -30,6 +30,9 @@ struct ProjectFileCatalog: Sendable {
                 let path = file.path.hasPrefix(prefix) ? file.path : file.standardizedFileURL.path
                 guard path.hasPrefix(prefix), let kind = kind(at: file) else { continue }
                 let relative = String(path.dropFirst(prefix.count))
+                // Opening a document creates this private index. Keep the existing
+                // tree unchanged, including other files the user put in .texeed.
+                if relative == ".texeed/workspace.json" { continue }
                 switch kind {
                 case .linkedDirectory:
                     directories.insert(relative)
@@ -57,6 +60,12 @@ struct ProjectFileCatalog: Sendable {
             while !parent.isEmpty, directories.insert(parent).inserted {
                 parent = (parent as NSString).deletingLastPathComponent
             }
+        }
+        if directories.contains(".texeed"), !linkedDirectories.contains(".texeed"),
+           !directories.contains(where: { $0.hasPrefix(".texeed/") }),
+           !files.contains(where: { $0.hasPrefix(".texeed/") }),
+           FileManager.default.fileExists(atPath: prefix + ".texeed/workspace.json") {
+            directories.remove(".texeed")
         }
         let orderedFiles = FilenameOrdinalSearch.ordered(files)
         let orderedDirectories = FilenameOrdinalSearch.ordered(directories)

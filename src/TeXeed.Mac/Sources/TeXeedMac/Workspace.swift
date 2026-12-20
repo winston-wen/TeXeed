@@ -97,13 +97,13 @@ import AppKit
     func text(for path: String) -> String { dirty[path] ?? files[path]?.content ?? "" }
 
     func saveProjectName(_ name: String, session: Int) async throws {
-        guard session == projectSession, !opening, let project = typesettingProject else {
+        guard session == projectSession, !opening, let project = entry?.project else {
             throw BridgeError(message: "当前项目已切换。")
         }
         var request = BridgeRequest("setProjectName", project: project)
         request.text = name
         let result: SavedProjectName = try await Bridge.required(request)
-        guard session == projectSession, typesettingProject?.root == project.root else { return }
+        guard session == projectSession, entry?.project.root == project.root else { return }
         savedProjectName = result
         for path in entryOrder where entries[path]?.project.root == project.root {
             if var entry = entries[path] {
@@ -130,7 +130,8 @@ import AppKit
         return path.hasPrefix(root.hasSuffix("/") ? root : root + "/")
     }
 
-    func open(_ path: String, asSeparate separate: Bool = false, restoredPaths: [String] = [], rootHint: String? = nil) {
+    func open(_ path: String, asSeparate separate: Bool = false, restoredPaths: [String] = [], rootHint: String? = nil,
+              activateEntry: ((String) -> Void)? = nil) {
         guard !building, !opening else { return }
         let path = cleaned(path)
         if !separate, entries[path] != nil {
@@ -139,7 +140,7 @@ import AppKit
         }
         let previous = entry?.project
         let scopedRoot = previous.flatMap { project -> String? in
-            guard !separate, !project.isMarkdown, !isMarkdown(path),
+            guard !separate, !isMarkdown(path),
                   path.hasPrefix(project.root.hasSuffix("/") ? project.root : project.root + "/")
             else { return nil }
             return project.root
@@ -149,7 +150,7 @@ import AppKit
             case .cancel: return
             case .save:
                 saveAllAndContinue { [weak self] in
-                    self?.open(path, asSeparate: separate, restoredPaths: restoredPaths, rootHint: rootHint)
+                    self?.open(path, asSeparate: separate, restoredPaths: restoredPaths, rootHint: rootHint, activateEntry: activateEntry)
                 }
                 return
             case .discard: break
@@ -177,6 +178,7 @@ import AppKit
                 loggedEntry = nil
                 if !entryOrder.contains(project.mainPath) { entryOrder.append(project.mainPath) }
                 index = project.index
+                if scopedRoot != nil { activateEntry?(project.mainPath) }
                 selectSource(project.mainPath)
                 status = project.warnings.first ?? "就绪"
                 onPreview?(nil)
@@ -235,7 +237,7 @@ import AppKit
 
     func restoreOtherEntries(_ paths: [String], onComplete: (() -> Void)? = nil) {
         entryRestoreTask?.cancel()
-        guard let main = entry?.project, !main.isMarkdown else { onComplete?(); return }
+        guard let main = entry?.project else { onComplete?(); return }
         let prefix = main.root.hasSuffix("/") ? main.root : main.root + "/"
         let wanted = paths.prefix(16).map(cleaned)
             .filter { $0.hasPrefix(prefix) && $0 != main.mainPath && URL(fileURLWithPath: $0).pathExtension.lowercased() == "tex" }
@@ -252,6 +254,11 @@ import AppKit
                     let project: Project = try await Bridge.required(open)
                     guard entry?.project.root == main.root else { return }
                     installProject(project)
+                    // Restoring a Markdown tab must leave the TeX preview and build commands usable.
+                    if entry?.project.isMarkdown == true {
+                        mainPath = project.mainPath
+                        index = project.index
+                    }
                     if !entryOrder.contains(project.mainPath) { entryOrder.append(project.mainPath) }
                     var cached = BridgeRequest("cachedPreview", project: project)
                     cached.settings = settings
@@ -430,7 +437,7 @@ import AppKit
             guard var value = entries.removeValue(forKey: key) else { continue }
             let old = value.project
             value.project = Project(root: old.root, mainPath: path(old.mainPath),
-                                    name: old.isMarkdown && old.mainPath == previous ? name : old.name,
+                                    name: old.name,
                                     configuredName: old.configuredName,
                                     documentTitle: old.documentTitle, isMarkdown: old.isMarkdown, isolateEntryOutputs: old.isolateEntryOutputs,
                                     warnings: old.warnings, files: old.files.map(file), index: renamedIndex(old.index))
@@ -1006,7 +1013,10 @@ import AppKit
 
     private func installProject(_ project: Project, accepting: Set<String> = []) {
         var project = project
-        if !project.isMarkdown { savedProjectName?.apply(to: &project) }
+        if let previous = projectPath, entries[previous]?.project.isMarkdown == true, !project.isMarkdown {
+            projectPath = project.mainPath
+        }
+        savedProjectName?.apply(to: &project)
         let key = project.mainPath
         if entries[key] == nil { entries[key] = Entry(project: project) }
         else { entries[key]?.project = project }

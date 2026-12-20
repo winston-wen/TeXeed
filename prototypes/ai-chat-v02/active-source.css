@@ -1,0 +1,5 @@
+.composer-references > #active-source { display:flex; align-items:center; gap:5px; border:1px solid var(--guide); background:var(--hover); color:var(--ink); border-radius:9px; padding:0 7px; margin-left:5px; min-width:0; max-width:min(245px,45%) }
+#active-source[hidden] { display:none }
+#active-source:hover { border-color:var(--muted) }
+#active-source span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#active-source svg,#active-source i { flex:none; color:var(--muted); font-style:normal }

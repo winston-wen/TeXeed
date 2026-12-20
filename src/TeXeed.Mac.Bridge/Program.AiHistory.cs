@@ -37,7 +37,7 @@ internal static partial class Program
 
         var recent = book.Conversations.Where(conversation => conversation.LastSend is not null)
             .OrderByDescending(conversation => conversation.LastSend)
-            .Take(5).Select(HistorySummary).ToArray();
+            .Select(HistorySummary).ToArray();
         var matches = request.HistoryRecentOnly ? [] :
             AiHistoryPage.Search(book, (request.Query ?? "").Trim()).Select(HistorySummary).ToArray();
         return new HistoryCatalog(string.IsNullOrEmpty(book.ActiveConversationId) ? null : book.ActiveConversationId,

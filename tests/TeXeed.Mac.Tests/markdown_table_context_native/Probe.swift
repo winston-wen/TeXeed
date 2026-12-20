@@ -1,5 +1,10 @@
 import AppKit
 
+@MainActor private final class ProbeWindow: TeXeedWindow {
+    var trackingMove = false
+    override var isKeyWindow: Bool { trackingMove || super.isKeyWindow }
+}
+
 @main @MainActor
 private enum Probe {
     struct Failure: LocalizedError {
@@ -7,7 +12,7 @@ private enum Probe {
         init(_ message: String) { errorDescription = message }
     }
 
-    private static let documentItems = ["批注到当前会话", "", "撤销", "重做", "", "剪切", "复制", "粘贴", "全选", "",
+    private static let documentItems = ["AI 圈点", "AI 圈点整表", "", "撤销", "重做", "", "剪切", "复制", "粘贴", "全选", "",
         "切换注释", "增加缩进", "减少缩进", "查找", "替换", "格式化文档"]
     private static let cellItems = ["剪切", "复制", "粘贴"]
 
@@ -26,10 +31,11 @@ private enum Probe {
         let measure = CommandLine.arguments.contains("--measure")
         let bytes = try Data(contentsOf: file)
         let authored = String(decoding: bytes.dropFirst(3), as: UTF8.self)
-        let window = TeXeedWindow(contentRect: NSRect(x: -2100, y: -1450, width: 850, height: 650),
+        let window = ProbeWindow(contentRect: NSRect(x: -2100, y: -1450, width: 850, height: 650),
                                   styleMask: [.titled], backing: .buffered, defer: false)
         let editor = SourceEditor(frame: .zero)
-        editor.onAnnotateSelection = { _ in }
+        var quotes: [AISourceQuote] = []
+        editor.onAnnotateSelection = { quotes = $0 }
         window.contentView = editor
         let layoutStart = DispatchTime.now().uptimeNanoseconds
         editor.openDocument(path: file.path, text: authored)
@@ -105,13 +111,13 @@ private enum Probe {
         }
         func local(_ observation: Observed?, editor: NSTextView, selection: NSRange) throws {
             let menu = try require(observation, "Cell menu did not open")
-            try check(menu.titles == cellItems + ["", "表格"] && menu.recipient === editor && window.firstResponder === editor &&
+            try check(menu.titles == ["AI 圈点", "AI 圈点整表", ""] + cellItems + ["", "表格"] && menu.recipient === editor && window.firstResponder === editor &&
                       native.isEditing, "Wrong local menu or input focus: \(menu.titles)")
             let commands = try require(menu.menu.item(withTitle: "表格")?.submenu, "Missing table commands")
             try check(commands.item(withTitle: "在下方插入行")?.target === native &&
                       commands.item(withTitle: "删除列")?.target === native, "Table commands escaped the active table")
             try check(editor.selectedRange() == selection, "Cell contextual click changed selection or caret")
-            try check(menu.menu.items.prefix(cellItems.count).allSatisfy { $0.target === editor } && menu.enabled.prefix(2).allSatisfy { $0 == (selection.length > 0) },
+            try check(menu.menu.items.dropFirst(3).prefix(cellItems.count).allSatisfy { $0.target === editor } && menu.enabled.dropFirst(3).prefix(2).allSatisfy { $0 == (selection.length > 0) },
                       "Cell clipboard commands escaped the local input")
         }
         func center(_ frame: NSRect, in view: NSView) -> NSPoint {
@@ -142,6 +148,17 @@ private enum Probe {
             print(String(decoding: try JSONSerialization.data(withJSONObject: result, options: [.sortedKeys]), as: UTF8.self))
             return
         }
+        let initialMenu = try await dispatch(center(initialTable, in: surface), control: false, action: "AI 圈点整表")
+        try check(initialMenu?.titles.prefix(2) == ["AI 圈点", "AI 圈点整表"] &&
+                  quotes.first?.text.contains("| 表格选择 | **加粗单元** |") == true &&
+                  quotes.first?.startLine == 5 && quotes.first?.endLine == 7, "Whole table source and location")
+        let whole = try require(quotes.first?.text, "Missing table")
+        let firstInput = try activate()
+        firstInput.setSelectedRange(NSRange(location: 0, length: 2))
+        _ = try await dispatch(center(glyphBox("表格", in: firstInput), in: firstInput), control: false, action: "AI 圈点")
+        try check(quotes.first?.text == "表格" && quotes.first?.startLine == 7, "Cell selection source")
+        let margin = firstInput.convert(NSPoint(x: firstInput.bounds.maxX - 3, y: firstInput.bounds.midY), to: nil)
+        _ = try await dispatch(margin, control: false)
         for control in [false, true] {
             try document(try await dispatch(center(initialTable, in: surface), control: control), sourceLocation: 100)
             try document(try await dispatch(surface.convert(whitespace, to: nil), control: control), sourceLocation: 100)
@@ -196,6 +213,49 @@ private enum Probe {
         let draft = authored.replacingOccurrences(of: "| 表格选择 |", with: "| 单元选择 |")
         try check(editor.text == draft && (try Data(contentsOf: file)) == bytes,
                   "Document-scope secondary click lost the active cell draft or wrote to disk")
+        #if PARITY_TABLE
+        guard case let .native(parser) = MarkdownCellEditing.shared else { throw Failure("Need native table editing") }
+        let raw = "| 甲 | 乙 |\r\n| --- | --- |\r\n| 左\\|右 | 3<br>4 |"
+        let model = try require(parser.restructure(raw)?.table(at: 0), "Cannot parse escaped pipe")
+        for (first, last, end, expected) in [(2, 2, 3, "左\\|右"), (2, 3, 6, "左\\|右 | 3<br>4"), (3, 3, 6, "3<br>4")] {
+            let r = try require(parser.sourceSelection(model, first: first, start: 0, last: last, end: end), "Missing source range")
+            try check((raw as NSString).substring(with: r) == expected, "Incorrect source range for " + expected)
+        }
+        let doc = "首段\r\n\r\n" + raw + "\r\n\r\n末段\r\n"
+        let table = try require(parser.restructure(raw)?.table(at: 6), "Cannot parse table")
+        let edges = try require(parser.dropEdges(doc), "Missing block edges")
+        try check(edges.count == 4 && edges[1] == 6, "Invalid edges: \(edges)")
+        let move = try require(MarkdownTableTransfer.move(table, in: doc as NSString, to: doc.utf16.count), "Move table")
+        try check((doc as NSString).replacingCharacters(in: move.range, with: move.text) == "首段\r\n\r\n末段\r\n\r\n" + raw + "\r\n", "Move changed CRLF")
+        let editedInput = try require(views(native).compactMap { $0 as? AIReadingTable }.first?.textView, "No table")
+        let box = try glyphBox("单元选择", in: editedInput)
+        editedInput.mouseDown(with: try mouse(.leftMouseDown, center(box, in: editedInput), control: false, in: window))
+        let field = try require(window.firstResponder as? NSTextView, "No field")
+        let menu = try await dispatch(center(glyphBox("单元", in: field), in: field), control: false)
+        let commands = try require(menu?.menu.item(withTitle: "表格")?.submenu, "Missing transfer commands")
+        let cut = try require(commands.item(withTitle: "剪切表格"), "No cut command")
+        commands.performActionForItem(at: commands.index(of: cut))
+        let expected = whole.replacingOccurrences(of: "表格选择", with: "单元选择")
+        try check(ProbeBoard.board.string(forType: .string) == expected && !editor.text.contains("单元选择"), "Cut lost clipboard or left table")
+        try await Task.sleep(for: .milliseconds(350))
+        source.setSelectedRange(NSRange(location: 2, length: 0))
+        source.paste(nil)
+        try check(editor.text.hasPrefix("这是\r\n\r\n" + expected + "\r\n\r\n普通段落"), "Paste failed: \(editor.text)")
+        try check(try Data(contentsOf: file) == bytes, "Transfer wrote to disk")
+        try await until("pasted table") { views(editor).contains { $0 is MarkdownNativeTable } }
+        let pasted = try require(views(editor).compactMap { $0 as? MarkdownNativeTable }.first, "Table missing after paste")
+        let text = try require(views(pasted).compactMap { $0 as? AIReadingTable }.first?.textView, "No cells")
+        text.mouseDown(with: try mouse(.leftMouseDown, center(glyphBox("单元选择", in: text), in: text), control: false, in: window))
+        let handle = try require(views(editor).compactMap { $0 as? MarkdownMoveHandle }.first, "Move handle missing")
+        window.trackingMove = true
+        let from = center(handle.bounds, in: handle)
+        let to = source.convert(NSPoint(x: source.visibleRect.midX, y: source.visibleRect.minY + 5), to: nil)
+        app.postEvent(try mouse(.leftMouseUp, to, control: false, in: window), atStart: true)
+        app.postEvent(try mouse(.leftMouseDragged, to, control: false, in: window), atStart: true)
+        handle.mouseDown(with: try mouse(.leftMouseDown, from, control: false, in: window))
+        try check(editor.text.hasPrefix(expected + "\r\n\r\n这是\r\n\r\n普通段落"), "Move did not reach the first block: \(editor.text)")
+        ProbeBoard.board.releaseGlobally()
+        #endif
         print("PASS directed AppKit secondary and Ctrl-click, six table locations, local and document select-all, named-pasteboard draft")
     }
 
@@ -241,3 +301,9 @@ private enum Probe {
         return Int(value.size_in_use)
     }
 }
+
+#if PARITY_TABLE
+@MainActor enum ProbeBoard {
+    static let board = NSPasteboard.withUniqueName()
+}
+#endif

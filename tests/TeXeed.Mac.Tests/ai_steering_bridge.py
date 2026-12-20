@@ -117,7 +117,7 @@ def check(bridge, mode, folder):
 
     def steer(value, channel):
         call('aiDraft', text=value)
-        return active(call('aiQueue', queueAction='steer', text=value, turnId=channel['id'], steeringChannel=channel['text']))
+        return active(call('aiQueue', queueAction='steer', text=value, activeSource='live.md', turnId=channel['id'], steeringChannel=channel['text']))
 
     process = None
     try:
@@ -181,7 +181,7 @@ def check(bridge, mode, folder):
 
         if mode == 'project':
             call('aiDraft', text='stop future tools')
-            waiting = active(call('aiQueue', queueAction='enqueue', text='stop future tools'))
+            waiting = active(call('aiQueue', queueAction='enqueue', text='stop future tools', activeSource='queued.tex'))
             ordinary, = waiting['followUps']['items']
             assert ordinary['kind'] == 'queue'
             call('aiDraft', text='draft kept when converting an existing item')
@@ -226,7 +226,7 @@ def check(bridge, mode, folder):
             assert [item['id'] for item in accepted] == receipt_ids and len(set(receipt_ids)) == len(receipt_ids)
             if mode == 'partial':
                 assert len(accepted) == 1 and all(content(seen[-1]['input'], value) for value in (
-                    'part before steering', 'use the second method', 'frozen excerpt', 'evidence.txt'))
+                    'part before steering', 'use the second method', 'live.md', 'frozen excerpt', 'evidence.txt'))
                 assert 'part before steering' in final['turns'][-1]['answer']
                 assert not any(tool['name'] == 'attachments' for tool in seen[0]['tools'])
                 assert any(tool['name'] == 'attachments' for tool in seen[1]['tools'])
@@ -236,6 +236,7 @@ def check(bridge, mode, folder):
                 assert '已创建 completed.tex' in outputs['first-tool'] and '尚未开始执行' in outputs['second-tool']
                 assert project_events == ['list', 'create'] and not (root / 'skipped.tex').exists()
                 payload = json.dumps(seen[-1]['input'], ensure_ascii=False)
+                assert 'live.md' in payload and 'queued.tex' in payload
                 assert 0 <= payload.index('stop future tools') < payload.index('keep completed tool results')
         if mode == 'partial':
             call('aiDraft', text='late independent draft')

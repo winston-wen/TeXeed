@@ -1,5 +1,17 @@
 import AppKit
 
+@MainActor final class MarkdownAnnotationSelection {
+    let resolve: () -> NSRange?
+    init(_ resolve: @escaping () -> NSRange?) { self.resolve = resolve }
+}
+
+@MainActor protocol MarkdownAnnotationHost: AnyObject {
+    var isAnnotationMarking: Bool { get }
+    var annotate: (([NSRange]) -> Void)? { get }
+    var cancelAnnotation: (() -> Void)? { get }
+    func appendTableAnnotations(to menu: NSMenu, selection: MarkdownAnnotationSelection?, table: NSRange)
+}
+
 /// A read-only TextKit table with one editable cell backed by the document's undo manager.
 @MainActor
 final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContextMenu, ReadingDragSurface {
@@ -407,7 +419,12 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             guard beginPointer(press.point, shift: press.shift) else { return true }
         }
         guard gesture != nil else { return false }
-        trackPointer(surface.convert(event.locationInWindow, from: nil), finished: finished)
+        let point = surface.convert(event.locationInWindow, from: nil)
+        if finished, annotationHost?.isAnnotationMarking == true {
+            trackPointer(point, finished: false)
+            if let range = annotationRange() { annotationHost?.annotate?([range]) }
+        }
+        trackPointer(point, finished: finished)
         return true
     }
 
@@ -429,7 +446,8 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
             input.setSelectedRange(NSRange(location: hitOffset(address, point), length: 0))
             window?.makeFirstResponder(input)
         }
-        gesture = column || row ? .reorder(address, column, point) : .text(input.selectedRange().location)
+        let reorder = (column || row) && annotationHost?.isAnnotationMarking != true
+        gesture = reorder ? .reorder(address, column, point) : .text(input.selectedRange().location)
         return true
     }
 
@@ -700,18 +718,39 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         _ = positionInput()
     }
 
+    private var annotationHost: MarkdownAnnotationHost? { body as? MarkdownAnnotationHost }
+
+    private func annotationRange() -> NSRange? {
+        guard case let .native(editor) = editingMode, let model, let range = selectionRange() else { return nil }
+        return editor.sourceSelection(model, first: range.first, start: range.start, last: range.last, end: range.end)
+    }
+
+    fileprivate func escapeMarking() -> Bool {
+        guard annotationHost?.isAnnotationMarking == true else { return false }
+        annotationHost?.cancelAnnotation?()
+        return true
+    }
+
     func windowContextMenu(at point: NSPoint) -> NSMenu? {
         guard surface.visibleRect.contains(surface.convert(point, from: nil)) else { return nil }
         if active != nil {
             // The outer cell padding belongs to the document even while its field is open.
             let inset = input.textContainerInset
             let field = input.bounds.insetBy(dx: inset.width, dy: inset.height)
-            if window?.firstResponder === input, field.contains(input.convert(point, from: nil)) {
+            if window?.firstResponder === input, hasSpan || field.contains(input.convert(point, from: nil)) {
                 return cellMenu()
             }
             deactivate(returning: false)
         }
-        return onDocumentContextMenu?(point)
+        guard let menu = onDocumentContextMenu?(point), let model, let annotationHost else { return nil }
+        // Replace the document group, keeping all keyboard editing commands.
+        if let boundary = menu.items.firstIndex(where: { $0.isSeparatorItem }) {
+            for _ in 0...boundary { menu.removeItem(at: 0) }
+        }
+        let group = NSMenu()
+        annotationHost.appendTableAnnotations(to: group, selection: nil, table: model.range)
+        for item in group.items.reversed() { group.removeItem(item); menu.insertItem(item, at: 0) }
+        return menu
     }
 
     private func configure() {
@@ -936,8 +975,21 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
     }
 
     private func cellMenu() -> NSMenu {
-        let menu = TeXeedTextContextMenu.editing(input)
-        if hasSpan { menu.items.prefix(2).forEach { $0.isEnabled = true } }
+        let menu = NSMenu()
+        if let model {
+            // Freeze the coordinates now. Only parse the table for an actual annotation.
+            let selected = selectionRange().flatMap { range -> MarkdownAnnotationSelection? in
+                guard case let .native(editor) = editingMode,
+                      range.first != range.last || range.start != range.end else { return nil }
+                return MarkdownAnnotationSelection {
+                    editor.sourceSelection(model, first: range.first, start: range.start, last: range.last, end: range.end)
+                }
+            }
+            annotationHost?.appendTableAnnotations(to: menu, selection: selected, table: model.range)
+        }
+        let count = menu.items.count
+        _ = TeXeedTextContextMenu.editing(input, menu: menu)
+        if hasSpan { menu.items.dropFirst(count).prefix(2).forEach { $0.isEnabled = true } }
         guard case .native = editingMode, active != nil, model != nil else { return menu }
         if span != nil {
             menu.addItem(withTitle: "删除所选内容", action: #selector(clearCells), keyEquivalent: "").target = self
@@ -955,6 +1007,86 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         guard let model, retryDrafts.isEmpty else { return false }
         board.clearContents()
         return board.setString(model.source, forType: .string)
+    }
+
+    @objc private func cutSource() {
+        guard let body, body.isEditable, !input.isComposing else { return }
+        stageInput()
+        let source = body.string as NSString
+        guard let model, retryDrafts.isEmpty, let range = MarkdownTableTransfer.removal(model, in: source),
+              copyTable(to: .general), self.model?.start == model.start else { return }
+        transfer(MarkdownEdit(range, ""), expected: source)
+    }
+
+    private func transfer(_ edit: MarkdownEdit, expected: NSString) {
+        guard let body, body.isEditable, let presentation, body.string.utf16.elementsEqual((expected as String).utf16) else { return }
+        deactivate(returning: false)
+        window?.makeFirstResponder(body)
+        if presentation.replaceBoundary(edit.range, expected: expected, replacement: edit.text, caret: edit.caret, table: nil) {
+            body.scrollRangeToVisible(NSRange(location: edit.caret, length: 0))
+        }
+    }
+
+    func dragTable(_ down: NSEvent) {
+        guard let window, let body, body.isEditable, !input.isComposing,
+              case let .native(parser) = editingMode else { return }
+        stageInput()
+        let source = body.string as NSString
+        guard let model, retryDrafts.isEmpty, let removed = MarkdownTableTransfer.removal(model, in: source) else { return }
+        let marker = NSBox()
+        marker.boxType = .custom
+        marker.borderWidth = 0
+        marker.fillColor = .controlAccentColor
+        defer { marker.removeFromSuperview() }
+        NSCursor.closedHand.push()
+        defer { NSCursor.pop() }
+        var edges: [Int]?
+        var point = down.locationInWindow
+        func top(_ offset: Int) -> CGFloat {
+            if offset == source.length { return body.bounds.maxY }
+            let rect = body.firstRect(forCharacterRange: NSRange(location: offset, length: 0), actualRange: nil)
+            return body.convert(window.convertFromScreen(rect), from: nil).minY
+        }
+        // Only track while the button is held. Never leave a scroll timer running after release.
+        while window.isKeyWindow && self.window === window && self.model?.start == model.start {
+            let event = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp, .rightMouseDown, .keyDown],
+                                         until: Date(timeIntervalSinceNow: 0.02), inMode: .eventTracking, dequeue: true)
+            if event?.type == .rightMouseDown || event?.type == .keyDown { return }
+            if let event { point = event.locationInWindow }
+            let done = event?.type == .leftMouseUp
+            if edges == nil && hypot(point.x - down.locationInWindow.x, point.y - down.locationInWindow.y) >= 4 {
+                edges = parser.dropEdges(source as String)
+                body.addSubview(marker, positioned: .above, relativeTo: nil)
+            }
+            guard let edges, !edges.isEmpty else { if done { return }; continue }
+            var visible = body.visibleRect
+            var p = body.convert(point, from: nil)
+            marker.isHidden = true
+            guard visible.contains(p) else { if done { return }; continue }
+            if !done, let clip = body.enclosingScrollView?.contentView {
+                let delta = min(0, p.y - visible.minY - 32) + max(0, p.y - visible.maxY + 32)
+                if delta != 0 {
+                    clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: delta)).origin)
+                    visible = body.visibleRect
+                    p = body.convert(point, from: nil)
+                }
+            }
+            var lo = 0, hi = edges.count - 1
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if top(edges[mid]) < p.y { lo = mid + 1 } else { hi = mid }
+            }
+            if lo > 0 && p.y - top(edges[lo - 1]) < top(edges[lo]) - p.y { lo -= 1 }
+            let edge = edges[lo], y = top(edge)
+            guard (edge < removed.location || edge > NSMaxRange(removed)),
+                  y >= visible.minY - 1, y <= visible.maxY + 1 else { if done { return }; continue }
+            if done {
+                if let edit = MarkdownTableTransfer.move(model, in: source, to: edge) { transfer(edit, expected: source) }
+                return
+            }
+            marker.frame = NSRect(x: visible.minX, y: min(visible.maxY - 2, max(visible.minY, y - 1)), width: visible.width, height: 2)
+            marker.isHidden = false
+        }
     }
 
     @objc private func copySource() {
@@ -990,6 +1122,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         add("默认对齐", .alignDefault)
         commands.addItem(.separator())
         add("调整表格大小…", .resize)
+        commands.addItem(withTitle: "剪切表格", action: #selector(cutSource), keyEquivalent: "").target = self
         commands.addItem(withTitle: "复制表格", action: #selector(copySource), keyEquivalent: "").target = self
         add("格式化表格源码", .format)
         add("删除表格", .deleteTable)
@@ -1054,6 +1187,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         updatingInput = true
         let previous = input.selectedRange()
         input.string = value
+        if let storage = input.textStorage { AIReadingEmoji.styleEditor(storage) }
         if preservingSelection {
             let length = value.utf16.count
             let start = min(previous.location, length)
@@ -1064,6 +1198,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
 
     func textDidChange(_ notification: Notification) {
         guard !updatingInput, active != nil else { return }
+        AIReadingEmoji.refreshEditor(input)
         if positionInput() { render() }
         stageInput()
     }
@@ -1387,6 +1522,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 result.replaceCharacters(in: inline.range, with: replacement)
             }
         }
+        AIReadingEmoji.styleEditor(result)
         return result
     }
 
@@ -1700,6 +1836,7 @@ private final class MarkdownNativeCellInput: CurrencyTextView {
     }
 
     override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53, !hasMarkedText(), owner?.escapeMarking() == true { return }
         if handleFormat(event) { return }
         if !hasMarkedText() {
             if owner?.rangeKey(event) == true { return }

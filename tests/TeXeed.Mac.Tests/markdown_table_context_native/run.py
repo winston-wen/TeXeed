@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/markdown-table-context")
     parser.add_argument("--baseline", default="efb33bc")
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--baseline-probe", type=Path)
     parser.add_argument("--measure", type=int, default=0)
     args = parser.parse_args()
     assert len(FIXTURE) == 216 and sha256(FIXTURE).hexdigest() == FIXTURE_HASH
@@ -34,7 +35,19 @@ def main():
     print("Evidence:", run, flush=True)
     build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
     build.__globals__["HERE"] = HERE
-    candidate = args.candidate or build(ROOT, run / "candidate", "Probe.swift")
+    if args.candidate:
+        candidate = args.candidate
+    else:
+        # Exercise native pasteboard operations without replacing the user's clipboard.
+        import shutil
+        source = Path("src/TeXeed.Mac/Sources/TeXeedMac")
+        snapshot = run / "isolated" / source
+        shutil.copytree(ROOT / source, snapshot)
+        for name in ("SourceEditor.swift", "MarkdownNativeTable.swift"):
+            path = snapshot / name
+            path.write_text(path.read_text().replace("NSPasteboard.general", "ProbeBoard.board")
+                            .replace("copyTable(to: .general)", "copyTable(to: ProbeBoard.board)"))
+        candidate = build(run / "isolated", run / "candidate", "Probe.swift", ("-DPARITY_TABLE",))
 
     def probe(binary, sample, flags=()):
         sample.mkdir()
@@ -55,7 +68,7 @@ def main():
         previous.mkdir()
         archive = subprocess.check_output(["git", "archive", args.baseline, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
-        baseline = build(previous, run / "baseline", "Probe.swift")
+        baseline = args.baseline_probe or build(previous, run / "baseline", "Probe.swift")
         variants = [("baseline", baseline), ("candidate", candidate)]
         pairs = []
         for index in range(args.measure + 1):

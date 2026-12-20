@@ -23,7 +23,8 @@ internal readonly record struct MarkdownInlineDecoration(int Start, int Length, 
 }
 
 internal readonly record struct MarkdownBlockDecoration(int Start, int Length, MarkdownBlockKind Kind,
-    int Level = 0, string? Value = null, string? EquationTag = null)
+    int Level = 0, string? Value = null, string? EquationTag = null,
+    [property: System.Text.Json.Serialization.JsonIgnore] bool OpenFence = false)
 {
     internal int End => Start + Length;
 }
@@ -392,8 +393,9 @@ internal sealed partial class MarkdownDocumentLayout
         private void AddCode(FencedCodeBlock fence, int start, int end)
         {
             // Only paired fences reserve a gutter and a horizontal scroll area.
-            AddBlock(start, end, MarkdownBlockKind.Code,
-                level: fence.ClosingFencedCharCount > 0 ? fence.OpeningFencedCharCount : 0, value: fence.Info);
+            var open = fence.ClosingFencedCharCount == 0;
+            _blocks.Add(new(start, end - start, MarkdownBlockKind.Code,
+                open ? 0 : fence.OpeningFencedCharCount, fence.Info, OpenFence: open));
         }
 
         private void AddChildren(ContainerInline inlines, Inline? skipped = null)

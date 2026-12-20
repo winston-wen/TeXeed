@@ -136,6 +136,7 @@ struct BridgeRequest: Encodable {
     var changes: [String: SourceChange]?
     var contents: [String: String]?
     var text: String?
+    var activeSource: String?
     var tableRow: Int?
     var tableColumn: Int?
     var tableValue: String?

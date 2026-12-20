@@ -167,6 +167,7 @@ public sealed class AiEntry : System.ComponentModel.INotifyPropertyChanged, IJso
 }
 public sealed record AiTurn(string Question, string Answer)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ActiveSource { get; init; }
     // WPF keys its virtualized size cache by item. Draft and fold changes must preserve that key.
     public override int GetHashCode() => Id?.GetHashCode(StringComparison.Ordinal) ?? 0;
     [JsonExtensionData] public Dictionary<string, JsonElement>? AdditionalData { get; set; }
@@ -433,7 +434,11 @@ internal static class AiStorage
 {
     internal static string Home => Path.Combine(Environment.GetEnvironmentVariable("TEXEED_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TeXeed"), "ai");
     internal static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+#if TEXEED_MAC_BRIDGE
+    internal static string NotebookPath(string project) => Path.Combine(Home, "projects", MacWorkspaceIdentity.StorageId(project) + ".json");
+#else
     internal static string NotebookPath(string project) => Path.Combine(Home, "projects", Hash(Path.GetFullPath(project).ToUpperInvariant()) + ".json");
+#endif
 #if TEXEED_MAC_BRIDGE
     internal static AiNotebook Load(string project) => Load(project, false);
     internal static AiNotebook Load(string project, bool deferBodies)

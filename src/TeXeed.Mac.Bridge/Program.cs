@@ -111,6 +111,7 @@ internal static partial class Program
         {
             IsolateEntryOutputs = request.IsolateEntryOutputs
         };
+        if (request.Command == BridgeCommand.Open) TeXeed.App.AI.MacWorkspaceIdentity.Index(project.Root);
         var settings = request.Settings ?? new AppSettings();
         var changeContents = request.Contents;
         var retained = request.RetainedPaths ?? [];
@@ -139,7 +140,6 @@ internal static partial class Program
 
     private static async Task<object> SetProjectNameAsync(ProjectService service, TexProject project, string name)
     {
-        if (project.IsMarkdown) throw new ArgumentException("Markdown 文稿没有独立的项目名称。");
         var renamed = await service.SetNameAsync(project, name);
         return new { renamed.Name, renamed.ConfiguredName };
     }
@@ -247,6 +247,7 @@ internal static partial class Program
         public Dictionary<string, string>? Contents { get; init; }
         public string? Query { get; init; }
         public string? Text { get; init; }
+        public string? ActiveSource { get; init; }
         public SourceSearchOptions? SourceSearchOptions { get; init; }
         public string? SourceSearchReplacement { get; init; }
         public int? TableRow { get; init; }

@@ -199,6 +199,27 @@ struct MarkdownCellEditor {
     private typealias Free = @convention(c) (UnsafeMutableRawPointer) -> Void
     private let edit: Edit
     private let cells: Cells
+    private let blockEdges: Cells?
+    private typealias Selection = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32,
+                                                   UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
+    private let selection: Selection?
+
+    func dropEdges(_ source: String) -> [Int]? {
+        guard let blockEdges, let length = Int32(exactly: source.utf16.count) else { return nil }
+        var count: Int32 = 0
+        let data = Array(source.utf16).withUnsafeBufferPointer { blockEdges($0.baseAddress, length, &count) }
+        return try? decode(data, count: count, as: [Int].self)
+    }
+
+    func sourceSelection(_ table: MarkdownEditorLayout.Table, first: Int, start: Int, last: Int, end: Int) -> NSRange? {
+        guard let selection, let length = Int32(exactly: table.source.utf16.count) else { return nil }
+        var count: Int32 = 0
+        let data = Array(table.source.utf16).withUnsafeBufferPointer {
+            selection($0.baseAddress, length, Int32(first), Int32(start), Int32(last), Int32(end), &count)
+        }
+        guard let pair = try? decode(data, count: count, as: [Int].self), pair.count == 2 else { return nil }
+        return NSRange(location: table.start + pair[0], length: pair[1])
+    }
     private let release: Free
 
     fileprivate init?(path: String) {
@@ -207,6 +228,8 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.blockEdges = dlsym(library, "texeed_markdown_block_edges").map { unsafeBitCast($0, to: Cells.self) }
+        self.selection = dlsym(library, "texeed_markdown_table_selection").map { unsafeBitCast($0, to: Selection.self) }
         self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }
         self.format = dlsym(library, "texeed_markdown_format_line").map { unsafeBitCast($0, to: FormatLine.self) }
         self.anchorLine = dlsym(library, "texeed_markdown_anchor_line").map { unsafeBitCast($0, to: AnchorLine.self) }

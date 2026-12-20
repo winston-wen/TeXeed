@@ -14,9 +14,9 @@ import AppKit
         setAccessibilityLabel("表格工具栏")
         let tools = [("tablecells", "调整表格大小"), ("text.alignleft", "左对齐"),
                      ("text.aligncenter", "居中对齐"), ("text.alignright", "右对齐"),
-                     ("ellipsis", "更多表格操作"), ("trash", "删除表格")]
+                     ("ellipsis", "更多表格操作"), ("trash", "删除表格"), ("arrow.up.and.down.and.arrow.left.and.right", "移动表格")]
         for (index, tool) in tools.enumerated() {
-            let button = NSButton(frame: .zero)
+            let button = index == 6 ? MarkdownMoveHandle(frame: .zero) : NSButton(frame: .zero)
             button.tag = index
             button.title = ""
             button.isBordered = false
@@ -40,6 +40,7 @@ import AppKit
 
     func display(_ table: MarkdownNativeTable, in body: NSTextView, alignment: String?, palette: Palette) {
         owner = table
+        (buttons.last as? MarkdownMoveHandle)?.owner = table
         if superview !== body { body.addSubview(self, positioned: .above, relativeTo: nil) }
         let area = table.frame
         // A document can start with a table. Keep all actions reachable at the top edge.
@@ -49,9 +50,9 @@ import AppKit
         let next = NSRect(x: area.minX, y: max(0, y), width: area.width, height: height)
         if frame != next {
             frame = next
-            let width = min(28, next.width / 6)
+            let width = min(28, next.width / 7)
             for (index, button) in buttons.enumerated() {
-                let x = index < 4 ? CGFloat(index) * width : next.width - CGFloat(6 - index) * width
+                let x = index == 6 ? 0 : index < 4 ? CGFloat(index + 1) * width : next.width - CGFloat(6 - index) * width
                 button.frame = NSRect(x: x, y: 0, width: width, height: height)
             }
         }

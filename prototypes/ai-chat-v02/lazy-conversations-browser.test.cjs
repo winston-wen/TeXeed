@@ -83,8 +83,9 @@ const {chromium} = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright');
     assert.deepEqual(await page.evaluate(()=>reads.filter(k=>k.includes('/body/'))),[],await page.evaluate(()=>window.lastRead));
     const historyTab = page.locator('#workspace-tabs [data-tab="history"]');
     await page.locator('#ai-menu-button').click();
-    await page.locator('#ai-recent').click();
-    await page.locator('#ai-history-menu [data-manage]').click();
+    assert.equal(await page.locator('#ai-menu [data-recent]').count(),0);
+    assert.equal(await page.locator('#ai-recent').isDisabled(),true);
+    await page.locator('#ai-menu [data-manage]').click();
     const historyRow = page.getByRole('button', {name:'打开对话：会话2', exact:true});
     // Viewing the catalog and renaming a closed conversation need no transcript.
     const other = page.getByRole('button', {name:'打开对话：会话3', exact:true});

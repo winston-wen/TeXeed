@@ -14,8 +14,7 @@ public sealed record TexProject(string Root, string MainPath, IReadOnlyList<Proj
     public bool IsolateEntryOutputs { get; init; }
     public string? ConfiguredName { get; init; }
     public bool IsMarkdown => ProjectFile.IsMarkdownPath(MainPath);
-    public string Name => IsMarkdown ? System.IO.Path.GetFileName(MainPath) :
-        string.IsNullOrWhiteSpace(ConfiguredName) ? new System.IO.DirectoryInfo(Root).Name : ConfiguredName;
+    public string Name => string.IsNullOrWhiteSpace(ConfiguredName) ? new System.IO.DirectoryInfo(Root).Name : ConfiguredName;
     public string DocumentTitle => TitleFromSource(
         Files.FirstOrDefault(f => string.Equals(f.Path, MainPath, StringComparison.OrdinalIgnoreCase))?.Content ?? "");
     public static string TitleFromSource(string source) => LatexTitle.PlainText(LatexSyntax.Commands(LatexSyntax.Analyze(source).Code)

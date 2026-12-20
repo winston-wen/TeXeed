@@ -22,8 +22,7 @@ def bridge_command(executable):
     return command
 
 
-raw = "\\documentclass{article}\r\n\\begin{document}\r\n原有\r\n\\end{document}\r\n"
-editing = raw.replace("原有", "用户草稿\r\n原有")
+tex = "\\documentclass{article}\r\n\\begin{document}\r\n原有\r\n\\end{document}\r\n"
 created = "\\section{Tool-created section}\n"
 prompt = "把 main.tex 中唯一的原有改成模型修改，保存，并新建 chapters/new.tex。"
 
@@ -65,6 +64,22 @@ class Plan:
             assert "权限" in outputs["forbidden"] and "权限" in outputs["no-compile"], outputs
             return self.finish()
         assert {"replace_source","create_source","save_project","compile_project"} <= names, (index, names, payload["input"][:2])
+        if self.mode == "markdown":
+            if index == 0:
+                assert "draft.md" in str(payload["input"])
+                return [mock_call("read", "read_source", dict(file="draft.md", start_line=1, line_count=20))]
+            digest = re.search(r"SHA256=([A-F0-9]+)", outputs["read"])[1]
+            def edit(token, old, new, version=digest):
+                return mock_call(token, "replace_source", dict(file="draft.md", expected_sha256=version, old_text=old, new_text=new))
+            if index == 1:
+                return [edit("fence", "原有", "```swift\n未结束"), edit("math", "原有", r"$\notARealMacro{x}$"),
+                        edit("first", "原有", "模型修改"), edit("again", "模型修改", "再次写入", "")]
+            assert all("未写入" in outputs[k] for k in ("fence", "math")), outputs
+            assert all("已修改 draft.md" in outputs[k] and "save_project" in outputs[k] for k in ("first", "again")), outputs
+            if index == 2:
+                return [mock_call("save", "save_project", {})]
+            assert index == 3 and "已保存" in outputs["save"], outputs
+            return self.finish()
         if index == 0:
             return [mock_call("read", "read_source", dict(file="main.tex", start_line=1, line_count=20))]
         if index == 1:
@@ -127,7 +142,9 @@ def run(bridge, mode, permission):
         root, home, outside = sandbox/"source", sandbox/"home", sandbox/"outside"
         root.mkdir()
         outside.mkdir()
-        target = root/"main.tex"
+        target = root/("draft.md" if mode == "markdown" else "main.tex")
+        raw = "# 文稿\r\n原有\r\n" if mode == "markdown" else tex
+        editing = raw.replace("原有", "用户草稿\r\n原有")
         target.write_bytes(b"\xef\xbb\xbf" + raw.encode())
         reference = outside/"safe.tex"
         reference.write_text("外部文件")
@@ -152,6 +169,8 @@ def run(bridge, mode, permission):
             assert "链接" in call("aiProjectCreate", expected=False, path="dangling.tex", text="禁止覆盖")
             request = dict(command="aiSend", stream=True, root=str(root), conversationId=identity, profileId="fixture",
                            projectToolMailbox=str(directory), text=prompt)
+            if mode == "markdown":
+                request.update(text="修改当前文稿两次并保存", activeSource=target.name)
             seen = []
             undo = None
             working = editing
@@ -171,12 +190,12 @@ def run(bridge, mode, permission):
                     seen.append(name)
                     reply = dict(ok=True)
                     if name == "list":
-                        reply["text"] = "main.tex"
+                        reply["text"] = target.name
                     elif name == "read":
                         assert request["path"] == str(target), request
                         reply["text"] = working
                     elif name == "replace":
-                        assert request["expected"] == working and request["offset"] == working.index("原有")
+                        assert request["expected"] == working and request["offset"] == working.index("原有" if undo is None else "模型修改")
                         undo = working
                         working = working[:request["offset"]] + request["replacement"] + working[request["offset"]+request["length"]:]
                         assert target.read_bytes() == b"\xef\xbb\xbf" + raw.encode()
@@ -198,6 +217,13 @@ def run(bridge, mode, permission):
             if mode == "readonly":
                 assert seen == ["list"] and target.read_bytes() == b"\xef\xbb\xbf" + raw.encode(), seen
                 return
+            if mode == "markdown":
+                assert seen == ["list", "read", "read", "read", "read", "replace", "read", "replace", "save"], seen
+                assert working == editing.replace("原有", "再次写入")
+                assert target.read_bytes() == b"\xef\xbb\xbf" + working.encode()
+                backups = list((home/"ai"/"backups").glob("*/*-draft.md"))
+                assert len(backups) == 1 and backups[0].read_bytes().decode() == editing
+                return
             assert seen == ["list","read","read","read","replace","create","save","compile"], seen
             assert undo == editing and "模型修改\r\n" in working
             assert target.read_bytes() == b"\xef\xbb\xbf" + working.encode()
@@ -209,6 +235,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bridge", nargs="?", type=Path, default=bundled_bridge)
     bridge = bridge_command(parser.parse_args().bridge)
-    for mode, permission in (("full", "fullAccess"), ("ask", "askBeforeShell"), ("readonly", "readOnly")):
+    for mode, permission in (("full", "fullAccess"), ("ask", "askBeforeShell"), ("readonly", "readOnly"), ("markdown", "fullAccess")):
         run(bridge, mode, permission)
         print("PASS", mode, "tools are scoped, permission checked, host CAS/backup/atomic create/save preserve disk state")

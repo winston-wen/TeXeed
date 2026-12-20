@@ -51,7 +51,7 @@ import UniformTypeIdentifiers
     private let aiComposerModels: AIComposerModelDirectory
     private let aiSettingsPane: AISettingsView
     private let aiHistoryPane = AIHistoryView(frame: .zero)
-    private let aiHistoryMenu = NSMenu(title: "AI 历史")
+    private var aiHistoryMenu = NSMenu(title: "AI")
     private var aiHistoryOpen = false
     private var finishingHistoryEdit = false
     private var aiRecent: [AIHistoryEntry] = []
@@ -326,6 +326,17 @@ import UniformTypeIdentifiers
     private func configureWindow() {
         window.title = "TeXeed"
         window.titlebarAppearsTransparent = true
+        window.editProjectTitle = { [weak self] point in
+            guard let self, !state.opening, let project = state.entry?.project else { return false }
+            let session = state.projectSession
+            return ProjectTitleEditor.begin(in: window, at: point, alias: project.configuredName ?? "") { [weak self] value in
+                guard let self, state.projectSession == session, value != (project.configuredName ?? "") else { return }
+                Task {
+                    do { try await self.state.saveProjectName(value, session: session) }
+                    catch { self.present(error) }
+                }
+            }
+        }
         window.styleMask.remove(.fullSizeContentView)
         window.minSize = NSSize(width: 280, height: 320)
         window.delegate = self
@@ -945,6 +956,9 @@ import UniformTypeIdentifiers
             recents = Array(recents.prefix(30))
             saveRecents()
         }
+        let currentSource = state.activeFile?.relativePath
+        implicitAI.followSource(currentSource)
+        for tab in conversationTabs.values { tab.controller.followSource(currentSource) }
         workspace.setFileHeading(project.name)
         window.title = project.name + " — TeXeed"
         window.representedURL = URL(fileURLWithPath: project.mainPath)
@@ -2341,6 +2355,15 @@ import UniformTypeIdentifiers
             selectSource(cleaned)
             return
         }
+        if !separate, let root = state.entry?.project.root, cleaned.hasPrefix(root + "/") {
+            let key = WorkspaceView.sourceTabKey(cleaned)
+            if state.entries[cleaned] != nil { requestBaseSelection(key) }
+            state.open(cleaned) { [weak self] entry in
+                self?.requestBaseSelection(WorkspaceView.sourceTabKey(entry))
+            }
+            return
+        }
+        if restore { recoverDirectoryView(for: cleaned, separate: separate) }
         let previous = restore ? savedView(cleaned) : nil
         let paths = previous?["tabs"] as? [String] ?? []
         var root: String?
@@ -2369,6 +2392,7 @@ import UniformTypeIdentifiers
     @objc private func newDocument() {
         let dialog = NSSavePanel()
         dialog.title = "新建文档"
+        if let root = state.entry?.project.root { dialog.directoryURL = URL(fileURLWithPath: root, isDirectory: true) }
         dialog.nameFieldStringValue = "未命名.tex"
         dialog.allowedContentTypes = documentTypes
         let kind = DocumentTypePicker()
@@ -2383,10 +2407,11 @@ import UniformTypeIdentifiers
             let text = markdown ? "# 未命名\n\n" : "\\documentclass{article}\n\n\\begin{document}\n\n\\end{document}\n"
             do {
                 guard !FileManager.default.fileExists(atPath: url.path) else {
+                    if markdown { self?.open(url.path); return }
                     throw BridgeError(message: "目标文件已经存在，请使用其他名称。")
                 }
                 try Data(text.utf8).write(to: url, options: .withoutOverwriting)
-                self?.open(url.path, separate: true)
+                self?.open(url.path)
             } catch { self?.present(error) }
         }
     }
@@ -2523,7 +2548,34 @@ import UniformTypeIdentifiers
             if let reading = workspace.additionalDocks.preview(for: path)?.readingState() { previewReadings[path] = reading }
         }
         snapshot["pdfReadings"] = try? JSONEncoder().encode(previewReadings)
+        if let identity = ProjectDirectoryView.identity(project.root) {
+            snapshot["directoryIdentity"] = identity
+            storage[identity] = snapshot
+        }
         for path in state.entryOrder { storage[path] = snapshot }
+        defaults.set(storage, forKey: "projectViews")
+    }
+
+    private func recoverDirectoryView(for path: String, separate: Bool) {
+        var storage = defaults.dictionary(forKey: "projectViews") ?? [:]
+        let old = storage[path] as? [String: Any]
+        var root = (path as NSString).deletingLastPathComponent
+        if !separate, let parent = old?["projectRoot"] as? String, path.hasPrefix(parent + "/") { root = parent }
+        guard let identity = ProjectDirectoryView.identity(root) else { return }
+        let previous = storage[identity] as? [String: Any] ?? storage.values.lazy.compactMap { $0 as? [String: Any] }.first {
+            $0["directoryIdentity"] == nil && $0["projectRoot"] as? String == root
+        }
+        if let previous, let original = previous["projectRoot"] as? String {
+            var restored = ProjectDirectoryView.rebase(previous, from: original, to: root)
+            if !(restored["mainEntries"] as? [String] ?? []).contains(path) {
+                restored["openSource"] = path
+                restored["active"] = path
+                restored["line"] = 1
+                restored["column"] = 1
+            }
+            storage[path] = restored
+        } else if old != nil { storage.removeValue(forKey: path) }
+        else { return }
         defaults.set(storage, forKey: "projectViews")
     }
 
@@ -2615,6 +2667,10 @@ import UniformTypeIdentifiers
             defer { afterLayout() }
             guard let layout, generation == baseTabInteraction, restoredRoot == project.root else { return }
             workspace.restoreBaseTabLayout(layout)
+            if let requested = view["openSource"] as? String, requested == project.mainPath {
+                requestBaseSelection(WorkspaceView.sourceTabKey(requested))
+                state.selectSource(requested)
+            }
             update()
         }
     }
@@ -2931,13 +2987,9 @@ import UniformTypeIdentifiers
         // An active tracking session keeps its original items and selection.
         guard !trackingAIHistoryMenu, displayedAIRecent != aiRecent else { return }
         displayedAIRecent = aiRecent
-        aiHistoryMenu.removeAllItems()
-        if aiRecent.isEmpty {
-            let empty = NSMenuItem(title: "暂无发送记录", action: nil, keyEquivalent: "")
-            empty.isEnabled = false
-            aiHistoryMenu.addItem(empty)
-        }
-        for entry in aiRecent {
+        while aiHistoryMenu.items.count > 2 { aiHistoryMenu.removeItem(at: 2) }
+        let more = NSMenu(title: "其他")
+        for (index, entry) in aiRecent.enumerated() {
             let item = NSMenuItem(title: entry.tabTitle, action: #selector(openRecentAIConversation(_:)), keyEquivalent: "")
             if entry.tabTitle.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }) {
                 // Keep the system menu chrome; only the title's emoji run needs the bundled vector faces.
@@ -2946,9 +2998,11 @@ import UniformTypeIdentifiers
             item.target = self
             item.representedObject = entry.id
             item.toolTip = [entry.title, entry.lastSendCaption.map { "最后发送：" + $0 }].compactMap { $0 }.joined(separator: "\n")
-            aiHistoryMenu.addItem(item)
+            (index < 5 ? aiHistoryMenu : more).addItem(item)
         }
-        aiHistoryMenu.addItem(.separator())
+        let other = NSMenuItem(title: "其他", action: nil, keyEquivalent: "")
+        if more.items.isEmpty { other.isEnabled = false } else { other.submenu = more }
+        aiHistoryMenu.addItem(other)
         let manage = NSMenuItem(title: "管理 AI 会话历史", action: #selector(openAIHistory), keyEquivalent: "")
         manage.target = self
         aiHistoryMenu.addItem(manage)
@@ -3289,10 +3343,9 @@ import UniformTypeIdentifiers
         let aiMenu = menu("AI", mnemonic: "a")
         add(aiMenu, "AI 对话", #selector(aiConversation))
         add(aiMenu, "AI 设置", #selector(aiSettings))
-        let history = NSMenuItem(title: "AI 历史", action: nil, keyEquivalent: "")
-        history.submenu = aiHistoryMenu
+        aiHistoryMenu = aiMenu
         aiHistoryMenu.delegate = self
-        aiMenu.addItem(history)
+        displayedAIRecent = nil
         installRecentItems()
     }
 

@@ -20,6 +20,44 @@ internal static class AiMathProofreading
         return CheckFormulasAsync(math.Tokens.Values, math.HasUnclosedMath, token, render);
     }
 
+    internal static async Task<AiMathCheck> CheckMarkdownEditAsync(string original, string updated, CancellationToken token,
+        Func<string, bool, CancellationToken, Task>? render = null)
+    {
+        // Parse in document context so code samples and unchanged formulas stay out of the repair loop.
+        static HashSet<ChatMath.Token> Formulas(MarkdownDocumentLayout layout)
+        {
+            var formulas = new HashSet<ChatMath.Token>();
+            foreach (var block in layout.Blocks)
+                if (block is { Kind: MarkdownBlockKind.Math, Value: { } body })
+                    formulas.Add(new(body, true, null, null));
+            foreach (var item in layout.Inlines)
+                if (item is { Kind: MarkdownInlineKind.Math, Value: { } body })
+                    formulas.Add(new(body, false, null, null));
+            return formulas;
+        }
+
+        token.ThrowIfCancellationRequested();
+        var before = MarkdownDocumentLayout.Parse(original);
+        var after = MarkdownDocumentLayout.Parse(updated);
+        if (after.Blocks.Count(b => b.OpenFence) > before.Blocks.Count(b => b.OpenFence))
+            return new(0, "新增的代码围栏未闭合，请在代码结束处补齐对应围栏。");
+        var changed = Formulas(after);
+        changed.ExceptWith(Formulas(before));
+        if (changed.Count > 256)
+            return new(changed.Count, "本次更改的公式过多，无法一次校对。", false);
+        var check = await CheckFormulasAsync(changed, false, token, render);
+        // A dollar sign may also be literal prose. Ask the assistant to review ambiguous delimiters.
+        static bool Unclosed(string source)
+        {
+            var math = new ChatMath();
+            math.Prepare(source, Pipeline);
+            return math.HasUnclosedMath;
+        }
+        if (check.Error is null && Unclosed(updated) && !Unclosed(original))
+            return new(check.Count, "疑似新增未闭合的公式定界符，请检查并修正。普通文本中的字面符号保持原样。", false);
+        return check;
+    }
+
     internal static async Task<AiMathCheck> CheckFormulasAsync(IEnumerable<ChatMath.Token> tokens, bool unclosed, CancellationToken token,
         Func<string, bool, CancellationToken, Task>? render = null)
     {

@@ -890,6 +890,7 @@ struct MarkdownEditorLayout: Decodable {
                 }
             }
         }
+        AIReadingEmoji.styleEditor(storage, in: extent)
         storage.endEditing()
     }
 

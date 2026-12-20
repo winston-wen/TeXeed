@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check commands on the native system AI History submenu in an isolated TeX project."""
+"""Check commands on the native system AI menu in an isolated TeX project."""
 import argparse
 import json
 import os
@@ -33,6 +33,8 @@ def main():
     cli.add_argument("--bridge",type=Path,required=True)
     cli.add_argument("--output",type=Path,required=True)
     cli.add_argument("--baseline")
+    cli.add_argument("--baseline-bridge",type=Path)
+    cli.add_argument("--baseline-probe",type=Path)
     cli.add_argument("--probe",type=Path)
     args=cli.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
@@ -55,7 +57,8 @@ def main():
         path=storage["seed"](folder/"core",project,fixture(),"recent-0")
         file=project/"main.tex"
         file.write_text(r"\documentclass{article}\begin{document}TeXeed\end{document}"+"\n")
-        env=dict(os.environ,CFFIXED_USER_HOME=str(home),TEXEED_HOME=str(folder/"core"),TEXEED_MAC_BRIDGE=str(args.bridge.resolve()))
+        bridge=args.baseline_bridge if label.startswith("before-") and args.baseline_bridge else args.bridge
+        env=dict(os.environ,CFFIXED_USER_HOME=str(home),TEXEED_HOME=str(folder/"core"),TEXEED_MAC_BRIDGE=str(bridge.resolve()))
         result=subprocess.run([binary,file],text=True,capture_output=True,env=env,timeout=35)
         (folder/"native.log").write_text(result.stderr)
         if result.returncode: raise RuntimeError(result.stderr)
@@ -67,8 +70,9 @@ def main():
         return data
 
     ok=trial(new,"verify")
-    assert ok["initialTitles"]==["暂无发送记录","","管理 AI 会话历史"]
-    assert ok["titles"]==REF["captions"]+["","管理 AI 会话历史"]
+    assert ok["initialTitles"]==["AI 对话","AI 设置","其他","管理 AI 会话历史"], ok
+    assert ok["titles"]==["AI 对话","AI 设置"]+REF["captions"]+["其他","管理 AI 会话历史"], ok
+    assert ok["other"]==[REF["fixture"][5][0]], ok
     assert any("Emoji" in n for n in ok["emojiFaces"]), ok["emojiFaces"]
     assert ok["recentIDs"]==[f"recent-{i}" for i in range(5)]
     assert ok["captions"]==[row[0]+"\n"+REF["timeLabel"]+row[1] for row in REF["fixture"][:5]]
@@ -79,7 +83,7 @@ def main():
         snapshot.mkdir()
         subprocess.run(["tar","xf","-","-C",snapshot],input=subprocess.check_output(
             ["git","archive",args.baseline,str(SOURCE)],cwd=ROOT),check=True)
-        old=compile_probe(snapshot/SOURCE,"before")
+        old=args.baseline_probe or compile_probe(snapshot/SOURCE,"before")
         report["pairs"]=[]
         for i in range(8):
             order=[("before",old),("candidate",new)]

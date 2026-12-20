@@ -91,7 +91,7 @@ internal static partial class Program
             foreach (var item in items)
             {
                 var entries = item.Entries.Select(entry => MacAiAttachments.ForTransport(root, entry)).ToArray();
-                Controller.TryEnqueue(new AiSteeringMessage(item.Id, item.Prompt, entries));
+                Controller.TryEnqueue(new AiSteeringMessage(item.Id, item.Prompt, entries, item.ActiveSource));
             }
         }
 
@@ -192,7 +192,7 @@ internal static partial class Program
             if (target is null || !target.IsIncomplete || target.IsWaitingForInput || (target.EndReason is not null && target.InputAttemptId is null))
                 throw new InvalidOperationException("原轮次已结束，草稿或排队消息仍保留。");
             var queue = AiFollowUpQueue.Load(conversation);
-            if (action == "steer") EnqueueDraft(root, conversation, queue, Required(request.Text, "text"), ct, turn);
+            if (action == "steer") EnqueueDraft(root, conversation, queue, Required(request.Text, "text"), ct, turn, request.ActiveSource);
             else if (queue.ConvertToSteer(Required(request.QueueItemId, "queueItemId"), turn) is null)
                 throw new InvalidOperationException("排队消息已改变，请重新选择。");
             queue.Store(conversation);

@@ -1,0 +1,114 @@
+[
+  {
+    "candidate": {
+      "loadedMs": 259.49525,
+      "menuCommands": 9,
+      "netHeapBytes": 3968976,
+      "trackingRefreshMs": 507.684917,
+      "twoRefreshesMs": 761.480084
+    },
+    "before": {
+      "loadedMs": 276.309,
+      "menuCommands": 7,
+      "netHeapBytes": 3388560,
+      "trackingRefreshMs": 405.860708,
+      "twoRefreshesMs": 674.273458
+    }
+  },
+  {
+    "before": {
+      "loadedMs": 271.22075,
+      "menuCommands": 7,
+      "netHeapBytes": 3431536,
+      "trackingRefreshMs": 492.50875,
+      "twoRefreshesMs": 748.847958
+    },
+    "candidate": {
+      "loadedMs": 297.560125,
+      "menuCommands": 9,
+      "netHeapBytes": 4116160,
+      "trackingRefreshMs": 583.255584,
+      "twoRefreshesMs": 852.1605
+    }
+  },
+  {
+    "candidate": {
+      "loadedMs": 285.490167,
+      "menuCommands": 9,
+      "netHeapBytes": 3452592,
+      "trackingRefreshMs": 436.917875,
+      "twoRefreshesMs": 697.73525
+    },
+    "before": {
+      "loadedMs": 276.028625,
+      "menuCommands": 7,
+      "netHeapBytes": 3431504,
+      "trackingRefreshMs": 411.780167,
+      "twoRefreshesMs": 668.3175
+    }
+  },
+  {
+    "before": {
+      "loadedMs": 234.044917,
+      "menuCommands": 7,
+      "netHeapBytes": 3412128,
+      "trackingRefreshMs": 405.005542,
+      "twoRefreshesMs": 661.841875
+    },
+    "candidate": {
+      "loadedMs": 358.414625,
+      "menuCommands": 9,
+      "netHeapBytes": 4227808,
+      "trackingRefreshMs": 495.713375,
+      "twoRefreshesMs": 753.861584
+    }
+  },
+  {
+    "candidate": {
+      "loadedMs": 416.416375,
+      "menuCommands": 9,
+      "netHeapBytes": 4542752,
+      "trackingRefreshMs": 406.459083,
+      "twoRefreshesMs": 675.554917
+    },
+    "before": {
+      "loadedMs": 280.161708,
+      "menuCommands": 7,
+      "netHeapBytes": 4222400,
+      "trackingRefreshMs": 507.775167,
+      "twoRefreshesMs": 761.946667
+    }
+  },
+  {
+    "before": {
+      "loadedMs": 351.371375,
+      "menuCommands": 7,
+      "netHeapBytes": 4450880,
+      "trackingRefreshMs": 508.36675,
+      "twoRefreshesMs": 766.51075
+    },
+    "candidate": {
+      "loadedMs": 378.00875,
+      "menuCommands": 9,
+      "netHeapBytes": 4163232,
+      "trackingRefreshMs": 513.471083,
+      "twoRefreshesMs": 767.672083
+    }
+  },
+  {
+    "candidate": {
+      "loadedMs": 269.805666,
+      "menuCommands": 9,
+      "netHeapBytes": 3624512,
+      "trackingRefreshMs": 405.100042,
+      "twoRefreshesMs": 674.890584
+    },
+    "before": {
+      "loadedMs": 371.545958,
+      "menuCommands": 7,
+      "netHeapBytes": 4129104,
+      "trackingRefreshMs": 404.731708,
+      "twoRefreshesMs": 669.690375
+    }
+  }
+]

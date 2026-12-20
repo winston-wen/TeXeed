@@ -152,6 +152,40 @@ import CoreText
         return nil
     }
 
+    // Preserve all existing attributes, TextKit ranges and the original Unicode.
+    // Restrict interactive updates to the edited paragraph.
+    static func styleEditor(_ text: NSMutableAttributedString, in requested: NSRange? = nil) {
+        let source = text.string as NSString
+        let range = requested.map { source.rangeOfComposedCharacterSequences(for: $0) }
+            ?? NSRange(location: 0, length: source.length)
+        guard range.length > 0 else { return }
+        let value = source.substring(with: range)
+        guard mightContainEmoji(value) else { return }
+        var index = range.location
+        for cluster in value {
+            let extent = NSRange(location: index, length: cluster.utf16.count)
+            index += extent.length
+            guard cluster.unicodeScalars.first?.properties.isEmoji == true,
+                  !cluster.isASCII, let base = text.attribute(.font, at: extent.location, effectiveRange: nil) as? NSFont,
+                  let font = editorFont(String(cluster), base: base) else { continue }
+            text.addAttribute(.font, value: font, range: extent)
+        }
+    }
+
+    static func editorFont(_ cluster: String, base: NSFont) -> NSFont? {
+        guard mightContainEmoji(cluster), !base.fontName.contains("NotoColorEmoji"),
+              !base.fontName.contains("Twemoji") else { return nil }
+        let styled = style(cluster, attributes: [.font: base])
+        guard let font = styled.attribute(.font, at: 0, effectiveRange: nil) as? NSFont, font != base else { return nil }
+        return font
+    }
+
+    static func refreshEditor(_ editor: NSTextView) {
+        guard !editor.hasMarkedText(), let storage = editor.textStorage, storage.length > 0 else { return }
+        let range = (storage.string as NSString).lineRange(for: editor.selectedRange())
+        styleEditor(storage, in: range)
+    }
+
     private static func mightContainEmoji(_ text: String) -> Bool {
         var previous: UInt8 = 0
         for byte in text.utf8 {

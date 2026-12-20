@@ -13,6 +13,7 @@ internal sealed record TableSnapshot(string Source, int Row, int Column, string?
 
 [JsonSerializable(typeof(MarkdownHtmlClipboard.Fragment))]
 [JsonSerializable(typeof(MarkdownEmphasis))]
+[JsonSerializable(typeof(int[]))]
 [JsonSerializable(typeof(TableSnapshot))]
 [JsonSerializable(typeof(CellPatch))]
 [JsonSerializable(typeof(MarkdownLiveCell[][]))]
@@ -92,6 +93,47 @@ internal static class NativeMarkdownTable
         {
             return Fail(outputLength, -2);
         }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_block_edges")]
+    public static unsafe nint BlockEdges(ushort* source, int length, int* outputLength)
+    {
+        try
+        {
+            var raw = new string((char*)source, 0, length);
+            var document = Markdig.Markdown.Parse(raw, MarkdownDocumentLayout.Pipeline);
+            var starts = document.LineStartIndexes!;
+            var edges = document.Where(b => b.Line >= 0 && b.Line < starts.Count)
+                .Select(b => starts[b.Line]).Where(i => i < length && raw[i] is not ('\r' or '\n'))
+                .Append(length).Distinct().Order().ToArray();
+            return Encode(edges, Json.Int32Array, outputLength);
+        }
+        catch (Exception) { return Fail(outputLength, -2); }
+    }
+
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_selection")]
+    public static unsafe nint TableSelection(ushort* source, int length, int first, int start, int last, int end, int* outputLength)
+    {
+        try
+        {
+            var raw = new string((char*)source, 0, length);
+            var container = MarkdownBlockContainer.ForTable(raw);
+            var table = MarkdownTableLayout.Parse(container?.Source ?? raw);
+            if (table == null || first < 0 || first > last || last >= table.Rows.Count * table.Columns.Count)
+                return Fail(outputLength, -1);
+            int Physical(int index, int offset)
+            {
+                var cell = table.Rows[index / table.Columns.Count].Cells[index % table.Columns.Count];
+                if ((uint)offset > cell.Text.Length || cell.IsMissing) return -1;
+                // Cell editing removes one escape before each literal pipe.
+                var position = cell.Start + offset + cell.Text.AsSpan(0, offset).Count('|');
+                return container?.Physical(position) ?? position;
+            }
+            int left = Physical(first, start), right = Physical(last, end);
+            if (left < 0 || right <= left || right > length) return Fail(outputLength, 0);
+            return Encode(new[] { left, right - left }, Json.Int32Array, outputLength);
+        }
+        catch (Exception) { return Fail(outputLength, -2); }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_range")]

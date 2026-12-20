@@ -5,6 +5,7 @@ enum ProjectFileRenameConflict: Error {
 }
 
 @MainActor final class AIWorkspaceController {
+    func followSource(_ path: String?) { view.followSource(path) }
     private let view: AIWorkspaceView
     private weak var window: NSWindow?
     private var root: String?
@@ -745,6 +746,7 @@ enum ProjectFileRenameConflict: Error {
         let needsSteering = operation == "steer" || operation == "convert"
         let scope = needsSteering ? steering : nil
         guard !needsSteering || scope != nil else { return }
+        let source = view.activeSource
         let usesDraft = operation == "enqueue" || operation == "steer"
         view.setFollowUpsSaving(true)
         queueTask = Task { [weak self] in
@@ -767,6 +769,7 @@ enum ProjectFileRenameConflict: Error {
                     return
                 }
                 var request = BridgeRequest("aiQueue")
+                request.activeSource = usesDraft ? source : nil
                 request.steeringChannel = scope?.channel
                 request.turnId = scope?.turn
                 request.root = root
@@ -1199,6 +1202,7 @@ enum ProjectFileRenameConflict: Error {
             return
         }
         let generation = queueGeneration
+        let source = view.activeSource
         let wasPaused = self.conversation?.followUps?.paused == true
         let activeProfile = composerModels.profile
         let priorProfile = retryID == nil ? nil : self.conversation?.turns.last?.connectionProfileId
@@ -1249,6 +1253,7 @@ enum ProjectFileRenameConflict: Error {
                     return
                 }
                 var request = BridgeRequest(queued == nil ? "aiSend" : "aiDispatchQueued")
+                request.activeSource = source
                 request.root = root
                 request.conversationId = conversation
                 request.preserveActiveConversation = onOpenConversation != nil

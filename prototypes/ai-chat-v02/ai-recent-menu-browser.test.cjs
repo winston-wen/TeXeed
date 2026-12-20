@@ -11,7 +11,7 @@ const pos=(r)=>[r.x,r.y,r.width,r.height];
 const equalNear=(geometry,expected,label,tolerance=.08)=>assert(
   geometry.length===expected.length&&geometry.every((v,i)=>Math.abs(v-expected[i])<tolerance),
   label+': '+geometry+' versus '+expected);
-const item=page=>page.locator('#ai-history-menu button');
+const item=page=>page.locator('#ai-menu [data-recent]');
 const focus=page=>page.evaluate(()=>document.activeElement.id||document.activeElement.className);
 const body=page=>page.locator('#composer');
 async function openState(page,theme) {
@@ -33,23 +33,17 @@ async function verify(browser,theme){
  await page.locator('#ai-menu-button').click();
  assert.equal(await focus(page),'ai-menu-button');
  const main=await page.locator('#ai-menu').boundingBox();
- equalNear(pos(main).slice(2),ref.menuSize,'level 1');
+ equalNear(pos(main).slice(2),[ref.recentSize[0],8+9*27.78],'level 1',.3);
  const top=await page.locator('#ai-menu-button').boundingBox();
  assert.equal(main.y,top.y+top.height);
- await page.locator('#ai-recent').hover();
- assert.equal(await focus(page),'ai-recent');
- assert.deepEqual(await item(page).allTextContents(),ref.captions.concat('管理 AI 会话历史'));
- const recent=await page.locator('#ai-history-menu').boundingBox(),parent=await page.locator('#ai-recent').boundingBox();
- equalNear(pos(recent).slice(2),ref.recentSize,'level 2',.24);
- equalNear(pos(recent).slice(0,2),[parent.x+parent.width-1,parent.y],'level 2 anchor');
+ assert.deepEqual(await page.locator('#ai-menu button').allTextContents(),['AI 对话','AI 设置',...ref.captions,'其他','管理 AI 会话历史']);
  const rows=[];
- for(let i=0;i<6;i++){
-  const cell=await item(page).nth(i).boundingBox();
-  const local=[cell.x-recent.x,cell.y-recent.y,cell.width,cell.height];rows.push(local);
-  equalNear(local,ref.rows[i],'row '+i,.24);
+ for(let i=0;i<5;i++){
+  const cell=await item(page).nth(i).boundingBox(),expected=ref.rows[i].slice();
+  const local=[cell.x-main.x,cell.y-main.y,cell.width,cell.height];rows.push(local);
+  expected[1]+=2*27.78;
+  equalNear(local,expected,'row '+i,.3);
  }
- const sep=await page.locator('#ai-history-menu hr').boundingBox();
- equalNear([sep.x-recent.x,sep.y-recent.y,sep.width,sep.height],ref.separatorPaint,'separator',.45);
  const captures=[];
  for(let i=0;i<5;i++){
   await item(page).nth(i).hover();
@@ -60,6 +54,11 @@ async function verify(browser,theme){
   assert.deepEqual(lines,[ref.fixture[i][0],ref.timeLabel+ref.fixture[i][1]]);
   captures.push(lines);
  }
+ await page.locator('#ai-recent').hover();
+ assert.equal(await focus(page),'ai-recent');
+ assert.deepEqual(await page.locator('#ai-history-menu button').allTextContents(),[ref.fixture[5][0]]);
+ const recent=await page.locator('#ai-history-menu').boundingBox(),parent=await page.locator('#ai-recent').boundingBox();
+ equalNear(pos(recent).slice(0,2),[parent.x+parent.width-1,parent.y],'level 2 anchor');
  await page.keyboard.press('Escape');assert.equal(await focus(page),'ai-recent');
  assert.equal(await page.locator('#ai-history-menu').isVisible(),false);
  assert.equal(await page.locator('#ai-menu').isVisible(),true);
@@ -104,7 +103,7 @@ async function measure(page){
   const sync=performance.now()-start;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const settled=performance.now()-start;
-  const commands=$('ai-history-menu').querySelectorAll('button').length;
+  const commands=document.querySelectorAll('#ai-menu button,#ai-history-menu button').length;
   const heap=performance.memory.usedJSHeapSize-before;
   hideAiMenu();return {menuSyncMs:sync,menuSettledMs:settled,visibleCommands:commands,netHeapBytes:heap};
  });

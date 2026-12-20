@@ -1781,7 +1781,7 @@ private final class EditorScrollView: NSScrollView {
 }
 
 @MainActor
-private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, ReadingDragSurface {
+private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, TeXeedWindowContextMenu, ReadingDragSurface {
     private static let sourceLineType = NSPasteboard.PasteboardType("org.texeed.source-line")
     private static let sourceClipboardNewline = "\r\n"
     private static let sourceDelimiterKeys: Set<String> = ["{", "[", "}", "]"]
@@ -2439,6 +2439,25 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
         return sourceContextMenu(selection: contextSelection(at: convert(point, from: nil)))
     }
 
+    func appendTableAnnotations(to menu: NSMenu, selection: MarkdownAnnotationSelection?, table: NSRange) {
+        let targets = annotationDestinations?() ?? []
+        let available = annotationAvailable?() == true
+        AIAnnotationMenuItem.append(to: menu, fallback: "AI 圈点", targets: targets, enabled: available,
+                                    target: self, action: #selector(annotateFromMenu(_:)),
+                                    selection: selection)
+        var parent = menu
+        if targets.count > 1 {
+            let item = menu.addItem(withTitle: "AI 圈点整表", action: nil, keyEquivalent: "")
+            parent = NSMenu()
+            parent.autoenablesItems = false
+            item.submenu = parent
+            item.isEnabled = available
+        }
+        AIAnnotationMenuItem.append(to: parent, fallback: "AI 圈点整表", targets: targets, enabled: available,
+                                    target: self, action: #selector(annotateFromMenu(_:)), selection: [NSValue(range: table)])
+        menu.addItem(.separator())
+    }
+
     private func sourceContextMenu(selection: [NSRange], code: MarkdownCodeLayout.Frame? = nil) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -2453,7 +2472,7 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
             return result
         }
 
-        AIAnnotationMenuItem.append(to: menu, fallback: "批注到当前会话", targets: annotationDestinations?() ?? [],
+        AIAnnotationMenuItem.append(to: menu, fallback: markdownHistory == nil ? "批注到当前会话" : "AI 圈点", targets: annotationDestinations?() ?? [],
                                     enabled: annotationAvailable?() == true, target: self,
                                     action: #selector(annotateFromMenu(_:)), selection: selection.map(NSValue.init(range:)))
         menu.addItem(.separator())
@@ -2551,7 +2570,12 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
         if let id, annotationDestinations?().contains(where: { $0.id == id }) != true { return }
         annotationDestinationID = id
         defer { if !isAnnotationMarking { annotationDestinationID = nil } }
-        annotate?((item.representedObject as? [NSValue])?.map(\.rangeValue) ?? [])
+        if let selected = item.representedObject as? MarkdownAnnotationSelection {
+            guard let range = selected.resolve() else { return }
+            annotate?([range])
+        } else {
+            annotate?((item.representedObject as? [NSValue])?.map(\.rangeValue) ?? [])
+        }
     }
 
     private func annotateMarkedSelection() {
@@ -3051,6 +3075,13 @@ private final class EditorTextView: CurrencyTextView, TeXeedWindowContextMenu, R
     override func paste(_ sender: Any?) {
         if currentCodeFrame?.continuation.isEmpty == false, let text = sourcePasteboard.string(forType: .string),
            performMarkdownEdit({ $0.insertNestedCode(text) }) { return }
+        if canPasteRichMarkdown, let presentation = markdownHistory, let parser = presentation.codeEditor,
+           let layout = presentation.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
+           let edit = MarkdownTableTransfer.paste(value, at: selectedRange(), in: string as NSString,
+                                                  layout: layout, parser: parser) {
+            applyMarkdownEdit(edit)
+            return
+        }
         if pasteRichMarkdown(sourcePasteboard) { return }
         guard hasAdditionalCarets else {
             if let layout = markdownHistory?.verifiedLayout, let value = sourcePasteboard.string(forType: .string),

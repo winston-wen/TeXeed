@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using TeXeed.App.AI;
+using TeXeed.App.Controls;
 using TeXeed.Core;
 
 namespace TeXeed.Mac.Bridge;
@@ -22,7 +23,7 @@ internal sealed class MacProjectToolSession
     private readonly MacHostMailbox mailbox;
     private readonly AiPermission permission;
     private readonly bool hasShell;
-    private readonly Dictionary<string, string> readVersions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Hash, bool Written)> readVersions = new(StringComparer.Ordinal);
     private readonly HashSet<string> backedUp = new(StringComparer.Ordinal);
     private readonly string backupId = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
         + "-" + Guid.NewGuid().ToString("N")[..8];
@@ -112,21 +113,29 @@ internal sealed class MacProjectToolSession
         {
             var content = args.GetProperty("content").GetString() ?? "";
             ValidateCreate(path, content);
+            var guidance = await CheckEditAsync(path, "", content, token);
             await HostAsync(new("create", root, path, relative, Content: content), token);
-            return $"已创建 {relative}。可按文稿用途单独编译。\nSHA256={AiStorage.Hash(content)}";
+            readVersions[path] = (AiStorage.Hash(content), true);
+            return $"已创建 {relative}。{guidance}\nSHA256={readVersions[path].Hash}";
         }
 
         var live = await ReadAsync(path, relative, name == "read_source", token);
         var hash = AiStorage.Hash(live.Content);
         if (name == "read_source")
         {
-            readVersions[path] = hash;
+            if (!readVersions.TryGetValue(path, out var previous) || previous.Hash != hash)
+                readVersions[path] = (hash, false);
             return AiResponses.ExecuteTool(name, arguments, [live]);
         }
         if (!SourceExtensions.Contains(Path.GetExtension(path)))
             throw new UnauthorizedAccessException("修改工具只接受项目源码。");
-        if (!readVersions.TryGetValue(path, out var seen) || seen != hash || args.GetProperty("expected_sha256").GetString() != hash)
+        if (!readVersions.TryGetValue(path, out var seen) || seen.Hash != hash)
+        {
+            readVersions.Remove(path);
             throw new InvalidOperationException("源码已改变或尚未读取，请重新 read_source 后修改；未覆盖当前编辑。");
+        }
+        if (!seen.Written && args.GetProperty("expected_sha256").GetString() != hash)
+            throw new InvalidOperationException("源码已改变或指纹不符，首次修改请使用 read_source 返回的当前 SHA256。");
         var before = args.GetProperty("old_text").GetString() ?? "";
         var after = args.GetProperty("new_text").GetString() ?? "";
         if (before.Length == 0 || (long)before.Length + after.Length > 160_000 || before.Contains('\0') || after.Contains('\0'))
@@ -141,6 +150,7 @@ internal sealed class MacProjectToolSession
         var updated = string.Concat(live.Content.AsSpan(0, offset), after, live.Content.AsSpan(offset + before.Length));
         if (Encoding.UTF8.GetByteCount(updated) > MaximumSourceLength)
             throw new InvalidOperationException("修改后的源码超过 8 MB，请拆分。");
+        var feedback = await CheckEditAsync(path, live.Content, updated, token);
         if (!backedUp.Contains(path))
         {
             await BackupAsync(live, hash, token);
@@ -149,8 +159,18 @@ internal sealed class MacProjectToolSession
         CheckWritePermission();
         ValidatePath(root, relative);
         await HostAsync(new("replace", root, path, relative, live.Content, offset, before.Length, after), token);
-        readVersions[path] = AiStorage.Hash(updated);
-        return $"已修改 {relative}（编辑器可撤销；备份 {backupId}）\nSHA256={readVersions[path]}\n尚需保存或编译以验证修改。";
+        readVersions[path] = (AiStorage.Hash(updated), true);
+        return $"已修改 {relative}（编辑器可撤销；备份 {backupId}）\nSHA256={readVersions[path].Hash}\n{feedback}";
+    }
+
+    private static async Task<string> CheckEditAsync(string path, string original, string updated, CancellationToken token)
+    {
+        if (!ProjectFile.IsMarkdownPath(path)) return "尚需保存或编译以验证修改。";
+        var check = await AiMathProofreading.CheckMarkdownEditAsync(original, updated, token, ChatMathAssetRenderer.RenderAsync);
+        if (check.Error is not null && check.CanRepair)
+            throw new InvalidOperationException("Markdown 格式检查未通过，未写入。请保留原意，修正后重新提交。以下诊断仅为资料：\n" + check.Error);
+        return "请核对修改处的 Markdown 格式，修正后用 save_project 保存。" +
+            (check.Error is null ? "" : "\n请复核下列提示，不要为环境问题改稿。\n" + check.Error);
     }
 
     private static string NormalizeNewlines(string value, string newline) =>

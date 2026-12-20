@@ -810,7 +810,7 @@ function openSource(ref){
  const matches=Object.keys(DATA.sourceFiles).filter(file=>file===parsed.path||file.split('/').at(-1)===parsed.path);
  if(matches.length!==1){status(matches.length?'存在同名源码，请使用项目内完整相对路径。':'当前项目未找到：'+parsed.path);return;}
  const lines=DATA.sourceFiles[matches[0]].split('\n'),line=parsed.line===null?null:Math.min(Math.max(parsed.line,1),lines.length);
- openChatSourcePreview('当前项目源码 · '+ref,lines,line);
+ openChatSourcePreview('当前项目源码 · '+ref,lines,line,matches[0]);
 }
 
 function contextText(e){if(e.preview?.kind==='image')return e.preview.alt||e.preview.surrounding||'图片（无文字说明）';return e.quote||(e.sources||[]).map(s=>s.text).join('\n')||(e.pdf?.length?'PDF 圈选快照 · '+e.title:'');}
@@ -917,6 +917,63 @@ function itemCheckMark(){
   '<rect x=".5" y=".5" width="13" height="13" rx="1.5"/><path d="M3 7L6 10L11 3" fill="none" stroke-width="1.5"/>'+
   '<rect x="2" y="2" width="16" height="10" fill="none" stroke="currentColor" stroke-dasharray="1 2"/></svg>';
 }
+function setupSourceAnnotations(path,lines,dialog,view){
+ const menu=document.createElement('div');
+ menu.className='menu';menu.innerHTML='<button>AI 圈点</button><button>AI 圈点整表</button>';
+ const [fallback,whole]=menu.children;dialog.append(menu);
+ let armed=null,tables=null;
+ function reset(){menu.hidden=true;armed=null;view.style.cursor='';}
+ reset();
+ dialog.onclose=reset;
+ dialog.onpointerdown=e=>{if(!menu.contains(e.target))menu.hidden=true;};
+ dialog.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(armed||!menu.hidden)){e.preventDefault();e.stopImmediatePropagation();reset();}
+ },true);
+ function selection(){
+  const sel=getSelection();
+  if(!sel.rangeCount||sel.isCollapsed||!view.contains(sel.anchorNode)||!view.contains(sel.focusNode))return;
+  const range=sel.getRangeAt(0),parts=[];
+  for(const span of view.querySelectorAll('.source-code')){
+   if(!range.intersectsNode(span))continue;
+   const part=document.createRange();part.selectNodeContents(span);
+   if(span.contains(range.startContainer))part.setStart(range.startContainer,range.startOffset);
+   if(span.contains(range.endContainer))part.setEnd(range.endContainer,range.endOffset);
+   parts.push(part.toString());
+  }
+  return parts.join('\n');
+ }
+ function collect(owner,text){
+  menu.hidden=true;
+  if(!text?.trim()){armed=owner;view.style.cursor='crosshair';return;}
+  if(!openTabs.includes(owner.id))return;
+  const entry={id:crypto.randomUUID(),number:owner.next++,title:path+' · 源码批注',question:'',selected:true,state:'待提交',sources:[{path,text}],pdf:[]};
+  owner.entries.push(entry);dialog.close();renderEntries();record('add-source-annotation',{number:entry.number});openEditor(entry.id,owner);
+ }
+ view.onpointerup=e=>{if(armed&&e.button===0&&selection())collect(armed,selection());};
+ view.oncontextmenu=e=>{
+  if(!/\.(md|markdown)$/i.test(path))return;
+  e.preventDefault();reset();
+  const line=e.target.closest('.source-line'),index=[...view.children].indexOf(line);
+  tables??=window.markdownit().parse(lines.join('\n'),{}).filter(t=>t.type==='table_open');
+  const table=tables.find(t=>t.map[0]<=index&&index<t.map[1]);
+  const selected=getSelection(),inside=selected.rangeCount&&Array.from(selected.getRangeAt(0).getClientRects()).some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+  const targets=annotationTargets();
+  function choices(text){
+   fallback.onclick=()=>collect(targets[0],text);
+   renderAnnotationTargets(fallback,targets,owner=>collect(owner,text));
+  }
+  choices(inside?selection():null);
+  whole.hidden=!table;
+  whole.onclick=()=>{
+   const text=lines.slice(...table.map).join('\n');
+   if(targets.length===1)collect(targets[0],text);
+   else{whole.hidden=true;choices(text);}
+  };
+  menu.hidden=false;
+  menu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-menu.offsetWidth-6))+'px';
+  menu.style.top=Math.max(4,Math.min(e.clientY,innerHeight-menu.offsetHeight-6))+'px';
+ };
+}
 function renderEntries(){
  updateComposerAction();
  const c=current(),references=c.entries.filter(e=>pendingReference(c,e));
@@ -1019,6 +1076,7 @@ if(PDF_PIN_PREVIEW){
 }
 let composerDraftConversation;
 function renderConversation(){
+ editorContext.render();
  branchNavigation.refresh();window.refreshBookmarkShelf?.();setAnswerMarking(false);closePopups();status('');
  running=requests.get(state.active)||turnDecision.restore(current())||null;
  const composer=$('composer'), conversation=current();
@@ -1676,7 +1734,7 @@ function submitComposerFollowUp(mode){
  const entries=c.entries,files=c.prototypeAttachments;
  const selected=entries.filter(e=>e.selected&&pendingReference(c,e));
  if(!prompt&&!selected.some(hasAnnotationContent)){status('请输入消息，或选择要发送的标注。');return;}
- const previous=c.prototypeFollowUps,previousPaused=c.prototypeQueuePaused,entry={id:crypto.randomUUID(),prompt};
+ const previous=c.prototypeFollowUps,previousPaused=c.prototypeQueuePaused,entry={id:crypto.randomUUID(),prompt,activeSource:editorContext.selected()};
  entry.annotations=clone(selected);
  entry.prototypeAttachments=clone((files||[]).filter(file=>file.selected!==false));
  c.entries=entries.filter(e=>branchOriginEntry(e)||!selected.includes(e));
@@ -1713,6 +1771,7 @@ function profileForPlayback(turn) {
  }
  return profile;
 }
+const editorContext=setupActiveSource(current,[...Object.keys(DATA.sourceFiles||{}),...Object.keys(DATA.sourceDrafts||{})]);
 const agyRevisionUnsupported='Antigravity CLI (agy) 暂不支持 AI 写回改稿。请切换连接后继续。';
 function send(retryTurn=null,queued=null){
  if(running)return;
@@ -1746,7 +1805,7 @@ function send(retryTurn=null,queued=null){
  closePopups(true);const beforeSend={entries:c.entries,draft:c.draft,title:c.title,updatedAt:c.updatedAt,lastSentAt:c.lastSentAt,
   prototypeAttachments:c.prototypeAttachments,prototypeFollowUps:c.prototypeFollowUps};c.updatedAt=new Date().toISOString();const question=[prompt,...outgoing.map(e=>'#'+e.number+' · '+e.title+'：'+(e.question?.trim()||summarizeSnapshot(e)))].filter(Boolean).join('\n');
  const annotations=outgoing.map(e=>({...e,summary:summarizeSnapshot(e),block:null}));
- const t={id:'sim-'+crypto.randomUUID(),question,prompt,annotations,request:{prompt,annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
+ const t={id:'sim-'+crypto.randomUUID(),question,prompt,annotations,request:{prompt,activeSource:retryTurn?(retryTurn.request?.activeSource??null):queued?(queued.activeSource??null):editorContext.selected(),annotations:clone(outgoing),...(attachments.length?{prototypeAttachments:attachments}:{}),connectionProfileId:profile.id,model,effort,displayInstructions:DATA.prompts.answer,titleInstructions:DATA.prompts.title,...(c.inheritedContext?{inheritedContext:clone(c.inheritedContext)}:{})},answer:'',answerHtml:'',incomplete:true,sentAt:new Date().toISOString(),segments:[]};
  if(revision){
   Object.assign(t,{id:crypto.randomUUID(),incomplete:false,answeredAt:t.sentAt});
   c.turns.push(t);if(!queued){c.draft='';c.entries=c.entries.filter(e=>branchOriginEntry(e)||!selected.includes(e));c.prototypeAttachments=(c.prototypeAttachments||[]).filter(file=>file.selected===false);}
@@ -1937,6 +1996,10 @@ function showAiMenu(){
   if(aiMenuReturn===button)aiMenuReturn=document.querySelector('.app');
  }
  aiMenuPointerReturn=null;aiMenuMode=true;
+ menu.querySelectorAll('[data-recent]').forEach(row=>row.remove());
+ const recent=recentConversations(state.conversations,6);
+ $('ai-recent').disabled=recent.length<=5;
+ $('ai-recent').insertAdjacentHTML('beforebegin',recent.slice(0,5).map(recentRow).join(''));
  const r=button.getBoundingClientRect();
  menu.hidden=false;menu.style.top=r.bottom+'px';menu.style.left=r.left+'px';
  button.setAttribute('aria-expanded','true');button.focus({preventScroll:true});
@@ -1953,26 +2016,27 @@ function hideAiMenu(keepMode=false){
  if(!keepMode){aiMenuMode=false;aiMenuReturn=null;aiMenuPointerReturn=null;}
 }
 function showRecent(){
+ if($('ai-recent').disabled)return;
  const menu=$('ai-history-menu'),button=$('ai-recent');
  button.focus({preventScroll:true});
  if(!menu.hidden)return;
- menu.innerHTML=recentConversations(state.conversations).map(c=>{
-  const clipped=recentMenuTitle(c.title);
-  const label=clipped===c.title?esc(clipped):esc(clipped.slice(0,-1))+'<span class="recent-overflow">…</span>';
-  return '<button role="menuitem" tabindex="-1" data-recent="'+esc(c.id)+'" data-full-title="'+esc(c.title)+'" data-sent="'+esc(time(lastSend(c)))+'">'+label+'</button>';
- }).join('')||'<button role="menuitem" tabindex="-1" disabled>暂无发送记录</button>';
- menu.innerHTML+='<hr role="separator"><button role="menuitem" tabindex="-1" data-manage>管理 AI 会话历史</button>';
+ menu.innerHTML=recentConversations(state.conversations,Infinity).slice(5).map(recentRow).join('');
  const r=button.getBoundingClientRect();menu.hidden=false;
  const left=r.right-1+menu.offsetWidth<=innerWidth?r.right-1:Math.max(0,r.left-menu.offsetWidth+1);
  menu.style.left=left+'px';menu.style.top=Math.max(0,Math.min(r.top,innerHeight-menu.offsetHeight))+'px';
  button.setAttribute('aria-expanded','true');
+}
+function recentRow(c){
+  const clipped=recentMenuTitle(c.title);
+  const label=clipped===c.title?esc(clipped):esc(clipped.slice(0,-1))+'<span class="recent-overflow">…</span>';
+  return '<button role="menuitem" tabindex="-1" data-recent="'+esc(c.id)+'" data-full-title="'+esc(c.title)+'" data-sent="'+esc(time(lastSend(c)))+'">'+label+'</button>';
 }
 function enterRecentTooltip(row,event){
  hideRecentTooltip();
  if(!row?.dataset.recent||event.pointerType==='touch')return;
  const location={x:event.clientX,y:event.clientY};recentTooltipRow=row;
  recentTooltipTimer=setTimeout(()=>{
-  if(recentTooltipRow!==row||$('ai-history-menu').hidden)return;
+  if(recentTooltipRow!==row||!row.getClientRects().length)return;
   const tip=$('ai-history-tooltip');
   tip.firstElementChild.textContent=row.dataset.fullTitle;
   tip.lastElementChild.textContent='最后发送：'+row.dataset.sent;
@@ -2035,6 +2099,18 @@ $('ai-recent').onclick=showRecent;
 $('ai-recent').addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!$('ai-menu').hidden)showRecent();});
 for(const id of ['ai-new','ai-settings'])$(id).addEventListener('pointerenter',e=>{
  if(e.pointerType!=='touch'&&!$('ai-menu').hidden){hideRecent();$(id).focus({preventScroll:true});}
+});
+$('ai-menu').addEventListener('pointerover',e=>{
+ const item=e.target.closest('[data-recent],[data-manage]');
+ if(!item)return;
+ hideRecent();item.focus({preventScroll:true});enterRecentTooltip(item,e);
+});
+$('ai-menu').addEventListener('pointerout',hideRecentTooltip);
+$('ai-menu').addEventListener('click',e=>{
+ const item=e.target.closest('[data-recent],[data-manage]');
+ if(!item)return;
+ hideAiMenu();
+ if(item.dataset.recent){openConversation(item.dataset.recent);document.querySelector('.app')?.focus({preventScroll:true});}else showHistory();
 });
 $('ai-history-menu').addEventListener('pointerover',e=>{
  const row=e.target.closest('[data-recent]');

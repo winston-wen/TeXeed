@@ -249,7 +249,7 @@ import AppKit
                 let token = part.source?.isEmpty == false ? part.source! : AIReadingTypography.chatBubble
                 storage.append(AIReadingTypography.chatText(token, attributes: held, emojiRole: .link))
             } else {
-                storage.append(NSAttributedString(string: part.value, attributes: attributes))
+                storage.append(AIReadingEmoji.style(part.value, attributes: attributes))
             }
         }
         editor.textStorage?.setAttributedString(storage)
@@ -404,6 +404,7 @@ import AppKit
     func textDidChange(_ notification: Notification) {
         guard !loading, !busy, let active, let row = rows.first(where: { $0.id == active }) else { return }
         let previous = edits[active] ?? .init(level: row.level, parts: row.parts)
+        AIReadingEmoji.refreshEditor(editor)
         let changed = AIRevisionParagraph(level: previous.level, parts: export(range: NSRange(location: 0, length: editor.textStorage?.length ?? 0)))
         let oldCaret = caretBeforeEdit ?? editor.selectedRange()
         caretBeforeEdit = nil

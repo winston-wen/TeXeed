@@ -84,7 +84,7 @@ def main():
         catalog = call("aiHistory")
         assert catalog["activeConversationId"] == "active"
         assert set(catalog["allIds"]) == {row["Id"] for row in rows}
-        assert [row["id"] for row in catalog["recent"]] == ["graphemes", "sent-7", "sent-6", "sent-5", "sent-4"]
+        assert [row["id"] for row in catalog["recent"]] == ["graphemes", "sent-7", "sent-6", "sent-5", "sent-4", "sent-3", "sent-2", "sent-1"]
         assert catalog["recent"][0]["tabTitle"] == "👩‍💻" * 15 + "…"
         assert {row["id"] for row in call("aiHistory", query=" aNsWeR 3 ")["matches"]} == {"sent-3"}
         assert {row["id"] for row in call("aiHistory", query="question 2")["matches"]} == {"sent-2"}
@@ -108,7 +108,7 @@ def main():
         renamed = call("aiHistoryRename", conversationId="sent-1", text="  更新名称  ")
         assert renamed["renamed"]["title"] == "更新名称"
         assert [row["id"] for row in call("aiHistory", historyRecentOnly=True)["recent"]] == [
-            "graphemes", "sent-7", "sent-6", "sent-5", "sent-4"
+            "graphemes", "sent-7", "sent-6", "sent-5", "sent-4", "sent-3", "sent-2", "sent-1"
         ]
         assert "200" in call("aiHistoryRename", conversationId="sent-1", text="x" * 201, ok=False)
 

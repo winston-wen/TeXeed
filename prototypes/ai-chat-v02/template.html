@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TeXeed · AI 对话原型</title>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="editor-emoji.css">
 <link rel="stylesheet" href="turn-revision.css">
 <link rel="stylesheet" href="review.css">
 <link rel="stylesheet" href="review-search.css">
@@ -18,8 +19,8 @@
  --font:15px; --meta-font:13px; --expanded-line:26.5px;
  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
  --serif:"Source Han Serif SC","思源宋体","Noto Serif CJK SC","Songti SC","SimSun",serif;
- --editor-font:"Cascadia Code",Consolas,"Microsoft YaHei",monospace;
- --code-font:"TeXeed Cascadia Mono","Cascadia Mono",Consolas,monospace; --inline-code-padding:4.365px;
+ --editor-font:"TeXeed Emoji","Cascadia Code",Consolas,"Microsoft YaHei",monospace;
+ --code-font:"TeXeed Emoji","TeXeed Cascadia Mono","Cascadia Mono",Consolas,monospace; --inline-code-padding:4.365px;
  --reading-pen:url("assets/ui-cursors/pen.svg") 0 0, crosshair;
  --reading-grab:url("assets/ui-cursors/grab.svg") 16 18, grab;
  --reading-grabbing:url("assets/ui-cursors/grabbing.svg") 16 18, grabbing;
@@ -819,17 +820,20 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
   color:inherit; font:14px/17.78px var(--history-menu-face); border:0; border-radius:0; background:transparent; outline:none; white-space:nowrap }
 :is(#ai-menu,#ai-history-menu) button:enabled:is(:hover,:focus) { background:var(--history-menu-hot) }
 :is(#ai-menu,#ai-history-menu) button:disabled { opacity:.4 }
-#ai-menu { width:147.171px }
 #ai-menu #ai-recent { position:relative; padding-right:32px }
 #ai-menu #ai-recent::after { content:""; position:absolute; right:8px; top:calc(50% - 3px);
   width:6px; height:6px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg) }
 #ai-history-menu hr { box-sizing:content-box; margin:2px 0 2px 30px; height:1px; border:0; background:#d7d7d7 }
-#ai-history-menu .recent-overflow { display:inline-block; width:11.39px; text-align:center }
+:is(#ai-menu,#ai-history-menu) .recent-overflow { display:inline-block; width:11.39px; text-align:center }
 #ai-history-tooltip { position:fixed; z-index:31; pointer-events:none; padding:5px 8px; color:var(--ink);
   max-width:min(520px,calc(100vw - 6px)); border:1px solid var(--guide); background:var(--bg);
   font:14px/1.35 var(--history-menu-face); white-space:pre-wrap; overflow-wrap:anywhere }
 .menu-note { display:block; color:var(--quiet); font:12px/1.5 var(--sans); padding:3px 12px 7px; max-width:260px }
 .menu-note[hidden] { display:none }
+.menu button[hidden], .menu [role="group"][hidden] { display:none }
+.menu .annotation-target-children { margin-left:12px; max-height:35vh; overflow:auto; border-left:1px solid var(--line) }
+#ai-menu, #ai-history-menu { max-height:calc(100vh - 12px); max-width:calc(100vw - 12px); overflow:auto }
+#ai-menu button, #ai-history-menu button { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .menu hr { border:0; border-top:1px solid var(--line); margin:4px }
 :is(.reading-command-menu,.revision-menu) { --menu-line:15.24px; --menu-bg:#2c2525; --menu-ink:#fff1f3; --menu-edge:#5b5353; --menu-hot:#4b4242;
   min-width:0; max-width:100vw; max-height:min(570px,100vh); overflow:auto; margin:0; padding:4px; border-radius:5px;
@@ -977,6 +981,8 @@ dialog textarea { width:100%; height:220px }
 <link rel="stylesheet" href="fixed-prompts.css">
 <link rel="stylesheet" href="source-preview.css">
 <script defer src="reading-font-status.js"></script>
+<link rel="stylesheet" href="active-source.css">
+<script src="active-source.js"></script>
 </head>
 <body>
 <aside id="pdf-pin-preview" aria-label="PDF 预览" hidden></aside>
@@ -993,7 +999,7 @@ dialog textarea { width:100%; height:220px }
   <div class="search" id="search" hidden><button id="search-next" aria-label="下一个匹配">↓</button><button id="search-prev" aria-label="上一个匹配">↑</button><span id="search-count">0</span><input id="search-input" aria-label="查找当前 AI 对话" title="查找问题和回答"></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div><span class="reading-vertical-rail" role="scrollbar" aria-label="纵向阅读滚动条" aria-controls="reader" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true"><i></i></span></div>
   <div id="status" class="status" role="status" hidden></div>
-  <div class="composer-badges"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button></div>
+  <div class="composer-badges composer-references"><button id="entries-button" aria-label="编辑本次圈点" aria-controls="entries-dialog" aria-expanded="false">引用 · 0</button><button id="attachments-button" aria-label="附件" aria-controls="attachments-dialog" aria-expanded="false">附件 · 0</button><button id="active-source" hidden><svg width="10" height="13" viewBox="0 0 12 15" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M1 1H7L11 5V14H1Z M7 1V5H11 M3 8H9 M3 11H7"/></svg><span></span><i></i></button></div>
   <div class="composer-shell">
    <section class="composer-follow-ups" id="composer-follow-ups" aria-label="待处理消息" hidden>
     <div class="composer-queue-header"><button type="button" id="resume-composer-queue" hidden>继续排队</button><span class="composer-queue-label" id="composer-queue-heading">待处理消息</span></div>
@@ -1094,7 +1100,7 @@ dialog textarea { width:100%; height:220px }
   <div class="fixed-prompt-actions"><button type="button" id="workspace-delete-cancel" autofocus>取消</button><button type="submit">删除</button></div>
  </form>
 </dialog>
-<div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem" tabindex="-1">AI 对话</button><button id="ai-settings" role="menuitem" tabindex="-1">AI 设置</button><button id="ai-recent" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">AI 历史</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div><div id="ai-history-tooltip" role="tooltip" hidden><div></div><div></div></div>
+<div class="menu" id="ai-menu" role="menu" hidden><button id="ai-new" role="menuitem" tabindex="-1">AI 对话</button><button id="ai-settings" role="menuitem" tabindex="-1">AI 设置</button><button id="ai-recent" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-expanded="false">其他</button><button role="menuitem" tabindex="-1" data-manage>管理 AI 会话历史</button></div><div class="menu" id="ai-history-menu" role="menu" hidden></div><div id="ai-history-tooltip" role="tooltip" hidden><div></div><div></div></div>
 <div class="menu" id="options" role="menu" aria-label="添加圈点与对话操作" popover="manual" tabindex="-1" hidden><button data-option="upload" title="保存文本、图片或 PDF 的内容快照。">上传文件</button><button data-option="reference" title="引用文件路径，按需读取当前内容。">引用文件</button><button data-option="directory" title="引用文件夹路径，按需查看目录和读取当前文件。">引用文件夹</button><hr><button data-option="add">添加圈点说明</button><button data-option="all">全选圈点</button><button data-option="clear">清理已完成圈点</button><hr><button data-option="refresh">刷新模型</button><button data-option="settings">AI 设置</button></div>
 <div class="menu reading-command-menu" role="menu" id="answer-menu" hidden><button id="annotate">批注到当前会话</button><button id="stop-answer-marking" hidden>退出批注模式</button><button id="branch-conversation">开辟新会话</button><button id="bookmark-selection">添加标签</button><button id="copy-selection" data-gesture="Ctrl+C">复制所选</button><button id="copy-answer">复制所在段落</button><hr id="revision-menu-divider"><button id="revise-here">整理这一段</button><button id="revision-ai">请 AI 改这一轮</button><button id="revision-history">编辑历史</button></div>
 <div class="menu reading-command-menu" role="menu" id="table-secondary-menu" hidden></div>
@@ -1110,7 +1116,7 @@ dialog textarea { width:100%; height:220px }
  <button type="button" id="image-caption-maximize" tabindex="-1" aria-label="最大化"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="maximize" d="M1.5 1.5h9v9h-9z"/><path class="restore" d="M1.5 3.5h7v7h-7zM3.5 3.5v-2h7v7h-2"/></svg></button>
  <button type="button" id="image-caption-close" tabindex="-1" aria-label="关闭图片窗口"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
  </div></div><div class="image-viewer-tools"><button id="image-zoom-out" aria-label="缩小图片">−</button><output id="image-scale" aria-live="polite">100%</output><button id="image-zoom-in" aria-label="放大图片">+</button><button id="image-fit" aria-label="适应窗口">适应</button><button id="image-actual" aria-label="原尺寸">100%</button><button id="image-close" aria-label="关闭图片预览">关闭</button></div><div id="image-viewport" tabindex="0" aria-label="图片浏览区域"><img id="image-preview" alt=""></div></dialog>
-<dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="command-approval">询问执行命令</option><option value="compression">上下文压缩</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
+<dialog id="lab"><div class="row"><h2>实现基线 · 原型试验台</h2><span class="spacer"></span><button id="close-lab">关闭</button></div><p>按 Ctrl+Alt+T 打开试验台，选择预编回放结果或导出本次交互记录。</p><div class="lab-row"><label>当前编辑文件 <select id="source-picker"><option value="">未打开</option></select></label><label>发送回放 <select id="playback-mode"><option value="normal">成功</option><option value="repair">校对后成功</option><option value="decision">正文内等待答案</option><option value="project-decision">询问任务方向</option><option value="command-approval">询问执行命令</option><option value="compression">上下文压缩</option><option value="failure">持续网络故障</option><option value="program-failure">程序中止</option></select></label><button id="restore">恢复示例状态</button><button id="export">导出本次 transcript</button></div><p id="provenance"></p><details><summary>合成示例 / 预编续答</summary><pre id="lab-transcripts"></pre></details><details><summary>本次交互记录</summary><pre id="lab-events"></pre></details></dialog>
 <section id="attachments-dialog" class="composer-items" popover="manual" role="dialog" aria-labelledby="attachments-heading"><div class="items-done"><button id="close-attachments">完成</button></div><h2 id="attachments-heading" class="items-title">附件</h2><ol class="entries-scroll" id="attachments-list" tabindex="0"></ol></section>
 <input id="prototype-attachments" type="file" multiple hidden>
 <input id="prototype-attachment-references" type="file" multiple hidden>

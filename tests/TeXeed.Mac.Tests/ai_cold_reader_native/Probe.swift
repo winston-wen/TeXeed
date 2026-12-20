@@ -1,6 +1,11 @@
 import AppKit
 import CoreText
 
+// Keep the off-screen fixture independent of the display's usable height.
+private final class FixtureWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @main @MainActor
 private struct ColdReaderProbe {
     struct Failure: LocalizedError {
@@ -41,7 +46,7 @@ private struct ColdReaderProbe {
         // The original 1060-point request was capped by the test display; size the
         // fixture explicitly to KUMA's 566.87-DIP reader with current AppKit chrome.
         let narrowFence = mode == "fence-narrow"
-        let window = NSWindow(contentRect: NSRect(x: -2000, y: -1000, width: narrowFence ? 450 : 876, height: 727),
+        let window = FixtureWindow(contentRect: NSRect(x: -2000, y: -1000, width: narrowFence ? 450 : 876, height: ["motion", "live", "all", "measure"].contains(mode) ? 759 : 727),
                               styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         let pane = AIWorkspaceView(frame: .zero)
         window.contentView = pane

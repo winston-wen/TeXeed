@@ -99,7 +99,7 @@ def verify(directory, bridge):
 
     def enqueue(text):
         call('aiDraft', text=text)
-        conversation = update('enqueue', text=text)
+        conversation = update('enqueue', text=text, activeSource='notes/' + text + '.md')
         assert conversation['draft'] == ''
         return conversation['followUps']['items'][-1]['id']
 
@@ -109,7 +109,7 @@ def verify(directory, bridge):
     try:
         call('aiConfigure', aiProfile=dict(id='mock', name='Local mock', kind='responses', model='fixture',
              baseUrl=f'http://127.0.0.1:{server.server_port}/v1'), activateProfile=True)
-        first = start('aiSend', text='active first question')
+        first = start('aiSend', text='active first question', activeSource='main.tex')
         assert arrived[0].wait(12), first.stderr.read() if first.poll() is not None else 'First request did not arrive'
         call('aiAnnotationAdd', text='frozen queue reference', annotation=dict(kind='source', sources=[dict(
             file='main.tex', startLine=1, endLine=1, offset=0, text='original source excerpt',
@@ -156,7 +156,7 @@ def verify(directory, bridge):
         assert recovered['followUps']['paused'] and ids(recovered) == [queue_a]
         assert recovered['turns'][-1]['id'] == turn['id'] and recovered['turns'][-1]['canRetry']
         assert len(current(call('aiDispatchQueued', queueItemId=queue_a))['turns']) == 2 and len(seen) == 2
-        retry = current(call('aiSend', turnId=turn['id']))
+        retry = current(call('aiSend', turnId=turn['id'], activeSource='different.tex'))
         assert len(retry['turns']) == 3 and retry['turns'][-1]['id'] != turn['id'] and not retry['turns'][-1]['incomplete']
         assert retry['turns'][-2]['id'] == turn['id'] and retry['turns'][-2]['incomplete']
         assert retry['draft'] == 'new draft stays while queue sends' and retry['followUps']['paused']
@@ -164,6 +164,9 @@ def verify(directory, bridge):
         finished = current(call('aiDispatchQueued', queueItemId=queue_a))
         assert ids(finished) == [] and finished['draft'] == 'new draft stays while queue sends'
         assert [turn['prompt'] for turn in finished['turns']] == ['active first question', 'queued two edited', 'queued two edited', 'queued one']
+        for request, path in zip(seen, ['main.tex', 'notes/queued two.md', 'notes/queued two.md', 'notes/queued one.md'], strict=True):
+            sent_input = json.dumps(request['input'][-1], ensure_ascii=False)
+            assert path in sent_input and 'different.tex' not in sent_input, sent_input
         assert set(finished['turns'][-1]['attachmentNames']) == {'queue-upload.txt'}
         assert any(ref['text'] == 'frozen queue reference' and ref['sources'][0]['text'] == 'original source excerpt'
                    for ref in finished['turns'][-1]['references'])

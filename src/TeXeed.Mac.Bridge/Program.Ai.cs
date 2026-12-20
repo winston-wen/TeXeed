@@ -359,7 +359,7 @@ internal static partial class Program
             if (retryingInPlace && retry is not null)
                 foreach (var steer in AiSteeringHistory.ForTurn(retry, steeringHistory))
                 {
-                    batch.Add(new AiEntry { Title = "先前引导", Question = steer.Prompt });
+                    batch.Add(new AiEntry { Title = "先前引导", Question = steer.Prompt + AiResponses.HistoricalSource(steer.ActiveSource) });
                     batch.AddRange(steer.Entries);
                 }
             var question = string.Join("\n", batch.Select(item => item.Title == "统一问题" ? item.Question :
@@ -380,6 +380,7 @@ internal static partial class Program
                     (extra ??= new())[RevisionToolsKey] = JsonSerializer.SerializeToElement(true);
                 pending = AiForms.WithSubmissions(new AiTurn(question, "")
                 {
+                    ActiveSource = retry is not null ? retry.ActiveSource : queued is null ? request.ActiveSource : queued.ActiveSource,
                     Prompt = text, CreatedAt = sentAt, SentAt = sentAt, Incomplete = true, Model = model, SentAnnotations = submitted,
                     ReasoningEffort = effort, ConnectionProfileId = profile.Id, RevisionRequest = revision,
                     AdditionalData = extra
@@ -403,7 +404,7 @@ internal static partial class Program
             }
             foreach (var form in forms)
                 batch.Add(new AiEntry { Title = "用户填写的控件", Question = "本次提交消息标识：" + pending.Id + "\n" + AiForms.Describe(form) });
-            if (profile.IsAgy) agyPrompt = BuildAgyPrompt(batch, history);
+            if (profile.IsAgy) agyPrompt = BuildAgyPrompt(batch, history, pending.ActiveSource);
             if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
             context = new(ModelContextWindow(request, pending.Model), conversation.ContextMemory, conversation.ParentConversationId is not null);
             ct.ThrowIfCancellationRequested();

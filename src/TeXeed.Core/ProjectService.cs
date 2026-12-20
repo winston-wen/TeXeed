@@ -70,6 +70,20 @@ public sealed class ProjectService
             ? Path.GetDirectoryName(mainPath) ?? throw new ArgumentException("主文件必须位于文件夹中。", nameof(mainPath))
             : Path.TrimEndingDirectorySeparator(Path.GetFullPath(rootDirectory));
         EnsureSafePath(root, mainPath);
+        var warnings = new List<string>();
+        string? name = null;
+        var metadataPath = Path.Combine(root, ".texeed", "project.json");
+        try
+        {
+            EnsureSafePath(root, metadataPath);
+            if (File.Exists(metadataPath) && new FileInfo(metadataPath).Length <= 16384)
+                name = System.Text.Json.JsonSerializer.Deserialize<ProjectMetadata>(await File.ReadAllTextAsync(metadataPath, ct))?.Name;
+            name = name?.Trim();
+            if (name is not null && (name.Length > 200 || name.Any(char.IsControl)))
+            { warnings.Add("项目名称配置无效，已使用目录名。"); name = null; }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        { warnings.Add("无法读取项目名称配置：" + ex.Message); }
         if (ProjectFile.IsMarkdownPath(mainPath))
         {
             var file = new FileInfo(mainPath);
@@ -80,14 +94,13 @@ public sealed class ProjectService
             try
             {
                 return new TexProject(root, mainPath,
-                    [new ProjectFile(mainPath, Path.GetRelativePath(root, mainPath), ProjectFileKind.Markdown, Decode(bytes).Text)], []);
+                    [new ProjectFile(mainPath, Path.GetRelativePath(root, mainPath), ProjectFileKind.Markdown, Decode(bytes).Text)], warnings) { ConfiguredName = name };
             }
             catch (DecoderFallbackException ex)
             { throw new InvalidDataException("Markdown 文件不是有效的 UTF-8 或带 BOM 的 Unicode 文本，请先转换文件编码。", ex); }
         }
         if (!File.Exists(mainPath)) throw new FileNotFoundException("找不到 LaTeX 主文件。", mainPath);
         var files = new List<ProjectFile>();
-        var warnings = new List<string>();
         var seen = new HashSet<string>(PathComparer);
         var queue = new Queue<(string Path, ProjectFileKind Kind)>();
         queue.Enqueue((mainPath, ProjectFileKind.Tex));
@@ -187,19 +200,6 @@ public sealed class ProjectService
                 warnings.Add($"无法读取文件 {relativePath}：{ex.Message}");
             }
         }
-        string? name = null;
-        var metadataPath = Path.Combine(root, ".texeed", "project.json");
-        try
-        {
-            EnsureSafePath(root, metadataPath);
-            if (File.Exists(metadataPath) && new FileInfo(metadataPath).Length <= 16384)
-                name = System.Text.Json.JsonSerializer.Deserialize<ProjectMetadata>(await File.ReadAllTextAsync(metadataPath, ct))?.Name;
-            name = name?.Trim();
-            if (name is not null && (name.Length > 200 || name.Any(char.IsControl)))
-            { warnings.Add("项目名称配置无效，已使用目录名。"); name = null; }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-        { warnings.Add("无法读取项目名称配置：" + ex.Message); }
         return new TexProject(root, mainPath, files, warnings.Distinct().ToArray()) { ConfiguredName = name };
     }
 

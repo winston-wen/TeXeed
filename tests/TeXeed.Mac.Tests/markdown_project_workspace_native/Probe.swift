@@ -193,6 +193,43 @@ import Darwin
         try check(workspace.editor.isPresentingMarkdown, "Main Markdown did not open in place")
         var evidence: [String: Any] = ["phase": phase]
         switch phase {
+        #if DIRECTORY_WORKSPACE
+        case "directory":
+            try check(window.title == "project — TeXeed", "Default folder title missing: " + window.title)
+            let bar = try require(window.standardWindowButton(.closeButton)?.superview, "No title bar")
+            let point = bar.convert(NSPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)
+            let click = try require(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 2, pressure: 1), "Cannot double click")
+            window.sendEvent(click)
+            let field = try require(views(bar).compactMap { $0 as? ProjectTitleEditor }.first, "Alias field missing")
+            field.stringValue = "共用别名"
+            field.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification, object: field))
+            _ = try await until("saved alias") { window.title == "共用别名 — TeXeed" ? true : nil }
+            try editMain()
+            let tex = root.appendingPathComponent("main.tex")
+            try #"\documentclass{article}\begin{document}Test\end{document}"#.write(to: tex, atomically: true, encoding: .utf8)
+            delegate.application(app, open: [tex])
+            let state = try require(Mirror(reflecting: delegate).children.first { $0.label == "state" }?.value as? Workspace, "No workspace")
+            _ = try await until("opening TeX") { state.opening ? nil : true }
+            try check(workspace.editor.documentPath == tex.path, "TeX beside Markdown: \(state.status), active=\(state.activePath ?? "-"), shown=\(workspace.editor.documentPath ?? "-"), tabs=\(tabs())")
+            try check(tabs().contains("main.md") && tabs().contains("main.tex") && window.title == "共用别名 — TeXeed",
+                      "Directory tabs or alias missing")
+            try activate(main)
+            try check(workspace.editor.documentPath == main.path && workspace.editor.text == edited &&
+                      window.isDocumentEdited && editor()?.selectedRange().location == 8, "Markdown draft lost after TeX")
+            let ai = AIWorkspaceView(frame: NSRect(x: 0, y: 0, width: 440, height: 600))
+            ai.followSource("main.md")
+            let chip = try require(views(ai).compactMap { $0 as? NSButton }.first {
+                $0.accessibilityIdentifier() == "TeXeed.AI.CurrentFile" }, "File selector missing")
+            try check(!chip.isHidden && ai.activeSource == "main.md", "File selector hidden")
+            chip.performClick(nil)
+            ai.followSource("main.md")
+            try check(ai.activeSource == nil, "Refresh reset excluded file")
+            ai.followSource("main.tex")
+            try check(ai.activeSource == "main.tex", "Switch did not follow file")
+            evidence["sharedAliasAndDraft"] = true
+        #endif
         case "catalogue":
             var panel: NSView?
             let directory = try await metric {

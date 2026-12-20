@@ -28,7 +28,7 @@ internal static partial class Program
         var changed = action switch
         {
             "list" or "recover" => false,
-            "enqueue" => EnqueueDraft(root, conversation, queue, Required(request.Text, "text"), ct),
+            "enqueue" => EnqueueDraft(root, conversation, queue, Required(request.Text, "text"), ct, activeSource: request.ActiveSource),
             "edit" => EditQueuedPrompt(queue, Required(request.QueueItemId, "queueItemId"), Required(request.Text, "text")),
             "remove" => queue.Remove(Required(request.QueueItemId, "queueItemId")),
             "move" => queue.Move(Required(request.QueueItemId, "queueItemId"), request.QueueMove),
@@ -50,7 +50,7 @@ internal static partial class Program
     }
 
     private static bool EnqueueDraft(string root, AiConversation conversation, AiFollowUpQueue queue, string draft, CancellationToken ct,
-        string? targetTurnId = null)
+        string? targetTurnId = null, string? activeSource = null)
     {
         if (!string.Equals(conversation.Draft, draft, StringComparison.Ordinal))
             throw new InvalidOperationException("草稿已改变，请确认后重新排队。");
@@ -59,7 +59,7 @@ internal static partial class Program
         if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent))
             throw new ArgumentException("请输入消息，或选择要发送的标注。");
         ValidateSendBatch(prompt, entries, []);
-        queue.Enqueue(targetTurnId is null ? "queue" : "steer", prompt, entries, targetTurnId);
+        queue.Enqueue(targetTurnId is null ? "queue" : "steer", prompt, entries, targetTurnId, activeSource);
         // The queue, consumed reference/attachment parts and cleared draft are saved as one notebook snapshot.
         ConsumeSubmission(conversation, entries);
         ClearSubmittedDraft(conversation);

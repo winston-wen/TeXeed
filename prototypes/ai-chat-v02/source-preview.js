@@ -1,6 +1,6 @@
 'use strict';
 
-function openChatSourcePreview(title,lines,targetLine) {
+function openChatSourcePreview(title,lines,targetLine,path) {
   const make=(tag,style='')=>{const el=document.createElement(tag);el.className=style;return el;};
   const owner=document.activeElement;
   const box=make('dialog','revision-approval-window source-preview-window');
@@ -30,6 +30,7 @@ function openChatSourcePreview(title,lines,targetLine) {
     line.append(number,code);body.append(line);
   }
   box.append(header,body);
+  if(path && /\.(md|markdown)$/i.test(path))setupSourceAnnotations(path,lines,box,body);
   document.body.append(box);
   box.show();
   let z=130;

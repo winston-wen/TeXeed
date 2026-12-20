@@ -177,8 +177,15 @@ import CoreText
         let text = caption
         drawButton(context, palette: palette) {
             context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-            context.textPosition = NSPoint(x: bounds.midX - text.width / 2, y: bounds.midY - 17.29 / 2 + 13.52)
-            CTLineDraw(text.line, context)
+            var line = text.line
+            if text.width > bounds.width - 4 {
+                let ellipsis = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label("…", size: 13, ink: palette.chatMuted))
+                guard let clipped = CTLineCreateTruncatedLine(line, max(0, bounds.width - 4), .middle, ellipsis) else { return }
+                line = clipped
+            }
+            let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            context.textPosition = NSPoint(x: bounds.midX - width / 2, y: bounds.midY - 17.29 / 2 + 13.52)
+            CTLineDraw(line, context)
         }
     }
 }

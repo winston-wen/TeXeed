@@ -201,6 +201,27 @@ private extension NSAttributedString.Key {
     private let addAttachment = AIComposerOptionsButton("添加附件", fire: {})
     private let attachmentsButton = AIComposerCountButton("附件", fire: {})
     private let referencesButton = AIComposerCountButton("引用", fire: {})
+    private let currentFileButton = AIComposerCountButton("", fire: {})
+    private var currentFile: String?
+    private var excludedFile = false
+    var activeSource: String? { excludedFile ? nil : currentFile }
+
+    func followSource(_ path: String?) {
+        guard currentFile != path else { return }
+        currentFile = path
+        excludedFile = false
+        refreshCurrentFile()
+    }
+
+    private func refreshCurrentFile() {
+        currentFileButton.isHidden = currentFile == nil
+        guard let currentFile else { return }
+        let file = (currentFile as NSString).lastPathComponent
+        let short = file.count > 18 ? String(file.prefix(9)) + "…" + String(file.suffix(8)) : file
+        currentFileButton.title = excludedFile ? "当前文件 +" : short + " ×"
+        currentFileButton.toolTip = currentFile
+        currentFileButton.setAccessibilityLabel((excludedFile ? "恢复当前文件 " : "移出当前文件 ") + currentFile)
+    }
     private lazy var bookmarkShelf: AIBookmarkShelf? = {
         guard !historyOnly else { return nil }
         let shelf = AIBookmarkShelf()
@@ -235,7 +256,7 @@ private extension NSAttributedString.Key {
         }
         // Windows visits the composer controls before the navigation dock and bookmark button.
         var controls: [NSView] = [composer, steerButton, queueButton, addAttachment, permissionButton,
-                                 referencesButton, attachmentsButton, modelButton, effortButton, sendButton,
+                                 referencesButton, attachmentsButton, currentFileButton, modelButton, effortButton, sendButton,
                                  stopButton, relationButton, sourceButton, downstreamButton]
         if let button = bookmarkShelf?.keyboardButton { controls.append(button) }
         let available = controls.filter { !$0.isHiddenOrHasHiddenAncestor && ($0 as? NSControl)?.isEnabled != false }
@@ -731,6 +752,7 @@ private extension NSAttributedString.Key {
             viewport.applyRailTheme(dark: dark)
         }
         composer.font = font
+        if let storage = composer.textStorage { AIReadingEmoji.styleEditor(storage) }
         var typing = composer.typingAttributes
         typing[.font] = font
         typing[.foregroundColor] = palette.ink
@@ -744,7 +766,7 @@ private extension NSAttributedString.Key {
         for label in [contextUsage, connectionName] { label.textColor = palette.chatMuted }
         for button in [relationButton, sourceButton, downstreamButton] { button.apply(palette) }
         for button in [sendButton, steerButton, queueButton, stopButton, addAttachment] { button.style(palette) }
-        for button in [referencesButton, attachmentsButton] { button.style(palette) }
+        for button in [referencesButton, attachmentsButton, currentFileButton] { button.style(palette) }
         for choice in [permissionButton, modelButton, effortButton] {
             choice.contentTintColor = palette.chatMuted
             choice.hoverColor = palette.composerChoiceHover
@@ -1167,7 +1189,7 @@ private extension NSAttributedString.Key {
 
     private func replaceComposerText(_ text: String) {
         let attributes = composer.typingAttributes
-        composer.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: attributes))
+        composer.textStorage?.setAttributedString(AIReadingEmoji.style(text, attributes: attributes))
         composer.typingAttributes = attributes
         composerLines.textChanged()
     }
@@ -1396,7 +1418,15 @@ private extension NSAttributedString.Key {
         let outer = NSView()
         outer.setAccessibilityIdentifier("TeXeed.AI.ComposerOuterLine")
         composerDivider = outer
-        for child in [outer, referencesButton, attachmentsButton] {
+        currentFileButton.setAccessibilityIdentifier("TeXeed.AI.CurrentFile")
+        currentFileButton.isHidden = true
+        currentFileButton.fire = { [weak self] in
+            guard let self else { return }
+            excludedFile.toggle()
+            refreshCurrentFile()
+        }
+        currentFileButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        for child in [outer, referencesButton, attachmentsButton, currentFileButton] {
             child.translatesAutoresizingMaskIntoConstraints = false
             references.addSubview(child)
         }
@@ -1409,7 +1439,10 @@ private extension NSAttributedString.Key {
             referencesButton.topAnchor.constraint(equalTo: outer.bottomAnchor, constant: 2),
             referencesButton.leadingAnchor.constraint(equalTo: references.leadingAnchor, constant: 27),
             attachmentsButton.topAnchor.constraint(equalTo: referencesButton.topAnchor),
-            attachmentsButton.leadingAnchor.constraint(equalTo: referencesButton.trailingAnchor, constant: 6)
+            attachmentsButton.leadingAnchor.constraint(equalTo: referencesButton.trailingAnchor, constant: 6),
+            currentFileButton.topAnchor.constraint(equalTo: referencesButton.topAnchor),
+            currentFileButton.leadingAnchor.constraint(equalTo: attachmentsButton.trailingAnchor, constant: 6),
+            currentFileButton.trailingAnchor.constraint(lessThanOrEqualTo: references.trailingAnchor, constant: -4)
         ])
 
         let panel = AIComposerFocusPanel()
@@ -7077,6 +7110,7 @@ private extension NSAttributedString.Key {
 
     func textDidChange(_ notification: Notification) {
         guard notification.object as? NSTextView === composer, !loadingDraft else { return }
+        AIReadingEmoji.refreshEditor(composer)
         composerLines.textChanged()
         refreshSend()
         onDraft?(composer.string)

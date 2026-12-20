@@ -162,7 +162,10 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
                 let cells = SourceGridUnicode.width(of: cluster)
                 let cell = CGFloat(cells) * half
                 column += cells
-                let measured = advance(of: cluster, font: font)
+                let emoji = character.unicodeScalars.first?.properties.isEmoji == true && !character.isASCII
+                    ? AIReadingEmoji.editorFont(cluster, base: font) : nil
+                if let emoji { storage.addAttribute(.font, value: emoji, range: characterRange) }
+                let measured = advance(of: cluster, font: emoji ?? font)
                 let adjustment = cell - measured.width
                 if natural && abs(adjustment) < 0.005 { continue }
                 var attributes: [NSAttributedString.Key: Any] = [.kern: adjustment]

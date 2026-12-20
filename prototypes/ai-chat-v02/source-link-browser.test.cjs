@@ -54,6 +54,16 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     assert.equal(await opened.count(),1);
     await opened.getByRole('button',{name:'关闭',exact:true}).click();
     assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
+    const table = '| 甲 | 乙 |\n| --- | --- |\n| 1 | 2 |';
+    await page.evaluate(text=>{
+      openTabs=[current().id];
+      DATA.sourceFiles['sections/intro.md'] = text;
+    },table);
+    await visibleLinks.nth(2).evaluate(link=>link.click());
+    await opened.locator('.source-code').last().click({button:'right'});
+    await opened.getByText('AI 圈点整表',{exact:true}).click({timeout:3000});
+    assert.deepEqual(await page.evaluate(()=>current().entries.at(-1).sources),[{path:'sections/intro.md',text:table}]);
+    assert.equal(await page.locator('#composer').inputValue(), '保留这份草稿');
     console.log('PASS current-project code links, ordinary table text, exact source line, readonly snapshot, retained draft');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

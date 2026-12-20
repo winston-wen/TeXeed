@@ -115,7 +115,7 @@ internal sealed partial class AiResponses
     private async Task<JsonArray> PrepareContextAsync(string model, IReadOnlyList<AiEntry> entries, IReadOnlyList<AiTurn> history,
         AiContextMemory? memory, Action<AiContextMemory>? compacted, Action<AiStreamEvent>? activity, AiContextBudget budget, CancellationToken token, string identity, string attachmentManifest, AiAttachmentCatalog attachments, IReadOnlySet<string>? formSourceIds, IReadOnlyList<AiForms.Submission>? formCurrentSubmissions, string? formCurrentSubmissionId, Action<AiFormGrading.GradingContext>? gradingContext)
     {
-        var currentInput = MakeInput(entries, [], token);
+        var currentInput = MakeInput(entries, [], token, ActiveSource);
         if (attachmentManifest.Length > 0)
             currentInput[0]!["content"]!.AsArray().Add(new JsonObject { ["type"] = "input_text", ["text"] = attachmentManifest });
         var currentFileMentions = attachments.CurrentFileMentions(budget, token, budget.Size(ContextText(currentInput)));
