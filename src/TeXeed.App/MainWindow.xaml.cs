@@ -53,6 +53,7 @@ public partial class MainWindow : Window
     static MainWindow()
     {
         TextBoxEmoji.Register();
+        TextBoxHistory.Register();
         EditorCompositionFont.Register();
     }
 

@@ -441,6 +441,16 @@ public sealed partial class LatexEditor
         if (plans.Any(p => !CanApplyMultiEdit(p))) return;
         var boundaries = plans.Select(p => (Plan: p, Start: MultiAnchor(document, p.Start), End: MultiAnchor(document, p.End))).ToArray();
         var results = new List<(int Index, TextAnchor Start, TextAnchor End, int Padding)>();
+        var operation = kind switch
+        {
+            MultiEditKind.Backspace => EditSequence.Kind.Back,
+            MultiEditKind.Delete => EditSequence.Kind.Delete,
+            MultiEditKind.Type when text == @"\" => EditSequence.Kind.Slash,
+            MultiEditKind.Type when text is "(" or "[" && plans.Any(p => p.Text?.Length == 3) => EditSequence.Kind.Pair,
+            MultiEditKind.Type => EditSequence.Typing(text),
+            _ => EditSequence.Kind.None
+        };
+        _edits.Open(document.UndoStack, operation, CaretOffset, plans.Any(p => p.Start != p.End) && kind == MultiEditKind.Type);
         _multiEditing = true;
         try
         {
@@ -469,7 +479,7 @@ public sealed partial class LatexEditor
             // EndUpdate notifies consumers, which may synchronously switch files.
             // Do not restore positions or access the old document after that event.
         }
-        finally { _multiEditing = false; }
+        finally { _multiEditing = false; _edits.Close(CaretOffset); }
     }
 
     private bool CanApplyMultiEdit(PlannedEdit plan)
@@ -521,6 +531,12 @@ public sealed partial class LatexEditor
         {
             var size = Math.Max(1, Options.IndentationSize);
             text = Options.ConvertTabsToSpaces ? new string(' ', size - (GetGridColumn(start) + range.Padding) % size) : "\t";
+        }
+        else if (kind == MultiEditKind.Type && !hasSelection && range.Padding == 0 && text is "(" or "[" &&
+            IsEscaped(start) && !IsCommentAtOffset(start))
+        {
+            var close = text == "(" ? @"\)" : @"\]";
+            return new(index, start, end, 0, start + 2 <= Document.TextLength && Document.GetText(start, 2) == close ? text : text + close, 1);
         }
         else if (kind == MultiEditKind.Type && text.Length == 1 && !IsEscaped(start) && !IsCommentAtOffset(start))
         {

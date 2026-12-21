@@ -148,7 +148,9 @@ public sealed partial class LatexEditor : TextEditor
             if (!defer) NotifyCursorLocation();
         };
         TextArea.TextEntering += OnTextEntering;
+        _edits.Attach(this, () => Document.UndoStack);
         TextArea.TextEntered += OnTextEntered;
+        DocumentChanged += (_, _) => _edits.Break();
         PreviewKeyDown += OnEditorKeyDown;
         Unloaded += (_, _) => CloseCompletion();
     }
@@ -445,10 +447,61 @@ public sealed partial class LatexEditor : TextEditor
         }
     }
 
+    private readonly EditSequence _edits = new();
+
+    private sealed class DelimiterCaret(LatexEditor editor, TextDocument document, int offset) : IUndoableOperation
+    {
+        private readonly WeakReference<LatexEditor> _owner = new(editor);
+        public void Undo() { }
+        public void Redo()
+        {
+            if (_owner.TryGetTarget(out var target) && ReferenceEquals(target.Document, document))
+                target.Select(offset, 0);
+        }
+    }
+
+    private bool TryMathDelimiter(string input)
+    {
+        if (IsReadOnly || HasMultipleCarets || SelectionLength != 0 ||
+            input is not ("(" or "[" or @"\(" or @"\[" or ")" or "]" or @"\)" or @"\]") ||
+            string.Equals(Path.GetExtension(CurrentFilePath), ".bib", StringComparison.OrdinalIgnoreCase)) return false;
+        var at = CaretOffset;
+        if (IsEscaped(at) != (input.Length == 1) || !IsMarkdownDocument && IsCommentAtCaret()) return false;
+        if (input[^1] is ')' or ']')
+        {
+            if (at + 2 > Document.TextLength || Document.GetCharAt(at) != '\\' || Document.GetCharAt(at + 1) != input[^1])
+                return false;
+            if (input.Length == 1)
+            {
+                if (!_edits.CancelSlash(Document.UndoStack, at)) return false;
+                at--;
+            }
+            CaretOffset = at + 2;
+            return true;
+        }
+        var closing = input[^1] == '(' ? @"\)" : @"\]";
+        var exists = at + 2 <= Document.TextLength && Document.GetText(at, 2) == closing;
+        CloseCompletion();
+        _edits.Open(Document.UndoStack, input.Length == 1 ? EditSequence.Kind.Pair : EditSequence.Kind.None, at, false);
+        try
+        {
+            using (Document.RunUpdate())
+            {
+                Document.Insert(at, exists ? input : input + closing);
+                CaretOffset = at + input.Length;
+                Document.UndoStack.PushOptional(new DelimiterCaret(this, Document, CaretOffset));
+            }
+        }
+        finally { _edits.Close(CaretOffset); }
+        TextArea.Caret.BringCaretToView();
+        return true;
+    }
+
     private void OnTextEntering(object sender, TextCompositionEventArgs e)
     {
-        if (e.Handled || IsMarkdownDocument) return;
-        if (HandleMultiCaretTextEntering(e)) return;
+        if (e.Handled) return;
+        if (TryMathDelimiter(e.Text)) { e.Handled = true; return; }
+        if (IsMarkdownDocument || HandleMultiCaretTextEntering(e)) return;
         if (IsReadOnly || e.Text.Length != 1) return;
         var ch = e.Text[0];
         if (_completion is not null && !(char.IsLetterOrDigit(ch) || ch is '_' or ':' or '-' or '.' or '@')) CloseCompletion();
@@ -475,7 +528,19 @@ public sealed partial class LatexEditor : TextEditor
     private void OnTextEntered(object sender, TextCompositionEventArgs e)
     {
         if (IsMarkdownDocument || HasMultipleCarets) return;
-        if (_completion is null && e.Text.Length == 1 && (e.Text[0] is '\\' or '{' or ',' || char.IsLetter(e.Text[0])))
+        if (e.Text == @"\" && _completion == null)
+        {
+            // Let queued input resolve a delimiter before building the command popup.
+            var version = Document.Version;
+            var at = CaretOffset;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (TextArea.IsKeyboardFocused && Document?.Version == version && CaretOffset == at)
+                    ShowCompletion(false);
+            }, System.Windows.Threading.DispatcherPriority.Background);
+            return;
+        }
+        if (_completion is null && e.Text.Length == 1 && (e.Text[0] is '{' or ',' || char.IsLetter(e.Text[0])))
             ShowCompletion(false);
     }
 

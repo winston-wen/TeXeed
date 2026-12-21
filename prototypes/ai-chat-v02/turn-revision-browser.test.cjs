@@ -220,6 +220,11 @@ async function checkCaretBlink(page,editor,dir){
   assert.equal(await page.locator('.revision-editor').evaluate(el=>el.firstElementChild===el.querySelector('.revision-body')),true,'整理模式应直接从正文开始');
   assert.equal(await first.locator('[contenteditable=false]').count(),2);
   await first.evaluate(el=>{const ref=el.querySelector('[data-open-child]');el.focus();const r=document.createRange();r.setStartAfter(ref);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);});
+  await page.keyboard.type('abc def');
+  await page.keyboard.press('Control+z');assert.match(await first.textContent(),/abc/);assert.doesNotMatch(await first.textContent(),/def/);
+  await page.keyboard.press('Control+y');assert.match(await first.textContent(),/abc def/);
+  await page.keyboard.press('Control+z');await page.keyboard.press('Control+z');
+  assert.doesNotMatch(await first.textContent(),/abc/);
   await page.keyboard.insertText('顺序');assert.match(await first.innerText(),/顺序/);
   await caret(first,'start',true);
   const ime=await page.context().newCDPSession(page);await ime.send('Input.imeSetComposition',{text:'zheng',selectionStart:5,selectionEnd:5});

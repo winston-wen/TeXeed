@@ -26,6 +26,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     private MarkdownTableLayout _layout;
     private TextBox? _sourceEditor;
     private Cell? _activeCell;
+    private readonly EditSequence _cellEdits = new();
     private UIElement? _activePreview;
     private bool _updating;
     private (Cell Cell, Point Point)? _press;
@@ -438,6 +439,7 @@ internal sealed partial class MarkdownTableEditor : Grid
     {
         CloseCell(false);
         var input = _sourceEditor ??= CreateInput();
+        if (_activeCell != cell) _cellEdits.Break();
         _activeCell = cell;
         input.TextAlignment = cell.Alignment;
         input.FontWeight = cell.Header ? FontWeights.SemiBold : FontWeights.Normal;
@@ -686,6 +688,7 @@ internal sealed partial class MarkdownTableEditor : Grid
             TryReplacement(active, EscapeCellSyntax(value), out edit, out next))
         {
             _updating = true;
+            var grouped = TextBoxHistory.OpenCell(input, HostEditor, _cellEdits);
             try
             {
                 if (_replace(_layout.Source, [edit], next!.Source))
@@ -695,7 +698,11 @@ internal sealed partial class MarkdownTableEditor : Grid
                     return;
                 }
             }
-            finally { _updating = false; }
+            finally
+            {
+                if (grouped) _cellEdits.Close(0);
+                _updating = false;
+            }
         }
         SetInput(input, old.Text);
     }

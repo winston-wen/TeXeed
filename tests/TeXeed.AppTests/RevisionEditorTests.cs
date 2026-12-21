@@ -134,7 +134,7 @@ internal static partial class Program
                 var hosts = Descendants<RevisionLineHost>(Editor()).ToList();
                 var source = Descendants<RevisionLineEditor>(Editor()).Where(line => line.IsVisible).ToList();
                 Check(source.Count == 1 && ReferenceEquals(hosts[index].Editor, source[0]) && source[0].TextArea.IsKeyboardFocusWithin,
-                    $"Expected only paragraph {index + 1} in source with keyboard focus; visible editors {source.Count}, focus {Keyboard.FocusedElement}");
+                    $"Expected only paragraph {index + 1} in source with keyboard focus; visible editors {source.Count}, active index {hosts.FindIndex(h => h.Editor?.IsKeyboardFocusWithin == true)}, focus {Keyboard.FocusedElement}");
                 return source[0];
             }
             List<AiRevisionRow> Rows() => Current().UserRevisionDraft!.Rows;
@@ -182,7 +182,11 @@ internal static partial class Program
             async Task KeyIn(int index, Key key, int at, int length = 0)
             {
                 var line = Line(index); line.TextArea.Focus(); line.Select(at, length); if (length == 0) line.CaretOffset = at;
-                line.TextArea.RaiseEvent(CreateKey(host, key, Keyboard.PreviewKeyDownEvent)); await Idle();
+                var modifiers = Keyboard.Modifiers;
+                var args = CreateKey(host, key, Keyboard.PreviewKeyDownEvent);
+                line.TextArea.RaiseEvent(args); await Idle();
+                if (key == Key.Right && at == line.Text.Length && !args.Handled)
+                    throw new Exception($"Paragraph navigation ignored Right at {at}, modifiers={modifiers}, focus={line.TextArea.IsKeyboardFocused}, selection={line.SelectionLength}");
             }
             void Type(RevisionLineEditor line, string value)
             {
@@ -191,6 +195,17 @@ internal static partial class Program
             }
             Check(Descendants<TurnRevisionEditor>(panel).Count() == 0, "Idle transcript allocated a revision editor");
             var cold = await Command("整理这一段", "承接段");
+            var originalRow = Rows()[1].Text;
+            var grouped = ActiveLine(1);
+            grouped.CaretOffset = 0;
+            Type(grouped, "甲"); Type(grouped, "乙"); Type(grouped, "丙");
+            await Idle();
+            Check(Rows()[1].Text == "甲乙丙" + originalRow, "Revision typing lost input");
+            Ctrl(Key.Z); await Idle();
+            Check(Rows()[1].Text == originalRow && ActiveLine(1).CaretOffset == 0, "Revision typing was not grouped");
+            Ctrl(Key.Y); await Idle();
+            Check(Rows()[1].Text == "甲乙丙" + originalRow && ActiveLine(1).CaretOffset == 3, "Revision redo lost text or caret");
+            Ctrl(Key.Z); await Idle();
             ActiveLine(1);
             var oldControls = new[] { "完成整理", "取消整理", "撤销", "选择段落" };
             Check(!Descendants<Button>(Editor()).Any(b => b.IsVisible && oldControls.Contains(b.Content as string)) &&

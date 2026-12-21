@@ -18,7 +18,7 @@ internal sealed class TurnRevisionEditor : StackPanel
     private readonly Dictionary<string, Dictionary<string, string>> _equationLabels = [];
     private readonly Dictionary<string, int> _precedingDisplays = [];
     private List<AiRevisionRow> _rows;
-    private readonly Stack<(List<AiRevisionRow> Rows, string Id, int Caret)> _undo = new();
+    private readonly Stack<(List<AiRevisionRow> Rows, string Id, int Caret)> _undo = new(), _redo = new();
     private readonly HashSet<string> _selected = [];
     private readonly Dictionary<string, RevisionLineEditor> _lines = [];
     private sealed record RowView(AiRevisionRow Row, bool Selecting, FrameworkElement Container, TextBlock? Marker, RevisionLineHost? Host);
@@ -66,10 +66,10 @@ internal sealed class TurnRevisionEditor : StackPanel
                 e.Handled = true;
                 if (!e.IsRepeat) await RunAsync(() => _finish(KeptRows(_rows)));
             }
-            else if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control)
+            else if (e.Key is Key.Z or Key.Y && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 e.Handled = true;
-                if (!_busy) Undo();
+                if (!_busy) RestoreEdit(e.Key == Key.Y);
             }
             else if (e.Key == Key.Escape)
             {
@@ -160,15 +160,23 @@ internal sealed class TurnRevisionEditor : StackPanel
     }
     internal static List<AiRevisionRow> KeptRows(IEnumerable<AiRevisionRow> rows) =>
         rows.Where(row => row.Locked || row.Links.Count > 0 || !string.IsNullOrWhiteSpace(row.Text)).ToList();
-    private void Remember(string id, int caret) => _undo.Push((new List<AiRevisionRow>(_rows), id, caret));
+    private void Remember(string id, int caret)
+    {
+        _redo.Clear();
+        _lines.GetValueOrDefault(id)?.Edits.Break();
+        _undo.Push((new List<AiRevisionRow>(_rows), id, caret));
+    }
     private void Changed()
     {
         _notice.Visibility = Visibility.Collapsed;
         _saveDraft(_original with { Rows = [.. _rows] });
     }
-    private void Undo()
+    private void RestoreEdit(bool redo)
     {
-        if (!_undo.TryPop(out var previous)) return;
+        if (_busy || !(redo ? _redo : _undo).TryPop(out var previous)) return;
+        _lastCaret = _lines.GetValueOrDefault(_active)?.CaretOffset ?? _lastCaret;
+        (redo ? _undo : _redo).Push((new List<AiRevisionRow>(_rows), _active, _lastCaret));
+        foreach (var line in _lines.Values) line.Edits.Break();
         _rows = previous.Rows; _selecting = false; _selected.Clear();
         Changed(); Paint(previous.Id, previous.Caret);
     }
@@ -366,7 +374,8 @@ internal sealed class TurnRevisionEditor : StackPanel
                 };
                 line.Changed = () => TextChanged(row.Id, line);
                 line.PasteText = value => Replace(row.Id, line, value);
-                line.UndoEdit = Undo;
+                line.UndoEdit = () => RestoreEdit(false);
+                line.RedoEdit = () => RestoreEdit(true);
                 line.PreviewKeyDown += (_, e) => KeyDownInLine(row.Id, line, e);
             }, line =>
             {
@@ -415,7 +424,12 @@ internal sealed class TurnRevisionEditor : StackPanel
         var old = _rows[i];
         var next = line.Buffer.Apply(old);
         if (old.Text == next.Text && old.Links.SequenceEqual(next.Links)) return;
-        Remember(id, line.CaretOffset);
+        if (!line.Edits.Active) Remember(id, line.CaretOffset);
+        else if (!line.Edits.Continuing)
+        {
+            _redo.Clear();
+            _undo.Push((new List<AiRevisionRow>(_rows), id, line.Edits.Start));
+        }
         _rows[i] = next; _displayed[id] = _displayed[id] with { Row = next }; _displayed[id].Host!.Row = next; Changed();
         if (!string.IsNullOrWhiteSpace(old.Text) && string.IsNullOrWhiteSpace(next.Text))
         {

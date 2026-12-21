@@ -153,6 +153,7 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         _viewport = viewport;
         _undo = undo;
         Body.TextArea.TextEntering += CurrencyInput.OnEntering;
+        new EditSequence().Attach(Body, () => _viewport.Document.UndoStack);
         Body.Loaded += (_, _) => SizeHorizontalBar(Body);
         static bool SizeHorizontalBar(DependencyObject node)
         {

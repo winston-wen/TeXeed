@@ -958,6 +958,12 @@ internal static partial class Program
                     await CloseAndObserveAsync(window, "workspace icons regression");
                     result = 0; return;
                 }
+                if (args.Contains("--edit-history-performance-only"))
+                {
+                    await CheckEditHistoryPerformance(window, output);
+                    await CloseAndObserveAsync(window, "edit history performance");
+                    result = 0; return;
+                }
                 if (args.Contains("--word-wrap-only"))
                 {
                     await CheckWordWrapAsync(window, output);

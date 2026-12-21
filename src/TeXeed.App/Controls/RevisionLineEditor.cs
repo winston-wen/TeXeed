@@ -18,7 +18,8 @@ internal sealed class RevisionLineEditor : TextEditor
     private readonly string? _imageBaseDirectory;
     internal Action? Changed;
     internal Action<string>? PasteText;
-    internal Action? UndoEdit;
+    internal Action? UndoEdit, RedoEdit;
+    internal readonly EditSequence Edits = new();
     internal RevisionBuffer Buffer => new(Text, _atoms.Select(item => item.Atom with { At = item.Position.Offset }).ToArray());
 
     internal RevisionLineEditor(RevisionBuffer content, string? imageBaseDirectory)
@@ -46,6 +47,7 @@ internal sealed class RevisionLineEditor : TextEditor
             _atoms.Add((anchor, atom));
         }
         TextArea.TextEntering += CurrencyInput.OnEntering;
+        Edits.Attach(this, () => null);
         TextArea.ReadOnlySectionProvider = new ProtectedSections(this);
         TextArea.TextView.ElementGenerators.Insert(0, new EmojiGenerator());
         TextArea.TextView.ElementGenerators.Insert(0, new AtomRenderer(this));
@@ -130,6 +132,7 @@ internal sealed class RevisionLineEditor : TextEditor
 
     private void RunCommand(object sender, ExecutedRoutedEventArgs e)
     {
+        if (e.Command == ApplicationCommands.Redo) { e.Handled = true; RedoEdit?.Invoke(); return; }
         if (e.Command == ApplicationCommands.Undo) { e.Handled = true; UndoEdit?.Invoke(); return; }
         if (e.Command == ApplicationCommands.Paste)
         {

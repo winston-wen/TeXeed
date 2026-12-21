@@ -386,13 +386,18 @@
    const tokenMap=new Map(paragraphs.flatMap(r=>refs(r.parts).map(p=>[p.ref,p])));
    const root=make('section','revision-editor'),body=make('div','revision-body'),notice=make('span','revision-notice');
    notice.setAttribute('role','status');
-   function undo(){
-     if(!history.length)return;
-     const previous=history.pop();paragraphs=previous.rows;render();
+   const future=[];
+   let sequence=null;
+   function undo(redo=false){
+     const from=redo?future:history;
+     if(!from.length)return;
+     sequence=null;
+     (redo?history:future).push(snapshot());
+     const previous=from.pop();paragraphs=previous.rows;render();
      const pos=previous.position;
      const row=pos&&Array.from(body.children).find(r=>r.dataset.id===pos.id);
      if(row)setCaret(row.querySelector('.words'),pos.span[0],true,pos.span[1]);
-     save();notice.textContent='已撤销。';
+     save();notice.textContent=redo?'已重做。':'已撤销。';
    }
    function toggleSelection(){
      selecting=!selecting;selected.clear();render();root.focus({preventScroll:true});
@@ -401,9 +406,17 @@
    const readingTop=restoredFocus?null:(readingAnchor||document.getElementById(sourceId))?.getBoundingClientRect().top;
    entry.replaceChildren(root);
    let lastPosition=null;
-   function remember(position){
+   function snapshot(position){
      const span=sourceWords&&selectionOf(sourceWords);
-     history.push({rows:paragraphs.slice(),position:position??(span?{id:sourceWords.parentElement.dataset.id,span}:lastPosition)});
+     return {rows:paragraphs.slice(),position:position??(span?{id:sourceWords.parentElement.dataset.id,span}:lastPosition)};
+   }
+   function remember(position,kind=null,end=null){
+     future.length=0;
+     const adjacent=kind&&position&&sequence?.id===position.id&&position.span[0]===position.span[1]&&position.span[0]===sequence.end;
+     if(adjacent&&kind==='space'&&['space','spaces'].includes(sequence.kind))kind='spaces';
+     if(!adjacent||!(sequence.kind===kind||sequence.kind==='space'&&['text','spaces'].includes(kind)))
+       history.push(snapshot(position));
+     sequence=kind&&position?{kind,id:position.id,end}:null;
    }
    let pendingWrite=null;
    const save=()=>{
@@ -584,11 +597,12 @@
       setCaret(words,0,false);
     };
     words.onmousedown=e=>{
+      sequence=null;
       if(e.button!==0||sourceWords===words)return;
       const at=pointerOffset(words,e.clientX,e.clientY);
       e.preventDefault();setCaret(words,at??0,false);
     };
-    function sync(){
+    function sync(kind=null){
       const i=index();
       if(i<0||painting||composing||sourceWords!==words||!words.isConnected)return;
       const row=paragraphs[i];
@@ -612,7 +626,7 @@
         setCaret(words,lengthOf(next)-suffix);
       }
       if(JSON.stringify(next)===JSON.stringify(row.parts))return;
-      remember(pendingSelection?{id,span:pendingSelection}:null);pendingSelection=null;paragraphs[i]={...row,parts:next};
+      remember(pendingSelection?{id,span:pendingSelection}:null,kind,selectionOf(words)?.[1]);pendingSelection=null;paragraphs[i]={...row,parts:next};
       if(words.parentElement.classList.contains('revision-invalid')){
         words.parentElement.classList.remove('revision-invalid');notice.textContent='';
       }
@@ -673,6 +687,7 @@
     words.onkeydown=e=>{
       if(composing||e.isComposing||e.keyCode===229)return;
       normalizeSelection(words);
+      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))sequence=null;
       if(e.key==='Enter'&&e.target===words){const pos=selectionOf(words);if(pos){e.preventDefault();replace(...pos,'\n')}return}
       if(!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
         const i=index(),pos=selectionOf(words),forward=e.key==='ArrowRight'||e.key==='ArrowDown';
@@ -697,7 +712,7 @@
     words.onbeforeinput=e=>{
       if(!composing)pendingSelection=selectionOf(words);
       if(composing||e.isComposing||!e.cancelable)return;
-      if(e.inputType==='historyUndo'){e.preventDefault();undo();return}
+      if(['historyUndo','historyRedo'].includes(e.inputType)){e.preventDefault();undo(e.inputType==='historyRedo');return}
       const insideLink=normalizeSelection(words);
       const selection=selectionOf(words);
       if(!selection)return;
@@ -713,7 +728,12 @@
         else if(e.inputType.startsWith('insert')){e.preventDefault();replace(...pos,e.data??e.dataTransfer?.getData('text/plain')??'')}
       }
     };
-    words.oninput=e=>{if(!e.isComposing){sync();restartCaret();}};
+    words.oninput=e=>{
+      if(e.isComposing)return;
+      const kind=e.inputType==='insertText'?(e.data===' '?'space':'text'):
+        ['deleteContentBackward','deleteContentForward'].includes(e.inputType)?e.inputType:null;
+      sync(kind);restartCaret();
+    };
     words.addEventListener('compositionstart',()=>{
       words.classList.add('composing');queueCaret();
       normalizeSelection(words);
@@ -733,12 +753,13 @@
       composing=false;words.classList.remove('composing');queueCaret();
       const typed=window.texeedTypedText?.(e.data??'')??e.data??'';
       if(!compositionRange&&pendingSelection&&typed!==e.data&&e.data)compositionRange=pendingSelection;
-      if(!compositionRange){sync();return}
+      if(!compositionRange){sync('text');return}
       const pos=compositionRange;compositionRange=null;
       if(e.data){replace(...pos,typed);return}
       paintWords(words,paragraphs[index()].parts);setCaret(words,pos[0]);
     });
     words.onblur=()=>{
+      sequence=null;
       if(painting||sourceWords!==words)return;
       if(!words.isConnected){endCaret();return;}
       const span=selectionOf(words);
@@ -872,8 +893,8 @@
      if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'){
        e.preventDefault();e.stopPropagation();
        if(!e.repeat)finish();
-     }else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'){
-       e.preventDefault();e.stopPropagation();undo();
+     }else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&['z','y'].includes(e.key.toLowerCase())){
+       e.preventDefault();e.stopPropagation();undo(e.key.toLowerCase()==='y');
      }else if(e.key==='Escape'){
        e.preventDefault();e.stopPropagation();
        if(selecting)toggleSelection();

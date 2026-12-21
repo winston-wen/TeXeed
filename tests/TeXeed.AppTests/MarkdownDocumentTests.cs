@@ -965,10 +965,17 @@ internal static partial class Program
         await Place("首段\n\n|");
         await Type("(");
         Check("首段\n\n(|)");
+        foreach (var (marked, input, result) in new[] { (@"A\|", "(", @"A\(|\)"), (@"\|", "[", @"\[|\]") })
+        {
+            await Place(marked);
+            await Type(input);
+            Check(result);
+            await Undo(marked.Replace("|", ""));
+        }
         foreach (var (marked, input) in new[]
         {
             ("A|b", "("), ("甲|，乙", "["), ("A|", "'"), ("A|", "\""),
-            (@"A\|", "("), (@"\|", "["), ("甲 `a| b` 乙", "("),
+            (@"A\\|", "("), (@"\\|", "["), ("甲 `a| b` 乙", "("),
             ("甲 $a| + b$ 乙", "("), ("甲 [a| b](x) 乙", "("), ("甲 [x](a|) 乙", "("),
             ("```cs\nx| \n```", "(")
         })
