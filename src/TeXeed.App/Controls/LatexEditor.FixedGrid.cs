@@ -224,6 +224,7 @@ public sealed partial class LatexEditor
         private readonly TextRunProperties _properties;
         private readonly double _width, _height, _baseline;
         private readonly bool _whitespace, _inlineCode;
+        private readonly LineBreakCondition _before, _after;
 
         public FixedGridRun(LatexEditor editor, string text, int cells, double cellWidth, TextRunProperties properties, TextView view, bool inlineCode = false)
         {
@@ -232,6 +233,21 @@ public sealed partial class LatexEditor
             _properties = properties;
             _width = cells * cellWidth;
             _whitespace = string.IsNullOrWhiteSpace(text);
+            // Give CJK boundaries the same priority as spaces. Keep a fallback
+            // inside overlong identifiers without preferring breaks inside words.
+            _before = _after = LineBreakCondition.BreakPossible;
+            if (_inlineCode || _whitespace) _after = LineBreakCondition.BreakDesired;
+            else if ("，。！？、：；）】》〉」』”’％…".Contains(text[0]))
+            {
+                _before = LineBreakCondition.BreakRestrained;
+                _after = LineBreakCondition.BreakDesired;
+            }
+            else if ("（【《〈「『“‘".Contains(text[0]))
+            {
+                _before = LineBreakCondition.BreakDesired;
+                _after = LineBreakCondition.BreakRestrained;
+            }
+            else if (cells == 2) _before = _after = LineBreakCondition.BreakDesired;
             if (_whitespace)
             {
                 _height = view.DefaultLineHeight;
@@ -275,8 +291,8 @@ public sealed partial class LatexEditor
             context.DrawImage(image, new Rect((_width - size) / 2, (_height - size) / 2, size, size));
         }
 
-        public override LineBreakCondition BreakBefore => LineBreakCondition.BreakPossible;
-        public override LineBreakCondition BreakAfter => _inlineCode || _whitespace ? LineBreakCondition.BreakDesired : LineBreakCondition.BreakPossible;
+        public override LineBreakCondition BreakBefore => _before;
+        public override LineBreakCondition BreakAfter => _after;
         public override bool HasFixedSize => true;
         public override CharacterBufferReference CharacterBufferReference => new();
         public override int Length => _length;

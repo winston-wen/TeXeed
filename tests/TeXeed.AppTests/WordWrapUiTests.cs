@@ -1,4 +1,7 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -61,6 +64,97 @@ internal static partial class Program
         if (editor.CurrentLocation?.Line != 4 || editor.CurrentLocation.Column != 500 || editor.ViewportLocation?.Line != 4)
             throw new Exception("Wrapped source navigation changed logical line/column");
         Capture(window, Path.Combine(output, "word-wrap-source-location.png"));
+        const string mixed = @"挑战 & {$x$\\$c=y$} \\ 响应 $z$ 正文";
+        var sample = mixed + "\n" + @"\$普通 \\$x$ 后文 \\\$仍是正文 \\$$x$$ 结束" + "\n" +
+            "严格地说，实际的 SHAKE256 是确定性函数，给定种子 $c$ " + string.Concat(Enumerable.Repeat("后，整列系数就已经确定了。上述严格均匀性证明针对理想随机字节流，", 5));
+        var samplePath = Path.Combine(directory, "mixed.tex");
+        File.WriteAllText(samplePath, sample);
+        await CallAsync(window, "OpenAsync", samplePath);
+        if (editor.Text != sample) throw new Exception("Mixed source fixture was not opened");
+        editor.ScrollToHome();
+        await Settle();
+        var view = editor.TextArea.TextView;
+        for (var i = 0; i < 8; i++)
+        {
+            var bytes = GC.GetAllocatedBytesForCurrentThread();
+            var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            view.Redraw();
+            await Settle();
+            var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+            Console.WriteLine($"Reflow {i}: {elapsed:F3} ms {allocated} B {Descendants<Control>(editor).Count(c => c.IsVisible)} controls");
+        }
+        Capture(window, Path.Combine(output, "mixed-wrap.png"));
+        var rows = view.VisualLines.Single(l => l.FirstDocumentLine.LineNumber == 3).TextLines;
+        Console.WriteLine($"Widths {string.Join(", ", rows.Select(r => r.Width))}");
+        if (rows.Count < 2 || rows[0].Width < rows.Max(r => r.Width) - editor.FontSize * 2)
+            throw new Exception("Chinese text broke prematurely at a distant space");
+        using var highlighter = new ICSharpCode.AvalonEdit.Highlighting.DocumentHighlighter(editor.Document, editor.SyntaxHighlighting);
+        foreach (var number in new[] { 1, 2 })
+        {
+            var line = editor.Document.GetLineByNumber(number);
+            var spans = highlighter.HighlightLine(number).Sections.Where(s => s.Color.Name == "Math")
+                .Select(s => editor.Document.GetText(s.Offset, s.Length)).ToArray();
+            Console.WriteLine(string.Join(" / ", spans));
+            if (!spans.SequenceEqual(number == 1 ? new[] { "$x$", "$c=y$", "$z$" } : new[] { "$x$", "$$x$$" }))
+                throw new Exception($"Math color leaked on line {line.LineNumber}");
+        }
+        var startColumn = 0;
+        var visual = view.VisualLines.Single(l => l.FirstDocumentLine.LineNumber == 3);
+        foreach (var row in rows)
+        {
+            var offset = visual.FirstDocumentLine.Offset + visual.GetRelativeOffset(startColumn);
+            if ("，。！？、".Contains(editor.Document.GetCharAt(offset)))
+                throw new Exception("Wrapped row starts with punctuation");
+            startColumn += row.Length;
+        }
+        await CheckEditorCompositionAsync(window, editor, Settle);
         Console.WriteLine("PASS: automatic soft wrap, Alt+Z/View/compact menu, settings restore, untouched document and wrapped source navigation");
     }
+
+    private static async Task CheckEditorCompositionAsync(Window window, LatexEditor editor, Func<Task> settle)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        window.Activate();
+        Keyboard.Focus(editor.TextArea);
+        await settle();
+        var control = editor.TextArea;
+        var font = EditorCompositionFont.Resolve(control);
+        Console.WriteLine($"Composition: {font.Face} {font.Height}px weight={font.Weight} focus={control.IsKeyboardFocused}");
+        if (font.Face.Contains(',') || font.Height != -(int)Math.Round(editor.FontSize * VisualTreeHelper.GetDpi(editor).DpiScaleY)
+            || font.Weight != editor.FontWeight.ToOpenTypeWeight())
+            throw new Exception("Composition font does not match editor");
+        foreach (var box in new Control[] { new TextBox(), new RichTextBox(), new PasswordBox(), new ICSharpCode.AvalonEdit.TextEditor().TextArea })
+        {
+            box.FontFamily = new FontFamily("Consolas, Courier New");
+            box.FontSize = 19;
+            box.FontWeight = FontWeights.Bold;
+            var custom = EditorCompositionFont.Resolve(box);
+            if (custom.Face != "Consolas" || custom.Weight != 700 || custom.Height != -(int)Math.Round(19 * VisualTreeHelper.GetDpi(box).DpiScaleY))
+                throw new Exception($"Unexpected font for {box.GetType().Name}: {custom.Face}");
+        }
+        if (!control.IsKeyboardFocused) { Console.WriteLine("No native keyboard focus for IMM"); return; }
+        var context = ImmGetContext(hwnd);
+        if (context == 0) { Console.WriteLine("No IMM context on this desktop"); return; }
+        try
+        {
+            SendMessageW(hwnd, 0x10D, 0, 0);
+            SendMessageW(hwnd, 0x10F, 0, 0);
+            if (!ImmGetCompositionFontW(context, out var actual))
+                throw new Exception("No native composition font");
+            Console.WriteLine($"IMM readback: {actual.Face} {actual.Height}px weight={actual.Weight}");
+            if (actual.Face != font.Face || actual.Height != font.Height || actual.Weight != font.Weight)
+                throw new Exception("Windows composition font changed after focus");
+        }
+        finally
+        {
+            SendMessageW(hwnd, 0x10E, 0, 0);
+            ImmReleaseContext(hwnd, context);
+        }
+    }
+
+    [DllImport("imm32.dll")] private static extern nint ImmGetContext(nint hwnd);
+    [DllImport("imm32.dll")] private static extern bool ImmReleaseContext(nint hwnd, nint context);
+    [DllImport("imm32.dll")] private static extern bool ImmGetCompositionFontW(nint context, out EditorCompositionFont.LogFont font);
+    [DllImport("user32.dll")] private static extern nint SendMessageW(nint hwnd, int msg, nint wParam, nint lParam);
 }

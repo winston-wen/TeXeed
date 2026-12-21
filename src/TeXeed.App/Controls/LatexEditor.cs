@@ -794,8 +794,8 @@ public sealed partial class LatexEditor : TextEditor
           <RuleSet>
             <Span color="Comment"><Begin>(?&lt;!\\)(?:\\\\)*%</Begin></Span>
             <Span color="Comment" multiline="true"><Begin>\\begin\{(?:verbatim|lstlisting|minted)\}</Begin><End>\\end\{(?:verbatim|lstlisting|minted)\}</End></Span>
-            <Span color="Math" multiline="true"><Begin>(?&lt;!\\)\$\$</Begin><End>(?&lt;!\\)\$\$</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
-            <Span color="Math" multiline="true"><Begin>(?&lt;!\\)\$</Begin><End>(?&lt;!\\)\$</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
+            <Span color="Math" multiline="true"><Begin>(?=\$)(?&lt;=(?&lt;!\\)(?:\\\\)*)\$\$</Begin><End>(?=\$)(?&lt;=(?&lt;!\\)(?:\\\\)*)\$\$</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
+            <Span color="Math" multiline="true"><Begin>(?=\$)(?&lt;=(?&lt;!\\)(?:\\\\)*)\$</Begin><End>(?=\$)(?&lt;=(?&lt;!\\)(?:\\\\)*)\$</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
             <Span color="Math" multiline="true"><Begin>\\\[</Begin><End>\\\]</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
             <Span color="Math" multiline="true"><Begin>\\\(</Begin><End>\\\)</End><RuleSet><Import ruleSet="MathRules" /></RuleSet></Span>
             <Rule color="Command">\\(?:[a-zA-Z@]+\*?|.)</Rule>
