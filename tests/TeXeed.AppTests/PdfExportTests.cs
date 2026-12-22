@@ -21,19 +21,32 @@ internal static partial class Program
         File.WriteAllText(a, @"\documentclass{article}\begin{document}\input{chapter}\end{document}");
         File.WriteAllText(b, @"\documentclass{article}\begin{document}B\newpage B2\end{document}");
         File.WriteAllText(c, broken);
-        byte[] CompiledPdf(string entry)
+        async Task<byte[]> CompiledPdf(string entry)
         {
-            if (Field(window, "_pdfPath") is string pdf && File.Exists(pdf)) return File.ReadAllBytes(pdf);
+            // A first pass can discover new compiler inputs. Never use an unpublished file for export.
+            var name = Path.GetFileNameWithoutExtension(entry) + ".pdf";
+            var disk = Directory.GetFiles(Path.Combine(folder, ".texeed", "preview"), name, SearchOption.AllDirectories).Single();
+            if (!File.ReadAllBytes(disk).AsSpan().StartsWith("%PDF-"u8) || window.HasCompileErrors)
+                throw new Exception($"Invalid initial output for {entry}");
+            var status = (TextBlock)window.FindName("StatusText");
+            if (Field(window, "_pdfPath") == null && status.Text.Contains("结果已过期"))
+            {
+                Console.WriteLine($"First build produced {disk}, preview rejected stale inputs. Recompiling {entry}.");
+                await CallAsync(window, "BuildAsync");
+            }
+            if (Field(window, "_pdfPath") is string pdf && pdf == disk && File.Exists(pdf) &&
+                !window.HasCompileErrors && (bool)Field(window, "_lastCompilePreviewPublished")!)
+                return File.ReadAllBytes(pdf);
             throw new Exception($"Missing PDF for {entry}: {((TextBlock)window.FindName("StatusText")).Text}\n{((TextBox)window.FindName("LogText")).Text}");
         }
         typeof(MainWindow).GetField("_settings", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(window,
             new AppSettings { Engine = TexEngine.PdfLaTeX, EnginePath = Path.Combine(root, ".tools", "test-tex", "TinyTeX", "bin", "windows", "pdflatex.exe"), LivePreview = false, FollowMode = PreviewFollowMode.None });
         await CallAsync(window, "OpenAsync", a);
         await CallAsync(window, "BuildAsync");
-        var first = CompiledPdf(a);
+        var first = await CompiledPdf(a);
         var firstView = (PdfPreview)window.FindName("Preview");
         await CallAsync(window, "OpenProjectEntryAsync", b, true, false, true);
-        var second = CompiledPdf(b);
+        var second = await CompiledPdf(b);
         var secondView = (PdfPreview)window.FindName("Preview");
         if (first.SequenceEqual(second) || secondView.PageCount != 2) throw new Exception("Missing independent export fixtures");
         async Task Settle() => await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
