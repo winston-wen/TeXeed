@@ -414,6 +414,11 @@ internal static partial class Program
                     CheckEditorTypography();
                     await CloseAndObserveAsync(window, "Editor typography"); result = 0; return;
                 }
+                if (args.Contains("--pdf-export-only"))
+                {
+                    await CheckPdfExportAsync(window, root, output);
+                    result = 0; return;
+                }
                 if (args.Contains("--multi-main-only"))
                 {
                     await CheckMultiMainAsync(window, root, output);

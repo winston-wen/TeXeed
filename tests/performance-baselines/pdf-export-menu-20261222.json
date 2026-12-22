@@ -1,0 +1,114 @@
+{
+  "fixture": "--pdf-export-only --measure-export-menu --offscreen, 1440x900 DIP, two Tectonic PDFs, File menu opening through ApplicationIdle. Two warmups, seven samples. Elapsed ms, UI thread bytes, visible controls in File popup.",
+  "0.7.167": [
+    {
+      "elapsed": 11.7082,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 12.0059,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 10.4233,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 10.3657,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 9.9212,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 10.9124,
+      "bytes": 91280,
+      "controls": 13
+    },
+    {
+      "elapsed": 12.1964,
+      "bytes": 91280,
+      "controls": 13
+    }
+  ],
+  "0.7.168 eager": [
+    {
+      "elapsed": 12.8167,
+      "bytes": 117344,
+      "controls": 13
+    },
+    {
+      "elapsed": 13.0769,
+      "bytes": 117888,
+      "controls": 13
+    },
+    {
+      "elapsed": 12.9662,
+      "bytes": 117968,
+      "controls": 13
+    },
+    {
+      "elapsed": 12.9957,
+      "bytes": 117344,
+      "controls": 13
+    },
+    {
+      "elapsed": 15.813,
+      "bytes": 118112,
+      "controls": 13
+    },
+    {
+      "elapsed": 13.382,
+      "bytes": 118256,
+      "controls": 13
+    },
+    {
+      "elapsed": 12.4322,
+      "bytes": 117344,
+      "controls": 13
+    }
+  ],
+  "0.7.168": [
+    {
+      "elapsed": 10.0001,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 8.9502,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 9.8283,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 9.0714,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 8.9708,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 8.7535,
+      "bytes": 91408,
+      "controls": 13
+    },
+    {
+      "elapsed": 9.5258,
+      "bytes": 91408,
+      "controls": 13
+    }
+  ]
+}

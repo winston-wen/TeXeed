@@ -129,6 +129,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-source-link-only' -Offscreen
                 Invoke-WpfCheck '--mixed-dock-only'
                 Invoke-WpfCheck '--mixed-dock-rows-only'
+                Invoke-WpfCheck '--pdf-export-only' -Offscreen
                 Invoke-WpfCheck '--preview-grid-only'
                 Invoke-WpfCheck '--pdf-temporary-colors-only'
                 Invoke-WpfCheck '--preview-close-restore-only' -Offscreen

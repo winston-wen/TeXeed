@@ -24,6 +24,7 @@ public partial class EditorTabStrip : UserControl
     private Point _dragPoint;
     private readonly DispatcherTimer _dragScroll = new() { Interval = TimeSpan.FromMilliseconds(50) };
     public event Action<string>? Selected;
+    internal Func<string, MenuItem?>? PreviewExportItem { get; set; }
     public event Action<string>? PreviewRequested;
     public event Action<string>? RenameRequested;
     public event Action<string, TabCloseScope>? CloseRequested;
@@ -211,6 +212,11 @@ public partial class EditorTabStrip : UserControl
         var position = _tabs.ToList().FindIndex(t => string.Equals(t.Path, path, StringComparison.OrdinalIgnoreCase));
         var menu = new ContextMenu { PlacementTarget = view, Placement = PlacementMode.MousePoint, Padding = new Thickness(4), BorderThickness = new Thickness(1) };
         menu.SetResourceReference(Control.BackgroundProperty, "EditorBackground"); menu.SetResourceReference(Control.ForegroundProperty, "Ink"); menu.SetResourceReference(Control.BorderBrushProperty, "Guide");
+        if (TeXeed.Core.TabWorkspace.IsPreview(path) && PreviewExportItem?.Invoke(path) is { } export)
+        {
+            menu.Items.Add(export);
+            menu.Items.Add(new Separator());
+        }
         foreach (var (text, scope, enabled) in new[] { ("全部关闭", TabCloseScope.All, true), ("关闭其他标签", TabCloseScope.Others, _tabs.Count > 1), ("关闭左侧标签", TabCloseScope.Left, position > 0), ("关闭右侧标签", TabCloseScope.Right, position < _tabs.Count - 1) })
         {
             var item = new MenuItem { Header = text, IsEnabled = enabled, Tag = scope };

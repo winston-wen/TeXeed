@@ -54,6 +54,7 @@ public partial class MainWindow
     }
     private void InitializeTabStrip(EditorTabStrip strip, TabSide side)
     {
+        strip.PreviewExportItem = key => PdfExportItem(PreviewEntryForKey(key));
         strip.Selected += key => SelectWorkspaceTab(side, key);
         strip.PreviewRequested += async entry => await ShowEntryPreviewAsync(entry);
         strip.RenameRequested += ShowAiConversationRename;

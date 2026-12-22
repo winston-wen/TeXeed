@@ -129,6 +129,14 @@ public partial class MainWindow
         view.FollowPageClicks = BidirectionalFollow;
         string? Entry() => _entryPreviews.FirstOrDefault(pair => ReferenceEquals(pair.Value.View, view)).Key
             ?? (ReferenceEquals(view, InitialPreview) ? _project?.MainPath : path);
+        var menu = view.ContextMenu;
+        MenuItem? export = null;
+        menu.Opened += (_, _) =>
+        {
+            if (export != null) menu.Items.Remove(export);
+            export = PdfExportItem(Entry());
+            if (export != null) menu.Items.Add(export);
+        };
         void UserInput()
         {
             _previewInputSequence++;
@@ -261,7 +269,7 @@ public partial class MainWindow
     private static (long Length, DateTime WriteTime)? PdfStamp(string? path)
     {
         try { if (path is not null && File.Exists(path)) { var file = new FileInfo(path); return (file.Length, file.LastWriteTimeUtc); } }
-        catch (IOException) { }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         return null;
     }
     private async Task LoadActivePreviewAsync(string path)

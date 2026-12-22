@@ -938,14 +938,6 @@ public partial class MainWindow : Window
     private void EditorCommand_Click(object sender, RoutedEventArgs e) { if (!_transitioning && !_closing) Editor.ExecuteCommand((string)((MenuItem)sender).Tag); }
     private void ZoomOut_Click(object sender, RoutedEventArgs e) => SetManualZoom(Preview.Zoom / 1.15);
     private void ZoomIn_Click(object sender, RoutedEventArgs e) => SetManualZoom(Preview.Zoom * 1.15);
-    private void Export_Click(object sender, RoutedEventArgs e)
-    {
-        if (_pdfPath == null || !File.Exists(_pdfPath)) { Status("请先编译成功，再导出 PDF。"); return; }
-        var dialog = new SaveFileDialog { Title = "导出 PDF", Filter = "PDF 文档 (*.pdf)|*.pdf", FileName = _project?.Name + ".pdf", InitialDirectory = _project?.Root };
-        if (dialog.ShowDialog(this) != true) return;
-        try { if (!Path.GetFullPath(dialog.FileName).Equals(Path.GetFullPath(_pdfPath), StringComparison.OrdinalIgnoreCase)) File.Copy(_pdfPath, dialog.FileName, true); Status("PDF 已导出：" + dialog.FileName); }
-        catch (Exception ex) { Error(ex); }
-    }
     private async void Settings_Click(object sender, RoutedEventArgs e)
     {
         FinishCaption(true);
