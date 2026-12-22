@@ -52,8 +52,9 @@ internal static partial class AiStorage
             var candidates = book.Conversations.Where(c => (claim.Source is null || c.Id == claim.Source) && c.TurnIds.Contains(claim.Anchor.TurnId)).ToArray();
             db.Execute("DELETE FROM changed_quotes WHERE owner=? AND citing=? AND entry=?", claim.Owner, claim.Citing, claim.Entry);
             if (!candidates.Any(c => c.DeferredBody is null || c.DeferredBody.Summary.RevisedTurnIds.Contains(claim.Anchor.TurnId))) continue;
-            // A read-only snapshot isolates explicit comparison work from the live tab cache.
-            var turns = candidates.SelectMany(c => (c.DeferredBody?.Read().Turns ?? c.Turns)
+            // The write transaction can already hold an exclusive lock after a large update.
+            // Read closed sources on this connection without installing them in the tab cache.
+            var turns = candidates.SelectMany(c => (c.DeferredBody?.ReadInTransaction(db).Turns ?? c.Turns)
                 .Where(t => t.Id == claim.Anchor.TurnId && (t.Segments.Count == 0 ? t.Id + "-answer" == claim.Anchor.SegmentId :
                     t.Segments.Any(s => s.Id == claim.Anchor.SegmentId && s.Id != "request" && !s.IsTransientStatus)))).Take(2).ToArray();
             if (turns.Length == 1 && AiPanel.ChangedQuotation(turns[0], claim.Anchor, candidates.Length == 1 && candidates[0].Id == claim.Owner ? $"turn:{claim.Citing}:{claim.Ordinal}" : claim.Link, out _).Length > 0)

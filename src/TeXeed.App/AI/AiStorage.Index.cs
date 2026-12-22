@@ -12,6 +12,11 @@ internal sealed record AiDeferredBody(string Path, string Id, AiBodySummary Summ
     internal AiTurnBody Read()
     {
         using var db = new AiNotebookDatabase(Path);
+        return ReadInTransaction(db);
+    }
+
+    internal AiTurnBody ReadInTransaction(AiNotebookDatabase db)
+    {
         var json = db.Read("SELECT body FROM transcripts WHERE id=?", Id)
             ?? throw new InvalidDataException("找不到会话正文：" + Id);
         return JsonSerializer.Deserialize<AiTurnBody>(json) ?? throw new InvalidDataException("会话正文无效。");

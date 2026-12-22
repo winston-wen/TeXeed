@@ -105,6 +105,23 @@ internal static partial class Program
         book.Conversations[0].Turns[0] = first with { Prompt = first.Question, SentAnnotations = [entry] };
         book.ActiveConversationId = "chat-5";
         AiStorage.Save(AiStorage.DirectoryKey(project), book);
+        // A large write can spill SQLite's page cache before the first comparison
+        // of a new quotation. Its source must remain closed throughout the save.
+        var spillKey = AiStorage.DirectoryKey(Path.Combine(Directory.CreateDirectory(Path.Combine(output, "spill")).FullName, "main.md"));
+        var spillBook = new AiNotebook();
+        var closed = book.Conversations[4].Snapshot();
+        spillBook.Conversations.Add(closed);
+        var writer = spillBook.NewConversation();
+        AiStorage.Save(spillKey, spillBook);
+        var lazy = AiStorage.Load(spillKey, lazy: true);
+        var unloaded = lazy.Conversations.Single(c => c.Id == closed.Id);
+        var large = new AiTurn("large", new string('a', 4 * 1024 * 1024)) { SentAnnotations = [entry] };
+        lazy.Conversations.Single(c => c.Id == writer.Id).Turns.Add(large);
+        AiStorage.Save(spillKey, lazy);
+        if (unloaded.DeferredBody is null || !AiStorage.HasChangedQuotation(spillKey, writer.Id, large.Id, entry.Id) ||
+            AiStorage.Load(spillKey, lazy: true).Conversations.Single(c => c.Id == writer.Id).Turns.Single().Answer != large.Answer)
+            throw new Exception("Large save lost its answer, opened a closed source or missed the revision badge");
+        Console.WriteLine("PASS: large write and closed-source quotation comparison in one transaction");
         // Compare both persisted formats on the identical five-conversation fixture, with warm filesystem caches.
         var legacyProject = Path.Combine(output, "legacy-perf.md");
         File.WriteAllText(AiStorage.LegacyPath(legacyProject), System.Text.Json.JsonSerializer.Serialize(book));
