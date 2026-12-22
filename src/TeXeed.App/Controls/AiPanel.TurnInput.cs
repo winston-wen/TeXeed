@@ -148,6 +148,7 @@ public partial class AiPanel
             await SaveCompletedFormTurnAsync(book, next, grading, running);
             journal?.Commit();
             RefreshTranscript(); Rebind();
+            if (endReason is null) _ = RevealCompletedAnswerAsync(turn.Id, fresh.FirstOrDefault(s => s.Kind == "final"));
             await FinishFollowUpTurnAsync(book, turn.Id, null, endReason is null);
             success = endReason is null;
             StatusText.Text = "";

@@ -428,7 +428,7 @@
   }
   function renderTurn(turn, i) {
       const wrap = document.createElement('section'); wrap.className = 'turn'; wrap.dataset.turnId = turn.id;
-      const q = appendText('div', 'turn-question', turn.question, wrap); const num = document.createElement('span'); num.className = 'turn-number'; num.textContent = `[${i + 1}]`; q.prepend(num);
+      appendText('div', 'turn-question', turn.question, wrap); const num = document.createElement('span'); num.className = 'turn-number'; num.textContent = `[${i + 1}]`;
       if (i === 0 && current().parent && current().source?.blockId && session(current().parent) && !(turn.references || []).some(ref => ref.sourceLocked)) {
         const origin = document.createElement('button'); origin.type = 'button'; origin.className = 'sent-origin'; origin.dataset.sourceSession = current().id;
         const sourceText = (current().source.quote || '提问出处').replace(/\s+/g, ' ').trim();
@@ -438,7 +438,7 @@
       if (turn.quote && !(i === 0 && current().parent && turn.quote === current().source?.quote)) quoteElement(wrap, '引用', turn.quote);
       for (const ref of turn.references || []) { const matches = state.sessions.filter(s => s.turns.some(t => t.answer.some(b => b.id === ref.blockId))); const origin = ref.sessionId ? session(ref.sessionId) : matches.length === 1 ? matches[0] : null; const target = origin && matches.some(s => s.id === origin.id) ? document.createElement('button') : document.createElement('div'); if (origin && target.tagName === 'BUTTON') { target.type = 'button'; target.className = 'sent-reference'; target.dataset.referenceSession = origin.id; target.dataset.referenceBlock = ref.blockId; if (Number.isInteger(ref.textOffset)) target.dataset.referenceOffset = ref.textOffset; } renderReferencePreview(target, ref, true); wrap.appendChild(target); if (ref.comment) appendText('p', 'passage', ref.comment, wrap); if (ref.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, ref.attachments); wrap.appendChild(media); } }
       if (turn.attachments?.length) { const media = document.createElement('div'); media.className = 'attachment-list'; renderAttachments(media, turn.attachments); wrap.appendChild(media); }
-      const rule = document.createElement('hr'); rule.className = 'answer-rule'; wrap.appendChild(rule);
+      const rule = document.createElement('div'); rule.className = 'answer-rule answer-start'; rule.appendChild(num); wrap.appendChild(rule);
       if (turn.demo) appendText('div', 'example-label', '示例答复 · 未连接 AI', wrap);
       let heading = 0; const ancestors = [];
       for (const item of turn.answer) {
@@ -828,7 +828,8 @@
     mentionUndo.delete(previousSessionId); mentionUndo.delete(previousSessionId + ':branch'); mentionHistoryInput = false;
     if (branching) { try { localStorage.removeItem(draftKey(previousSessionId)); localStorage.removeItem(referencesKey(previousSessionId)); } catch { /* The sent snapshot has already been saved. */ } }
     composer.value = ''; if (branching || hadInitialSource || formResponses.length || formAssessment) renderTranscript(); else { refreshLocalSources(sentReferences); transcript.appendChild(renderTurn(current().turns.at(-1), current().turns.length - 1)); refreshReferenceClips(); } setComposer();
-    queueReaderPosition(() => { reader.scrollTop = reader.scrollHeight; });
+    const start = transcript.lastElementChild.querySelector('.answer-start');
+    queueReaderPosition(() => { if (start?.isConnected) reader.scrollTop += start.getBoundingClientRect().top - reader.getBoundingClientRect().top - 13; });
     $('status').textContent = '已保存示例问题和附件；下方是预设答复，未连接 AI。';
   }
   function openBookmark(candidate) {

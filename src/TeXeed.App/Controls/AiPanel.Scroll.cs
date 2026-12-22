@@ -38,6 +38,7 @@ public partial class AiPanel
 
     private void CancelReadingRestore()
     {
+        _pendingAnswerStart = null;
         _restoreWhenVisible = false;
         _readingRestoreVersion++;
         _restoringReading = false;

@@ -120,7 +120,8 @@ details[open]>summary:before { transform:rotate(90deg) }
 .retry-turn { font:inherit; line-height:inherit; color:var(--accent); background:transparent; border:0; padding:0 4px; margin-left:12px; vertical-align:baseline }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer-divider { height:0; border:0; border-top:1px solid var(--line); margin-top:16px; background:none }
-.answer-start-divider { height:0; border-top:1px solid var(--line); margin:16px 0 }
+.answer-start-divider .turn-number { top:-.5px; transform:translateY(-50%) }
+.answer-start-divider { position:relative; height:0; border-top:1px solid var(--line); margin:16px 0 }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }

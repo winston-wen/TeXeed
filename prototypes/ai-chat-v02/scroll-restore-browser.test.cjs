@@ -44,18 +44,33 @@ catch (error) {
     assert(Math.abs((await reader.evaluate(el => el.scrollTop)) - afterWheel) < 5, 'reopening must restore the user viewport');
     assert.equal(await page.locator('#composer').inputValue(), '保留草稿');
     await page.evaluate(() => { current().entries.forEach(entry => entry.selected = false); renderEntries(); });
+    await page.evaluate(() => {
+      window.shortPlayback = DATA.playback.answerHtml;
+      DATA.playback.answerHtml += '<p>长回答里的后续段落。</p>'.repeat(70);
+    });
     await page.locator('#send').click();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, -350); await page.waitForTimeout(250);
     const during = await reader.evaluate(el => el.scrollTop);
     await page.waitForTimeout(2000);
-    assert(Math.abs((await reader.evaluate(el => el.scrollTop)) - during) < 5, 'answer completion must not pull a reader who scrolled up to the bottom');
+    const start = await reader.evaluate(el => {
+      const divider = [...el.querySelectorAll('.answer-start-divider')].at(-1);
+      const number = divider.querySelector('.turn-number').getBoundingClientRect();
+      const top = el.getBoundingClientRect().top;
+      DATA.playback.answerHtml = window.shortPlayback;
+      return { rule: divider.getBoundingClientRect().top - top, center: (number.top + number.bottom) / 2 - top,
+        offset: el.scrollTop, remaining: el.scrollHeight - el.clientHeight - el.scrollTop };
+    });
+    assert(start.offset > during && start.remaining > 500, 'long answer must move to its start, away from the end');
+    assert(start.rule >= 12 && start.rule < 20 && Math.abs(start.center - start.rule) < 1, JSON.stringify(start));
+    await page.mouse.wheel(0, 350); await page.waitForTimeout(300);
+    assert((await reader.evaluate(el => el.scrollTop)) > start.offset + 100, 'completion must release the reader to subsequent wheel input');
     await page.locator('#composer').fill('继续提问'); await page.locator('#send').click();
     await page.waitForTimeout(2000);
     const distanceToBottom = await reader.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop);
-    assert(distanceToBottom < 5, 'reader at the bottom must continue to follow an answer');
+    assert(distanceToBottom < 5, 'a short answer should remain fully visible at the bottom');
     await require('./fold-boundary-wheel-browser.cjs')(page);
     assert.deepEqual(errors, []);
-    console.log('PASS: wheel cancels delayed restore; reopen keeps viewport and draft; answer completion respects reading and follows at bottom');
+    console.log('PASS: wheel cancels delayed restore; reopen keeps viewport and draft; long answers open on the numbered rule and release scrolling, short answers fit');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

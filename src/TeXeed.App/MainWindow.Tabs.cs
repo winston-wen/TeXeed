@@ -122,11 +122,11 @@ public partial class MainWindow
         _workspaceTabs.Select(side, key);
         if (AiConversationForKey(key) is { } selectedAi && _aiPanels.TryGetValue(selectedAi.Id,out var selectedPanel)) SetAiTarget(selectedPanel);
         RefreshWorkspaceViews();
+        var priorFocus = Keyboard.FocusedElement;
         if (TabWorkspace.IsSource(key))
         {
             var editor = SourceEditor(side);
             if (!BidirectionalFollow) ResumeFollowFromSource(editor);
-            var priorFocus = Keyboard.FocusedElement;
             if (!editor.TextArea.Focus())
             {
                 // A previously hidden editor can acquire its text area's visual tree during layout.
@@ -139,7 +139,18 @@ public partial class MainWindow
                 }, DispatcherPriority.Loaded);
             }
         }
-        else if (fromKeyboard && IsActive) GroupStrip(side).FocusTitle(key);
+        else if (fromKeyboard && IsActive)
+        {
+            if (AiConversationForKey(key) is not { } chat || !_aiPanels.TryGetValue(chat.Id, out var panel))
+                GroupStrip(side).FocusTitle(key);
+            else if (!panel.FocusComposer())
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (IsActive && !_closing && !_transitioning && _workspaceTabs.FocusedSide == side &&
+                        _workspaceTabs.Active(side) == key && panel.IsVisible && (Keyboard.FocusedElement is null || Keyboard.FocusedElement == priorFocus))
+                        panel.FocusComposer();
+                }, DispatcherPriority.Loaded);
+        }
     }
     private async void CloseTabs(string path, TabCloseScope scope)
     {

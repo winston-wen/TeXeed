@@ -4,7 +4,7 @@ const app=fs.readFileSync(__dirname+'/app.js','utf8');
 const nodes=new Map(), node=id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);};
 const c=vm.createContext({$:node,state:{active:'one',conversations:[{id:'one',draft:'未发送的输入',entries:[{question:'可继续修改'}]},{id:'two',draft:'另一份输入'}]},
   openTabs:['one','two'],activeView:'one',stopped:[],persisted:0,
-  saveReading(){},historyDialog:{commit(){},refresh(){}},renderTabs(){},
+  annotationOwner:null,conversationStorage:{release(){}},renderBubbles(){},saveReading(){},historyDialog:{commit(){},refresh(){}},renderTabs(){},
   stopConversation(id){c.stopped.push(id);},persist(){c.persisted++;},
   openConversation(id){c.activeView=c.state.active=id;},showView(id){c.activeView=id;}});
 vm.runInContext(app.slice(app.indexOf('function closeTab(id){'),app.indexOf('function showSettings()'))+
@@ -22,6 +22,7 @@ assert(node('closed').hidden===false);assert.equal(c.persisted,2);assert.deepEqu
 console.log('Middle-click tabs: native close path, inactive/active tabs, non-middle/blank protection and retained conversation/input passed.');
 
 let focus=null, modal=false;
+node('composer').focus=()=>{focus='composer:'+c.activeView;};
 c.document={querySelector:()=>modal};
 c.openTabs=['one','settings','two'];c.activeView='one';c.state.active='one';
 tabs.children=c.openTabs.map(id=>({dataset:{tab:id},click:()=>id==='settings'?c.showView(id):c.openConversation(id),focus:()=>{focus=id;}}));
@@ -32,9 +33,9 @@ function cycle(shiftKey=false,options={}){
  c.cycleWorkspaceTab(input);return input.prevented;
 }
 assert(cycle());assert.equal(c.activeView,'settings');assert.equal(focus,'settings');
-assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'two');
+assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'composer:two');
 assert(cycle());assert.equal(c.activeView,'one');
-assert(cycle(true));assert.equal(c.activeView,'two');
+assert(cycle(true));assert.equal(c.activeView,'two');assert.equal(focus,'composer:two');
 assert(cycle(false,{repeat:true}));assert.equal(c.activeView,'two');
 modal=true;assert(!cycle());assert.equal(c.activeView,'two');modal=false;
 assert(!cycle(false,{ctrlKey:false}));

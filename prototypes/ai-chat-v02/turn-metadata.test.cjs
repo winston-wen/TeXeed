@@ -90,7 +90,7 @@ function requestFixture(mode){
   running:null,editing:null,requests:new Map(),state:{active:conversation.id},activeView:'conversation',
   current:()=>conversation,$:id=>nodes[id],clone:value=>JSON.parse(JSON.stringify(value)),
   DATA:{prompts:{answer:'合成说明',title:'合成标题'},playback:{answer:'第二次飞得更远。',answerHtml:'<p>第二次飞得更远。</p>'}},
-  closePopups:noop,refreshEditors:noop,renderTabs:noop,status:noop,setBusy:noop,renderTurns:noop,scrollEnd:noop,persist:()=>true,
+  closePopups:noop,refreshEditors:noop,renderTabs:noop,status:noop,setBusy:noop,renderTurns:noop,scrollEnd:noop,pendingAnswerStarts:new WeakMap(),scrollAnswerStart:turn=>{runtime.located=turn.id;},persist:()=>true,
   record:action=>records.push({action,conversation:JSON.parse(JSON.stringify(conversation))}),
   setTimeout:callback=>{timers.push(callback);return timers.length;},clearTimeout:id=>cancelled.push(id)
  });
@@ -108,6 +108,7 @@ for(const mode of ['normal','program-failure']){
  const request=requestFixture(mode);
  assert.equal(request.turn.request.activeSource,'flight.md','Submission must capture the editor file');
  request.timers[0]();
+ assert.equal(request.runtime.located,request.turn.incomplete?undefined:request.turn.id);
  const expected=mode==='program-failure'?'程序中止':'答复';
  assert.equal(context.turnEnd(request.turn).action,expected,'Completion action for '+mode);
  assert.equal(request.turn.incomplete,mode==='program-failure');

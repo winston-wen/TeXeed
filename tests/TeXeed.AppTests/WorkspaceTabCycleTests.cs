@@ -51,13 +51,18 @@ internal static partial class Program
         await PressTab(false, TabSide.Left, two, one);
         left.Document.Insert(left.Document.TextLength, " An unsaved edit.");
         await PressTab(false, TabSide.Left, aiKey, one);
-        Check(Keyboard.FocusedElement is Button { Tag: var key } && Equals(key, aiKey), "Cycling to AI must keep keyboard focus in its group");
+        Check(composer.IsKeyboardFocused, "Cycling to AI must keep keyboard focus in its group");
         Check(composer.Text == draft, "Switching tabs discarded the AI draft");
         await PressTab(true, TabSide.Left, two, one);
         Check(left.Text.EndsWith(" An unsaved edit.", StringComparison.Ordinal), "Switching tabs replaced the dirty source buffer");
         left.Undo();
         await PressTab(true, TabSide.Left, main, one);
         await PressTab(true, TabSide.Left, aiKey, one);
+        Check(composer.IsKeyboardFocused, "Reverse cycling to AI must focus the composer");
+        composer.CaretIndex = composer.Text.Length;
+        TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, Keyboard.FocusedElement, "补充"));
+        Check(composer.Text == draft + "补充", "Typing immediately after cycling did not reach the draft");
+        composer.Text = draft;
         Capture(window, Path.Combine(output, "same-pane-ai-cycle.png"));
 
         right.TextArea.Focus();
@@ -84,6 +89,40 @@ internal static partial class Program
         Check(secondTitle.Focus(), "Could not focus the second preview in the docked group");
         await PressTab(false, dock, TabWorkspace.PreviewKey, aiKey);
         await PressTab(true, dock, secondPreview, aiKey);
+        Invoke(window, "MoveWorkspaceTab", aiKey, dock, int.MaxValue, false);
+        await Flush();
+        var otherActive = tabs.Active(TabSide.Left)!;
+        await PressTab(true, dock, secondPreview, otherActive);
+        using var handler = new HeadingPromptHandler("已收到批注。");
+        using var offline = new AiConnection(handler);
+        var connection = typeof(AiPanel).GetField("_connection", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var shared = connection.GetValue(ai);
+        connection.SetValue(ai, offline);
+        new AiCredentials { ApiKey = "fixture-not-real", UseApiKey = true }.Save();
+        var models = (ComboBox)ai.Settings.FindName("Models");
+        models.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; models.SelectedIndex = 0;
+        var notebook = (AiNotebook)Field(ai, "_book")!;
+        notebook.Entries.Add(new AiEntry { Number = 1, Selected = true, Question = "最后一条批注", Title = "合成批注" });
+        Invoke(ai, "Rebind");
+        await PressTab(false, dock, aiKey, otherActive);
+        Check(composer.IsKeyboardFocused && composer.Text == draft, "Cycling from PDF must enter the existing AI draft");
+        var keyboard = new byte[256];
+        Check(GetKeyboardState(keyboard), "Could not read keyboard state");
+        var ctrl = (byte[])keyboard.Clone();
+        ctrl[0x11] = ctrl[0xa2] = 128;
+        try
+        {
+            Check(SetKeyboardState(ctrl) && PostMessage(hwnd, 0x0100, 0x0D, 0x001c0001), "Could not send Ctrl+Enter");
+            await Flush();
+            Check(PostMessage(hwnd, 0x0101, 0x0D, unchecked((int)0xc01c0001)), "Could not release Enter");
+            await Flush();
+        }
+        finally { SetKeyboardState(keyboard); }
+        await WaitUntilAsync(() => notebook.Turns.Any(t => t.AnsweredAt.HasValue), "Missing keyboard submission");
+        var sent = notebook.Turns.Last();
+        Check(sent.Prompt == draft && sent.SentAnnotations.Single().Question == "最后一条批注" && handler.Payloads.Count == 1,
+            "Ctrl+Enter after PDF did not submit the draft with the checked annotation exactly once");
+        connection.SetValue(ai, shared);
         Console.WriteLine("PASS: native Ctrl+Tab and Ctrl+Shift+Tab cycle only within the focused group, retain source and AI drafts, and handle single-tab groups.");
 
         static void Check(bool condition, string failure)

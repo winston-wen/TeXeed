@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace TeXeed.App.Controls;
 
-/// <summary>Align the ordinal with first-line ink without changing the reading layout.</summary>
+/// <summary>Align the ordinal with the answer rule or first-line ink without changing the reading layout.</summary>
 internal sealed class ChatOrdinalAlignment : IDisposable
 {
     private readonly MarkdownView _question;
@@ -14,8 +14,10 @@ internal sealed class ChatOrdinalAlignment : IDisposable
     private readonly TranslateTransform _offset = new();
     private readonly Action _align;
     private bool _queued, _disposed;
-    internal ChatOrdinalAlignment(MarkdownView question, TextBlock number)
+    private readonly bool _onDivider;
+    internal ChatOrdinalAlignment(MarkdownView question, TextBlock number, bool onDivider = false)
     {
+        _onDivider = onDivider;
         _question = question; _number = number; number.RenderTransform = _offset; _align = Align;
         question.Loaded += Loaded; question.SizeChanged += Resized; question.TextChanged += Changed;
         number.Loaded += Loaded; number.SizeChanged += Resized; Schedule();
@@ -33,6 +35,12 @@ internal sealed class ChatOrdinalAlignment : IDisposable
     {
         _queued = false;
         if (_disposed || !_question.IsLoaded || _number.Parent is not Visual relative) return;
+        if (_onDivider)
+        {
+            var bounds = Ink(_number, new Rect(_number.RenderSize), out _);
+            if (!bounds.IsEmpty) _offset.Y = .5 - bounds.Top - bounds.Height / 2;
+            return;
+        }
         var text = Rect.Empty;
         var needsLineBounds = true;
         if (StartsWithText()) text = Ink(_question, Rect.Empty, out needsLineBounds);

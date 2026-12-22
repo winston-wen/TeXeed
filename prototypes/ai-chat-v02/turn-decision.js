@@ -83,7 +83,7 @@ window.turnDecision=(()=>{
       const previous=turn.answer,undo=finish(turn);
       turn.answer=question.results?.[question.options?.indexOf(question.draft)]||'已收到你的回答。';
       if(!persist()){undo();turn.answer=previous;}
-      if(visible)renderTurns();
+      if(visible){renderTurns();if(!turn.decision)scrollAnswerStart(turn);}
     },playbackResponseMs));
     return job;
   }

@@ -322,8 +322,7 @@ public sealed class AiTurnView : StackPanel
             content.LocalLink = OpenSnapshot;
             if (content.Document.Blocks.FirstBlock is System.Windows.Documents.List list) { list.Padding = new Thickness(0); list.Margin = new Thickness(0); }
         }
-        questionRow.Children.Add(_number); questionRow.Children.Add(content); Children.Add(questionRow);
-        _ordinalAlignment = new ChatOrdinalAlignment(content, _number);
+        questionRow.Children.Add(content); Children.Add(questionRow);
         if (entries.Count > 0 && !annotationsOnly)
         {
             var links = Rich(annotationText, new Thickness(AiChatTypography.TextLeft, 0, 12, -AiChatTypography.RichTextInset), true, entries, legacyAnnotationText);
@@ -337,7 +336,7 @@ public sealed class AiTurnView : StackPanel
         _sentTime.Text = Turn.SentTime;
         _footer = Footer(); Children.Add(_footer);
         if (_replyProgress is not null) SetReplyProgress(_replyProgress);
-        BuildBody();
+        BuildBody(questionRow, content);
     }
     private void RegisterQuestion(MarkdownView view)
     {
@@ -345,9 +344,17 @@ public sealed class AiTurnView : StackPanel
         view.Loaded += (_, _) => QuestionReady?.Invoke(view);
         view.Unloaded += (_, _) => QuestionGone?.Invoke(view);
     }
-    private void BuildBody()
+    private void BuildBody(Grid questionRow, MarkdownView content)
     {
         var segments = Turn.DisplaySegments;
+        var number = _number!;
+        var atAnswer = !Turn.IsIncomplete && segments.Any(s => s.Kind == "final");
+        if (!atAnswer)
+        {
+            number.Margin = new Thickness(-40, 8, 10, 0);
+            questionRow.Children.Add(number);
+            _ordinalAlignment = new ChatOrdinalAlignment(content, number);
+        }
         var remainingAnswers = segments.Count(segment => segment.Kind != "activity");
         var headings = new AiHeadingNumbers();
         foreach (var segment in segments)
@@ -362,6 +369,17 @@ public sealed class AiTurnView : StackPanel
                 {
                     var divider = new Border { Height = 1, Margin = new Thickness(0, 8, 0, 8), IsHitTestVisible = false };
                     divider.SetResourceReference(Border.BackgroundProperty, "ChatDivider");
+                    if (atAnswer)
+                    {
+                        // Keep the rule and its margins independent of the ordinal's size.
+                        var gutter = new Canvas { Width = 0, HorizontalAlignment = HorizontalAlignment.Left };
+                        number.Margin = new Thickness(0);
+                        Canvas.SetRight(number, 10);
+                        gutter.Children.Add(number);
+                        divider.Child = gutter;
+                        _ordinalAlignment = new ChatOrdinalAlignment(content, number, onDivider: true);
+                        atAnswer = false;
+                    }
                     _body.Children.Add(divider);
                 }
                 var answer = Rich("", new Thickness(0, 2, 0, 0)); answer.Padding = new Thickness(0, 0, 34, 0); answer.DataContext = segment;

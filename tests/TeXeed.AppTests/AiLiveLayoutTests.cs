@@ -133,6 +133,29 @@ internal static partial class Program
             var progressPerf = await MeasureStatus("正在压缩工作上下文（已完成 1/3）", "正在压缩工作上下文（已完成 2/3）");
             File.WriteAllText(Path.Combine(output, "compression-progress.json"), JsonSerializer.Serialize(new { controls, progressPerf, statusPerf }));
             ((Button)panel.FindName("StopButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); await request.WaitAsync(TimeSpan.FromSeconds(5));
+            using var handler = new HeadingPromptHandler(string.Join("\n\n", Enumerable.Range(1, 60).Select(i => $"回答第 {i} 段。")));
+            using var completed = new AiPanel(new AiConnection(handler));
+            await completed.SetProjectAsync(Path.Combine(output, "answer-start", "long.tex"));
+            var picker = (ComboBox)completed.Settings.FindName("Models");
+            picker.ItemsSource = new[] { new AiModel("fixture", "测试模型") }; picker.SelectedIndex = 0;
+            host.Content = completed; host.UpdateLayout();
+            ((TextBox)completed.FindName("Composer")).Text = string.Join("\n", Enumerable.Repeat("多行问题，用于区分整轮开头和正式答复。", 32));
+            await completed.SubmitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var reader = (ScrollViewer)completed.FindName("MessagesScroll");
+            var done = Descendants<AiTurnView>(completed).Single(v => v.IsVisible);
+            await Task.WhenAll(done.Answers.Select(a => a.RenderTask));
+            await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            host.UpdateLayout();
+            Capture(host, Path.Combine(output, "answer-start.png"));
+            var completedNumber = Descendants<TextBlock>(done).Single(n => n.Text == "[1]" && n.IsVisible);
+            var ordinalBounds = GlyphInk(completedNumber, reader).Select(i => i.Bounds).Aggregate(Rect.Empty, Rect.Union);
+            var rule = Descendants<Border>(done).First(b => b.Child is Canvas && b.Height == 1);
+            var axis = rule.TranslatePoint(new Point(0, .5), reader).Y;
+            Console.WriteLine($"Answer rule Y={axis}, ordinal ink={ordinalBounds}, offset={reader.VerticalOffset}/{reader.ScrollableHeight}");
+            if (ordinalBounds.IsEmpty || ordinalBounds.Top < 2 || ordinalBounds.Left < 0 || ordinalBounds.Bottom > reader.ViewportHeight || axis > 24 ||
+                Math.Abs(ordinalBounds.Top + ordinalBounds.Height / 2 - axis) > .5 || reader.ScrollableHeight - reader.VerticalOffset < reader.ViewportHeight)
+                throw new Exception("Completed answer must show the entire ordinal beside its top rule above the long answer.");
             var code = new MarkdownView { ChatMode = true, SourceLink = _ => { }, Markdown = "已修改 `preamble.tex` 中的模板。\n\n用 `main.tex` 编译。普通 `check` 代码。" };
             host.Width = 860; host.Content = code; host.UpdateLayout(); await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle); host.UpdateLayout();
             var bounds = (List<Rect>)Field(code, "_inlineCodeBounds")!;

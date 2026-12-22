@@ -1,0 +1,453 @@
+{
+  "method": "--ai-ui-perf-only, 120 turns, 1800 activities, 2000 detail lines. Windows isolated desktops, 3 processes per version, first value per pair is the median summary, followed by 7 raw samples after warmup through ApplicationIdle.",
+  "runs": {
+    "164": [
+      [
+        {
+          "scroll_layout_ms": 0.8478,
+          "detail_toggle_ms": 6.6449,
+          "resize_ms": 255.1372,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 324224,
+          "resize_allocated_bytes": 2780992,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              108.0351,
+              0.8478,
+              27.1754,
+              1.1749,
+              0.4557,
+              0.4592,
+              0.7643
+            ],
+            "detail_toggle_ms": [
+              6.6449,
+              7.4815,
+              8.2053,
+              6.4284,
+              4.6217,
+              22.241,
+              5.1767
+            ],
+            "resize_ms": [
+              259.026,
+              255.1372,
+              238.5288,
+              255.7364,
+              258.3036,
+              246.3883,
+              252.3758
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4836280,
+              21288,
+              1255096,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323472,
+              332640,
+              324136,
+              335472,
+              324224,
+              335472,
+              324136
+            ],
+            "resize_allocated_bytes": [
+              2446360,
+              2444928,
+              2780992,
+              2781120,
+              2781016,
+              2781344,
+              2780928
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "scroll_layout_ms": 0.8615,
+          "detail_toggle_ms": 6.9171,
+          "resize_ms": 253.4554,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 324224,
+          "resize_allocated_bytes": 2780992,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              120.5941,
+              0.6092,
+              20.1522,
+              0.9971,
+              0.8615,
+              0.6488,
+              0.661
+            ],
+            "detail_toggle_ms": [
+              6.9847,
+              7.6965,
+              5.0837,
+              6.9171,
+              6.8366,
+              32.7586,
+              4.978
+            ],
+            "resize_ms": [
+              247.8384,
+              258.6428,
+              241.1857,
+              253.4554,
+              269.1734,
+              226.0664,
+              264.9946
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4836280,
+              21288,
+              1255096,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323472,
+              332640,
+              324136,
+              335472,
+              324224,
+              335472,
+              324136
+            ],
+            "resize_allocated_bytes": [
+              2446360,
+              2444928,
+              2780992,
+              2781120,
+              2781016,
+              2781344,
+              2780928
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "scroll_layout_ms": 0.8985,
+          "detail_toggle_ms": 6.9183,
+          "resize_ms": 256.1522,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 324224,
+          "resize_allocated_bytes": 2780992,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              120.608,
+              0.9442,
+              23.7366,
+              0.8985,
+              0.7825,
+              0.5355,
+              0.6935
+            ],
+            "detail_toggle_ms": [
+              6.9183,
+              7.8172,
+              7.3612,
+              5.2358,
+              4.5391,
+              26.7633,
+              5.1672
+            ],
+            "resize_ms": [
+              256.1522,
+              259.0269,
+              230.4932,
+              246.5656,
+              268.2336,
+              251.8861,
+              256.9525
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4836280,
+              21288,
+              1255096,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323472,
+              332640,
+              324136,
+              335472,
+              324224,
+              335472,
+              324136
+            ],
+            "resize_allocated_bytes": [
+              2446360,
+              2444928,
+              2780992,
+              2781120,
+              2781016,
+              2781344,
+              2780928
+            ]
+          }
+        }
+      ]
+    ],
+    "165": [
+      [
+        {
+          "scroll_layout_ms": 0.9481,
+          "detail_toggle_ms": 7.1508,
+          "resize_ms": 259.3641,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 331456,
+          "resize_allocated_bytes": 2758256,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              118.8035,
+              1.2526,
+              25.4432,
+              0.8991,
+              0.9384,
+              0.9481,
+              0.8776
+            ],
+            "detail_toggle_ms": [
+              7.1508,
+              6.6717,
+              6.1415,
+              9.0808,
+              5.7492,
+              25.1682,
+              8.5579
+            ],
+            "resize_ms": [
+              246.3759,
+              281.316,
+              259.3641,
+              255.2637,
+              272.0843,
+              256.6265,
+              271.8029
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4834136,
+              21288,
+              1250672,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323472,
+              332640,
+              331368,
+              335472,
+              331456,
+              335472,
+              331368
+            ],
+            "resize_allocated_bytes": [
+              2425416,
+              2425040,
+              2758256,
+              2758384,
+              2758280,
+              2758696,
+              2758192
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "scroll_layout_ms": 0.9762,
+          "detail_toggle_ms": 6.8131,
+          "resize_ms": 261.1377,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 331456,
+          "resize_allocated_bytes": 2757056,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              117.0892,
+              0.691,
+              27.1824,
+              1.3978,
+              0.9319,
+              0.9762,
+              0.7969
+            ],
+            "detail_toggle_ms": [
+              5.3526,
+              6.5902,
+              8.452,
+              9.9177,
+              6.8131,
+              29.9029,
+              5.8794
+            ],
+            "resize_ms": [
+              262.3715,
+              271.8007,
+              239.4173,
+              261.1377,
+              258.7657,
+              230.6583,
+              263.4569
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4834136,
+              21288,
+              1254704,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323472,
+              332640,
+              331368,
+              335472,
+              331456,
+              335472,
+              331368
+            ],
+            "resize_allocated_bytes": [
+              2425416,
+              2425040,
+              2757056,
+              2757184,
+              2757080,
+              2757496,
+              2756992
+            ]
+          }
+        }
+      ],
+      [
+        {
+          "scroll_layout_ms": 1.0004,
+          "detail_toggle_ms": 5.1692,
+          "resize_ms": 259.0024,
+          "scroll_allocated_bytes": 22784,
+          "detail_allocated_bytes": 331456,
+          "resize_allocated_bytes": 2757056,
+          "realized_turns": 8,
+          "realized_activities": 120,
+          "realized_controls": 197,
+          "visible_controls": 41
+        },
+        {
+          "elapsed": {
+            "scroll_layout_ms": [
+              104.189,
+              1.0642,
+              18.2694,
+              1.0004,
+              0.7003,
+              0.8579,
+              0.5512
+            ],
+            "detail_toggle_ms": [
+              7.2291,
+              5.7405,
+              5.1075,
+              5.1692,
+              4.9954,
+              22.9398,
+              4.3047
+            ],
+            "resize_ms": [
+              259.0024,
+              246.2684,
+              228.6533,
+              271.5246,
+              275.6883,
+              228.9758,
+              267.8351
+            ]
+          },
+          "allocated": {
+            "scroll_allocated_bytes": [
+              4834096,
+              21288,
+              1254560,
+              22752,
+              22872,
+              22752,
+              22784
+            ],
+            "detail_allocated_bytes": [
+              323512,
+              332640,
+              331368,
+              335472,
+              331456,
+              335472,
+              331368
+            ],
+            "resize_allocated_bytes": [
+              2425416,
+              2423984,
+              2757056,
+              2757184,
+              2757080,
+              2757496,
+              2756992
+            ]
+          }
+        }
+      ]
+    ]
+  }
+}

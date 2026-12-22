@@ -120,7 +120,8 @@ details[open]>summary:before { transform:rotate(90deg) }
 .retry-turn { font:inherit; line-height:inherit; color:var(--accent); background:transparent; border:0; padding:0 4px; margin-left:12px; vertical-align:baseline }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer-divider { height:0; border:0; border-top:1px solid var(--line); margin-top:16px; background:none }
-.answer-start-divider { height:0; border-top:1px solid var(--line); margin:16px 0 }
+.answer-start-divider .turn-number { top:-.5px; transform:translateY(-50%) }
+.answer-start-divider { position:relative; height:0; border-top:1px solid var(--line); margin:16px 0 }
 .thinking-label { display:inline-flex; align-items:center; gap:7px }
 .thinking-dot { display:inline-block; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid #a8bc9c; border-radius:50%; background:#a8bc9c; animation:thinking-breathe 1.6s ease-in-out infinite }
 @keyframes thinking-breathe { 0%,100%{opacity:.4} 50%{opacity:1} }
@@ -724,6 +725,17 @@ function record(action,detail={}){state.events.push({at:new Date().toISOString()
 let answerMarkingStatusTimer=null;
 function status(text){if(answerMarkingStatusTimer!==null){clearTimeout(answerMarkingStatusTimer);answerMarkingStatusTimer=null;}$('status').textContent=text;$('status').hidden=!text;}
 function time(value,short=false){if(!value)return '';const d=new Date(value);const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);return short?parts.slice(-8):parts.replace(' ',' (+8) ');}
+const pendingAnswerStarts=new WeakMap();
+function scrollAnswerStart(turn){
+ cancelReadingRestore();
+ const version=readingRestoreVersion,area=$('reader');
+ function locate(){
+  if(version!==readingRestoreVersion)return;
+  const rule=$(turn.id)?.querySelector('.answer-start-divider');
+  if(rule?.getClientRects().length)area.scrollTop+=rule.getBoundingClientRect().top-area.getBoundingClientRect().top-13;
+ }
+ locate();requestAnimationFrame(locate);
+}
 function scrollEnd(){cancelReadingRestore();$('reader').scrollTop=$('reader').scrollHeight;}
 function svgHtml(turn){
  if(turn.answerHtml){if(turn.answerHeadingVersion!==1){turn.answerHtml=restoreAnswerHeadings(turn.answerHtml,turn.answer);turn.answerHeadingVersion=1;}return turn.answerHtml;}
@@ -860,9 +872,11 @@ function turnHtml(t,index=0,turns=[t]){
  const answerTime=thinking?pendingStatusHtml(running.pendingStatus):t.decision?pendingStatusHtml(end.action):(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' <span'+(end.incomplete?' class="incomplete-label"':'')+'>'+end.action+'</span>';
  const retry=!running&&!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
  const revise=!thinking&&!t.decision&&t.answer?'<button type="button" class="revision-open" data-revise="'+esc(t.id)+'">整理本轮</button>':'';
+ const ordinal='<span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
+ const atAnswer=answerHtml&&!thinking&&!end.incomplete;
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮；键盘 Enter / 空格切换"':'')+'><div class="turn-time answer-time">'+answerTime+retry+revise+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
- return '<article class="turn" id="'+t.id+'"><div class="question" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
+ return '<article class="turn" id="'+t.id+'"><div class="question" id="'+t.id+'-question">'+(atAnswer?'':ordinal)+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider">'+(atAnswer?ordinal:'')+'</div><div class="answer" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){
  const rows=[];
@@ -1180,7 +1194,9 @@ function renderEntries(){
 }
 
 function renderBubbles(){document.querySelectorAll('.margin-notes').forEach(e=>e.replaceChildren());for(const owner of annotationTargets())for(const e of owner.entries){if((e.sourceConversationId||owner.id)!==current().id||!e.block||['已完成','提交中'].includes(e.state))continue;let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);if(!p)continue;const b=document.createElement('button');b.className='bubble';b.textContent=e.number;b.dataset.bubble=e.id;b.dataset.annotationOwner=owner.id;b.setAttribute('aria-label','编辑批注 '+e.number);p.querySelector('.margin-notes')?.append(b);}}
-function renderConversation(){editorContext.render();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';selectStoredValue($('model'),conversationModel());selectStoredValue($('effort'),conversationEffort());const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();requestAnimationFrame(()=>restoreReading(current().reading,version));}
+function renderConversation(){editorContext.render();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';selectStoredValue($('model'),conversationModel());selectStoredValue($('effort'),conversationEffort());const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();const c=current(),pending=pendingAnswerStarts.get(c);pendingAnswerStarts.delete(c);
+ const answer=pending&&c.turns.find(t=>t.id===pending&&!t.collapsed);
+ if(answer)scrollAnswerStart(answer);else requestAnimationFrame(()=>restoreReading(current().reading,version));}
 
 function protectedAnnotation(e){return !!(e.sourceLocked||e.isBranchOrigin||e.state==='提交中');}
 function removeEntry(id,owner=current()){const e=owner.entries.find(e=>e.id===id);if(!e||protectedAnnotation(e))return;owner.entries=owner.entries.filter(e=>e.id!==id);if(editing===id){editing=null;annotationOwner=null;resetAnnotationDelete();annotationPosition=null;annotationDrag=null;annotationCanDrag=false;$('annotation-editor').hidden=true;}renderEntries();record('remove-entry',{number:e.number});}
@@ -1345,7 +1361,7 @@ function send(retryTurn=null){
     results:['正方形的四条边长度相同。周长是四条边之和，所以周长等于边长的四倍。','取一个具体例子：正方形边长为 3，周长就是 4 × 3 = 12。']});
   }
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
-  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
+  requests.delete(c.id);if(activeView!==c.id&&t.answeredAt&&!t.incomplete)pendingAnswerStarts.set(c,t.id);if(visible){running=null;setBusy(false);renderTurns();if(t.answeredAt&&!t.incomplete)scrollAnswerStart(t);else if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
  if(mode==='compression'){
@@ -1550,7 +1566,7 @@ function cycleWorkspaceTab(e){
  if(e.repeat||current<0||openTabs.length<2)return;
  const next=openTabs[(current+(e.shiftKey?-1:1)+openTabs.length)%openTabs.length];
  const tab=[...$('workspace-tabs').children].find(item=>item.dataset.tab===next);
- if(tab){tab.click();tab.focus();}
+ if(tab){tab.click();if(activeView===next&&state.active===next)$('composer').focus({preventScroll:true});else tab.focus();}
 }
 document.addEventListener('keydown',e=>{
  cycleWorkspaceTab(e);

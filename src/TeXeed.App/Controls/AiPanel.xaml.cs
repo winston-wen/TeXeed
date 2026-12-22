@@ -675,6 +675,7 @@ public partial class AiPanel : UserControl, IDisposable
                         if (_formGradeCommitPending && _followUpIdle is { } followUp) await followUp.Task;
                         var grading = await SaveCompletedFormTurnAsync(book, completedTurn, allowedGradingSources);
                         checkpoint.Commit(); _pendingFormSubmissions.Clear(); Rebind(); RefreshTranscript(); RefreshFormEnabled();
+                        if (answeredAt.HasValue) _ = RevealCompletedAnswerAsync(pendingTurn.Id, segments.FirstOrDefault(s => s.Kind == "final"));
                         await FinishFollowUpTurnAsync(book, pendingTurn.Id, queued, answeredAt is not null);
                         if (grading.Invalid) StatusText.Text = "判题结果无法关联原表单，未解锁，请让 AI 核对后重试。";
                         else if (grading.QueuePaused) StatusText.Text = "表单已重新开放；排队已暂停，请检查答案后选择是否继续。";

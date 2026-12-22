@@ -49,6 +49,7 @@ function Invoke-BrowserChecks {
     foreach ($name in @(
         'preview'
         'turn-metadata'
+        'tabs'
         'settings-login-browser'
         'composer-grid-browser'
         'source-link-browser'
@@ -114,6 +115,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-inline-wrap-only' -Offscreen
                 Invoke-WpfCheck '--ai-formula-cjk-only' -Offscreen
                 Invoke-WpfCheck '--ai-annotation-focus-only' -Offscreen
+                Invoke-WpfCheck '--ai-live-layout-only' -Offscreen
                 Invoke-WpfCheck '--ai-retry-only' -Offscreen
                 Invoke-WpfCheck '--word-wrap-only'
                 Invoke-WpfCheck '--edit-history-performance-only'

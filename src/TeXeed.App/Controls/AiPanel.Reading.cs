@@ -8,6 +8,55 @@ namespace TeXeed.App.Controls;
 
 public partial class AiPanel
 {
+    internal bool FocusComposer() => Composer.Focus();
+
+    private (string Conversation, string Turn, AiSegment Final)? _pendingAnswerStart;
+
+    private async Task RevealCompletedAnswerAsync(string turnId, AiSegment? final)
+    {
+        if (final is null || _disposed) return;
+        if (!IsVisible)
+        {
+            _pendingAnswerStart = (_book.Active.Id, turnId, final);
+            _restoreWhenVisible = true;
+            return;
+        }
+        var conversation = _book.Active;
+        CancelLayoutAnchor();
+        CancelReadingRestore();
+        var version = _readingRestoreVersion;
+        bool Current() => !_disposed && IsVisible && version == _readingRestoreVersion && _book.Active == conversation;
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+        if (!Current()) return;
+        var turn = conversation.Turns.FirstOrDefault(t => t.Id == turnId);
+        if (turn is null || turn.Collapsed) return;
+        var index = _transcriptItems.IndexOf(turn);
+        if (index < 0) return;
+        VisualChildren<ChatVirtualizingPanel>(History).FirstOrDefault()?.Reveal(index);
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+        if (!Current() || !_turnViews.TryGetValue(turnId, out var view)) return;
+        var answer = view.Answers.FirstOrDefault(a => a.DataContext is AiSegment s && s.Id == final.Id);
+        if (answer?.Parent is not Panel body) return;
+        var position = body.Children.IndexOf(answer);
+        if (position < 1 || body.Children[position - 1] is not Border divider) return;
+        // Recheck after deferred markdown layout, unless the reader has moved on.
+        for (var pass = 0; pass < 2; pass++)
+        {
+            if (!Current() || !answer.IsVisible || !answer.IsLoaded) return;
+            History.UpdateLayout();
+            // Reserve the upper half of the glyphs plus breathing room for the hanging number.
+            var top = divider.TranslatePoint(new Point(), MessagesScroll).Y;
+            MessagesScroll.ScrollToVerticalOffset(Math.Clamp(MessagesScroll.VerticalOffset + top - 12, 0, MessagesScroll.ScrollableHeight));
+            MessagesScroll.UpdateLayout();
+            ScheduleViewportCapture();
+            if (pass == 0)
+            {
+                await Task.WhenAll(view.Answers.Select(a => a.RenderTask));
+                await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+            }
+        }
+    }
+
     internal static bool IsAnnotationInput(IInputElement? input) => input is FrameworkElement { Tag: AiEntry } or FrameworkElement { DataContext: AiEntry };
     private bool _restoringReading, _restoreWhenVisible;
     private readonly Dictionary<string, AiTurnView> _turnViews = [];
@@ -63,6 +112,15 @@ public partial class AiPanel
     }
     private void RestoreReadingAnchor()
     {
+        if (IsVisible && _pendingAnswerStart is { } pending)
+        {
+            _pendingAnswerStart = null;
+            if (pending.Conversation == _book.Active.Id)
+            {
+                _ = RevealCompletedAnswerAsync(pending.Turn, pending.Final);
+                return;
+            }
+        }
         CancelLayoutAnchor();
         var version = ++_readingRestoreVersion;
         _restoreWhenVisible = !IsVisible;

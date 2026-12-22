@@ -44,10 +44,9 @@ internal static partial class Program
         Check(number.FontFamily.Source == rich[0].FontFamily.Source, "Hanging ordinal does not use the body font");
         Check(number.FontSize == 18 && number.FontWeight == FontWeights.Normal &&
             Math.Abs(xs[0] - number.TranslatePoint(new Point(number.ActualWidth, 0), view).X - 10) < 1,
-            "Turn number is not 18 DIP regular, hanging 10 DIP left of the question");
-        var questionInk = GlyphInk(rich[0], view).Select(i => i.Bounds).Aggregate(Rect.Empty, (a, r) => { a.Union(r); return a; });
+            "Turn number is not 18 DIP regular, hanging 10 DIP left of the answer rule");
         var numberInk = GlyphInk(number, view).Select(i => i.Bounds).Aggregate(Rect.Empty, (a, r) => { a.Union(r); return a; });
-        Check(Math.Abs(questionInk.Top + questionInk.Height / 2 - numberInk.Top - numberInk.Height / 2) < .5, "Turn number ink axis differs from the question");
+        Check(Math.Abs(separator.TranslatePoint(new Point(0, .5), view).Y - numberInk.Top - numberInk.Height / 2) < .5, "Turn number ink axis differs from the answer divider");
         DoubleClick(sent); Check(turn.Collapsed && !row.IsVisible && !separator.IsVisible, "Double-clicking send time does not fold the turn and separator");
         DoubleClick(view.FoldTarget); Check(!turn.Collapsed && separator.IsVisible, "Folded line expansion did not restore the separator");
         foreach (var theme in new[] { "ristretto", "github-light-default" })
