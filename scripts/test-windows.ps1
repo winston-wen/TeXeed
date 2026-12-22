@@ -114,6 +114,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-inline-axis-only' -Offscreen
                 Invoke-WpfCheck '--ai-inline-wrap-only' -Offscreen
                 Invoke-WpfCheck '--ai-formula-cjk-only' -Offscreen
+                Invoke-WpfCheck '--ai-presentation-only' -Offscreen
                 Invoke-WpfCheck '--ai-annotation-focus-only' -Offscreen
                 Invoke-WpfCheck '--ai-live-layout-only' -Offscreen
                 Invoke-WpfCheck '--ai-retry-only' -Offscreen

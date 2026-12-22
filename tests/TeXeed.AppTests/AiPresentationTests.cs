@@ -13,8 +13,89 @@ using TeXeed.Core;
 
 internal static partial class Program
 {
+    private static async Task CheckAnswerNotesAsync(MainWindow owner, string output)
+    {
+        using var panel = new AiPanel(new AiConnection(new AiFakeHandler()));
+        await panel.SetProjectAsync(Path.Combine(output, "notes", "example.tex"));
+        var book = (AiNotebook)Field(panel, "_book")!;
+        var turn = new AiTurn("这里的推理为什么成立？", "我们先看第一种情况。记住这里固定的是行号，后面的推导会用到这个条件。\n\n接下来比较第二种情况，检查同样的条件是否仍然成立。\n\n最后把两个结果放在一起比较。");
+        book.Turns.Add(turn);
+        Invoke(panel, "RefreshTranscript");
+        var host = new Window { Owner = owner, Width = 1020, Height = 810, Content = new AdornerDecorator { Child = panel } };
+        host.Show();
+        async Task Settle()
+        {
+            host.UpdateLayout();
+            await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            host.UpdateLayout();
+        }
+        try
+        {
+            await Settle();
+            var view = Descendants<AiTurnView>(panel).Single().Answers.First();
+            await view.RenderTask;
+            var layers = (Dictionary<MarkdownView, AiAnnotationLayer>)Field(panel, "_answerLayers")!;
+            var layer = layers[view];
+            var segment = (AiSegment)view.DataContext;
+            var entry = new AiEntry { Title = "AI 回答批注", Question = "为什么可以直接固定这一行？如果换成另一行，后面的推导还成立吗？",
+                AnswerAnchor = new(turn.Id, segment.Id, 0, 2, "我们", view.Revision) { TextOffset = 0 } };
+            panel.AddEntry(entry, false);
+            var composer = (TextBox)panel.FindName("Composer");
+            composer.Text = "我还有一个问题"; composer.CaretIndex = composer.Text.Length; composer.Focus();
+            await Settle();
+            Rect Bounds() => ((List<(AiEntry Item, Rect Box)>)Field(layer, "_positions")!).Single(x => x.Item == entry).Box;
+            Capture(host, Path.Combine(output, "notes-wide.png"));
+            if (host.IsActive && !Descendants<EditorFocus>(host).Any()) throw new Exception("Missing active editor focus cue");
+            var side = Bounds();
+            Console.WriteLine($"Wide note {side} in {view.RenderSize}, input focus {composer.IsKeyboardFocused}");
+            if (side.Width < 160 || side.Left < view.ActualWidth/2) throw new Exception("Missing wide margin note");
+            if (view.NoteOwner(entry)!.NextBlock!.ContentStart.GetCharacterRect(LogicalDirection.Forward).Top > side.Bottom)
+                throw new Exception("Side note displaced the next paragraph");
+            var second = entry.Snapshot(); second.Id = Guid.NewGuid().ToString("N");
+            panel.AddEntry(second, false); await Settle();
+            var positions = (List<(AiEntry Entry, Rect Box)>)Field(layer, "_positions")!;
+            if (positions.Count != 2 || positions[0].Box.IntersectsWith(positions[1].Box) ||
+                positions.Max(pos => pos.Box.Bottom) > view.ActualHeight + 1) throw new Exception("Stacked notes overlap or overflow");
+            panel.RemoveAnnotation(second); await Settle();
+            host.Width = 540; await Settle();
+            Capture(host, Path.Combine(output, "notes-narrow.png"));
+            ThemeManager.Apply("github-light-default"); await Settle();
+            Capture(host, Path.Combine(output, "notes-light.png"));
+            ThemeManager.Apply("ristretto"); await Settle();
+            var narrow = Bounds();
+            var following = view.NoteOwner(entry)!.NextBlock!.ContentStart.GetCharacterRect(LogicalDirection.Forward).Top;
+            Console.WriteLine($"Inline note {narrow}, following paragraph {following}");
+            if (narrow.Width < 250 || narrow.Bottom > following + 1) throw new Exception("Note overlaps following text");
+            layer.HandleNote(entry, new Point(narrow.Right - 12, narrow.Top + 12)); await Settle();
+            if (Bounds().Width > 30) throw new Exception("Note did not collapse");
+            layer.HandleNote(entry, Bounds().TopLeft); await Settle();
+            if (Bounds().Height != narrow.Height) throw new Exception("Note did not reopen");
+            entry.Question = new string('甲',149) + "👩‍💻" + new string('乙',100);
+            await Settle();
+            if (!AiAnnotationLayer.PreviewText(entry.Question, out var more).EndsWith("👩‍💻…") || !more) throw new Exception("Split annotation grapheme");
+            var preview = Bounds();
+            layer.HandleNote(entry, new Point(preview.Right - 70, preview.Top + 12)); await Settle();
+            if (Bounds().Height <= preview.Height) throw new Exception("Note did not expand");
+            panel.RemoveAnnotation(entry); await Settle();
+            if (view.Padding.Right != 34 || BoundsCount() != 0) throw new Exception("Removed note left space or hit target");
+            var source = new LatexEditor { Text = "正在编辑的内容" };
+            host.Content = new AdornerDecorator { Child = source };
+            host.Height = 240;
+            await Settle();
+            source.TextArea.Focus();
+            source.CaretOffset = source.Text.Length;
+            await Settle();
+            Capture(host, Path.Combine(output, "source-focus.png"));
+            if (host.IsActive && !Descendants<EditorFocus>(host).Any(a => a.AdornedElement == source))
+                throw new Exception("Missing focus frame on source editor");
+            int BoundsCount() => ((System.Collections.ICollection)Field(layer, "_positions")!).Count;
+        }
+        finally { host.Close(); }
+    }
+
     private static async Task CheckAiPresentationAsync(MainWindow owner, string output)
     {
+        await CheckAnswerNotesAsync(owner, output);
         var count = 0; void Check(bool condition, string message) { count++; if (!condition) throw new Exception(message); }
         void DoubleClick(UIElement target, RoutedEvent? routed = null)
         {

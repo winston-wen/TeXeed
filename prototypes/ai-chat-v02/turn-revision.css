@@ -1,6 +1,6 @@
 .revision-open { margin-inline-start:1em; color:inherit; background:transparent; border:0; padding:0 .3em; font:inherit; cursor:pointer }
 .revision-open:hover,.revision-open:focus-visible { color:var(--text,inherit); text-decoration:underline }
-.revision-editor { --revision-caret:light-dark(#005fcc,#62e5ff); font:inherit; color:inherit; line-height:inherit; outline:0 }
+.revision-editor { --revision-caret:light-dark(#00846f,#48e4c2); font:inherit; color:inherit; line-height:inherit; outline:0 }
 .revision-menu { inset:auto;margin:0;color:inherit }
 .revision-menu [aria-haspopup=menu]::after { content:'';float:right;width:.4em;height:.4em;margin:.4em .15em;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg) }
 .revision-menu [aria-checked=true] { color:var(--accent) }

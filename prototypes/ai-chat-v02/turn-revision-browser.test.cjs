@@ -434,7 +434,7 @@ async function checkCaretBlink(page,editor,dir){
     const caret=el.getBoundingClientRect(),range=getSelection().getRangeAt(0).getBoundingClientRect();
     return {x:Math.abs(caret.x-range.x),mid:Math.abs((caret.top+caret.bottom-range.top-range.bottom)/2),color:getComputedStyle(el).backgroundColor};
   });
-  assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(98, 229, 255)',JSON.stringify(geometry));
+  assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(72, 228, 194)',JSON.stringify(geometry));
   await checkCaretBlink(page,editor,dir);
   await page.locator('#composer').focus();assert.equal(await fields.count(),0);
   await page.keyboard.press('Control+s');

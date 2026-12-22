@@ -511,7 +511,64 @@ function renderEntries(){
  mountEditors($('entries'));$('entries').scrollTop=scroll;renderBubbles();updateComposerAction();
 }
 
-function renderBubbles(){document.querySelectorAll('.margin-notes').forEach(e=>e.replaceChildren());for(const owner of annotationTargets())for(const e of owner.entries){if((e.sourceConversationId||owner.id)!==current().id||!e.block||['已完成','提交中'].includes(e.state))continue;let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);if(!p)continue;const b=document.createElement('button');b.className='bubble';b.textContent=e.number;b.dataset.bubble=e.id;b.dataset.annotationOwner=owner.id;b.setAttribute('aria-label','编辑批注 '+e.number);p.querySelector('.margin-notes')?.append(b);}}
+const noteStates=new WeakMap();
+function noteState(){
+ const c=current();
+ if(!noteStates.has(c))noteStates.set(c,{allHidden:false,exceptions:new Set(),full:new Set()});
+ return noteStates.get(c);
+}
+const noteSegments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function notePreview(text){
+ let n=0;
+ for(const part of noteSegments.segment(text))if(++n>150)return text.slice(0,part.index)+'…';
+ return text;
+}
+function layoutNotes(){
+ for(const answer of document.querySelectorAll('.answer.has-notes')){
+  const wide=answer.offsetWidth>=760;
+  answer.classList.toggle('side-notes',wide);
+  let bottom=-Infinity;
+  for(const stack of answer.querySelectorAll('.margin-notes:has(.sticker)')){
+   const y=stack.parentElement.getBoundingClientRect().top;
+   stack.style.top=wide?Math.max(0,bottom-y)+'px':'';
+   bottom=stack.getBoundingClientRect().bottom+7;
+  }
+  const base=answer.getBoundingClientRect().bottom-parseFloat(getComputedStyle(answer).paddingBottom);
+  answer.style.paddingBottom=wide?Math.max(0,Math.ceil(bottom-base))+'px':'';
+ }
+}
+const noteResize=new ResizeObserver(layoutNotes);
+function renderBubbles(){
+ const state=noteState();
+ document.querySelectorAll('.margin-notes').forEach(el=>{el.replaceChildren();el.style.top='';});
+ document.querySelectorAll('.answer.has-notes').forEach(el=>{el.classList.remove('has-notes','side-notes');el.style.paddingBottom='';noteResize.unobserve(el);});
+ for(const owner of annotationTargets())for(const e of owner.entries){
+  if((e.sourceConversationId||owner.id)!==current().id||!e.block||['已完成','提交中'].includes(e.state))continue;
+  let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);
+  const stack=p?.querySelector('.margin-notes');if(!stack)continue;
+  const b=document.createElement('button'),text=(e.question||'').trim();
+  b.dataset.bubble=e.id;b.dataset.annotationOwner=owner.id;b.setAttribute('aria-label','编辑批注 '+e.number);
+  const toggle=(set)=>{if(!set.delete(e.id))set.add(e.id);renderBubbles();};
+  if(!text||state.allHidden!==state.exceptions.has(e.id)){
+   b.className='bubble';b.textContent=e.number;
+   if(text){b.setAttribute('aria-label','显示批注 '+e.number);b.onclick=event=>{event.stopPropagation();toggle(state.exceptions);};}
+   stack.append(b);continue;
+  }
+  const note=document.createElement('div'),header=document.createElement('div');
+  note.className='sticker';header.textContent='批注 '+e.number;
+  const preview=notePreview(text),full=state.full.has(e.id);
+  const action=(label,set)=>{const button=document.createElement('button');button.textContent=label;button.onclick=event=>{event.stopPropagation();toggle(set);};header.append(button);};
+  if(preview!==text)action(full?'缩短':'展开',state.full);
+  action('收起',state.exceptions);
+  b.className='note-text';b.textContent=full?text:preview;
+  note.append(header,b);stack.append(note);
+  const answer=p.closest('.answer');if(answer){answer.classList.add('has-notes');noteResize.observe(answer);}
+ }
+ $('toggle-notes').hidden=!$('thread').querySelector('.sticker,.bubble');
+ $('toggle-notes').textContent=state.allHidden?'显示全部批注便签':'收起全部批注便签';
+ layoutNotes();
+}
+$('toggle-notes').onclick=()=>{const s=noteState();s.allHidden=!s.allHidden;s.exceptions.clear();closePopups();renderBubbles();};
 function renderConversation(){editorContext.render();setAnswerMarking(false);running=requests.get(state.active)||turnDecision.restore(current())||null;closePopups();$('composer').value=current().draft;$('permission').value=current().permission||'完全访问';selectStoredValue($('model'),conversationModel());selectStoredValue($('effort'),conversationEffort());const version=++readingRestoreVersion;restoring=true;renderTurns();setBusy(!!running);restoreComposerHeight();refreshEditors();status('');renderTabs();const c=current(),pending=pendingAnswerStarts.get(c);pendingAnswerStarts.delete(c);
  const answer=pending&&c.turns.find(t=>t.id===pending&&!t.collapsed);
  if(answer)scrollAnswerStart(answer);else requestAnimationFrame(()=>restoreReading(current().reading,version));}
@@ -596,6 +653,7 @@ function openEditor(id,owner=current()){
  popup.querySelector('.annotation-header').dataset.draggable=String(annotationCanDrag);
  $('annotation-title').innerHTML=esc('#'+e.number+' · '+e.title+(owner===current()?'':' · '+owner.title))+'<span class="anchor-state"></span>';
  input.value=e.question;popup.hidden=false;resetAnnotationDelete();updateAnnotationDeleteHint();refreshEditors();positionEditor();
+ chromeScrollOffset=$('reader').scrollTop;
  input.focus({preventScroll:true});
  input.setSelectionRange(input.value.length,input.value.length);
 }
@@ -929,6 +987,44 @@ function installComposerResize(){const grip=document.createElement('div');grip.c
  grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:$('composer').clientHeight+(e.key==='ArrowUp'?20:-20));}};
 }
 $('thread').addEventListener('toggle',e=>{if(e.target.matches('.activity')&&e.target.open)mountActivityCode(e.target);},true);
+// Keep native editing, composition and selection. Mirror just the focused textarea for caret geometry.
+const inputCaret=document.createElement('i');
+inputCaret.className='input-caret';
+inputCaret.setAttribute('aria-hidden','true');
+let caretField=null,composing=false;
+function positionInputCaret(){
+ const field=caretField;
+ if(!field)return;
+ const box=field.closest('.code-editor');
+ inputCaret.hidden=true;
+ if(!box||!field.clientWidth||composing||field.selectionStart!==field.selectionEnd)return;
+ const style=getComputedStyle(field),mirror=document.createElement('div'),marker=document.createElement('span');
+ mirror.className='editor-measure';
+ Object.assign(mirror.style,{font:style.font,lineHeight:style.lineHeight,tabSize:style.tabSize,width:(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px'});
+ marker.textContent=field.value.slice(field.selectionStart)||'\u200b';
+ mirror.append(field.value.slice(0,field.selectionStart),marker);box.append(mirror);
+ const pos=marker.getClientRects()[0],base=mirror.getBoundingClientRect();mirror.remove();
+ if(!pos)return;
+ box.append(inputCaret);
+ const y=pos.top-base.top+parseFloat(style.paddingTop)-field.scrollTop;
+ if(y<0||y>=field.clientHeight)return;
+ Object.assign(inputCaret.style,{top:field.offsetTop+y+'px',left:field.offsetLeft+parseFloat(style.paddingLeft)+pos.left-base.left-field.scrollLeft+'px',height:pos.height+'px'});
+ inputCaret.hidden=false;
+}
+document.addEventListener('focusin',event=>{
+ const field=event.target;
+ if(!field.matches('textarea')||field.readOnly||!field.closest('.code-editor'))return;
+ caretField=field;field.classList.add('show-input-caret');positionInputCaret();
+});
+document.addEventListener('focusout',event=>{
+ if(event.target!==caretField)return;
+ caretField.classList.remove('show-input-caret');caretField=null;composing=false;inputCaret.remove();
+});
+document.addEventListener('compositionstart',()=>{if(caretField){composing=true;caretField.classList.remove('show-input-caret');inputCaret.hidden=true;}});
+document.addEventListener('compositionend',()=>{if(caretField){composing=false;caretField.classList.add('show-input-caret');positionInputCaret();}});
+document.addEventListener('selectionchange',positionInputCaret);
+document.addEventListener('scroll',event=>{if(event.target===caretField)positionInputCaret();},true);
+window.addEventListener('resize',positionInputCaret);
 function refreshEditors(){document.querySelectorAll('.code-editor textarea').forEach(updateEditor);}
 function summarizeSnapshot(e){return e.summary||contextText(e).replace(/\s+/g,' ').slice(0,48)||e.question.trim().slice(0,48)||'圈选内容';}
 function migrateSnapshots(){

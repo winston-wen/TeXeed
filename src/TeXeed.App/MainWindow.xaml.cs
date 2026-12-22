@@ -55,6 +55,7 @@ public partial class MainWindow : Window
         TextBoxEmoji.Register();
         TextBoxHistory.Register();
         EditorCompositionFont.Register();
+        EditorFocus.Register();
     }
 
     public MainWindow(string? initialPath = null)

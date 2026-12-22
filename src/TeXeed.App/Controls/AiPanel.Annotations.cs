@@ -39,6 +39,7 @@ public partial class AiPanel
     private DispatcherTimer? _answerExitHintTimer;
     private DependencyPropertyDescriptor? _answerExitHintDescriptor;
     internal bool HasActiveOperation => _operation is not null;
+    private readonly AnnotationDisplay _annotationDisplay = new();
     private readonly Dictionary<MarkdownView, AiAnnotationLayer> _answerLayers = [];
     private void AnnotationChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -87,7 +88,7 @@ public partial class AiPanel
             return view.AnnotationPoint(entry.Id, anchor);
         }, entry => OwnerOfAnswerAnnotation(entry).RemoveAnnotation(entry), margin: true,
             confirm: entry => OwnerOfAnswerAnnotation(entry).ConfirmAnnotation(entry),
-            commit: entry => OwnerOfAnswerAnnotation(entry).SaveAnnotationChanges());
+            commit: entry => OwnerOfAnswerAnnotation(entry).SaveAnnotationChanges(), display: _annotationDisplay);
         _answerLayers.Add(view, layer);
         AddBranchLinks(view);
         RefreshBookmarkMarker(view, false);
@@ -111,6 +112,19 @@ public partial class AiPanel
         stopMarking.Click += (_, _) => SetAnswerMarking(false);
         menu.Opened += (_, _) => stopMarking.Visibility = _answerMarking ? Visibility.Visible : Visibility.Collapsed;
         menu.Items.Add(stopMarking);
+        var notes = new MenuItem { Header = "收起全部批注便签", Visibility = Visibility.Collapsed };
+        menu.Opened += (_, _) =>
+        {
+            notes.Visibility = AnswerAnnotations().Any(a => a.AnswerAnchor != null && !string.IsNullOrWhiteSpace(a.Question))
+                ? Visibility.Visible : Visibility.Collapsed;
+            notes.Header = _annotationDisplay.Collapsed ? "显示全部批注便签" : "收起全部批注便签";
+        };
+        notes.Click += (_, _) =>
+        {
+            _annotationDisplay.ToggleAll();
+            foreach (var item in _answerLayers.Values) item.Refresh();
+        };
+        menu.Items.Add(notes);
         AddBranchMenu(view, menu);
         var bookmark = new MenuItem { Header = "添加标签" };
         ToolTipService.SetShowOnDisabled(bookmark, true);

@@ -53,6 +53,18 @@ async function checkOpeningFocus(page) {
   assert(await bubble.evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#composer').inputValue(),'继续写主草稿');
   assert(Math.abs(await anchorY()-top)<1,'Completing the annotation moved the source paragraph');
+  const sticker=page.locator('.sticker').first();
+  assert.equal(await sticker.locator('.note-text').textContent(),'第一条批注，补充说明');
+  assert((await sticker.boundingBox()).x > (await paragraph.boundingBox()).x + (await paragraph.boundingBox()).width);
+  await sticker.getByText('收起').click();
+  assert.equal(await page.locator('.sticker').count(),0);
+  await bubble.click();
+  await page.setViewportSize({width:480,height:710});
+  await page.waitForFunction(()=>!document.querySelector('.answer.side-notes'));
+  const body=await paragraph.boundingBox(),note=await sticker.boundingBox();
+  assert(note.y>=body.y+body.height && Math.abs(note.x-body.x)<2);
+  assert.equal(await page.evaluate(()=>notePreview('甲'.repeat(149)+'👩‍💻乙')), '甲'.repeat(149)+'👩‍💻…');
+  await page.setViewportSize({width:1000,height:820});
 }
 
 (async () => {

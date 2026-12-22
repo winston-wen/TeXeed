@@ -37,8 +37,9 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     private Rect _lastClip = Rect.Empty;
     private Size _lastSize;
     private int _lastDocumentVersion = -1;
-    internal AiAnnotationLayer(FrameworkElement host, Func<IReadOnlyList<AiEntry>> entries, Func<AiEntry, Point?> anchor, Action<AiEntry> remove, bool margin = false, Action<AiEntry>? confirm = null, Action<AiEntry>? commit = null) : base(host)
+    internal AiAnnotationLayer(FrameworkElement host, Func<IReadOnlyList<AiEntry>> entries, Func<AiEntry, Point?> anchor, Action<AiEntry> remove, bool margin = false, Action<AiEntry>? confirm = null, Action<AiEntry>? commit = null, AnnotationDisplay? display = null) : base(host)
     {
+        _display = display;
         _host = host; _entries = entries; _anchor = anchor; _remove = remove; _margin = margin; _confirm = confirm; _commit = commit;
         _popup.PlacementTarget = host;
         _popup.Opened += (_, _) =>
@@ -62,6 +63,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
             _editingInput = null;
             ObserveContext(false);
             if (entry is not null) _commit?.Invoke(entry);
+            if (!_disposed && _display != null) QueueNotes();
         };
         host.Loaded += HostLoaded;
         host.Unloaded += HostUnloaded;
@@ -148,7 +150,9 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     }
     public void Dispose()
     {
-        _disposed = true; _popup.IsOpen = false; _host.Loaded -= HostLoaded; _host.Unloaded -= HostUnloaded; _host.LayoutUpdated -= HostLayout; _host.IsVisibleChanged -= HostVisible;
+        _disposed = true;
+        ResetNotes();
+        _popup.IsOpen = false; _host.Loaded -= HostLoaded; _host.Unloaded -= HostUnloaded; _host.LayoutUpdated -= HostLayout; _host.IsVisibleChanged -= HostVisible;
         AdornerLayer.GetAdornerLayer(_host)?.Remove(this);
     }
     private void Attach()
@@ -169,7 +173,7 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
             if (_pendingEdit is { } pendingEdit && !StillPending(pendingEdit)) _pendingEdit = null;
             if (_editing is { } open && !StillPending(open)) CloseEditor();
         }
-        if (entries.Count == 0) { ClearPositions(); return; }
+        if (entries.Count == 0) { ResetNotes(); ClearPositions(); return; }
         var visible = new Rect(_host.RenderSize);
         for (DependencyObject? parent = VisualTreeHelper.GetParent(_host); parent is Visual; parent = VisualTreeHelper.GetParent(parent))
             if (parent is ScrollContentPresenter clip)
@@ -177,9 +181,12 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         var documentVersion = (_host as MarkdownView)?.LayoutVersion ?? -1;
         // Source/PDF positions also depend on their inner viewport, zoom and text
         // edits, even when the outer control's size and clip have not changed.
-        if (!force && _host is MarkdownView && documentVersion == _lastDocumentVersion && visible == _lastClip && _host.RenderSize == _lastSize && _pendingEdit is null && !_popup.IsOpen) return;
+        if (_notes != null && _noteLight != Light) force = true;
+        if (!force && !_noteLayoutPending && _host is MarkdownView && documentVersion == _lastDocumentVersion && visible == _lastClip && _host.RenderSize == _lastSize && _pendingEdit is null && !_popup.IsOpen) return;
         _lastDocumentVersion = documentVersion;
         _lastClip = visible; _lastSize = _host.RenderSize;
+        if (_display != null && _host is MarkdownView answer && (force || _noteLayoutPending || documentVersion != _noteVersion || _noteSize != answer.RenderSize))
+            ArrangeNotes(answer, entries);
         if (visible.IsEmpty)
         {
             if (IsAnswerPopup && _popup.IsOpen) { if (_positions.Count > 0) { _positions.Clear(); InvalidateVisual(); } return; }
@@ -188,6 +195,11 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         var positions = new List<(AiEntry, Rect)>();
         foreach (var entry in entries.Where(e => e.State != "已完成" && e.State != "提交中"))
         {
+            if (_notes?.TryGetValue(entry, out var note) == true)
+            {
+                if (note.Bounds.IntersectsWith(visible) || _pendingEdit == entry) positions.Add((entry, note.Bounds));
+                continue;
+            }
             var point = _anchor(entry);
             if (visible.IsEmpty || point is not { } p || p.X < visible.Left || p.X > visible.Right || p.Y < visible.Top - 24 || p.Y >= visible.Bottom) continue;
             var x = _margin ? visible.Right - 30 : p.X + 4;
@@ -221,6 +233,11 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         var background = (Brush?)TryFindResource("ChatFocus") ?? Brushes.SteelBlue;
         foreach (var (entry, bounds) in _positions)
         {
+            if (_notes?.TryGetValue(entry, out var note) == true)
+            {
+                DrawNote(drawing, entry, note);
+                continue;
+            }
             drawing.DrawRoundedRectangle(background, null, bounds, 10, 10);
             var text = new FormattedText(entry.Number.ToString(CultureInfo.InvariantCulture), CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
@@ -234,7 +251,8 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
     {
         var hit = _positions.FirstOrDefault(x => x.Bounds.Contains(e.GetPosition(this)));
         if (hit.Entry is null) return;
-        e.Handled = true; Edit(hit.Entry);
+        e.Handled = true;
+        if (!HandleNote(hit.Entry, e.GetPosition(this))) Edit(hit.Entry);
     }
     internal void Edit(AiEntry entry)
     {
@@ -384,7 +402,9 @@ internal sealed partial class AiAnnotationLayer : Adorner, IDisposable
         // The editor stays open through focus changes, mouse release and Escape.
         // Confirmation/view changes keep the shared editable annotation; only the
         // conversation composer's send action freezes a snapshot and requests AI.
-        ConfigureAnswerPopup(surface, stack, position.Bounds);
+        var anchor = position.Bounds;
+        if (_notes?.ContainsKey(entry) == true) anchor = new Rect(anchor.Left, Math.Max(anchor.Top, _lastClip.Top), 20, 24);
+        ConfigureAnswerPopup(surface, stack, anchor);
         _editingHostBounds = HostBounds(); _editingClip = _lastClip; _editingAnchor = position.Bounds;
         _editingDocumentVersion = _lastDocumentVersion; _editingZoom = (_host as PdfPreview)?.Zoom ?? 0;
         _editingInput = input;
