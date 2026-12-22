@@ -21,15 +21,19 @@ internal static partial class Program
         File.WriteAllText(a, @"\documentclass{article}\begin{document}\input{chapter}\end{document}");
         File.WriteAllText(b, @"\documentclass{article}\begin{document}B\newpage B2\end{document}");
         File.WriteAllText(c, broken);
-        Environment.SetEnvironmentVariable("TECTONIC_CACHE_DIR", Path.Combine(root, ".tools", "tectonic", "cache"));
+        byte[] CompiledPdf(string entry)
+        {
+            if (Field(window, "_pdfPath") is string pdf && File.Exists(pdf)) return File.ReadAllBytes(pdf);
+            throw new Exception($"Missing PDF for {entry}: {((TextBlock)window.FindName("StatusText")).Text}\n{((TextBox)window.FindName("LogText")).Text}");
+        }
         typeof(MainWindow).GetField("_settings", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(window,
-            new AppSettings { Engine = TexEngine.Tectonic, EnginePath = Path.Combine(root, ".tools", "tectonic", "tectonic.exe"), LivePreview = false, FollowMode = PreviewFollowMode.None });
+            new AppSettings { Engine = TexEngine.PdfLaTeX, EnginePath = Path.Combine(root, ".tools", "test-tex", "TinyTeX", "bin", "windows", "pdflatex.exe"), LivePreview = false, FollowMode = PreviewFollowMode.None });
         await CallAsync(window, "OpenAsync", a);
         await CallAsync(window, "BuildAsync");
-        var first = File.ReadAllBytes((string)Field(window, "_pdfPath")!);
+        var first = CompiledPdf(a);
         var firstView = (PdfPreview)window.FindName("Preview");
         await CallAsync(window, "OpenProjectEntryAsync", b, true, false, true);
-        var second = File.ReadAllBytes((string)Field(window, "_pdfPath")!);
+        var second = CompiledPdf(b);
         var secondView = (PdfPreview)window.FindName("Preview");
         if (first.SequenceEqual(second) || secondView.PageCount != 2) throw new Exception("Missing independent export fixtures");
         async Task Settle() => await window.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);

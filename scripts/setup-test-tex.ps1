@@ -39,7 +39,7 @@ if ($LASTEXITCODE) { throw 'Could not extract TinyTeX' }
 if ($LASTEXITCODE) { throw 'Could not extract dvisvgm' }
 $bin = "$root/TinyTeX/bin/windows"
 $env:PATH = "$bin;$env:PATH"
-foreach ($tool in 'latex', 'dvisvgm') {
+foreach ($tool in 'latex', 'pdflatex', 'dvisvgm') {
     & "$bin/$tool.exe" --version | Select-Object -First 1
     if ($LASTEXITCODE) { throw "Could not start $tool" }
 }
