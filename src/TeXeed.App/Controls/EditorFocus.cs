@@ -142,6 +142,9 @@ internal sealed class EditorFocus : Adorner
         _layer.Remove(this);
     }
 
+    // DragScrollController also probes the visual tree directly, bypassing IsHitTestVisible.
+    protected override HitTestResult? HitTestCore(PointHitTestParameters hit) => null;
+
     protected override void OnRender(DrawingContext dc)
     {
         if (ActualWidth < 4 || ActualHeight < 4 || !_input.IsKeyboardFocused) return;
