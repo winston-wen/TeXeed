@@ -1,0 +1,939 @@
+{
+  "fixture": "Windows Release win-x64. ai-ui-perf: 120 turns, 1800 activities, 2000-line details. ai-annotation-focus: 3 isolated processes per version, 5 create/reopen pairs each, native input through ApplicationIdle.",
+  "171": {
+    "focus": [
+      [
+        {
+          "operation": "create",
+          "milliseconds": 659.4741,
+          "bytes": 1014536,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 532.2213,
+          "bytes": 827608,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 660.0859,
+          "bytes": 954528,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 544.2132,
+          "bytes": 791552,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 663.3403,
+          "bytes": 955080,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 453.3152,
+          "bytes": 791080,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 667.2857,
+          "bytes": 945912,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 366.3293,
+          "bytes": 790360,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 367.5384,
+          "bytes": 879344,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 291.5078,
+          "bytes": 781664,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 679.0874,
+          "bytes": 1014832,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 521.2643,
+          "bytes": 830864,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 555.9256,
+          "bytes": 953784,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 551.9045,
+          "bytes": 790872,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 545.4035,
+          "bytes": 950336,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 556.1019,
+          "bytes": 792880,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 672.5674,
+          "bytes": 946064,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 384.2992,
+          "bytes": 786232,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 448.6985,
+          "bytes": 877672,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 272.4686,
+          "bytes": 781760,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 663.1204,
+          "bytes": 1014472,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 544.1336,
+          "bytes": 831256,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 678.7829,
+          "bytes": 960912,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 522.1735,
+          "bytes": 792176,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 663.0075,
+          "bytes": 954016,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 522.2312,
+          "bytes": 782728,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 460.4388,
+          "bytes": 945152,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 386.1041,
+          "bytes": 785624,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 371.4055,
+          "bytes": 878888,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 301.0099,
+          "bytes": 783736,
+          "controls": 6,
+          "focused": true
+        }
+      ]
+    ],
+    "ui": {
+      "scroll_layout_ms": 0.8199,
+      "detail_toggle_ms": 5.6105,
+      "resize_ms": 249.4615,
+      "scroll_allocated_bytes": 22784,
+      "detail_allocated_bytes": 331456,
+      "resize_allocated_bytes": 2757056,
+      "realized_turns": 8,
+      "realized_activities": 120,
+      "realized_controls": 197,
+      "visible_controls": 41
+    },
+    "samples": {
+      "elapsed": {
+        "scroll_layout_ms": [
+          85.8794,
+          0.8199,
+          20.5558,
+          0.5951,
+          0.9785,
+          0.8118,
+          0.4755
+        ],
+        "detail_toggle_ms": [
+          5.6105,
+          7.8544,
+          6.4524,
+          5.4285,
+          4.8622,
+          22.4058,
+          4.7439
+        ],
+        "resize_ms": [
+          174.6087,
+          249.4615,
+          223.0904,
+          260.1473,
+          260.1215,
+          247.8274,
+          260.3215
+        ]
+      },
+      "allocated": {
+        "scroll_allocated_bytes": [
+          4869040,
+          21288,
+          1263408,
+          22752,
+          22872,
+          22752,
+          22784
+        ],
+        "detail_allocated_bytes": [
+          323472,
+          332640,
+          331368,
+          335472,
+          331456,
+          335472,
+          331368
+        ],
+        "resize_allocated_bytes": [
+          2425416,
+          2423984,
+          2757056,
+          2757184,
+          2757080,
+          2757408,
+          2756992
+        ]
+      }
+    }
+  },
+  "initial": {
+    "focus": [
+      [
+        {
+          "operation": "create",
+          "milliseconds": 536.4998,
+          "bytes": 1019032,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 528.4714,
+          "bytes": 942760,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 676.3552,
+          "bytes": 1008024,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 846.0587,
+          "bytes": 959816,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 438.691,
+          "bytes": 962664,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 525.332,
+          "bytes": 895792,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 150.6885,
+          "bytes": 894432,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 381.646,
+          "bytes": 901688,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 447.0121,
+          "bytes": 891952,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 495.6177,
+          "bytes": 896080,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 675.5677,
+          "bytes": 1025224,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 518.6172,
+          "bytes": 943624,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 554.5046,
+          "bytes": 1002968,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 536.5002,
+          "bytes": 908272,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 546.9195,
+          "bytes": 960824,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 555.244,
+          "bytes": 899128,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 545.0583,
+          "bytes": 952632,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 419.5791,
+          "bytes": 895832,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 444.985,
+          "bytes": 889216,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 382.2046,
+          "bytes": 894888,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 665.4603,
+          "bytes": 1026712,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 518.3669,
+          "bytes": 943624,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 670.5905,
+          "bytes": 971000,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 518.4798,
+          "bytes": 908400,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 660.1225,
+          "bytes": 963640,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 522.3093,
+          "bytes": 892736,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 468.0517,
+          "bytes": 954280,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 369.8245,
+          "bytes": 893536,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 445.6872,
+          "bytes": 886904,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 383.5155,
+          "bytes": 892480,
+          "controls": 6,
+          "focused": true
+        }
+      ]
+    ],
+    "ui": {
+      "scroll_layout_ms": 0.7353,
+      "detail_toggle_ms": 5.9103,
+      "resize_ms": 248.7033,
+      "scroll_allocated_bytes": 22784,
+      "detail_allocated_bytes": 331456,
+      "resize_allocated_bytes": 2757056,
+      "realized_turns": 8,
+      "realized_activities": 120,
+      "realized_controls": 197,
+      "visible_controls": 41
+    },
+    "samples": {
+      "elapsed": {
+        "scroll_layout_ms": [
+          89.3914,
+          1.4686,
+          18.6107,
+          0.54,
+          0.7016,
+          0.5451,
+          0.7353
+        ],
+        "detail_toggle_ms": [
+          5.3395,
+          5.9103,
+          4.9325,
+          6.474,
+          5.0869,
+          23.3591,
+          7.0786
+        ],
+        "resize_ms": [
+          169.4281,
+          248.7033,
+          231.0701,
+          259.3623,
+          256.5369,
+          244.4138,
+          261.6927
+        ]
+      },
+      "allocated": {
+        "scroll_allocated_bytes": [
+          4868464,
+          21288,
+          1263264,
+          22752,
+          22872,
+          22752,
+          22784
+        ],
+        "detail_allocated_bytes": [
+          323472,
+          332640,
+          331368,
+          335472,
+          331456,
+          335472,
+          331368
+        ],
+        "resize_allocated_bytes": [
+          2425416,
+          2423984,
+          2757056,
+          2757184,
+          2757080,
+          2757408,
+          2756992
+        ]
+      }
+    }
+  },
+  "172": {
+    "focus": [
+      [
+        {
+          "operation": "create",
+          "milliseconds": 672.2421,
+          "bytes": 1017184,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 539.1538,
+          "bytes": 824232,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 668.6505,
+          "bytes": 992456,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 538.7406,
+          "bytes": 837776,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 665.0029,
+          "bytes": 948568,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 528.766,
+          "bytes": 782208,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 458.4258,
+          "bytes": 940816,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 275.8914,
+          "bytes": 778432,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 446.6294,
+          "bytes": 874456,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 364.78,
+          "bytes": 775968,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 690.1555,
+          "bytes": 1019600,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 523.7759,
+          "bytes": 828840,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 605.7695,
+          "bytes": 938024,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 615.0893,
+          "bytes": 831792,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 675.7609,
+          "bytes": 957352,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 525.1134,
+          "bytes": 789224,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 495.9938,
+          "bytes": 893944,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 642.3801,
+          "bytes": 795488,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 483.7738,
+          "bytes": 875960,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 277.7422,
+          "bytes": 775248,
+          "controls": 6,
+          "focused": true
+        }
+      ],
+      [
+        {
+          "operation": "create",
+          "milliseconds": 659.2999,
+          "bytes": 1009344,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 536.18,
+          "bytes": 823144,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 662.0101,
+          "bytes": 957040,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 542.2178,
+          "bytes": 781504,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 552.698,
+          "bytes": 945200,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 551.2997,
+          "bytes": 775104,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 667.573,
+          "bytes": 941360,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 274.8248,
+          "bytes": 773880,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "create",
+          "milliseconds": 446.8445,
+          "bytes": 874104,
+          "controls": 6,
+          "focused": true
+        },
+        {
+          "operation": "reopen",
+          "milliseconds": 364.664,
+          "bytes": 779504,
+          "controls": 6,
+          "focused": true
+        }
+      ]
+    ],
+    "ui": {
+      "scroll_layout_ms": 0.831,
+      "detail_toggle_ms": 5.5984,
+      "resize_ms": 249.5197,
+      "scroll_allocated_bytes": 22784,
+      "detail_allocated_bytes": 331712,
+      "resize_allocated_bytes": 2757136,
+      "realized_turns": 8,
+      "realized_activities": 120,
+      "realized_controls": 197,
+      "visible_controls": 41
+    },
+    "samples": {
+      "elapsed": {
+        "scroll_layout_ms": [
+          99.577,
+          0.6394,
+          24.4346,
+          0.9491,
+          0.5109,
+          0.8307,
+          0.831
+        ],
+        "detail_toggle_ms": [
+          5.1849,
+          5.1191,
+          7.8933,
+          7.2319,
+          4.6999,
+          24.2555,
+          5.5984
+        ],
+        "resize_ms": [
+          176.2253,
+          260.1345,
+          239.6707,
+          266.7257,
+          249.5197,
+          230.3576,
+          259.8974
+        ]
+      },
+      "allocated": {
+        "scroll_allocated_bytes": [
+          4868464,
+          21288,
+          1263264,
+          22752,
+          22872,
+          22752,
+          22784
+        ],
+        "detail_allocated_bytes": [
+          323728,
+          332896,
+          331624,
+          335728,
+          331712,
+          335728,
+          331624
+        ],
+        "resize_allocated_bytes": [
+          2425496,
+          2424064,
+          2757136,
+          2757264,
+          2757160,
+          2757488,
+          2757072
+        ]
+      }
+    },
+    "concurrentBuildSamples": {
+      "elapsed": {
+        "scroll_layout_ms": [
+          102.0704,
+          0.6567,
+          24.1084,
+          0.9229,
+          1.2284,
+          0.8149,
+          1.1828
+        ],
+        "detail_toggle_ms": [
+          8.0274,
+          6.3962,
+          5.8391,
+          8.8741,
+          6.0508,
+          46.3996,
+          16.5574
+        ],
+        "resize_ms": [
+          271.4314,
+          275.7402,
+          304.776,
+          269.6399,
+          278.8807,
+          278.1897,
+          424.4381
+        ]
+      },
+      "allocated": {
+        "scroll_allocated_bytes": [
+          4868336,
+          21288,
+          1263376,
+          22752,
+          22872,
+          22752,
+          22784
+        ],
+        "detail_allocated_bytes": [
+          323768,
+          332896,
+          331624,
+          335728,
+          331712,
+          335728,
+          331432
+        ],
+        "resize_allocated_bytes": [
+          2425496,
+          2425120,
+          2758336,
+          2758464,
+          2758360,
+          2758688,
+          2758272
+        ]
+      }
+    }
+  }
+}

@@ -96,7 +96,6 @@ public sealed partial class MarkdownView
                         var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition());
                         var numbers = new TextBoxLineNumbers { MinimumLineCount = 3, ReserveOnlyEmptyVisualLines = true, ClipToAncestorViewport = true };
                         numbers.SetResourceReference(Control.ForegroundProperty, "Muted");
-                        numbers.SetResourceReference(Control.BackgroundProperty, "PanelBackground");
                         numbers.SetResourceReference(Control.BorderBrushProperty, "Guide");
                         numbers.Attach(box);
                         Grid.SetColumn(box, 1); grid.Children.Add(numbers); grid.Children.Add(box);

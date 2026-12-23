@@ -66,6 +66,8 @@ public sealed partial class LatexEditor : TextEditor
                 e.Handled = true;
         });
         ShowLineNumbers = true;
+        EditorLineNumbers.Install(this);
+        TextArea.IsKeyboardFocusedChanged += EditorLineNumbers.Refresh;
         FontFamily = EditorTypography.DefaultFamily;
         FontWeight = EditorTypography.DefaultWeight;
         FontSize = 15;

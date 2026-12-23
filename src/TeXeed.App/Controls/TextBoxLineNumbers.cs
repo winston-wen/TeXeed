@@ -11,6 +11,8 @@ namespace TeXeed.App.Controls;
 public sealed class TextBoxLineNumbers : Control
 {
     private TextBox? _target;
+    private readonly SolidColorBrush _gutter = new();
+    private void UpdateGutter() => _gutter.Opacity = _target is { IsKeyboardFocused: true, IsReadOnly: false } ? 1 : 0;
     private ScrollViewer? _scroll;
     private FrameworkElement? _viewport;
     private readonly List<(ScrollViewer Scroll, FrameworkElement Viewport)> _outerViewports = [];
@@ -28,6 +30,9 @@ public sealed class TextBoxLineNumbers : Control
     {
         _target = target;
         target.TextChanged += (_, e) => { if (!ClipToAncestorViewport || !UpdateIndex(e)) Index(); };
+        // Change only the retained fill. Reformatting line numbers on a focus
+        // transfer can trigger another layout pass while a popup opens.
+        target.IsKeyboardFocusedChanged += (_, _) => UpdateGutter();
         target.SizeChanged += (_, _) => QueuePaint();
         target.Loaded += (_, _) => { AttachScroll(); AttachAncestorViewports(); QueuePaint(); };
         target.Unloaded += (_, _) => DetachAncestorViewports();
@@ -125,7 +130,11 @@ public sealed class TextBoxLineNumbers : Control
     protected override Size MeasureOverride(Size constraint) => new(_target is null ? 16 : Math.Ceiling(Number(_starts.Length).WidthIncludingTrailingWhitespace) + 8, 0);
     protected override void OnRender(DrawingContext dc)
     {
-        base.OnRender(dc); dc.DrawRectangle(Background, null, new Rect(RenderSize));
+        base.OnRender(dc);
+        dc.DrawRectangle(Background, null, new Rect(RenderSize));
+        _gutter.Color = ((SolidColorBrush)FindResource("ChatQuestionBackground")).Color;
+        UpdateGutter();
+        dc.DrawRectangle(_gutter, null, new Rect(RenderSize));
         dc.DrawRectangle(BorderBrush, null, new Rect(Math.Max(0, ActualWidth - 1), 0, 1, ActualHeight));
         PaintedNumbers = [];
         if (_target is null || !_target.IsVisible || _viewport is null) return;

@@ -393,6 +393,7 @@ public sealed partial class LatexEditor
         TextArea.IndentationStrategy = markdown ? new DefaultIndentationStrategy() : new LatexIndentationStrategy();
         if (!IsLiveMarkdown) VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         ShowLineNumbers = !IsLiveMarkdown;
+        if (ShowLineNumbers) EditorLineNumbers.Install(this);
         Options.HighlightCurrentLine = !IsLiveMarkdown;
         UpdateMarkdownPadding();
         ApplyEditorWordWrap(_editorWordWrap || IsLiveMarkdown);

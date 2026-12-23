@@ -78,7 +78,7 @@ internal static partial class Program
             if (Bounds().Height <= preview.Height) throw new Exception("Note did not expand");
             panel.RemoveAnnotation(entry); await Settle();
             if (view.Padding.Right != 34 || BoundsCount() != 0) throw new Exception("Removed note left space or hit target");
-            var source = new LatexEditor { Text = "正在编辑的内容" };
+            var source = new LatexEditor { Text = "正在编辑的内容\n第二行\n第三行" };
             host.Content = new AdornerDecorator { Child = source };
             host.Height = 240;
             await Settle();
@@ -87,7 +87,12 @@ internal static partial class Program
             await Settle();
             Capture(host, Path.Combine(output, "source-focus.png"));
             if (host.IsActive && !Descendants<EditorFocus>(host).Any(a => a.AdornedElement == source))
-                throw new Exception("Missing focus frame on source editor");
+                throw new Exception("Missing caret on source editor");
+            System.Windows.Input.Keyboard.ClearFocus(); await Settle();
+            Capture(host, Path.Combine(output, "source-blur.png"));
+            ThemeManager.Apply("github-light-default"); source.TextArea.Focus(); await Settle();
+            Capture(host, Path.Combine(output, "source-light.png"));
+            ThemeManager.Apply("ristretto");
             int BoundsCount() => ((System.Collections.ICollection)Field(layer, "_positions")!).Count;
         }
         finally { host.Close(); }

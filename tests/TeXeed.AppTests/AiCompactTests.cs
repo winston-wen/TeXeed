@@ -56,7 +56,7 @@ internal static partial class Program
         Check(Math.Abs(input.TranslatePoint(firstCharacter.TopLeft, panel).X - 56) < .5, "Composer text does not share the reading origin");
         panel.Visibility = Visibility.Collapsed; host.UpdateLayout(); panel.Visibility = Visibility.Visible; host.UpdateLayout(); await Task.Delay(50);
         Check(Math.Abs(input.ActualHeight - 81) < .1, "Switching away from a conversation changed its editor height");
-        Check(numbers.ActualWidth == 33 && ((System.Windows.Media.SolidColorBrush)numbers.BorderBrush).Color.A == 0, "Composer gutter lost its reading origin or gained a dividing rule");
+        Check(numbers.ActualWidth == 54 && Math.Abs(numbers.TranslatePoint(new Point(), panel).X) < .5 && ((System.Windows.Media.SolidColorBrush)numbers.BorderBrush).Color.A == 0, "Composer gutter lost its reading origin or gained a dividing rule");
         var border = (Border)panel.FindName("ComposerBorder"); var toolbar = (Border)panel.FindName("ComposerToolbar");
         var send = (Button)panel.FindName("SubmitButton"); var add = (Button)panel.FindName("AddButton");
         Check(border.CornerRadius == new CornerRadius(0) && border.BorderThickness == new Thickness(0, 1, 0, 0) && toolbar.BorderThickness.Top == 0 && send.ActualWidth == 24 && add.ActualHeight == 24, "Composer region or toolbar geometry diverged");
@@ -201,7 +201,14 @@ internal static partial class Program
             {
                 Check(focused ? input.Focus() : entries.Focus(), "Cannot move keyboard focus in " + theme);
                 await host.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                var top = focused ? "ChatFocus" : dark ? "Guide" : "Line";
+                var sample = new System.Windows.Media.Imaging.RenderTargetBitmap(4, 4, 96, 96, PixelFormats.Pbgra32);
+                sample.Render(numbers);
+                var pixel = new byte[4];
+                sample.CopyPixels(new Int32Rect(2, 2, 1, 1), pixel, 4, 0);
+                var expected = ((SolidColorBrush)panel.FindResource("ChatQuestionBackground")).Color;
+                Check(focused ? Color.FromArgb(pixel[3],pixel[2],pixel[1],pixel[0]) == expected : pixel[3] == 0,
+                    $"Unexpected composer gutter in {theme}, focused={focused}");
+                var top = dark ? "Guide" : "Line";
                 var inner = dark ? "Line" : "Guide";
                 Check(border.IsKeyboardFocusWithin == focused &&
                     outer.BorderBrush == panel.FindResource(top) && border.BorderBrush == panel.FindResource(inner),

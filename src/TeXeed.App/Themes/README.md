@@ -33,8 +33,8 @@ GitHub Light Default 的颜色取自 GitHub Theme 6.3.5，许可见发行包的 
 | SidebarBackground、PanelBackground、PreviewBackground | 侧栏、面板、PDF 周围底色 |
 | Hover、Selection、SearchMatch | 悬停、选中、搜索匹配 |
 | TextSelectionBackground、TextSelectionForeground、InactiveTextSelectionBackground | 普通输入框、密码框及系统列表的文字选区底色、字色、失焦底色；与源码选区独立 |
-| ChatQuestionBackground、ChatFocus | 对话问题卡片和输入栏底色、输入栏焦点边框和发送按钮 |
-| RevisionCaret | 编辑焦点外框和插入光标 |
+| ChatQuestionBackground、ChatFocus | 对话问题卡片与聚焦行号栏底色、发送按钮与交互强调色 |
+| RevisionCaret | 编辑区插入光标 |
 | ChatHeading、ChatDivider、ChatThinking | 对话轮次及标题编号、答复分隔线、思考中绿点 |
 | SyntaxCommand、SyntaxComment、SyntaxMath、SyntaxBrace、SyntaxNumber、SyntaxField | LaTeX/BibTeX 语法颜色 |
 | Todo、Badge | TODO 红点、层级徽标文字 |

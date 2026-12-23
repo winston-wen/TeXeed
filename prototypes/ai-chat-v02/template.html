@@ -27,7 +27,6 @@ button:hover { background:var(--hover) }
 button:disabled { cursor:default; opacity:.45 }
 button:focus-visible,select:focus-visible,[role=button]:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
 textarea,input,select { outline:0; background:var(--sidebar); border:1px solid var(--line); border-radius:4px; padding:6px 9px }
-textarea:focus,input:focus { border-color:var(--focus) }
 textarea,input { font-family:var(--editor-font) }
 textarea { resize:none; line-height:1.5 }
 input[type=checkbox] { accent-color:var(--focus); width:14px; height:14px; margin:0 6px 0 0; flex-shrink:0 }
@@ -232,7 +231,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 
 /* Composer uses one shell and one control baseline. */
 .composer-shell { --corner-radius:24px; --control-size:24px; --editor-top:13px; grid-row:5; position:relative; border-top:1px solid var(--line); background:var(--question); padding:0; margin:0; min-width:0; overflow:hidden }
-.composer-references:has(~ .composer-shell:focus-within) { border-top-color:var(--focus) }
 .composer-input { width:100%; display:block; border:0; background:transparent; min-height:56px; max-height:150px; padding:12px var(--text-inset); font:15px/22px var(--editor-font) }
 .composer-input::placeholder { color:var(--quiet); opacity:1 }
 .composer-toolbar { width:min(1100px,calc(100% - 40px)); box-sizing:border-box; --edge-inset:calc(var(--corner-radius) - var(--control-size)/2 - 1px); margin:0 auto; padding:4px var(--edge-inset) var(--edge-inset); display:flex; align-items:center; gap:7px }
@@ -263,7 +261,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .composer-resize { position:absolute; z-index:3; left:0; right:0; top:0; height:5px; cursor:ns-resize; touch-action:none }
 .composer-resize:focus-visible { outline:1px solid var(--focus); outline-offset:-1px }
 .code-editor { display:grid; grid-template-columns:34px minmax(0,1fr); background:var(--sidebar); border:1px solid var(--line); position:relative; min-width:0; overflow:hidden; border-radius:4px }
-.code-editor:focus-within { border-color:var(--focus) }
 .code-editor:has(.editor-action) { grid-template-columns:34px minmax(0,1fr) 34px }
 .code-editor textarea { font:15px/24px var(--editor-font); width:100%; min-width:0; resize:none; display:block; border:0; padding:7px 8px; margin:0; background:transparent; white-space:pre-wrap; overflow-wrap:break-word; tab-size:4; height:86px; min-height:62px; max-height:180px; grid-column:2; grid-row:1 }
 .code-editor textarea:focus { outline:0 }
@@ -294,7 +291,6 @@ th { color:var(--muted); font-weight:500; background:var(--question) }
 .annotation-header #send-annotation { width:auto; padding:5px 7px; display:inline-flex; gap:4px; white-space:nowrap }
 .annotation-header #send-annotation svg { width:16px; height:16px }
 #annotation-editor .code-editor { grid-template-columns:auto minmax(0,1fr); background:var(--bg); border:1px solid var(--guide) }
-#annotation-editor .code-editor:focus-within { border-color:var(--focus) }
 #annotation-editor textarea { font:15px/20px var(--editor-font); padding:8px; min-height:72px; max-height:200px }
 #annotation-editor .line-numbers { width:calc(1ch + 8px); font:15px/20px var(--editor-font); padding:8px 4px; background:transparent; border-right:1px solid var(--line) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }
@@ -424,7 +420,14 @@ dialog textarea { width:100%; height:220px }
 
 :root { --input-accent:light-dark(#00846f,#48e4c2) }
 .composer-shell:has(textarea:focus),.code-editor:not(.composer-shell>.code-editor):has(textarea:focus),input:not([type=checkbox],[type=radio]):not(:read-only):focus,.revision-row .words[contenteditable]:focus {
- outline:2px solid var(--input-accent);outline-offset:-2px;box-shadow:inset 0 0 0 100vmax #aaffe80a;caret-color:var(--input-accent)
+ caret-color:var(--input-accent)
+}
+.composer-shell,.composer-references { background:var(--bg) }
+.composer-shell .line-numbers { min-width:100% }
+.exercise-multiline .exercise-line-numbers { background:transparent }
+.code-editor:has(textarea:focus:not(:read-only)) .line-numbers,
+.exercise-multiline:has(textarea:focus:not(:read-only)) .exercise-line-numbers {
+ background:light-dark(#f0f2f5,#332c2c)
 }
 .code-editor textarea.show-input-caret,.revision-row .words[contenteditable].drawn-caret:focus {caret-color:transparent}
 .input-caret {position:absolute;pointer-events:none;width:3px;background:var(--input-accent);animation:input-blink .5s step-end infinite}

@@ -148,9 +148,17 @@ internal sealed class EditorFocus : Adorner
     protected override void OnRender(DrawingContext dc)
     {
         if (ActualWidth < 4 || ActualHeight < 4 || !_input.IsKeyboardFocused) return;
+        // AvalonEdit clips its margins to the scroll viewport. Continue the
+        // gutter across the surrounding padding without covering the digits.
+        if (AdornedElement is LatexEditor { IsReadOnly: false } source &&
+            source.TextArea.LeftMargins.OfType<EditorLineNumbers>().FirstOrDefault() is { IsVisible: true } numbers)
+        {
+            var offset = numbers.TranslatePoint(new Point(), source);
+            var fill = (Brush)source.FindResource("ChatQuestionBackground");
+            if (offset.X > 0) dc.DrawRectangle(fill, null, new Rect(0, 0, offset.X, ActualHeight));
+            if (offset.Y > 0) dc.DrawRectangle(fill, null, new Rect(offset.X, 0, numbers.ActualWidth + 2, offset.Y));
+        }
         var accent = (SolidColorBrush)GetValue(AccentProperty);
-        dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(10, accent.Color.R, accent.Color.G, accent.Color.B)), new Pen(accent, 2),
-            new Rect(1, 1, ActualWidth - 2, ActualHeight - 2));
         if (!_custom) return;
         Rect caret;
         FrameworkElement relative = _input;

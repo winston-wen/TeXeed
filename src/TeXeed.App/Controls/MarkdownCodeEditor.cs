@@ -45,10 +45,11 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         finally { _syncing = false; }
     }
 
-    private sealed class CodeNumbers : ICSharpCode.AvalonEdit.Editing.LineNumberMargin
+    private sealed class CodeNumbers(TextEditor editor) : EditorLineNumbers(editor)
     {
         protected override void OnRender(DrawingContext context)
         {
+            DrawGutter(context);
             if (TextView is not { VisualLinesValid: true } view) return;
             var face = new Typeface(TextBlock.GetFontFamily(this), FontStyles.Normal, TextBlock.GetFontWeight(this), FontStretches.Normal);
             var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -171,7 +172,8 @@ internal sealed partial class MarkdownCodeEditor : DockPanel
         Body.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Body.ShowLineNumbers = true;
         var margins = Body.TextArea.LeftMargins;
-        var numbers = new CodeNumbers { Margin = new Thickness(0, 0, 6, 0) };
+        Body.TextArea.IsKeyboardFocusedChanged += EditorLineNumbers.Refresh;
+        var numbers = new CodeNumbers(Body) { Margin = new Thickness(0, 0, 6, 0) };
         numbers.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         margins[margins.IndexOf(margins.OfType<ICSharpCode.AvalonEdit.Editing.LineNumberMargin>().Single())] = numbers;
         Body.FontFamily = font;

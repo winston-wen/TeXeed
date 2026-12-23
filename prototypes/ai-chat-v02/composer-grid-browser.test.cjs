@@ -50,7 +50,9 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
             .map(key => strip.getPropertyValue(key))].map(hex);
         });
         const [top, inner, focus, guide, line] = lines;
-        assert.equal(top, focused ? focus : guide);
+        assert.equal(top, guide);
+        const gutter = await page.locator('.composer-shell .line-numbers').evaluate(n => getComputedStyle(n).backgroundColor);
+        assert.equal(gutter, focused ? 'rgb(51, 44, 44)' : 'rgba(0, 0, 0, 0)');
         assert.equal(inner, line);
         if (screenshots && focused) await page.screenshot({ path:path.join(screenshots,'composer-focused-'+width+'.png') });
       }
