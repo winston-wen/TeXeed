@@ -106,6 +106,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--markdown-table-transfer-only'
                 Invoke-WpfCheck '--markdown-document-only'
                 Invoke-WpfCheck '--ai-wheel-bounce-only'
+                Invoke-WpfCheck '--ai-table-wheel-only'
                 Invoke-WpfCheck '--drag-scroll-only'
                 Invoke-WpfCheck '--bidirectional-follow-only'
                 Invoke-WpfCheck '--ai-control-viewport-offscreen'

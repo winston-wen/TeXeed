@@ -106,7 +106,12 @@ public sealed partial class MarkdownView
         if (start < text.Length) AddFormText(target, text[start..]);
     }
 
-    private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, string Text, int SourceStart, int SourceEnd);
+    private sealed record TableViewport(BlockUIContainer Block, MarkdownView View, ScrollViewer Scroll, Table Table, double[] Columns, int SourceStart, int SourceEnd)
+    {
+        internal bool WaitingForMath;
+        private string? _text;
+        internal string Text => _text ??= View.CopySource(View.Document.ContentStart, View.Document.ContentEnd);
+    }
     private readonly List<TableViewport> _tableViews = [];
     private readonly List<MarkdownPicture> _pictures = [];
     private MarkdownView? _tableOwner;
@@ -114,9 +119,62 @@ public sealed partial class MarkdownView
     private bool _hasRelativeImages;
     internal Task MediaTask => Task.WhenAll(_pictures.Select(p => p.LoadTask).Concat(_tableViews.Select(t => t.View.MediaTask)));
 
+    // Retain the live document for selection, focus traversal, anchors and
+    // horizontal offsets. Only omit painting outside the reading viewport.
+    internal TableTextHost? TableHost { get; private set; }
+    public override void OnApplyTemplate()
+    {
+        TableHost?.Park(false);
+        base.OnApplyTemplate();
+        TableHost = GetTemplateChild("TableHost") as TableTextHost;
+        if (_tableOwner != null) _tableOwner._tableFrame = null;
+    }
+    private ChatScrollViewer? _tableScroll;
+    private (double Y, double Height, double Width, double Viewport, int Version)? _tableFrame;
+    private void AttachTableViewport()
+    {
+        if (_tableScroll != null || !IsLoaded || _tableViews.Count == 0) return;
+        for (var node = VisualTreeHelper.GetParent(this); node != null; node = VisualTreeHelper.GetParent(node))
+            if (node is ChatScrollViewer scroll)
+            {
+                _tableScroll = scroll;
+                LayoutUpdated += TrackTableViewport;
+                break;
+            }
+    }
+    private void DetachTableViewport()
+    {
+        if (_tableScroll == null) return;
+        LayoutUpdated -= TrackTableViewport;
+        _tableScroll = null;
+        _tableFrame = null;
+        foreach (var table in _tableViews)
+            table.View.TableHost?.Park(false);
+    }
+    private void TrackTableViewport(object? sender, EventArgs e)
+    {
+        if (_tableScroll is not { } scroll || !IsVisible || !IsArrangeValid || !scroll.IsAncestorOf(this)) return;
+        var origin = TranslatePoint(new Point(), scroll).Y;
+        var frame = (origin, ActualHeight, ActualWidth, scroll.ActualHeight, LayoutVersion);
+        if (_tableFrame == frame) return;
+        _tableFrame = frame;
+        const double overscan = 96;
+        foreach (var table in _tableViews)
+        {
+            var child = table.Scroll;
+            if (!child.IsArrangeValid || !IsAncestorOf(child)) continue;
+            var y = origin + child.TranslatePoint(new Point(), this).Y;
+            var visible = y < scroll.ActualHeight + overscan && y + child.ActualHeight > -overscan;
+            if (table.View.TableHost is { } host)
+                host.Park(!visible && !table.WaitingForMath && !table.View.IsKeyboardFocusWithin &&
+                    table.View.Selection.IsEmpty && table.View._branchLinkBlocks.Count == 0);
+        }
+    }
+
     private void ClearMedia()
     {
         foreach (var picture in _pictures) picture.Cancel();
+        DetachTableViewport();
         _pictures.Clear(); _tableViews.Clear(); _selectionView = null; _hasRelativeImages = false;
     }
     private double MediaWidth => Math.Max(80, (double.IsFinite(_measuredWidth) ? _measuredWidth : 400) - Padding.Left - Padding.Right - 2 * AiChatTypography.RichTextInset);
@@ -189,8 +247,11 @@ public sealed partial class MarkdownView
 
     private async Task ResizeTableAfterMathAsync(TableViewport table, List<(List<Inline> Formulas, int Column, double TextWidth)> cells, List<Task> pendingMath)
     {
+        table.WaitingForMath = true;
         await Task.WhenAll(pendingMath);
         if (!_tableViews.Contains(table)) return;
+        table.WaitingForMath = false;
+        _tableFrame = null;
         var changed = false;
         foreach (var (formulas, column, textWidth) in cells)
         {
@@ -211,24 +272,28 @@ public sealed partial class MarkdownView
             ImageBaseDirectory = ImageBaseDirectory, SourceLink = SourceLink, LocalLink = LocalLink, FormulaAsset = FormulaAsset, _math = _math, _tableOwner = this, _revisionRanges = _revisionRanges,
             LocalImagesOnly = LocalImagesOnly, _restoringSpacedEmphasis = this._restoringSpacedEmphasis };
         view.SetBinding(ContextMenuProperty, new System.Windows.Data.Binding(nameof(ContextMenu)) { Source = this });
-        var document = view.NewDocument(); view.AddBlock(document.Blocks, source, depth); view.Document = document;
+        var document = view.NewDocument(); view.AddBlock(document.Blocks, source, depth);
         var table = (Table)document.Blocks.FirstBlock!; table.Margin = new Thickness(0);
         var widths = new double[table.RowGroups[0].Rows.Max(r => r.Cells.Count)];
         var formulaCells = view.TableFormulaInlines();
         List<Task> pendingMath = [];
         List<(List<Inline> Formulas, int Column, double TextWidth)> pendingCells = [];
+        var widthsByText = new Dictionary<(string, FontWeight), double>();
         foreach (var row in table.RowGroups[0].Rows)
             for (var i = 0; i < row.Cells.Count; i++)
             {
                 var cell = row.Cells[i];
                 var formulas = formulaCells?.GetValueOrDefault(cell);
-                var cellText = new TextRange(cell.ContentStart, cell.ContentEnd).Text;
+                var cellText = cell.Blocks.FirstBlock is Paragraph { NextBlock: null, Inlines.FirstInline: Run { NextInline: null } run }
+                    ? run.Text : new TextRange(cell.ContentStart, cell.ContentEnd).Text;
                 var text = formulas is null ? cellText.Trim() : cellText.TrimEnd('\r', '\n', '\t');
-                var measured = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                    new Typeface(FontFamily, FontStyles.Normal, cell.FontWeight, FontStretches.Normal), FontSize, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
-                var candidateFields = new List<FormFeedbackHost>();
+                var key = (text, cell.FontWeight);
+                if (!widthsByText.TryGetValue(key, out var measured))
+                    widthsByText[key] = measured = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                        new Typeface(FontFamily, FontStyles.Normal, cell.FontWeight, FontStretches.Normal), FontSize, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
                 if (_forms is not null && view._formControls.Count > 0)
                 {
+                    var candidateFields = new List<FormFeedbackHost>();
                     for (var pointer = cell.ContentStart; pointer is not null && pointer.CompareTo(cell.ContentEnd) < 0; pointer = pointer.GetNextContextPosition(LogicalDirection.Forward))
                     {
                         if (pointer.GetPointerContext(LogicalDirection.Forward) != TextPointerContext.ElementStart || pointer.GetAdjacentElement(LogicalDirection.Forward) is not InlineUIContainer { Child: FormFeedbackHost field } || !view._formControls.Contains(field.Field)) continue;
@@ -245,11 +310,16 @@ public sealed partial class MarkdownView
                 if (pendingMath.Count != pendingBefore) pendingCells.Add((formulas!, i, measured));
             }
         foreach (var width in widths) table.Columns.Add(new TableColumn { Width = new GridLength(width) });
+        if (view._formControls.Count == 0 && view._pictures.Count == 0)
+            view.SetResourceReference(TemplateProperty, "ConversationTableTemplate");
+        view.Document = document;
         var scroll = new ScrollViewer { Content = view, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, CanContentScroll = false, Width = MediaWidth };
         var block = new BlockUIContainer(scroll) { Margin = new Thickness(0, 6, 0, 16) };
-        var viewport = new TableViewport(block, view, scroll, table, widths, view.CopySource(document.ContentStart, document.ContentEnd), source.Span.Start, source.Span.End);
+        var viewport = new TableViewport(block, view, scroll, table, widths, source.Span.Start, source.Span.End);
         _tableViews.Add(viewport); SizeTable(viewport);
+        if (_tableViews.Count == 1) AttachTableViewport();
+        scroll.SizeChanged += (_, _) => _tableFrame = null;
         if (pendingMath.Count != 0) _ = ResizeTableAfterMathAsync(viewport, pendingCells, pendingMath);
         view.PreviewMouseLeftButtonDown += view.RestartTableSelection;
         scroll.PreviewMouseRightButtonUp += (_, e) =>

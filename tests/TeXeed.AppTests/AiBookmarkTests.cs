@@ -305,6 +305,9 @@ internal static partial class Program
             tableView.Selection.Select(tableView.Document.ContentStart, tableView.Document.ContentStart);
             tableScroll.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Right)
                 { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+            // Whole-table selection commits on release, after the drag gesture is ruled out.
+            tableScroll.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Right)
+                { RoutedEvent = UIElement.PreviewMouseRightButtonUpEvent });
             var wholeTable = panel.CaptureBookmarkSelection(answer);
             Check(wholeTable is not null && wholeTable.Anchor.Quote.Contains("表格选区"), $"Right-click did not select the table: {wholeTable?.Anchor.Quote ?? "<null>"}");
             Check(panel.AddBookmarkFromSelection(wholeTable!, "整表书签"), "Cannot save a whole-table bookmark");

@@ -82,8 +82,8 @@ public sealed partial class MarkdownView : RichTextBox
         {
             if (IsKeyboardFocusWithin) _selectionView = _tableViews.FirstOrDefault(t => t.View.IsKeyboardFocusWithin)?.View;
         };
-        Unloaded += (_, _) => { if (_renderPending) { _renderVersion++; _renderPaused = true; } };
-        Loaded += (_, _) => { if (_renderPaused) Render(); };
+        Unloaded += (_, _) => { DetachTableViewport(); if (_renderPending) { _renderVersion++; _renderPaused = true; } };
+        Loaded += (_, _) => { if (_renderPaused) Render(); AttachTableViewport(); };
         SizeChanged += (_, e) => { if (!IsStreaming && Markdown.Contains("columns") && (e.PreviousSize.Width < 560) != (e.NewSize.Width < 560)) Render(); };
         // Own the copy command so rich editors cannot prefer the default RTF/XAML formula images.
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Copy, (_, e) =>

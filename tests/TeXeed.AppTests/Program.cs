@@ -755,6 +755,11 @@ internal static partial class Program
                     await CheckAiMathScrollAsync(window, output);
                     await CloseAndObserveAsync(window, "AI math and mouse wheel regression"); result = 0; return;
                 }
+                if (args.Contains("--ai-table-wheel-only"))
+                {
+                    await CheckTableWheelAsync(window, output);
+                    await CloseAndObserveAsync(window, "AI table scrolling"); result = 0; return;
+                }
                 if (args.Contains("--ai-wheel-bounce-only"))
                 {
                     await CheckColdWheelAsync(window, output);
