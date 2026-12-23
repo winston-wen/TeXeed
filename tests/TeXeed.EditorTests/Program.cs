@@ -40,6 +40,7 @@ internal static partial class Program
         try
         {
             _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            TeXeed.App.Services.ThemeManager.UseDefault();
             Run("tab switching preserves documents, undo, selection and cursor", PersistentTabs);
             Run("closing a document view retains drafts, cursor and undo when reopened", ClosedViewSession);
             Run("programmatic loads are silent and external changes refresh content", ExternalRefresh);
