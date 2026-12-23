@@ -98,6 +98,13 @@ public partial class MainWindow
         try
         {
             if (CurrentFiles().Any(file => file.IsEditable && file.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) { ActivateFile(path); ResumeFollowFromSource(Editor); return; }
+            if (path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                var svg = await Task.Run(() => Controls.SvgPicture.Load(path));
+                if (session == _session && !_closing && !_transitioning && request == _fileOpenRequest)
+                    new Controls.ImagePreview(svg.Preview, Path.GetFileName(path), svg) { Owner = this }.ShowDialog();
+                return;
+            }
             if (!AiWorkspaceFiles.IsText(path)) { Status("项目资源：" + Path.GetRelativePath(_project.Root, path)); return; }
             var file = await AiWorkspaceFiles.ReadAsync(_project.Root, Path.GetRelativePath(_project.Root, path), CancellationToken.None);
             if (session != _session || _project is null || _closing || _transitioning || request != _fileOpenRequest) return;
@@ -105,6 +112,8 @@ public partial class MainWindow
                 _project = _project with { Files = _project.Files.Where(current => !current.Path.Equals(path, StringComparison.OrdinalIgnoreCase)).Append(file).ToArray() };
             ActivateFile(path); ResumeFollowFromSource(Editor); RefreshIndex();
         }
+        catch (Exception ex) when (path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) && ex is Cimbalino.Resvg.ResvgException or InvalidDataException or ArgumentException)
+        { if (session == _session) Status("无法预览 SVG：" + Path.GetFileName(path)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         { if (session == _session) Status("无法打开项目文件：" + ex.Message); }
         finally { _openingExplorerFiles.Remove(path); }

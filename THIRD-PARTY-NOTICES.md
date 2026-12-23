@@ -5,6 +5,7 @@ TeXeed uses the following separately licensed components. TeX distributions are 
 | Component | Version | License | Source |
 | --- | --- | --- | --- |
 | AvalonEdit | 6.3.1.120 | MIT | https://github.com/icsharpcode/AvalonEdit |
+| Cimbalino.Resvg and Windows native assets | 0.3.0 | MIT and bundled notices in licenses/Cimbalino.Resvg | https://github.com/cimbalino/Cimbalino.Resvg |
 | Markdig | 1.1.1 | BSD-2-Clause | https://github.com/xoofx/markdig |
 | IBM Plex Sans | 3.005 | OFL-1.1 | https://github.com/IBM/plex |
 | WpfMath / XamlMath.Shared | 2.1.0 | MIT; embedded fonts: Knuth License and OFL-1.1 | https://github.com/ForNeVeR/xaml-math |

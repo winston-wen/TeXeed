@@ -321,9 +321,10 @@ public sealed partial class MarkdownView : RichTextBox
         if (ChatMode) paragraph.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         var formCount = _formControls.Count;
         var formulaCount = _clipboardMath.Count;
+        var pictureCount = _pictures.Count;
         if (inline is not null) AddInlines(paragraph.Inlines, inline, depth + 1);
         if (UsesChatTypography && _clipboardMath.Count != formulaCount) paragraph.LineStackingStrategy = LineStackingStrategy.MaxHeight;
-        if (_formControls.Count != formCount) { paragraph.LineHeight = double.NaN; paragraph.LineStackingStrategy = LineStackingStrategy.MaxHeight; }
+        if (_formControls.Count != formCount || _pictures.Count != pictureCount) { paragraph.LineHeight = double.NaN; paragraph.LineStackingStrategy = LineStackingStrategy.MaxHeight; }
         return paragraph;
     }
 

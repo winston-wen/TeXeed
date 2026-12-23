@@ -152,6 +152,11 @@ internal static partial class Program
                     result = 0; return;
                 }
                 await Task.Delay(200);
+                if (args.Contains("--svg-preview-only"))
+                {
+                    await CheckSvgPreviewAsync(window, output);
+                    await CloseAndObserveAsync(window, "SVG preview"); result = 0; return;
+                }
                 if (args.Contains("--ai-source-link-only"))
                 {
                     await CheckAiSourceLinksAsync(window, output);

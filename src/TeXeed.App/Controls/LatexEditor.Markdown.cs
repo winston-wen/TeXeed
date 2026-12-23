@@ -3189,6 +3189,7 @@ public sealed partial class LatexEditor
                 var block = _lines.GetValueOrDefault(line)?.Rich;
                 if ((block?.ShowImageSource == true || block == null && line == _caretLine?.Line) &&
                     picture.Child is TextBlock loading) FormatImageStatus(loading, "正在读取");
+                if (SvgPicture.IsSvg(picture.SourceUri)) box.ToolTip = "Ctrl+单击放大 SVG";
                 picture.LoadFinished = () => FinishPicture(line, box.SourceColumn, box);
             }
             box.PreviewMouseLeftButtonDown += (_, e) =>
@@ -3205,6 +3206,12 @@ public sealed partial class LatexEditor
                 press = null;
                 if (line.IsDeleted || !_attached || e.RightButton == MouseButtonState.Pressed ||
                     (e.GetPosition(box) - start).Length > SystemParameters.MinimumHorizontalDragDistance) return;
+                if (Keyboard.Modifiers == ModifierKeys.Control && content is MarkdownPicture { Svg: not null, Child: Image image })
+                {
+                    e.Handled = true;
+                    ImagePreview.Open(image);
+                    return;
+                }
                 _editor.TextArea.Focus();
                 _editor.TextArea.ClearSelection();
                 _editor.CaretOffset = line.Offset + Math.Min(line.Length, box.SourceColumn);

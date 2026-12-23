@@ -435,6 +435,7 @@ public sealed partial class MarkdownView
 internal sealed class MarkdownPicture : Border
 {
     internal Uri SourceUri => _uri;
+    internal SvgPicture? Svg { get; private set; }
     private static readonly HttpClient Client = new();
     private readonly Uri _uri;
     private string _alt;
@@ -463,12 +464,13 @@ internal sealed class MarkdownPicture : Border
         if (!uri.IsFile || uri.IsUnc) return null;
         try
         {
+            if (SvgPicture.IsSvg(uri)) return new Dimensions { Intrinsic = SvgPicture.Measure(uri.LocalPath) };
             using var stream = File.Open(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
             return new Dimensions { Intrinsic = new Size(frame.Width, frame.Height) };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or
-            FormatException or ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+            InvalidDataException or Cimbalino.Resvg.ResvgException or FormatException or ArgumentException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             return null;
         }
@@ -497,13 +499,30 @@ internal sealed class MarkdownPicture : Border
 
     private TextBlock Placeholder(string status) => new() { Text = $"[图片] {_alt} · {status}", TextWrapping = TextWrapping.Wrap, ToolTip = _uri.ToString() };
     internal void Cancel() => _loading?.Cancel();
+    private async Task<SvgPicture> LoadRemoteSvgAsync(CancellationToken token)
+    {
+        using var response = await Client.GetAsync(_uri, HttpCompletionOption.ResponseHeadersRead, token);
+        response.EnsureSuccessStatusCode();
+        await response.Content.LoadIntoBufferAsync(SvgPicture.ByteLimit, token);
+        var bytes = await response.Content.ReadAsByteArrayAsync(token);
+        return await Task.Run(() => new SvgPicture(bytes), token);
+    }
+
     private async Task LoadAsync()
     {
         using var cancellation = new CancellationTokenSource(); _loading = cancellation;
         try
         {
             BitmapSource bitmap;
-            if (_uri.IsFile)
+            if (SvgPicture.IsSvg(_uri))
+            {
+                var svg = _uri.IsFile
+                    ? await Task.Run(() => SvgPicture.Load(_uri.LocalPath), cancellation.Token)
+                    : await LoadRemoteSvgAsync(cancellation.Token);
+                Svg = svg;
+                bitmap = svg.Preview;
+            }
+            else if (_uri.IsFile)
             {
                 // The decoder reads the seekable file directly and closes it after
                 // OnLoad. Avoid keeping a second copy of large images in memory.
@@ -531,7 +550,7 @@ internal sealed class MarkdownPicture : Border
             Child = image; _loaded = true;
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException or NotSupportedException or FormatException or ArgumentException or System.Runtime.InteropServices.COMException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or OperationCanceledException or InvalidDataException or Cimbalino.Resvg.ResvgException or NotSupportedException or FormatException or ArgumentException or System.Runtime.InteropServices.COMException)
         {
             if (cancellation.IsCancellationRequested) return;
             if (LoadFinished == null || Child is not TextBlock) Child = Placeholder("无法读取此图片格式或地址");

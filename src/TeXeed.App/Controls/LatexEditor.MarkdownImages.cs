@@ -101,7 +101,7 @@ public sealed partial class LatexEditor
     private static bool IsLocalPicture(string path)
         => !string.IsNullOrEmpty(path) && Path.IsPathFullyQualified(path) &&
            char.IsAsciiLetter(path[0]) && path[1] == ':' &&
-           Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".tif" or ".tiff" or ".ico";
+           Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".tif" or ".tiff" or ".ico" or ".svg";
 
     private static string ImageReference(string path, string? description = null)
     {

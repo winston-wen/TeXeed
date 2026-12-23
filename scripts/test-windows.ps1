@@ -103,6 +103,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-magpie-agent-only' -Offscreen
                 Invoke-WpfCheck '--welcome-only'
                 Invoke-WpfCheck '--ai-annotation-targets' -Offscreen
+                Invoke-WpfCheck '--svg-preview-only'
                 Invoke-WpfCheck '--markdown-table-transfer-only'
                 Invoke-WpfCheck '--markdown-document-only'
                 Invoke-WpfCheck '--ai-wheel-bounce-only'

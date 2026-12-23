@@ -1,0 +1,203 @@
+{
+  "fixture": "Windows x64 Release, QuotedPicture: case, index (0/1 warmup), ms, bytes, visible; AI 120 turns",
+  "173": {
+    "png": [
+      [
+        "quoted-picture",
+        "0",
+        "0.917",
+        "85312",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "1",
+        "1.128",
+        "85304",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "2",
+        "0.949",
+        "85104",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "3",
+        "0.938",
+        "85104",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "4",
+        "1.700",
+        "85352",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "5",
+        "0.823",
+        "85104",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "0",
+        "1.021",
+        "108072",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "1",
+        "1.267",
+        "108064",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "2",
+        "1.186",
+        "107864",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "3",
+        "1.023",
+        "107864",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "4",
+        "0.994",
+        "108112",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "5",
+        "0.977",
+        "107864",
+        "17"
+      ]
+    ],
+    "ui": {
+      "scroll_layout_ms": 1.1877,
+      "detail_toggle_ms": 7.913,
+      "resize_ms": 264.8007,
+      "scroll_allocated_bytes": 22784,
+      "detail_allocated_bytes": 331712,
+      "resize_allocated_bytes": 2758336,
+      "realized_turns": 8,
+      "realized_activities": 120,
+      "realized_controls": 197,
+      "visible_controls": 41
+    }
+  },
+  "174": {
+    "png": [
+      [
+        "quoted-picture",
+        "0",
+        "1.179",
+        "85376",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "1",
+        "1.169",
+        "85368",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "2",
+        "1.123",
+        "85168",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "3",
+        "1.120",
+        "85168",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "4",
+        "1.115",
+        "85416",
+        "17"
+      ],
+      [
+        "quoted-picture",
+        "5",
+        "1.125",
+        "85168",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "0",
+        "1.542",
+        "108136",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "1",
+        "1.502",
+        "108128",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "2",
+        "1.555",
+        "107928",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "3",
+        "1.426",
+        "107928",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "4",
+        "1.074",
+        "108176",
+        "17"
+      ],
+      [
+        "nested-picture",
+        "5",
+        "1.359",
+        "107928",
+        "17"
+      ]
+    ],
+    "ui": {
+      "scroll_layout_ms": 1.6064,
+      "detail_toggle_ms": 7.1926,
+      "resize_ms": 257.9891,
+      "scroll_allocated_bytes": 22784,
+      "detail_allocated_bytes": 331712,
+      "resize_allocated_bytes": 2757136,
+      "realized_turns": 8,
+      "realized_activities": 120,
+      "realized_controls": 197,
+      "visible_controls": 41
+    }
+  }
+}

@@ -15,6 +15,8 @@ internal sealed class ImagePreview : Window
     private readonly ScrollViewer _scroll;
     private readonly TextBlock _scaleText = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 50, TextAlignment = TextAlignment.Center };
     private readonly double _nativeWidth, _nativeHeight;
+    private readonly SvgPicture? _svg;
+    private int _renderVersion;
     private bool _fit = true;
     internal double Scale { get; private set; } = 1;
 
@@ -47,20 +49,21 @@ internal sealed class ImagePreview : Window
         {
             var source = (image.GetValue(SourceFactoryProperty) as Func<ImageSource>)?.Invoke() ?? image.Source;
             if (source is null) return;
-            var preview = new ImagePreview(source, image.GetValue(PreviewTitleProperty) as string ?? "图片") { Owner = GetWindow(image) };
+            var preview = new ImagePreview(source, image.GetValue(PreviewTitleProperty) as string ?? "图片", (image.Parent as MarkdownPicture)?.Svg) { Owner = GetWindow(image) };
             preview.ShowDialog();
             image.Focus();
         }
         catch (Exception ex) when (ex is FormatException or IOException or NotSupportedException)
         { image.ToolTip = "无法读取图片"; }
     }
-    internal ImagePreview(ImageSource source, string title)
+    internal ImagePreview(ImageSource source, string title, SvgPicture? svg = null)
     {
         Title = string.IsNullOrWhiteSpace(title) ? "图片预览" : title;
         Width = 1000; Height = 720; MinWidth = 360; MinHeight = 280;
         ShowInTaskbar = false; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        _nativeWidth = source is BitmapSource bitmap ? bitmap.PixelWidth : source.Width;
-        _nativeHeight = source is BitmapSource raster ? raster.PixelHeight : source.Height;
+        _svg = svg;
+        _nativeWidth = svg?.Size.Width ?? (source is BitmapSource bitmap ? bitmap.PixelWidth : source.Width);
+        _nativeHeight = svg?.Size.Height ?? (source is BitmapSource raster ? raster.PixelHeight : source.Height);
         _image = new Image { Source = source, Stretch = Stretch.Fill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         _scroll = new ScrollViewer { Content = _image, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(16) };
         var root = new DockPanel();
@@ -82,7 +85,7 @@ internal sealed class ImagePreview : Window
             else if (e.Key is Key.Add or Key.OemPlus) { e.Handled = true; SetScale(Scale * 1.25); }
             else if (e.Key is Key.Subtract or Key.OemMinus) { e.Handled = true; SetScale(Scale / 1.25); }
         };
-        Closed += (_, _) => _image.Source = null;
+        Closed += (_, _) => { _renderVersion++; _image.Source = null; };
     }
     internal void Fit()
     {
@@ -94,5 +97,23 @@ internal sealed class ImagePreview : Window
     {
         Scale = scale; _image.Width = _nativeWidth * scale; _image.Height = _nativeHeight * scale;
         _scaleText.Text = $"{scale:P0}";
+        if (_svg != null) _ = RefineSvgAsync(_svg, ++_renderVersion);
+    }
+
+    private async Task RefineSvgAsync(SvgPicture svg, int version)
+    {
+        var scale = Scale * VisualTreeHelper.GetDpi(this).DpiScaleX;
+        if (_image.Source is BitmapSource current && current.PixelWidth >= scale * _nativeWidth) return;
+        await Task.Delay(120);
+        if (version != _renderVersion) return;
+        try
+        {
+            var bitmap = await Task.Run(() => svg.Render(scale));
+            if (version == _renderVersion) _image.Source = bitmap;
+        }
+        catch (Exception ex) when (ex is Cimbalino.Resvg.ResvgException or ArgumentException or InvalidDataException)
+        {
+            // Keep the previous resolution if a larger render fails.
+        }
     }
 }

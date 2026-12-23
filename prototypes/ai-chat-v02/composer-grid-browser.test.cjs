@@ -96,6 +96,19 @@ const { chromium } = require(process.env.TEXEED_PLAYWRIGHT_PATH || 'playwright')
     await ime.detach();
     assert.equal(await field.inputValue(), '￥设$x$为整数。$');
     await page.evaluate(() => {
+      current().turns = [{id:'svg', question:'图示', answer:'![示例图](assets/flight-comparison.svg)', segments:[]}];
+      renderConversation();
+    });
+    const figure = page.locator('img.zoomable-image[alt="示例图"]').first();
+    await figure.click({timeout:5000});
+    await page.waitForFunction(() => document.querySelector('#image-viewer').open &&
+      document.querySelector('#image-preview').naturalWidth > 0);
+    const before = await page.locator('#image-preview').evaluate(image => image.width);
+    await page.locator('#image-zoom-in').click();
+    assert.ok(await page.locator('#image-preview').evaluate(image => image.width) > before);
+    await page.locator('#image-close').click();
+    console.log('PASS SVG answer and enlarged preview');
+    await page.evaluate(() => {
       current().turns = [{id:'currency', question:'推导', answer:'设', segments:[]}];
       renderConversation();
     });
