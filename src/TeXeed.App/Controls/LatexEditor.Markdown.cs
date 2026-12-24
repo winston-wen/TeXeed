@@ -251,7 +251,15 @@ public sealed partial class LatexEditor
         };
         TextArea.TextEntering += (_, e) =>
         {
-            if (_markdown == null || e.Handled || e.Text.Length == 0) return;
+            if (e.Handled || e.Text.Length == 0) return;
+            if (!IsReadOnly && IsMarkdownDocument && !HasMultipleCarets &&
+                MarkdownMathInput.TryConvert(e.Text, out var typed) && InMarkdownMath())
+            {
+                e.Handled = true;
+                TextArea.PerformTextInput(typed);
+                return;
+            }
+            if (_markdown == null) return;
             if (_markdown.TryInsertOutsideBlock(e.Text) || _markdown.TryProsePair(e.Text)) e.Handled = true;
             else _markdown.BeginFence(e.Text);
         };
