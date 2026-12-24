@@ -1192,7 +1192,7 @@ public sealed partial class LatexEditor
             if (old.Rich is { } rich)
                 return next.Rich is { } current && current.First == rich.First && current.Last == rich.Last &&
                     current.Source == rich.Source && current.Decoration.Value == rich.Decoration.Value && (!rich.RevealOnCaret ||
-                        rich.RevealedAt(previousLine?.Rich) == (current.ShowImageSource || current.Contains(caret)));
+                        rich.RevealedAt(previousLine?.Rich) == (current.AlwaysShowSource || current.Contains(caret)));
             var oldCaret = old == previousLine ? old.LayoutOffset + previousColumn : -1;
             var oldInlines = old.Inlines;
             var nextInlines = next.Inlines;
@@ -1358,7 +1358,7 @@ public sealed partial class LatexEditor
             if (line is null) return;
             if (line.Rich is { } rich)
             {
-                if (rich.RevealOnCaret && !rich.ShowImageSource && rich.Contains(oldCaret) != rich.Contains(caret))
+                if (rich.RevealOnCaret && !rich.AlwaysShowSource && rich.Contains(oldCaret) != rich.Contains(caret))
                     _view.Redraw(rich.First.Offset, rich.Last.EndOffset - rich.First.Offset);
             }
             else
@@ -1379,7 +1379,7 @@ public sealed partial class LatexEditor
 
         private void SetCollapsed(RichBlock? block, bool collapse)
         {
-            if (block is null || block.First == block.Last || collapse && block.ShowImageSource) return;
+            if (block is null || block.First == block.Last || collapse && block.AlwaysShowSource) return;
             var key = (block.First, block.Last);
             if (collapse) _collapsed[key] = _view.CollapseLines(block.First.NextLine, block.Last);
             else if (_collapsed.Remove(key, out var section)) section.Uncollapse();
@@ -1789,9 +1789,7 @@ public sealed partial class LatexEditor
 
         private FrameworkElement DisplayFormula(MarkdownBlockDecoration block, double width)
         {
-            if (string.IsNullOrWhiteSpace(block.Value))
-                return new Border { Width = width, Height = VisualSize, Background = Brushes.Transparent };
-            var host = new ChatFormulaHost(Formula(block.Value, true));
+            var host = new ChatFormulaHost(Formula(block.Value!, true));
             if (block.EquationTag is not { } number) { host.Width = width; return host; }
             var row = new Grid { Width = width };
             row.ColumnDefinitions.Add(new ColumnDefinition());
@@ -3466,7 +3464,10 @@ public sealed partial class LatexEditor
             internal MarkdownPicture.Dimensions? PictureSize { get; set; }
             internal bool RevealOnCaret => Decoration.Kind is not (MarkdownBlockKind.Table or MarkdownBlockKind.Code);
             internal bool ShowImageSource { get; set; }
-            internal bool RevealedAt(RichBlock? caretBlock) => ShowImageSource || RevealOnCaret && ReferenceEquals(this, caretBlock);
+            // Keep the body editable as math, even when it is an empty line.
+            internal bool BlankMath => Decoration.Kind == MarkdownBlockKind.Math && string.IsNullOrWhiteSpace(Decoration.Value);
+            internal bool AlwaysShowSource => ShowImageSource || BlankMath;
+            internal bool RevealedAt(RichBlock? caretBlock) => AlwaysShowSource || RevealOnCaret && ReferenceEquals(this, caretBlock);
             internal bool Contains(int offset) => offset >= First.Offset && offset <= Last.EndOffset;
         }
 
@@ -3573,7 +3574,7 @@ public sealed partial class LatexEditor
                 // A zero-length object at the end keeps the live preview below
                 // the editable source without adding a document character.
                 if (_line.Rich is { Decoration.Kind: MarkdownBlockKind.Image or MarkdownBlockKind.Math } block &&
-                    block.Last == _line.Line && block.RevealedAt(owner._caretLine?.Rich))
+                    !block.BlankMath && block.Last == _line.Line && block.RevealedAt(owner._caretLine?.Rich))
                     return startOffset <= block.Last.EndOffset ? block.Last.EndOffset : -1;
                 // AvalonEdit asks each generator for the next offset in source order.
                 // Another generator can win, so keep the candidate until we pass it.

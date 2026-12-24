@@ -121,7 +121,15 @@ public sealed partial class LatexEditor : TextEditor
         InitializeFixedGrid();
         TextArea.TextEntering += (sender, e) =>
         {
-            if (!CurrencyInput.Enabled || IsReadOnly) return;
+            if (IsReadOnly || e.Handled) return;
+            if (IsMarkdownDocument && MarkdownMathInput.TryConvert(e.Text, out var typed) &&
+                !HasMultipleCarets && InMarkdownMath())
+            {
+                e.Handled = true;
+                TextArea.PerformTextInput(CurrencyInput.ConvertTyped(typed));
+                return;
+            }
+            if (!CurrencyInput.Enabled) return;
             var extension = System.IO.Path.GetExtension(CurrentFilePath.AsSpan());
             if (extension.Equals(".tex", StringComparison.OrdinalIgnoreCase) ||
                 extension.Equals(".md", StringComparison.OrdinalIgnoreCase) ||

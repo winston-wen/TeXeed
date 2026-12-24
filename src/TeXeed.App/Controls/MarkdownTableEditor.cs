@@ -491,6 +491,16 @@ internal sealed partial class MarkdownTableEditor : Grid
             var text = CurrencyInput.ConvertTyped(e.Text);
             ReplaceRange(_farProse != null || _prose?.Before == true ? text : MarkdownTableBreaks.Paste(text).ReplaceLineEndings(""));
         };
+        input.PreviewTextInput += (_, e) =>
+        {
+            if (e.Handled || input.IsReadOnly || !MarkdownMathInput.TryConvert(e.Text, out var typed)) return;
+            var start = input.SelectionStart;
+            var length = input.SelectionLength;
+            if (e.TextComposition is FrameworkTextComposition { ResultOffset: >= 0, ResultLength: >= 0 } result)
+                (start, length) = (result.ResultOffset, result.ResultLength);
+            if (MarkdownMathInput.Contains(input.Text, start, length))
+                CurrencyInput.ReplaceTyped(input, e, CurrencyInput.ConvertTyped(typed));
+        };
         input.PreviewTextInput += CurrencyInput.OnPreviewTextInput;
         CommandManager.AddPreviewExecutedHandler(input, RangeCommand);
         CommandManager.AddPreviewCanExecuteHandler(input, (_, e) =>

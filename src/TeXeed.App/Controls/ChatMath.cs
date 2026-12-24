@@ -55,6 +55,14 @@ internal sealed class ChatMath
                 {
                     var display = match.Groups["display"].Success || match.Groups["environment"].Success;
                     var source = match.Groups["environment"].Success ? match.Groups["environment"].Value : match.Groups[display ? "display" : "inline"].Value;
+                    if (InlineOnly && string.IsNullOrWhiteSpace(source))
+                    {
+                        // Keep empty table delimiters literal through Markdown backslash unescaping.
+                        output.Append(markdown, copied, match.Index - copied);
+                        output.Append(match.Value.Replace(@"\", @"\\"));
+                        copied = match.Index + match.Length;
+                        continue;
+                    }
                     if (InlineOnly) display = false;
                     var copyTex = source.Trim();
                     string? label = null, tag = null;

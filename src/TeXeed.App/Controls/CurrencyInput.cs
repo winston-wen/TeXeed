@@ -45,6 +45,11 @@ internal static class CurrencyInput
         if (!Enabled || e.Handled || sender is not TextBox { IsReadOnly: false } box) return;
         var text = ConvertTyped(e.Text);
         if (ReferenceEquals(text, e.Text)) return;
+        ReplaceTyped(box, e, text);
+    }
+
+    internal static void ReplaceTyped(TextBox box, TextCompositionEventArgs e, string text)
+    {
         e.Handled = true;
         using (box.DeclareChangeBlock())
         {
