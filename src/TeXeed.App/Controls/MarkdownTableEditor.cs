@@ -387,6 +387,10 @@ internal sealed partial class MarkdownTableEditor : Grid
 
         var text = CreateCellText(cell, weight);
         cell.PreviewView = text;
+        // An inline object alone gives WPF no font ascent for the line.
+        // Supply the same metrics as mixed text without adding visible width.
+        if (math.Tokens.Count == 1 && math.Tokens.Values.First().OriginalLength == source.Length)
+            text.Inlines.Add(new Run("\u2060"));
         var offset = 0;
         foreach (var token in math.Tokens.Values)
         {

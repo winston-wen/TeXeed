@@ -596,7 +596,7 @@ internal static partial class Program
 
     private static async Task CheckTableFormulaPreviewAsync(MainWindow window, string output)
     {
-        const string original = "正文\r\n\r\n| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |\r\n\r\n后文";
+        const string original = "正文\r\n\r\n| 项目 | 编号 | 说明 |\r\n| :--- | :---: | ---: |\r\n| 左\\|右 | 1 | $x^2$ |\r\n| [链接](a.md) | 2 | 文字 |\r\n| 3 | $x_{3,1}$ | 落霞与 $x_{3,1}$ 齐飞 |\r\n| 4 | \\(y_{4,0}\\) | 秋水共 $y_{4,0}$ 一色 |\r\n\r\n后文";
         var path = Path.Combine(output, "table-preview.md");
         File.WriteAllText(path, original);
         var editor = await OpenMarkdownFixtureAsync(window, path, original);
@@ -623,6 +623,28 @@ internal static partial class Program
             Capture(window, Path.Combine(output, $"table-preview-{stage}.png"));
         }
         await CheckFormulaPreview("navigation");
+        for (var sample = 0; sample < 6; sample++)
+        {
+            var before = GC.GetTotalAllocatedBytes(true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            editor.TextArea.TextView.Redraw();
+            await SettleMarkdownAsync(window, editor);
+            await WaitForMarkdownAssetsAsync(window, editor);
+            timer.Stop();
+            var bytes = GC.GetTotalAllocatedBytes(true) - before;
+            Console.WriteLine($"FormulaCells,{sample},{timer.Elapsed.TotalMilliseconds:F3},{bytes},{Descendants<FrameworkElement>(editor).Count(e => e.IsVisible)}");
+        }
+        double Baseline(int index)
+        {
+            var formula = Descendants<ChatFormula>(PreviewAt(index)).Single(f => f.Asset != null && f.IsVisible);
+            return formula.TranslatePoint(new Point(0, TextBlock.GetBaselineOffset(formula)), Table()).Y;
+        }
+        foreach (var index in new[] { 10, 13 })
+        {
+            var delta = Baseline(index) - Baseline(index + 1);
+            Console.WriteLine($"FormulaBaseline,{index},{delta:F3}");
+            if (Math.Abs(delta) > 1) throw new Exception($"Standalone table formula shifted {delta} DIP relative to mixed text");
+        }
         Table().FocusCell(1, 2);
         await SettleMarkdownAsync(window, editor);
         ((TextBox)PreviewAt(5)).Text = "改为正文";
