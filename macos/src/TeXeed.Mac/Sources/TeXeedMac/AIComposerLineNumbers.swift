@@ -8,6 +8,7 @@ import CoreText
     static let defaultEditorHeight: CGFloat = lineHeight * 3 + topPadding + bottomPadding
     static let minimumEditorHeight: CGFloat = lineHeight + topPadding + bottomPadding
     var ink = NSColor.secondaryLabelColor
+    var focusedPaper: NSColor?
     var paper = NSColor.textBackgroundColor
     var minimumLineNumbers = 3
     var labelFont: NSFont?
@@ -101,7 +102,7 @@ import CoreText
     }
 
     override func drawHashMarksAndLabels(in rect: NSRect) {
-        paper.setFill()
+        (window?.firstResponder === clientView ? focusedPaper ?? paper : paper).setFill()
         rect.intersection(bounds).fill()
         if let trailingRule {
             let path = NSBezierPath()

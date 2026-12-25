@@ -1392,7 +1392,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
         updateSourceFont()
         textView.backgroundColor = colors.background
         textView.textColor = colors.foreground
-        textView.insertionPointColor = colors.foreground
+        textView.insertionPointColor = Palette(dark: colors.dark).revisionCaret
         textView.selectedTextAttributes = [.backgroundColor: colors.selection, .foregroundColor: colors.selectionInk]
         updateTypingStyle()
         scrollView.backgroundColor = colors.background
@@ -1633,8 +1633,10 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
 
         let lower = min(editedRange.location, source.length)
         let upper = min(NSMaxRange(editedRange), source.length)
-        let changed = NSRange(location: lower, length: upper - lower)
-        uncoloredRange = uncoloredRange == nil ? source.lineRange(for: changed) : NSRange(location: 0, length: source.length)
+        // A line break can separate the old opening and closing math delimiters.
+        // Reapply both lines, including the suffix after the inserted newline.
+        let around = NSRange(location: max(0, lower - 1), length: min(source.length, upper + 1) - max(0, lower - 1))
+        uncoloredRange = uncoloredRange == nil ? source.lineRange(for: around) : NSRange(location: 0, length: source.length)
         if !isPresentingMarkdown {
             let first = max(0, lower - 1)
             let end = min(source.length, upper + 1)
@@ -1849,6 +1851,34 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
     private var sourceLineBackground: NSColor?
     private var applyingCaretEdit = false
     private static let markdownDelimiters: Set<String> = ["(", ")", "[", "]", "{", "}", "\"", "'", "\u{60}"]
+    override var markdownInput: Bool { isMarkdownDocument && !hasAdditionalCarets }
+    override var completesMath: Bool { acceptsCurrencyInput && !hasAdditionalCarets && !isProvisionalComposition }
+    override var allowsMathPair: Bool {
+        if isMarkdownDocument { return currentCodeFrame == nil }
+        let source = string as NSString
+        let selection = selectedRange()
+        let start = source.lineRange(for: selection).location
+        return !TeXCompletion.isComment(source.substring(with: NSRange(location: start, length: selection.location - start)))
+    }
+
+    override func inMarkdownMath(_ range: NSRange) -> Bool {
+        if currentCodeFrame != nil { return false }
+        if let layout = markdownHistory?.verifiedLayout {
+            for block in layout.blocks where NSLocationInRange(range.location, block.range) {
+                if block.kind == .code { return false }
+                if block.kind == .math {
+                    return range.location >= block.start + 2 && NSMaxRange(range) <= NSMaxRange(block.range) - 2
+                }
+            }
+            for span in layout.inlines where span.kind == .math || span.kind == .code {
+                guard range.location > span.revealStart && range.location < span.revealStart + span.revealLength else { continue }
+                guard span.kind == .math, let body = span.body(in: string as NSString) else { return false }
+                return range.location >= body.location && NSMaxRange(range) <= NSMaxRange(body)
+            }
+        }
+        return super.inMarkdownMath(range)
+    }
+
     private var typedSourceDelimiter: String?
     private var composition: CaretComposition?
     private var restoringNativeComposition = false
@@ -3881,7 +3911,7 @@ private final class SourceLineRuler: NSRulerView, TeXeedWindowContextMenu {
         let visible = scrollView.contentView.documentVisibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: palette.lineNumber]
         let labelEdge = ruleThickness - Self.separatorWidth
-        palette.background.setFill()
+        (view.window?.firstResponder === view ? palette.question : palette.background).setFill()
         rect.intersection(bounds).fill()
 
         let separator = NSBezierPath()
@@ -3991,6 +4021,7 @@ struct EditorPalette {
     let dark: Bool
     var background: NSColor { color(dark ? 0x2C2525 : 0xFFFFFF) }
     var foreground: NSColor { color(dark ? 0xD8CCC8 : 0x1F2328) }
+    var question: NSColor { color(dark ? 0x332C2C : 0xF0F2F5) }
     var lineNumber: NSColor { color(dark ? 0x72696A : 0x8C959F) }
     var currentLine: NSColor { color(dark ? 0x383030 : 0xF6F8FA) }
     var selection: NSColor { color(dark ? 0xA8C7FA : 0x0969DA) }

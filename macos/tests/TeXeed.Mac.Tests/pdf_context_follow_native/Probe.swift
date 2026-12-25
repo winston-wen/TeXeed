@@ -423,9 +423,10 @@ import PDFKit
             root.layoutSubtreeIfNeeded()
             let controls = visibleControls()
             let native = try need(PDFContextProbeCapture.menu, "No native NSMenu for the click")
-            try expect(native.items.map(\.title) == ["跳转到源码", "AI 圈点"] &&
+            let export = CommandLine.arguments.contains("--entry-export")
+            try expect(native.items.map(\.title) == (export ? ["跳转到源码", "AI 圈点", "导出 PDF…"] : ["跳转到源码", "AI 圈点"]) &&
                 native.items.allSatisfy { $0.submenu == nil } &&
-                native.items.map(\.isEnabled) == [!whitespace, true], "Unexpected command order, nesting or disabled state")
+                native.items.map(\.isEnabled) == (export ? [!whitespace, true, true] : [!whitespace, true]), "Unexpected command order, nesting or disabled state")
             let menuPage = PDFContextProbeCapture.page
             try expect(menuPage == clickedPage, "The menu changed the page captured when pressed")
             let anchor = try need(PDFContextProbeCapture.anchor, "Lost menu anchor")

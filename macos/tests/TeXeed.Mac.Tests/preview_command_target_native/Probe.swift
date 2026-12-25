@@ -72,7 +72,7 @@ import PDFKit
         let window: TeXeedWindow = wheelOnly
             ? PreviewProbeWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
             : TeXeedWindow(contentRect: initial, styleMask: style, backing: .buffered, defer: false)
-        let delegate = AppDelegate(window: window)
+        let delegate = AppDelegate(window: window, displayPrefersCurrentGrid: { _ in false })
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         try check(!window.isVisible && !app.isActive, "Test window must remain hidden")
         let root = try require(window.contentView, "Missing workspace content")
@@ -119,7 +119,10 @@ import PDFKit
 
         func pressPDF(_ preview: PDFPreview, secondary: Bool = true, control: Bool = false) throws {
             let pdf = try viewer(preview)
-            let point = pdf.convert(NSPoint(x: pdf.bounds.midX, y: pdf.bounds.midY), to: nil)
+            let visible = pdf.bounds.intersection(pdf.visibleRect)
+            try check(!visible.isEmpty, "The PDF has no visible click target")
+            let point = pdf.convert(NSPoint(x: visible.midX, y: visible.midY), to: nil)
+            try check(preview.probeWheelHit(point), "PDF hit landed in a neighboring pane")
             let usesLeftButton = !secondary || control
             let down: NSEvent.EventType = usesLeftButton ? .leftMouseDown : .rightMouseDown
             let up: NSEvent.EventType = usesLeftButton ? .leftMouseUp : .rightMouseUp
@@ -256,7 +259,7 @@ import PDFKit
         let start = DispatchTime.now().uptimeNanoseconds
         try pressPDF(previewB)
         try await wait("The PDF context menu never opened") { !PreviewProbeCapture.menuTitles.isEmpty }
-        try check(PreviewProbeCapture.menuTitles == ["跳转到源码", "AI 圈点"], "The PDF context menu changed")
+        try check(PreviewProbeCapture.menuTitles == (allowBaseline ? ["跳转到源码", "AI 圈点"] : ["跳转到源码", "AI 圈点", "导出 PDF…"]), "The PDF context menu changed")
         try check(!previewA.probeMarking, "Right-clicking B stopped canceling the other pane's annotation mode")
         try check(pdfB.document === documentB && pdfB.currentSelection?.string == beforeSelection,
                   "Right-clicking B reloaded its PDF or changed its text selection")
@@ -267,7 +270,24 @@ import PDFKit
         PreviewProbeCapture.exportURL = nil
         PreviewProbeCapture.exportName = nil
         try runMenu("文件", "打印与预览…")
-        try runMenu("文件", "导出 PDF…")
+        if let menu = app.mainMenu?.item(withTitle: "文件")?.submenu?.item(withTitle: "导出 PDF")?.submenu {
+            delegate.menuNeedsUpdate(menu)
+            let entries = menu.items.filter { $0.title.hasSuffix(".tex…") }
+            try check(entries.count == 2, "Expected two main files with PDFs")
+            // Measure a single export on both builds. Functional runs also exercise inactive A.
+            for url in (measuring ? [b] : [a, b]) {
+                let item = try require(entries.first { $0.title == url.lastPathComponent + "…" }, "Missing export entry")
+                try check(item.isEnabled && item.action.map { app.sendAction($0, to: item.target, from: item) } == true,
+                          "Failed to dispatch the entry export")
+                try check(PreviewProbeCapture.exportURL?.lastPathComponent == url.deletingPathExtension().lastPathComponent + ".pdf",
+                          "The export action used another entry’s file")
+                try check(PreviewProbeCapture.exportName == url.deletingPathExtension().lastPathComponent + ".pdf",
+                          "Wrong suggested filename for a multi-entry project")
+                try check(delegate.probeEntry == b.path, "Export switched the active main file")
+            }
+        } else {
+            try runMenu("文件", "导出 PDF…")
+        }
         let selected = try require(PreviewProbeCapture.printSource, "Printing selected no source")
         let printURL = try require(selected.originalURL?.lastPathComponent, "The printed source has no filename")
         let exportURL = try require(PreviewProbeCapture.exportURL?.lastPathComponent, "Export selected no source")
@@ -276,8 +296,7 @@ import PDFKit
         if !allowBaseline {
             try check(printPages == 3 && exportURL == printURL, "Canceling B's menu selected the wrong print or export source")
             try check(delegate.probeEntry == b.path, "The activated context preview did not become the current entry")
-            let projectName = environment["TEXEED_MENU_PROJECT_NAME"] ?? project.lastPathComponent
-            try check(exportName == projectName + ".pdf", "Export did not use the project's display name plus .pdf")
+            try check(exportName == "B.pdf", "Export did not use B’s filename")
             try check(selected.readingPage + 1 == readingBefore?.page, "Printing lost B's current reading page")
         }
         await record("rightContextThenOutput", from: start, heapBefore: initialHeap,
@@ -340,7 +359,7 @@ import PDFKit
         let liveStart = DispatchTime.now().uptimeNanoseconds
         try runMenu("排版", "实时预览")
         try await Task.sleep(for: .milliseconds(debounce + 140))
-        if !allowBaseline {
+        if !CommandLine.arguments.contains("--legacy-live") {
             try await wait("Re-enabling preview never saved and compiled B") {
                 guard delegate.probeIdle, let pdfURL = delegate.probePDF, let result = PDFDocument(url: pdfURL) else { return false }
                 return (try? String(contentsOf: b, encoding: .utf8)) == new && result.string?.contains("LIVE-BEFORE-AFTER-REENABLE") == true
@@ -422,7 +441,7 @@ import PDFKit
 
         func chooseCapturedMenu(_ expected: NSPoint) throws {
             let menu = try require(PreviewProbeCapture.menu, "The PDF menu did not reach its real AppKit presentation boundary")
-            try check(PreviewProbeCapture.menuPoint == expected && menu.items.map(\.title) == ["跳转到源码", "AI 圈点"],
+            try check(PreviewProbeCapture.menuPoint == expected && menu.items.map(\.title) == (baseline ? ["跳转到源码", "AI 圈点"] : ["跳转到源码", "AI 圈点", "导出 PDF…"]),
                       "The deferred menu lost the original point or changed commands")
             let item = try require(menu.item(withTitle: "跳转到源码"), "Missing inverse menu item")
             try check(item.isEnabled && item.action.map { app.sendAction($0, to: item.target, from: item) } == true,

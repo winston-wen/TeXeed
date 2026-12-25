@@ -148,6 +148,8 @@ private final class AIAnswerTextTable: NSTextTable {
         }
     }
 
+    func needsViewportUpdate(_ width: CGFloat) -> Bool { abs(width - viewportWidth) >= 0.5 }
+
     func resize(to width: CGFloat) {
         guard abs(width - viewportWidth) >= 0.5, let storage = textView.textStorage else { return }
         viewportWidth = width

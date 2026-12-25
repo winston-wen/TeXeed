@@ -18,6 +18,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
     private static let previewPointsPerPDFPoint: CGFloat = 96 / 72
     private static let minimumManualScale = 0.2 * previewPointsPerPDFPoint
     var onInverse: ((Int, Double, Double) -> Void)?
+    var appendExport: ((NSMenu) -> Void)?
     var onFollowCaret: ((PDFPoint) -> Void)?
     var onFollowViewport: ((PDFPoint) -> Void)?
     var allowsBidirectionalFollow: (() -> Bool)?
@@ -1300,6 +1301,7 @@ final class PDFPreview: NSView, ReadingDragSurface {
             finish.target = self
             menu.addItem(finish)
         }
+        appendExport?(menu)
         return menu
     }
 

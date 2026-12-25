@@ -57,13 +57,16 @@ def build(run, name, revision=None):
     delegate = replace(delegate, "        state.onError = { [weak self] in self?.present($0) }",
                        '        state.onError = { fputs("Bridge error: \\($0)\\n", stderr) }')
     # Capture the production export target after its guard, before presenting a save panel.
-    first = delegate.index('        let panel = NSSavePanel()', delegate.index('    @objc private func export()'))
+    by_entry = "private func exportPDF(" in delegate
+    first = delegate.index('        let panel = NSSavePanel()', delegate.index('    @objc private func exportPDF(' if by_entry else '    @objc private func export()'))
     last = delegate.index('    @objc private func printPDF()', first)
     name_line = next(line for line in delegate[first:last].splitlines() if "panel.nameFieldStringValue = " in line)
     capture = '''        PreviewProbeCapture.exportURL = URL(fileURLWithPath: path)
     }
 
 '''
+    if by_entry:
+        capture = capture.replace("URL(fileURLWithPath: path)", "target.url")
     delegate = delegate[:first] + name_line.replace("panel.nameFieldStringValue", "PreviewProbeCapture.exportName") + "\n" + capture + delegate[last:]
     pending_preview = "pendingPreviewActivation" if "PendingPreviewActivation" in delegate else "pendingWheelActivation"
     delegate += """
@@ -151,6 +154,7 @@ def main():
     parser.add_argument("--app", type=Path, default=REPO / "artifacts/macos/TeXeed.app")
     parser.add_argument("--before", help="Baseline revision to build for paired measurement")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-preview-command-targets")
+    parser.add_argument("--legacy-live", action="store_true", help="Baseline predates live preview catch-up")
     parser.add_argument("--pairs", type=int, default=7)
     input_scope = parser.add_mutually_exclusive_group()
     input_scope.add_argument("--wheel-only", action="store_true", help="Check only preview switching on trackpad-like PDF scroll events")
@@ -195,14 +199,15 @@ def main():
     print(f"PASS {finished}", flush=True)
     if baseline is None:
         return
-    baseline_functional = execute(baseline, run, bridge, "baseline-functional", "--baseline", *scope)
+    baseline_flags = ["--baseline"] + (["--legacy-live"] if args.legacy_live else [])
+    baseline_functional = execute(baseline, run, bridge, "baseline-functional", *baseline_flags, *scope)
     (run / "baseline-functional.json").write_text(json.dumps(baseline_functional, ensure_ascii=False, indent=2) + "\n")
     binaries = {"before": baseline, "candidate": selected}
     pairs = []
     for number in range(args.pairs + 1):
         pair = {}
         for name in (binaries if number % 2 == 0 else reversed(binaries)):
-            flags = ["--baseline"] if name == "before" else []
+            flags = baseline_flags if name == "before" else []
             pair[name] = execute(binaries[name], run, bridge, f"{number}-{name}", "--measure", *flags, *scope)
         if number:
             pairs.append(pair)
@@ -224,7 +229,7 @@ def main():
                           {**FILES, EXPECTED_SOURCE.name: EXPECTED_SOURCE.read_bytes()}.items()},
         "conditions": {"application": "Never-ordered AppKit window in a prohibited-activation process, optimized Swift and fixture-only TeX",
                        "output": "Real PDF event routing and menu actions; capture the menu, export URL and PDF print source before showing native dialogs",
-                       "live": "Before lacks catch-up and waits more than the 400 ms debounce; candidate also waits for the actual write and rendered PDF",
+                       "live": "Old baseline waits for debounce only" if args.legacy_live else "Both wait for the actual write and rendered PDF after debounce",
                        "settledMS": "Through the pending index update and workspace reading-position persistence",
                        "visibleControls": "NSControl frames intersecting the workspace content root, excluding hidden ancestors",
                        "liveBytesChanged": "Difference in current malloc-zone bytes, including AppKit caches"},

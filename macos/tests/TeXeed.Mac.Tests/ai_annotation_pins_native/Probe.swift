@@ -82,6 +82,39 @@ import Darwin
             }
         }
         #if MULTI_PINS
+        if CommandLine.arguments.contains("--notes") {
+            func bodies() -> [NSButton] {
+                views(pane).compactMap { $0 as? NSButton }.filter { $0.accessibilityIdentifier() == "TeXeed.AI.NoteBody" }
+            }
+            func noteBody() -> NSButton? { bodies().first { $0.title.hasPrefix("原批注一") } }
+            let note = try await wait("pending note in wide view") { noteBody() }
+            try check(note.title.count == 151 && note.title.hasSuffix("…"), "Note must preserve 150 graphemes")
+            let sourceRect = window.convertFromScreen(reader.firstRect(forCharacterRange: firstSource, actualRange: nil))
+            try check(note.convert(note.bounds, to: nil).minX > sourceRect.maxX, "Note overlaps the excerpt")
+            func press(_ title: String) throws {
+                let button = try require(noteBody()?.superview?.subviews.compactMap { $0 as? NSButton }
+                    .first { $0.title == title }, "Missing note action " + title)
+                button.performClick(nil)
+            }
+            try press("展开")
+            try check(noteBody()?.title.hasSuffix("末尾") == true, "Incomplete note")
+            try press("缩短")
+            try press("收起")
+            try check(noteBody() == nil, "Did not hide the note")
+            try require(pin(ids[0]), "Missing collapsed number").performClick(nil)
+            _ = try await wait("reopening the note") { noteBody() }
+            window.setContentSize(NSSize(width: 520, height: 870))
+            host.layoutSubtreeIfNeeded()
+            _ = try await wait("narrow note below its source") {
+                guard let body = noteBody() else { return nil as Bool? }
+                let glyph = window.convertFromScreen(reader.firstRect(forCharacterRange: firstSource, actualRange: nil))
+                let box = body.convert(body.bounds, to: nil)
+                return box.width > 260 && box.maxY < glyph.minY ? true : nil
+            }
+            try check(!reader.string.contains("原批注一") && composer.string == draft, "Note contaminated the answer or draft")
+            try check(try await notebook(root).conversations.first?.references == originalConversation.references, "Note controls modified the saved entries")
+            return ["notes": true, "wide": true, "narrow": true, "draft": composer.string]
+        }
         if CommandLine.arguments.contains("--multi") {
             let target = AIWorkspaceController(view: AIWorkspaceView(frame: host.bounds), window: window)
             target.show(root: root, selecting: "target")

@@ -310,7 +310,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer>.passage[data-reading-lexical] p { white-space:pre-wrap }
 .answer-divider { height:0; border:0; border-top:1px solid var(--round-divider,#443a36); margin-top:16px; background:none }
-.answer-start-divider { height:0; border-top:1px solid var(--round-divider,#443a36); margin:8px 0 }
+.answer-start-divider .turn-number { top:-.5px; transform:translateY(-50%) }
+.answer-start-divider { position:relative; height:0; border-top:1px solid var(--round-divider,#443a36); margin:8px 0 }
 .thinking-label { --thinking-ink:#80c693; display:inline }
 :root[data-theme="light"] .thinking-label { --thinking-ink:#1a7f37 }
 .thinking-dot { display:inline-block; margin-left:7px; vertical-align:middle; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid var(--thinking-ink); border-radius:50%; background:var(--thinking-ink); animation:thinking-breathe 1.6s ease-in-out infinite }
@@ -516,6 +517,17 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .quote-math-window { display:inline-block; max-width:min(13em,45vw); overflow:clip; white-space:nowrap; text-indent:0; vertical-align:baseline }
 .quote-math-more { display:inline; white-space:nowrap }
 .quote-math-more[hidden] { display:none }
+.answer .margin-notes:has(.sticker) {position:static;display:flex;flex-direction:column;align-items:flex-end;gap:7px;margin:7px 0}
+.answer.side-notes {box-sizing:border-box;padding-right:252px}
+.answer.side-notes .margin-notes:has(.sticker) {position:absolute;width:236px;right:-252px;margin:0}
+.sticker {box-sizing:border-box;width:100%;padding:5px 10px 9px;border-left:3px solid light-dark(#81590c,#f2cd78);background:light-dark(#fff2cb,#4c402b);color:light-dark(#493a1b,#f7e9c6);border-radius:5px;user-select:none}
+.sticker>div {display:flex;align-items:center;gap:12px;color:light-dark(#81590c,#f2cd78);font:12px/20px var(--sans)}
+.sticker button {background:none;color:inherit;font:inherit;border:0;padding:0;cursor:pointer}
+.sticker>div button:first-child {margin-left:auto}
+.sticker button.note-text {display:block;width:100%;font:15px/22px var(--serif);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.sticker>div button:hover {text-decoration:underline}
+.code-editor textarea {caret-color:#0db8a1}
+.code-editor:has(textarea:focus) .line-numbers {background:light-dark(#f0f2f5,#332c2c)}
 .margin-notes { position:absolute; right:-36px; top:0; display:flex; gap:2px }
 .bubble { padding:0; min-width:25px; height:24px; background:var(--focus-soft); color:var(--focus); border:1px solid #cf8fa04a; border-radius:6px; font:12px var(--sans) }
 .bubble:hover { background:#cf8fa035 }
@@ -626,7 +638,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-resize { position:absolute; z-index:3; left:0; right:0; top:0; height:4px; cursor:ns-resize; touch-action:none }
 .composer-resize:focus-visible { outline:1px solid var(--focus); outline-offset:-1px }
 .code-editor { display:grid; grid-template-columns:34px minmax(0,1fr); background:var(--sidebar); border:1px solid var(--line); position:relative; min-width:0; overflow:hidden; border-radius:4px }
-.code-editor:focus-within { border-color:var(--focus) }
+.code-editor:focus-within { border-color:var(--line) }
 .code-editor:has(.editor-action) { grid-template-columns:34px minmax(0,1fr) 34px }
 .code-editor textarea { font:15px/24px var(--editor-font); width:100%; min-width:0; resize:none; display:block; border:0; padding:7px 8px; margin:0; background:transparent; white-space:pre-wrap; overflow-wrap:break-word; tab-size:4; height:86px; min-height:62px; max-height:180px; grid-column:2; grid-row:1 }
 .code-editor textarea:focus { outline:0 }
@@ -713,7 +725,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .annotation-header #send-annotation { width:auto; padding:5px 7px; display:inline-flex; gap:4px; white-space:nowrap }
 .annotation-header #send-annotation svg { width:16px; height:16px }
 #annotation-editor .code-editor { grid-template-columns:auto minmax(0,1fr); background:var(--bg); border:1px solid var(--guide) }
-#annotation-editor .code-editor:focus-within { border-color:var(--focus) }
+#annotation-editor .code-editor:focus-within { border-color:var(--line) }
 #annotation-editor textarea { font:15px/20px var(--editor-font); padding:8px; min-height:72px; max-height:200px }
 #annotation-editor .line-numbers { width:calc(1ch + 8px); font:15px/20px var(--editor-font); padding:8px 4px; background:transparent; border-right:1px solid var(--line) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }

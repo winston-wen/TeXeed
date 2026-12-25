@@ -255,6 +255,30 @@ private enum Probe {
         handle.mouseDown(with: try mouse(.leftMouseDown, from, control: false, in: window))
         try check(editor.text.hasPrefix(expected + "\r\n\r\n这是\r\n\r\n普通段落"), "Move did not reach the first block: \(editor.text)")
         ProbeBoard.board.releaseGlobally()
+        let svg = Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="112" height="56"><rect width="112" height="56" fill="red"/></svg>"#.utf8)
+        let imageURL = file.deletingLastPathComponent().appendingPathComponent("图.SVG")
+        try svg.write(to: imageURL)
+        let size = NSSize(width: 112, height: 56)
+        try check(AIReadingPictures.localImage(imageURL)?.size == size, "Local SVG size")
+        try check(AIReadingPictures.svgImage(Data(repeating: 32, count: AIReadingPictures.svgLimit + 1)) == nil, "Oversized SVG")
+        let pictures = AIReadingPictures()
+        var decoded: NSImage?
+        pictures.onReady = { url, asset in if url == imageURL { decoded = asset.image } }
+        pictures.request(imageURL)
+        try await until("SVG in an AI reply") { decoded?.size == size }
+        try check(decoded?.cgImage(forProposedRect: nil, context: nil, hints: nil) != nil, "No rendered SVG")
+        let probePath = file.deletingLastPathComponent().appendingPathComponent("输入.md").path
+        editor.openDocument(path: probePath, text: "正文 $a$ 和 \u{60}$x$\u{60}")
+        editor.focus()
+        let body = try require(window.firstResponder as? NSTextView, "Markdown focus")
+        body.setSelectedRange(NSRange(location: 5, length: 0))
+        body.insertText("，", replacementRange: NSRange(location: NSNotFound, length: 0))
+        try check(body.string.hasPrefix("正文 $a,$"), "Markdown punctuation outside the native typing path")
+        body.setSelectedRange(NSRange(location: body.string.utf16.count, length: 0))
+        for key in ["\\", "("] { body.insertText(key, replacementRange: NSRange(location: NSNotFound, length: 0)) }
+        try check(body.string.hasSuffix("\\(\\)") && body.selectedRange().location == body.string.utf16.count - 2, "Unpaired math")
+        try check(try Data(contentsOf: file) == bytes, "A draft changed the fixture")
+        print("PASS local SVG, AI SVG raster, native Markdown punctuation and delimiter caret")
         #endif
         print("PASS directed AppKit secondary and Ctrl-click, six table locations, local and document select-all, named-pasteboard draft")
     }

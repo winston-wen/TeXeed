@@ -1,0 +1,132 @@
+[
+  {
+    "candidate": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 306.750833,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 1480000,
+      "openedMilliseconds": 9.241834,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 82.774792,
+      "visibleControls": 10
+    },
+    "baseline": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 295.29525,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 1867776,
+      "openedMilliseconds": 9.1985,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 80.017583,
+      "visibleControls": 10
+    }
+  },
+  {
+    "baseline": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 297.346292,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 1873040,
+      "openedMilliseconds": 9.419542,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 82.314083,
+      "visibleControls": 10
+    },
+    "candidate": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 262.620042,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2015888,
+      "openedMilliseconds": 10.336875,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 80.105208,
+      "visibleControls": 10
+    }
+  },
+  {
+    "candidate": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 268.322583,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2031552,
+      "openedMilliseconds": 9.172416,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 83.593625,
+      "visibleControls": 10
+    },
+    "baseline": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 280.311709,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2421216,
+      "openedMilliseconds": 9.067292,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 84.106375,
+      "visibleControls": 10
+    }
+  },
+  {
+    "baseline": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 265.118917,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2016496,
+      "openedMilliseconds": 9.180792,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 85.77175,
+      "visibleControls": 10
+    },
+    "candidate": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 265.682,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 1267808,
+      "openedMilliseconds": 9.8205,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 84.393167,
+      "visibleControls": 10
+    }
+  },
+  {
+    "candidate": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 278.036291,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2225776,
+      "openedMilliseconds": 9.302125,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 83.158333,
+      "visibleControls": 10
+    },
+    "baseline": {
+      "cellEditingAfterMenu": true,
+      "cellFocusedAfterMenu": true,
+      "cellFocusedAtMenu": true,
+      "layoutMilliseconds": 290.985,
+      "menuItems": 6,
+      "nativeNetHeapBytes": 2003920,
+      "openedMilliseconds": 9.188334,
+      "selectedCellCharacters": 2,
+      "settledMilliseconds": 81.920917,
+      "visibleControls": 10
+    }
+  }
+]

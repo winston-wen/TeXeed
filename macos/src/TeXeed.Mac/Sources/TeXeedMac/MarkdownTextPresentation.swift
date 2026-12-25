@@ -1139,7 +1139,7 @@ struct MarkdownEditorLayout: Decodable {
 
     private func loadLocalImage(_ url: URL) -> NSImage? {
         let key = url.standardizedFileURL.path as NSString
-        guard let loaded = images.object(forKey: key) ?? NSImage(contentsOf: url),
+        guard let loaded = images.object(forKey: key) ?? AIReadingPictures.localImage(url),
               loaded.size.width > 0, loaded.size.height > 0 else { return nil }
         images.countLimit = 64
         images.setObject(loaded, forKey: key)

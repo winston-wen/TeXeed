@@ -143,7 +143,7 @@ import AppKit
         status.font = caption
         needsLayout = true
         editor.textColor = theme.practiceInk
-        editor.insertionPointColor = theme.practiceInk
+        editor.insertionPointColor = theme.revisionCaret
         editor.layoutManager?.usesFontLeading = false
         let paragraph = NSMutableParagraphStyle()
         paragraph.minimumLineHeight = 20

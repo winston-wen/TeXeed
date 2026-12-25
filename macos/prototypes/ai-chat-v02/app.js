@@ -347,9 +347,11 @@ function turnHtml(t,index=0,turns=[t]){
  const answerTime=thinking?pendingStatusHtml(running):waiting?turnDecision.footerHtml(t):'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
  const canRetry=t.decision?.interrupted||(!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id);
  const retry=!running&&canRetry?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
+ const ordinal='<span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
+ const atAnswer=answerHtml&&!thinking&&!end.incomplete;
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time'+(waiting?' awaiting-decision':'')+'">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
- return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" tabindex="-1" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" tabindex="-1" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
+ return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" tabindex="-1" id="'+t.id+'-question">'+(atAnswer?'':ordinal)+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider">'+(atAnswer?ordinal:'')+'</div><div class="answer" tabindex="-1" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){
  const rows=[];
@@ -997,23 +999,63 @@ function renderEntries(){
  positionComposerItems();
 }
 
+const noteStates=new WeakMap();
+function noteState(){
+ const c=current();
+ if(!noteStates.has(c))noteStates.set(c,{allHidden:false,exceptions:new Set(),full:new Set()});
+ return noteStates.get(c);
+}
+const noteSegments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function notePreview(text){
+ let n=0;
+ for(const part of noteSegments.segment(text))if(++n>150)return text.slice(0,part.index)+'…';
+ return text;
+}
+function layoutNotes(){
+ for(const answer of document.querySelectorAll('.answer.has-notes')){
+  const wide=answer.offsetWidth>=760;
+  answer.classList.toggle('side-notes',wide);
+  let bottom=-Infinity;
+  for(const stack of answer.querySelectorAll('.margin-notes:has(.sticker)')){
+   const y=stack.parentElement.getBoundingClientRect().top;
+   stack.style.top=wide?Math.max(0,bottom-y)+'px':'';
+   bottom=stack.getBoundingClientRect().bottom+7;
+  }
+  const base=answer.getBoundingClientRect().bottom-parseFloat(getComputedStyle(answer).paddingBottom);
+  answer.style.paddingBottom=wide?Math.max(0,Math.ceil(bottom-base))+'px':'';
+ }
+}
+const noteResize=new ResizeObserver(layoutNotes);
 function renderBubbles(){
- document.querySelectorAll('.margin-notes').forEach(notes=>notes.replaceChildren());
- for(const owner of annotationTargets())for(const entry of owner.entries){
-  if((entry.sourceConversationId||owner.id)!==current().id)continue;
-  if(!entry.block||entry.state==='已完成'||protectedAnnotation(entry))continue;
-  let block=$(entry.block);
-  if(block?.dataset.joinedInto)block=$(block.dataset.joinedInto);
-  const notes=block?.querySelector('.margin-notes');
-  if(!notes)continue;
-  const button=document.createElement('button'),label='编辑批注 '+entry.number;
-  button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;button.dataset.annotationOwner=owner.id;
-  button.title=label;button.setAttribute('aria-label',label);notes.append(button);
+ const state=noteState();
+ document.querySelectorAll('.margin-notes').forEach(el=>{el.replaceChildren();el.style.top='';});
+ document.querySelectorAll('.answer.has-notes').forEach(el=>{el.classList.remove('has-notes','side-notes');el.style.paddingBottom='';noteResize.unobserve(el);});
+ for(const owner of annotationTargets())for(const e of owner.entries){
+  if((e.sourceConversationId||owner.id)!==current().id||!e.block||e.state==='已完成'||protectedAnnotation(e))continue;
+  let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);
+  const stack=p?.querySelector('.margin-notes');if(!stack)continue;
+  const b=document.createElement('button'),text=(e.question||'').trim();
+  b.dataset.bubble=e.id;b.dataset.annotationOwner=owner.id;b.title='编辑批注 '+e.number;b.setAttribute('aria-label','编辑批注 '+e.number);
+  const toggle=(set)=>{if(!set.delete(e.id))set.add(e.id);renderBubbles();};
+  if(!text||state.allHidden!==state.exceptions.has(e.id)){
+   b.className='bubble';b.textContent=e.number;
+   if(text){b.setAttribute('aria-label','显示批注 '+e.number);b.onclick=event=>{event.stopPropagation();toggle(state.exceptions);};}
+   stack.append(b);continue;
+  }
+  const note=document.createElement('div'),header=document.createElement('div');
+  note.className='sticker';header.textContent='批注 '+e.number;
+  const preview=notePreview(text),full=state.full.has(e.id);
+  const action=(label,set)=>{const button=document.createElement('button');button.textContent=label;button.onclick=event=>{event.stopPropagation();toggle(set);};header.append(button);};
+  if(preview!==text)action(full?'缩短':'展开',state.full);
+  action('收起',state.exceptions);
+  b.className='note-text';b.textContent=full?text:preview;
+  note.append(header,b);stack.append(note);
+  const answer=p.closest('.answer');if(answer){answer.classList.add('has-notes');noteResize.observe(answer);}
  }
  renderPDFPins();
  refreshSourcePins?.();
+ layoutNotes();
 }
-
 function documentAnnotationTarget(){
  return (documentTargetID&&openTabs.includes(documentTargetID)&&state.conversations.find(c=>c.id===documentTargetID))||current();
 }
@@ -1521,6 +1563,7 @@ function sizeAnswerAnnotation(){
  const input=$('annotation-input'),frame=input.closest('.code-editor');
  const entry=annotationOwner?.entries.find(e=>e.id===editing);
  const host=annotationCanDrag&&entry&&$(entry.block)?.closest('.answer');
+ if(host&&host.classList.contains('side-notes')&&host.offsetWidth<760)layoutNotes();
  $('annotation-editor').style.width=host?Math.max(220,Math.min(340,host.getBoundingClientRect().width-24))+'px':'';
  if(!frame)return;
  const prior=input.scrollTop;
@@ -1567,13 +1610,13 @@ function positionEditor(){
  const pinID=CSS.escape(editing);
  const documentPin=document.querySelector('[data-pdf-pin="'+pinID+'"],[data-source-pin="'+pinID+'"]');
  const answerPin=annotationCanDrag&&document.querySelector('[data-bubble="'+pinID+'"]');
- const anchor=documentPin||answerPin||readingAnchor(e.block),viewport=(documentPin?.closest('.pdf-pin-viewport,.source-pin-viewport')||$('reader')).getBoundingClientRect();
+ const anchor=documentPin||(answerPin&&answerPin.classList.contains('note-text')?readingAnchor(e.block):answerPin)||readingAnchor(e.block),viewport=(documentPin?.closest('.pdf-pin-viewport,.source-pin-viewport')||$('reader')).getBoundingClientRect();
  const r=anchor?.getBoundingClientRect();
  box.hidden=false;
  const label=$('annotation-title').querySelector('.anchor-state');
  if(label)label.textContent=r&&anchor.getClientRects().length&&r.bottom>=viewport.top&&r.top<=viewport.bottom?'':'原位置在视野外';
  if(annotationCanDrag){
-  const x=annotationPosition?.x??(answerPin?r.left:viewport.right-30),y=annotationPosition?.y??((answerPin?r.bottom:r?.top+24||viewport.top)+4);
+  const x=annotationPosition?.x??(answerPin&&anchor===answerPin?r.left:viewport.right-30),y=annotationPosition?.y??((answerPin&&anchor===answerPin?r.bottom:r?.top+24||viewport.top)+4);
   box.style.left=Math.max(8,Math.min(x,innerWidth-box.offsetWidth-8))+'px';
   box.style.top=Math.max(8,Math.min(y,innerHeight-box.offsetHeight-8))+'px';
   positionAnnotationDeleteHint();
@@ -1762,6 +1805,14 @@ function resumeComposerQueue(){
  renderComposerFollowUps();dispatchComposerQueue();
 }
 const playbackResponseMs=1700;
+function scrollAnswerStart(t){
+ const locate=()=>{
+  const area=$('reader'),rule=$(t.id)?.querySelector('.answer-start-divider');
+  if(rule?.getClientRects().length)area.scrollTop+=rule.getBoundingClientRect().top-area.getBoundingClientRect().top-13;
+ };
+ queueReadingNavigation(locate);
+ locate();
+}
 const prototypeCommandGrants=new Set();
 function profileForPlayback(turn) {
  const profile = connections.active();
@@ -1865,7 +1916,9 @@ function send(retryTurn=null,queued=null){
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
   finishComposerSteers(c,t,!t.incomplete);
   if(t.answeredAt)c.contextUsage={model:t.request.model,tokens:105};
-  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
+  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow){
+   if(t.answeredAt&&!t.incomplete)scrollAnswerStart(t);else scrollEnd();
+  }}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
   if(visible&&!t.incomplete&&!t.decision)dispatchComposerQueue();
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
@@ -3502,7 +3555,8 @@ function cycleWorkspaceTab(e){
  const strip=$('workspace-tabs');
  const title=()=>[...strip.children].find(item=>item.dataset.tab===next);
  title()?.click();
- title()?.focus();
+ if(activeView===next&&state.conversations.some(item=>item.id===next))$('composer').focus({preventScroll:true});
+ else title()?.focus();
 }
 document.addEventListener('keydown',cycleWorkspaceTab,true);
 document.addEventListener('keydown',e=>{

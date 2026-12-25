@@ -67,6 +67,10 @@ test_queue() {
 }
 
 test_table() {
+    mkdir -p "$out"
+    swiftc -swift-version 5 -parse-as-library src/TeXeed.Mac/Sources/TeXeedMac/CurrencyInput.swift \
+        "$tests/parity_177_native/Typing.swift" -o "$out/typing"
+    "$out/typing"
     python3 "$tests/markdown_table_context_native/run.py" --bridge "$bridge" --output "$out/table"
 }
 

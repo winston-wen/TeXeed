@@ -1,0 +1,590 @@
+{
+  "beforeRevision": "0e35b6f7",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 262.327166,
+        "netLiveMallocBytes": 845680
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 218.925125,
+        "netLiveMallocBytes": 318896
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          517.4582836826643,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          504.3315987769763,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 245.265,
+        "netLiveMallocBytes": 855296
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 231.728292,
+        "netLiveMallocBytes": 316720
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          517.4582836826643,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          504.3315987769763,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 284.167,
+        "netLiveMallocBytes": 567520
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 273.039292,
+        "netLiveMallocBytes": 311968
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          517.4582836826643,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          504.3315987769763,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 25,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "closedOnLiveScroll": true,
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "resizeOffsetDelta": 0.21000000000003638,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 244.570167,
+        "netLiveMallocBytes": 986560
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 248.096083,
+        "netLiveMallocBytes": 292672
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          480.58496858835224,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          467.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 35,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "closedOnLiveScroll": true,
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "resizeOffsetDelta": 0.21000000000003638,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 252.362667,
+        "netLiveMallocBytes": 596544
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 232.718083,
+        "netLiveMallocBytes": 295024
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          480.58496858835224,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          467.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 35,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    },
+    {
+      "closedOnLiveScroll": true,
+      "draft": "主输入框未提交的内容",
+      "edit1": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "resizeOffsetDelta": 0.21000000000003638,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 254.074417,
+        "netLiveMallocBytes": 974624
+      },
+      "edit2": {
+        "caret": 4,
+        "geometry": {
+          "frames": {
+            "Delete": [
+              243,
+              13,
+              28,
+              28
+            ],
+            "Done": [
+              273,
+              13,
+              54,
+              28
+            ],
+            "Field": [
+              13,
+              49,
+              314,
+              75
+            ],
+            "Header": [
+              13,
+              13,
+              314,
+              28
+            ],
+            "ImageStatus": [
+              13,
+              128,
+              314,
+              17.29
+            ],
+            "LineNumbers": [
+              14.5,
+              50.5,
+              16,
+              72
+            ]
+          },
+          "height": 159,
+          "visibleControls": 5,
+          "width": 340
+        },
+        "milliseconds": 223.49575,
+        "netLiveMallocBytes": 340992
+      },
+      "pin1": {
+        "frame": [
+          918,
+          564.5849685883522,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          551.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin1TopDelta": 0,
+      "pin2": {
+        "frame": [
+          918,
+          480.58496858835224,
+          28,
+          24
+        ],
+        "glyph": [
+          48,
+          467.4582836826643,
+          18,
+          37.126684905687966
+        ]
+      },
+      "pin2TopDelta": 0,
+      "readerVisibleControls": 35,
+      "referenceTexts": [
+        "原批注一乙",
+        "原批注二丙"
+      ]
+    }
+  ]
+}

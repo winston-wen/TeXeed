@@ -135,6 +135,24 @@ extension NSAttributedString.Key {
 }
 
 @MainActor final class AIReadingPictures {
+    // Decode a bounded snapshot, without giving the SVG a base directory.
+    nonisolated static let svgLimit = 8 * 1024 * 1024
+
+    static func svgImage(_ data: Data) -> NSImage? {
+        guard data.count <= svgLimit, let image = NSImage(data: data),
+              image.size.width > 0, image.size.height > 0,
+              image.size.width <= 1_000_000, image.size.height <= 1_000_000 else { return nil }
+        return image
+    }
+
+    static func localImage(_ url: URL) -> NSImage? {
+        guard url.pathExtension.lowercased() == "svg" else { return NSImage(contentsOf: url) }
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: svgLimit + 1) else { return nil }
+        return svgImage(data)
+    }
+
     private struct Decoded {
         let bitmap: CGImage
         let naturalSize: NSSize
@@ -166,6 +184,16 @@ extension NSAttributedString.Key {
         }
         guard loads[url] == nil else { return }
         loads[url] = Task { [weak self] in
+            if url.pathExtension.lowercased() == "svg" {
+                let data = await Self.svgData(url)
+                guard !Task.isCancelled, let self else { return }
+                let image = data.flatMap(Self.svgImage)
+                let asset = Asset(image: image, naturalSize: image?.size)
+                cache.setObject(asset, forKey: url as NSURL, cost: data?.count ?? 0)
+                loads.removeValue(forKey: url)
+                onReady?(url, asset)
+                return
+            }
             let decoded = await Self.read(url)
             guard !Task.isCancelled, let self else { return }
             let cost = decoded.map { $0.bitmap.bytesPerRow * $0.bitmap.height } ?? 0
@@ -174,6 +202,25 @@ extension NSAttributedString.Key {
             loads.removeValue(forKey: url)
             onReady?(url, asset)
         }
+    }
+
+    private nonisolated static func svgData(_ url: URL) async -> Data? {
+        do {
+            if url.isFileURL {
+                let handle = try FileHandle(forReadingFrom: url)
+                defer { try? handle.close() }
+                return try handle.read(upToCount: svgLimit + 1)
+            }
+            let (bytes, response) = try await URLSession.shared.bytes(from: url)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+                  response.expectedContentLength <= svgLimit else { return nil }
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < svgLimit else { return nil }
+                data.append(byte)
+            }
+            return data
+        } catch { return nil }
     }
 
     private nonisolated static func read(_ url: URL) async -> Decoded? {

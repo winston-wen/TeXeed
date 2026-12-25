@@ -50,7 +50,7 @@ import Darwin
         let owner = ProbeWindow(contentRect: NSRect(x: -2500, y: 40, width: 1260, height: 740),
                                 styleMask: [.titled, .resizable, .closable], backing: .buffered, defer: false)
         UserDefaults.standard.set(false, forKey: "live")
-        let delegate = AppDelegate(window: owner)
+        let delegate = AppDelegate(window: owner, displayPrefersCurrentGrid: { _ in false })
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         let state = delegate.missingPrintState
         state.livePreview = false
@@ -61,7 +61,12 @@ import Darwin
         let menu = try need(app.mainMenu?.item(withTitle: "文件")?.submenu, "File menu missing")
         let printMenu = menu.items.filter { $0.title == "打印与预览…" }
         let item = try need(printMenu.first, "Print menu missing")
-        let export = try need(menu.item(withTitle: "导出 PDF…"), "Export menu missing")
+        let export = try need(menu.item(withTitle: "导出 PDF") ?? menu.item(withTitle: "导出 PDF…"), "Export menu missing")
+        func canExport() -> Bool {
+            guard let choices = export.submenu else { return delegate.validateMenuItem(export) }
+            delegate.menuNeedsUpdate(choices)
+            return choices.items.contains { $0.isEnabled }
+        }
         try expect(printMenu.count == 2 && printMenu.filter { !$0.isHidden }.count == 1 &&
                    printMenu.last?.allowsKeyEquivalentWhenHidden == true, "Print has lost the single visible command")
         var timings: [String: Double] = [:]
@@ -103,7 +108,7 @@ import Darwin
             try expect(owner.attachedSheet == nil, "The hidden probe unexpectedly presented a window")
             try expect(owner.firstResponder === responder, "Printing changed the workspace focus")
             return ["outcome": outcome.rawValue, "handled": handled, "menuEnabled": item.isEnabled,
-                    "exportEnabled": delegate.validateMenuItem(export), "status": status.stringValue,
+                    "exportEnabled": canExport(), "status": status.stringValue,
                     "statusVisible": !status.isHiddenOrHasHiddenAncestor,
                     "errorCode": MissingPrintCapture.error?.code as Any? ?? NSNull()]
         }
@@ -114,7 +119,7 @@ import Darwin
         }
 
         let welcome = try exercise("welcome", expected: .inactive, document: false)
-        try expect(state.entry == nil && status.isHiddenOrHasHiddenAncestor && !delegate.validateMenuItem(export),
+        try expect(state.entry == nil && status.isHiddenOrHasHiddenAncestor && !canExport(),
                    "Welcome output controls no longer match the empty workspace")
         let tex = fixture.appendingPathComponent("empty/main.tex")
         let md = fixture.appendingPathComponent("markdown/note.md")
@@ -126,11 +131,11 @@ import Darwin
         let unfurnished = before ? Outcome.inactive : .message
         let emptyTeX = try exercise("tex", expected: unfurnished)
         try expect(state.mainPath == tex.path && state.entry?.pdfPath == nil && state.tabs == [tex.path] &&
-                   !delegate.validateMenuItem(export), "Printing altered the uncompiled TeX workspace")
+                   !canExport(), "Printing altered the uncompiled TeX workspace")
         try await open(md)
         let markdown = try exercise("markdown", expected: unfurnished)
         try expect(state.mainPath == md.path && state.entry?.project.isMarkdown == true &&
-                   state.tabs == [md.path] && !delegate.validateMenuItem(export),
+                   state.tabs == [md.path] && !canExport(),
                    "Printing altered the standalone Markdown workspace")
 
         let loaded = fixture.appendingPathComponent("loaded/main.tex")
@@ -156,7 +161,7 @@ import Darwin
         try fileManager.moveItem(at: pdf, to: backup)
         let deletedVisible = try exercise("missingVisible", expected: before ? .printed : .message)
         try expect(!fileManager.fileExists(atPath: pdf.path) && preview.pageCount == 3 &&
-                   preview.readingState() == reading && delegate.validateMenuItem(export),
+                   preview.readingState() == reading && canExport() == before,
                    "Removing the output changed the reader or export availability")
         try fileManager.moveItem(at: backup, to: pdf)
         let restoredVisible = try await restoredSource(.commandP)
@@ -167,7 +172,7 @@ import Darwin
         try await wait("the preview tab closing") { delegate.missingPrintPreview(loaded.path) == nil }
         try fileManager.moveItem(at: pdf, to: backup)
         let deletedClosed = try exercise("missingClosed", expected: before ? .error : .message)
-        try expect(delegate.validateMenuItem(export) && state.mainPath == loaded.path &&
+        try expect(canExport() == before && state.mainPath == loaded.path &&
                    state.activePath == loaded.path && state.tabs == [loaded.path],
                    "Printing changed the background TeX workspace or the export command")
         try fileManager.moveItem(at: backup, to: pdf)
@@ -183,6 +188,7 @@ import Darwin
             MissingPrintCapture.makeController = !measurementsOnly
             defer { MissingPrintCapture.makeController = false }
             _ = try trigger(route, expected: .printed, label: "restored")
+            try expect(canExport(), "Restoring the PDF did not enable export")
             let restored = try need(MissingPrintCapture.source, "Missing restored print source")
             try expect(restored.data == bytes && restored.readingPage == original.readingPage &&
                        restored.visibleRegion == original.visibleRegion,

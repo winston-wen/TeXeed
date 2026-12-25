@@ -97,7 +97,8 @@ extension AppDelegate {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bridge", type=Path, required=True)
-    parser.add_argument("--baseline", default="5900b9fc")
+    parser.add_argument("--baseline", default="0e35b6f7")
+    parser.add_argument("--legacy-control", action="store_true", help="Compare with an old build lacking bidirectional follow")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pairs", type=int, default=0, help="After the functional pair, run an even-order series")
     parser.add_argument("--reuse", type=Path, help="Reuse the baseline/candidate from a matching functional run")
@@ -147,7 +148,9 @@ def main():
         tex.write_bytes(fixture)
         environment = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),
                            TEXEED_MAC_BRIDGE=str(bridge), TEXEED_KEY_PROBE_DEFAULTS=f"TeXeed.PDFContext.{uuid.uuid4().hex}")
-        flags = ["--expect-parity"] if version == "candidate" else []
+        flags = ["--expect-parity"] if version == "candidate" or not args.legacy_control else []
+        if version == "candidate":
+            flags.append("--entry-export")
         if args.bidirectional:
             flags.append("--bidirectional")
         if args.tab_reading:
@@ -184,6 +187,8 @@ def main():
             "Optimized native AppKit and PDFKit in a hidden isolated window. The two input trials dispatch actual local NSEvent "
             "through NSApplication. Only the final visible NSMenu popup is replaced with recording. Real B.tex compile and first-page "
             "SyncTeX complete before the held result is released between down/up. The original two-second highlight cleanup is included.")}
+    if args.bidirectional and not args.legacy_control:
+        payload["environment"]["conditions"] = "Optimized AppKit and PDFKit with real three-page TeX and bidirectional SyncTeX on both builds. Hidden window, actual input handlers, menu presentation recorded."
     if args.tab_reading:
         payload["environment"]["conditions"] = "Isolated AppKit, 14-page TeX, real conversation tab. Hidden reset uses PDFKit goToFirstPage. Includes 350 ms settle."
     payload.update(warmup=functional, paired=pairs, pairedMedianDelta=summary)

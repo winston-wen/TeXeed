@@ -17,7 +17,7 @@ struct Palette {
     var chatFocus: NSColor { color(0xc9798c, 0x0969da) }
     var chatHeading: NSColor { color(0xd8c09b, 0x8b6428) }
     var chatDivider: NSColor { color(0x443a36, 0x8c959f) }
-    var revisionCaret: NSColor { color(0x62e5ff, 0x005fcc) }
+    var revisionCaret: NSColor { color(0x48e4c2, 0x00846f) }
     var line: NSColor { color(0x403838, 0xd0d7de) }
     var composerChoiceHover: NSColor { color(0x4b4242, 0xddf4ff) }
     var practiceInk: NSColor { chatInk }
@@ -759,6 +759,7 @@ enum WorkspaceTabLocation: Hashable {
 
     var onMode: ((SidebarMode) -> Void)?
     var onRow: ((SidebarRow) -> Void)?
+    var configureTabExport: ((NSMenu, String) -> Void)?
     var onCloseWorkspaceTabs: (([String]) -> Void)?
     var onRenameConversationTab: ((String) -> Void)?
     var onOpenAsEntry: ((String) -> Void)?
@@ -2164,6 +2165,7 @@ enum WorkspaceTabLocation: Hashable {
             item.representedObject = members
             menu.addItem(item)
         }
+        if keys.indices.contains(position) { configureTabExport?(menu, keys[position]) }
         return menu
     }
 

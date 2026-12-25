@@ -429,6 +429,7 @@ internal sealed partial class MarkdownDocumentLayout
                     AddDelimited(start, end, code.DelimiterCount, MarkdownInlineKind.Code, code: code);
                     break;
                 case MathInline math when TryBounds(math.Span, out var start, out var end) && end == math.Span.End + 1:
+                    if (math.Content.AsSpan().Trim().IsEmpty) break;
                     // Keep the complete source interval, including physical newlines
                     // and quote prefixes. Only the TeX value omits container markers.
                     _inlines.Add(new(start, end - start, MarkdownInlineKind.Math, math.Content.ToString(), start, end - start));

@@ -318,6 +318,8 @@ private struct MarkdownCellEdit: Decodable {
 }
 
 @MainActor private final class MarkdownCellTextView: CurrencyTextView {
+    override var markdownInput: Bool { true }
+    override var completesMath: Bool { true }
     var navigate: ((Int) -> Void)?
     var leave: (() -> Void)?
     var undoSource: ((Bool) -> Void)?

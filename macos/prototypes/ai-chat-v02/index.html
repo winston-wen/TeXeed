@@ -310,7 +310,8 @@ body:has(.autoscroll-indicator) * { cursor:default !important }
 .answer>.passage:last-child { margin-bottom:0 }
 .answer>.passage[data-reading-lexical] p { white-space:pre-wrap }
 .answer-divider { height:0; border:0; border-top:1px solid var(--round-divider,#443a36); margin-top:16px; background:none }
-.answer-start-divider { height:0; border-top:1px solid var(--round-divider,#443a36); margin:8px 0 }
+.answer-start-divider .turn-number { top:-.5px; transform:translateY(-50%) }
+.answer-start-divider { position:relative; height:0; border-top:1px solid var(--round-divider,#443a36); margin:8px 0 }
 .thinking-label { --thinking-ink:#80c693; display:inline }
 :root[data-theme="light"] .thinking-label { --thinking-ink:#1a7f37 }
 .thinking-dot { display:inline-block; margin-left:7px; vertical-align:middle; width:1em; height:1em; flex:none; box-sizing:border-box; border:1.5px solid var(--thinking-ink); border-radius:50%; background:var(--thinking-ink); animation:thinking-breathe 1.6s ease-in-out infinite }
@@ -516,6 +517,17 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .quote-math-window { display:inline-block; max-width:min(13em,45vw); overflow:clip; white-space:nowrap; text-indent:0; vertical-align:baseline }
 .quote-math-more { display:inline; white-space:nowrap }
 .quote-math-more[hidden] { display:none }
+.answer .margin-notes:has(.sticker) {position:static;display:flex;flex-direction:column;align-items:flex-end;gap:7px;margin:7px 0}
+.answer.side-notes {box-sizing:border-box;padding-right:252px}
+.answer.side-notes .margin-notes:has(.sticker) {position:absolute;width:236px;right:-252px;margin:0}
+.sticker {box-sizing:border-box;width:100%;padding:5px 10px 9px;border-left:3px solid light-dark(#81590c,#f2cd78);background:light-dark(#fff2cb,#4c402b);color:light-dark(#493a1b,#f7e9c6);border-radius:5px;user-select:none}
+.sticker>div {display:flex;align-items:center;gap:12px;color:light-dark(#81590c,#f2cd78);font:12px/20px var(--sans)}
+.sticker button {background:none;color:inherit;font:inherit;border:0;padding:0;cursor:pointer}
+.sticker>div button:first-child {margin-left:auto}
+.sticker button.note-text {display:block;width:100%;font:15px/22px var(--serif);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.sticker>div button:hover {text-decoration:underline}
+.code-editor textarea {caret-color:#0db8a1}
+.code-editor:has(textarea:focus) .line-numbers {background:light-dark(#f0f2f5,#332c2c)}
 .margin-notes { position:absolute; right:-36px; top:0; display:flex; gap:2px }
 .bubble { padding:0; min-width:25px; height:24px; background:var(--focus-soft); color:var(--focus); border:1px solid #cf8fa04a; border-radius:6px; font:12px var(--sans) }
 .bubble:hover { background:#cf8fa035 }
@@ -626,7 +638,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .composer-resize { position:absolute; z-index:3; left:0; right:0; top:0; height:4px; cursor:ns-resize; touch-action:none }
 .composer-resize:focus-visible { outline:1px solid var(--focus); outline-offset:-1px }
 .code-editor { display:grid; grid-template-columns:34px minmax(0,1fr); background:var(--sidebar); border:1px solid var(--line); position:relative; min-width:0; overflow:hidden; border-radius:4px }
-.code-editor:focus-within { border-color:var(--focus) }
+.code-editor:focus-within { border-color:var(--line) }
 .code-editor:has(.editor-action) { grid-template-columns:34px minmax(0,1fr) 34px }
 .code-editor textarea { font:15px/24px var(--editor-font); width:100%; min-width:0; resize:none; display:block; border:0; padding:7px 8px; margin:0; background:transparent; white-space:pre-wrap; overflow-wrap:break-word; tab-size:4; height:86px; min-height:62px; max-height:180px; grid-column:2; grid-row:1 }
 .code-editor textarea:focus { outline:0 }
@@ -713,7 +725,7 @@ body:has(.app:focus,#composer:focus,#reply-footer-menu:focus-within,.turn-footer
 .annotation-header #send-annotation { width:auto; padding:5px 7px; display:inline-flex; gap:4px; white-space:nowrap }
 .annotation-header #send-annotation svg { width:16px; height:16px }
 #annotation-editor .code-editor { grid-template-columns:auto minmax(0,1fr); background:var(--bg); border:1px solid var(--guide) }
-#annotation-editor .code-editor:focus-within { border-color:var(--focus) }
+#annotation-editor .code-editor:focus-within { border-color:var(--line) }
 #annotation-editor textarea { font:15px/20px var(--editor-font); padding:8px; min-height:72px; max-height:200px }
 #annotation-editor .line-numbers { width:calc(1ch + 8px); font:15px/20px var(--editor-font); padding:8px 4px; background:transparent; border-right:1px solid var(--line) }
 #annotation-editor .line-numbers>div { top:8px; right:4px }
@@ -1718,9 +1730,11 @@ function turnHtml(t,index=0,turns=[t]){
  const answerTime=thinking?pendingStatusHtml(running):waiting?turnDecision.footerHtml(t):'<span class="reply-stamp">'+(end.at?'<time datetime="'+esc(end.at)+'">'+esc(time(end.at))+'</time>':'未记录')+' '+end.action+'</span>';
  const canRetry=t.decision?.interrupted||(!t.decisions?.at(-1)?.cancelled&&end.incomplete&&turns.at(-1)?.id===t.id);
  const retry=!running&&canRetry?'<button class="retry-turn" data-retry-turn="'+t.id+'" aria-label="重试本轮">↻  重试</button>':'';
+ const ordinal='<span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>';
  const answerHtml=globalThis.turnRevision?.html(t)??svgHtml(t);
+ const atAnswer=answerHtml&&!thinking&&!end.incomplete;
  const footer='<div class="turn-footer" id="'+t.id+'-divider"'+(canFold?' data-turn-divider="'+t.id+'" data-toggle-turn="'+t.id+'" tabindex="0" role="button" aria-expanded="true" aria-controls="'+t.id+'-segments" title="双击收起本轮，右键整理或查看编辑历史"':'')+'><div class="turn-time answer-time'+(waiting?' awaiting-decision':'')+'">'+answerTime+retry+'</div><div class="answer-divider" aria-hidden="true"></div></div>';
- return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" tabindex="-1" id="'+t.id+'-question"><span class="turn-number" aria-label="第 '+(index+1)+' 轮">['+(index+1)+']</span>'+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider" aria-hidden="true"></div><div class="answer" tabindex="-1" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
+ return '<article class="turn'+(thinking?' turn-live':'')+'" id="'+t.id+'"><div class="question" tabindex="-1" id="'+t.id+'-question">'+(atAnswer?'':ordinal)+questionHtml(t,index)+'</div>'+sent+'<div class="segments" id="'+t.id+'-segments">'+process+(globalThis.turnDecision?.html(t)||'')+(answerHtml?'<div class="answer-start-divider">'+(atAnswer?ordinal:'')+'</div><div class="answer" tabindex="-1" data-turn="'+t.id+'">'+answerHtml+'</div>':'')+processAfter+'</div>'+footer+'</article>';
 }
 function transcriptRows(turns){
  const rows=[];
@@ -2368,23 +2382,63 @@ function renderEntries(){
  positionComposerItems();
 }
 
+const noteStates=new WeakMap();
+function noteState(){
+ const c=current();
+ if(!noteStates.has(c))noteStates.set(c,{allHidden:false,exceptions:new Set(),full:new Set()});
+ return noteStates.get(c);
+}
+const noteSegments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function notePreview(text){
+ let n=0;
+ for(const part of noteSegments.segment(text))if(++n>150)return text.slice(0,part.index)+'…';
+ return text;
+}
+function layoutNotes(){
+ for(const answer of document.querySelectorAll('.answer.has-notes')){
+  const wide=answer.offsetWidth>=760;
+  answer.classList.toggle('side-notes',wide);
+  let bottom=-Infinity;
+  for(const stack of answer.querySelectorAll('.margin-notes:has(.sticker)')){
+   const y=stack.parentElement.getBoundingClientRect().top;
+   stack.style.top=wide?Math.max(0,bottom-y)+'px':'';
+   bottom=stack.getBoundingClientRect().bottom+7;
+  }
+  const base=answer.getBoundingClientRect().bottom-parseFloat(getComputedStyle(answer).paddingBottom);
+  answer.style.paddingBottom=wide?Math.max(0,Math.ceil(bottom-base))+'px':'';
+ }
+}
+const noteResize=new ResizeObserver(layoutNotes);
 function renderBubbles(){
- document.querySelectorAll('.margin-notes').forEach(notes=>notes.replaceChildren());
- for(const owner of annotationTargets())for(const entry of owner.entries){
-  if((entry.sourceConversationId||owner.id)!==current().id)continue;
-  if(!entry.block||entry.state==='已完成'||protectedAnnotation(entry))continue;
-  let block=$(entry.block);
-  if(block?.dataset.joinedInto)block=$(block.dataset.joinedInto);
-  const notes=block?.querySelector('.margin-notes');
-  if(!notes)continue;
-  const button=document.createElement('button'),label='编辑批注 '+entry.number;
-  button.type='button';button.className='bubble';button.textContent=entry.number;button.dataset.bubble=entry.id;button.dataset.annotationOwner=owner.id;
-  button.title=label;button.setAttribute('aria-label',label);notes.append(button);
+ const state=noteState();
+ document.querySelectorAll('.margin-notes').forEach(el=>{el.replaceChildren();el.style.top='';});
+ document.querySelectorAll('.answer.has-notes').forEach(el=>{el.classList.remove('has-notes','side-notes');el.style.paddingBottom='';noteResize.unobserve(el);});
+ for(const owner of annotationTargets())for(const e of owner.entries){
+  if((e.sourceConversationId||owner.id)!==current().id||!e.block||e.state==='已完成'||protectedAnnotation(e))continue;
+  let p=$(e.block);if(p?.dataset.joinedInto)p=$(p.dataset.joinedInto);
+  const stack=p?.querySelector('.margin-notes');if(!stack)continue;
+  const b=document.createElement('button'),text=(e.question||'').trim();
+  b.dataset.bubble=e.id;b.dataset.annotationOwner=owner.id;b.title='编辑批注 '+e.number;b.setAttribute('aria-label','编辑批注 '+e.number);
+  const toggle=(set)=>{if(!set.delete(e.id))set.add(e.id);renderBubbles();};
+  if(!text||state.allHidden!==state.exceptions.has(e.id)){
+   b.className='bubble';b.textContent=e.number;
+   if(text){b.setAttribute('aria-label','显示批注 '+e.number);b.onclick=event=>{event.stopPropagation();toggle(state.exceptions);};}
+   stack.append(b);continue;
+  }
+  const note=document.createElement('div'),header=document.createElement('div');
+  note.className='sticker';header.textContent='批注 '+e.number;
+  const preview=notePreview(text),full=state.full.has(e.id);
+  const action=(label,set)=>{const button=document.createElement('button');button.textContent=label;button.onclick=event=>{event.stopPropagation();toggle(set);};header.append(button);};
+  if(preview!==text)action(full?'缩短':'展开',state.full);
+  action('收起',state.exceptions);
+  b.className='note-text';b.textContent=full?text:preview;
+  note.append(header,b);stack.append(note);
+  const answer=p.closest('.answer');if(answer){answer.classList.add('has-notes');noteResize.observe(answer);}
  }
  renderPDFPins();
  refreshSourcePins?.();
+ layoutNotes();
 }
-
 function documentAnnotationTarget(){
  return (documentTargetID&&openTabs.includes(documentTargetID)&&state.conversations.find(c=>c.id===documentTargetID))||current();
 }
@@ -2892,6 +2946,7 @@ function sizeAnswerAnnotation(){
  const input=$('annotation-input'),frame=input.closest('.code-editor');
  const entry=annotationOwner?.entries.find(e=>e.id===editing);
  const host=annotationCanDrag&&entry&&$(entry.block)?.closest('.answer');
+ if(host&&host.classList.contains('side-notes')&&host.offsetWidth<760)layoutNotes();
  $('annotation-editor').style.width=host?Math.max(220,Math.min(340,host.getBoundingClientRect().width-24))+'px':'';
  if(!frame)return;
  const prior=input.scrollTop;
@@ -2938,13 +2993,13 @@ function positionEditor(){
  const pinID=CSS.escape(editing);
  const documentPin=document.querySelector('[data-pdf-pin="'+pinID+'"],[data-source-pin="'+pinID+'"]');
  const answerPin=annotationCanDrag&&document.querySelector('[data-bubble="'+pinID+'"]');
- const anchor=documentPin||answerPin||readingAnchor(e.block),viewport=(documentPin?.closest('.pdf-pin-viewport,.source-pin-viewport')||$('reader')).getBoundingClientRect();
+ const anchor=documentPin||(answerPin&&answerPin.classList.contains('note-text')?readingAnchor(e.block):answerPin)||readingAnchor(e.block),viewport=(documentPin?.closest('.pdf-pin-viewport,.source-pin-viewport')||$('reader')).getBoundingClientRect();
  const r=anchor?.getBoundingClientRect();
  box.hidden=false;
  const label=$('annotation-title').querySelector('.anchor-state');
  if(label)label.textContent=r&&anchor.getClientRects().length&&r.bottom>=viewport.top&&r.top<=viewport.bottom?'':'原位置在视野外';
  if(annotationCanDrag){
-  const x=annotationPosition?.x??(answerPin?r.left:viewport.right-30),y=annotationPosition?.y??((answerPin?r.bottom:r?.top+24||viewport.top)+4);
+  const x=annotationPosition?.x??(answerPin&&anchor===answerPin?r.left:viewport.right-30),y=annotationPosition?.y??((answerPin&&anchor===answerPin?r.bottom:r?.top+24||viewport.top)+4);
   box.style.left=Math.max(8,Math.min(x,innerWidth-box.offsetWidth-8))+'px';
   box.style.top=Math.max(8,Math.min(y,innerHeight-box.offsetHeight-8))+'px';
   positionAnnotationDeleteHint();
@@ -3133,6 +3188,14 @@ function resumeComposerQueue(){
  renderComposerFollowUps();dispatchComposerQueue();
 }
 const playbackResponseMs=1700;
+function scrollAnswerStart(t){
+ const locate=()=>{
+  const area=$('reader'),rule=$(t.id)?.querySelector('.answer-start-divider');
+  if(rule?.getClientRects().length)area.scrollTop+=rule.getBoundingClientRect().top-area.getBoundingClientRect().top-13;
+ };
+ queueReadingNavigation(locate);
+ locate();
+}
 const prototypeCommandGrants=new Set();
 function profileForPlayback(turn) {
  const profile = connections.active();
@@ -3236,7 +3299,9 @@ function send(retryTurn=null,queued=null){
   else {t.answer=DATA.playback.answer;t.answerHtml=DATA.playback.answerHtml.replace(/id="([^"]+)"/g,(_,id)=>'id="'+t.id+'-'+id+'"').replace(/data-block="([^"]+)"/g,(_,id)=>'data-block="'+t.id+'-'+id+'"').replace(/href="#([^"]+)"/g,(_,id)=>'href="#'+t.id+'-'+id+'"');t.incomplete=false;t.answeredAt=new Date().toISOString();t.segments.push({kind:'activity',text:'公式排版检查通过 · 回放完成',time:t.answeredAt});}
   finishComposerSteers(c,t,!t.incomplete);
   if(t.answeredAt)c.contextUsage={model:t.request.model,tokens:105};
-  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow)scrollEnd();}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
+  requests.delete(c.id);if(visible){running=null;setBusy(false);renderTurns();prototypeComposerModels.renderUsage($('context-usage'),conversationModel(c),c.contextUsage);if(follow){
+   if(t.answeredAt&&!t.incomplete)scrollAnswerStart(t);else scrollEnd();
+  }}renderTabs();if(activeView==='history')historyDialog.refresh();record('finish',{mode});
   if(visible&&!t.incomplete&&!t.decision)dispatchComposerQueue();
  };
  if(mode==='repair')job.timers.push(setTimeout(()=>{if(requests.get(c.id)===job){t.segments.push({kind:'activity',text:'正在校对公式 · 第 1 次自动修正',details:'现编回放：公式定界符未闭合，已请求修正。',time:new Date().toISOString()});if(state.active===c.id)renderTurns();}},900));
@@ -4873,7 +4938,8 @@ function cycleWorkspaceTab(e){
  const strip=$('workspace-tabs');
  const title=()=>[...strip.children].find(item=>item.dataset.tab===next);
  title()?.click();
- title()?.focus();
+ if(activeView===next&&state.conversations.some(item=>item.id===next))$('composer').focus({preventScroll:true});
+ else title()?.focus();
 }
 document.addEventListener('keydown',cycleWorkspaceTab,true);
 document.addEventListener('keydown',e=>{
