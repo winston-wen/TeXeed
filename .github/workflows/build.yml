@@ -128,7 +128,7 @@ jobs:
   macos:
     needs: scope
     if: needs.scope.outputs.macos == 'true'
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 30
     outputs:
       version: ${{ steps.package.outputs.version }}

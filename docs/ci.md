@@ -32,7 +32,7 @@ gh pr checks --watch
 | 仅 `macos/` | macOS |
 | 两端混改、`shared/`、`prompts/`、其他或无法归类 | Windows 和 macOS |
 
-Windows 使用[开发指南](development.md)中的六组回归、编译后提示词指纹和发布包校验。macOS 从仓库根运行以下命令。先构建 Swift、Bridge 和 NativeAOT，验证签名、库加载、提示词指纹、本地模拟请求和 AppKit 交互，再生成 ZIP 和 SHA-256。
+Windows 使用[开发指南](development.md)中的六组回归、编译后提示词指纹和发布包校验。macOS 使用 Apple Silicon 和 Xcode 27（Swift 6.4），从仓库根运行以下命令。先构建 Swift、Bridge 和 NativeAOT，验证签名、库加载、提示词指纹、本地模拟请求和 AppKit 交互，再生成 ZIP 和 SHA-256。
 
 ```sh
 bash macos/scripts/ci-macos.sh
