@@ -6,7 +6,7 @@ AI 回答阅读区、行内追问与源码编辑器使用离线 Noto Emoji，缺
 
 核验当前两个原包中的共同 `emoji.json` 和两张图集：去重后 3,786 个完整序列均在两个图集中有非透明像素，因此当前 4,809 个完整序列及别名索引均优先指向 Noto，不存在真实的 Twemoji 独有项。程序和索引重建器仍保留 Twemoji 分支，模拟 Noto 缺图时分别测试了识别、图集选择和图像非透明像素。
 
-从 `emoji-datasource` 对应版本的包中提取 `package/emoji.json` 和两个 `sheets-clean/32.png` 后，在仓库根目录核验：
+从 `emoji-datasource` 对应版本的包中提取 `package/emoji.json` 和两个 `sheets-clean/32.png` 后，在仓库的 `windows/` 目录核验：
 
 ```powershell
 node scripts/emoji-index.cjs <emoji.json> src/TeXeed.App/Assets/Emoji/noto.png src/TeXeed.App/Assets/Emoji/twemoji.png

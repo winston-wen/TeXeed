@@ -208,7 +208,7 @@ test('CLI keeps complete evidence after source files are removed and detects mod
 });
 
 test('archived historical candidates are reported with raw evidence and never treated as confirmed', () => {
-  const archive = path.join(__dirname, '..', 'tests', 'performance-baselines', 'history', 'history.json');
+  const archive = path.join(__dirname, '..', '..', 'windows', 'tests', 'performance-baselines', 'history', 'history.json');
   const result = archiveReport(archive, 'ordinary', path.join(path.dirname(archive), '0.3.49-ordinary', 'ui-performance.json'));
   assert.equal(result.status, 'unverified_historical_candidates');
   assert.equal(result.comparison_status, 'method_and_environment_unverified');
@@ -224,7 +224,7 @@ test('archived historical candidates are reported with raw evidence and never tr
 
 test('archived evidence hash mismatches are rejected without changing the source archive', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'texeed-perf-archive-'));
-  const source = path.join(__dirname, '..', 'tests'), base = path.join(temp, 'tests');
+  const source = path.join(__dirname, '..', '..', 'windows', 'tests'), base = path.join(temp, 'tests');
   try {
     fs.mkdirSync(base, { recursive: true });
     fs.cpSync(path.join(source, 'performance-baselines'), path.join(base, 'performance-baselines'), { recursive: true });

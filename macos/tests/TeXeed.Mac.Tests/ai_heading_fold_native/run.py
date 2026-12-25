@@ -5,11 +5,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -128,7 +132,7 @@ def main():
         compare = run / "historical"
         compare.mkdir()
         relative = Path("src/TeXeed.Mac/Sources/TeXeedMac")
-        archived = subprocess.check_output(["git", "archive", args.baseline, str(relative)], cwd=ROOT)
+        archived = subprocess.check_output(mac_history.archive(args.baseline, str(relative)), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", compare], input=archived, check=True)
         ref = compile_probe(compare / relative, "baseline")
         original = store.read_bytes()

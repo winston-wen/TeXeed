@@ -8,6 +8,8 @@ dotnet="${DOTNET:-dotnet}"
 if ! command -v "$dotnet" >/dev/null 2>&1; then
     if [[ -x "$repo/.dotnet/dotnet" ]]; then
         dotnet="$repo/.dotnet/dotnet"
+    elif [[ -x "$repo/../.dotnet/dotnet" ]]; then
+        dotnet="$repo/../.dotnet/dotnet"
     else
         echo '需要 .NET 10 SDK。请安装 SDK 或用 DOTNET 指定其可执行文件。' >&2
         exit 1
@@ -38,9 +40,9 @@ cp "$swift_output/TeXeedMac" "$bundle/Contents/MacOS/"
 cp "$staging/MarkdownEdit/TeXeed.Mac.MarkdownEdit.dylib" "$bundle/Contents/Resources/Runtime/"
 
 cp src/TeXeed.Mac/Info.plist "$bundle/Contents/Info.plist"
-cp THIRD-PARTY-NOTICES.md licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \
+cp THIRD-PARTY-NOTICES.md ../licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \
     "$bundle/Contents/Resources/Licenses/"
-cp -R licenses/PDFium licenses/pdfium-binaries-LICENSE.txt "$bundle/Contents/Resources/Licenses/"
+cp -R ../licenses/PDFium ../licenses/pdfium-binaries-LICENSE.txt "$bundle/Contents/Resources/Licenses/"
 cp src/TeXeed.App/Assets/Fonts/{IBMPlexSans-Regular.otf,LICENSE-IBM-Plex.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp prototypes/ai-chat-v02/fonts/{CascadiaCode.ttf,CascadiaMono.ttf,LICENSE-Cascadia.txt} "$bundle/Contents/Resources/Assets/Fonts/"
 cp prototypes/ai-chat-v02/fonts/{Noto-COLRv1.ttf,TeXeedEmojiPreview.ttf,TeXeedTwemojiVector.ttf,LICENSE-Noto-Emoji.txt,LICENSE-Noto-Emoji-Mono.txt,LICENSE-Emoji-Apache-2.0.txt,LICENSE-Twemoji-Art.txt} \
@@ -49,7 +51,7 @@ mkdir -p "$bundle/Contents/Resources/Assets/Emoji"
 cp src/TeXeed.App/Assets/Emoji/{index.json,LICENSE-EMOJI-DATASOURCE.txt} "$bundle/Contents/Resources/Assets/Emoji/"
 mkdir -p "$bundle/Contents/Resources/Assets/Cursors"
 cp prototypes/ai-chat-v02/assets/ui-cursors/{pen,grab,grabbing,move}.svg "$bundle/Contents/Resources/Assets/Cursors/"
-cp -R examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
+cp -R ../examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
 find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
 
 icon="src/TeXeed.App/Assets/TeXeed.png"

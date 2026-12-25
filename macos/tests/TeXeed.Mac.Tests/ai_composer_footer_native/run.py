@@ -7,10 +7,14 @@ import io
 import json
 import os
 from pathlib import Path
+import sys
 from statistics import median
 import subprocess
 import tarfile
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -73,7 +77,7 @@ def main():
     if args.before_binary is None:
         reference = run / "reference"
         reference.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, str(SOURCES)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, str(SOURCES)), cwd=ROOT)
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
             tar.extractall(reference, filter="data")
     sources = {"before": run / "reference" / SOURCES, "candidate": ROOT / SOURCES}

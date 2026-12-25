@@ -5,9 +5,13 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -58,7 +62,7 @@ def main():
             previous = run / "previous"
             previous.mkdir()
             revision = args.baseline or ("a055657" if args.empty_baseline else "a867601")
-            archive = subprocess.check_output(["git", "archive", revision, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(revision, "src/TeXeed.Mac/Sources/TeXeedMac"), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
             baseline = build(previous, run / "baseline", "Probe.swift", source_flags(previous),
                              foreground=not args.empty_baseline)

@@ -4,9 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 view = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
@@ -31,7 +35,7 @@ def main():
         if not args.existing:
             (run / "old").mkdir()
             subprocess.run(["tar", "-xf", "-", "-C", run / "old"], input=subprocess.check_output(
-                ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
+                mac_history.archive(args.baseline, str(SOURCE)), cwd=ROOT), check=True)
     if args.existing:
         programs = {k: next((args.existing / k).glob("*.app/Contents/MacOS/TeXeedReadingViewportProbe")) for k in sources}
     else:

@@ -4,11 +4,13 @@ macOS 版使用 AppKit、PDFKit 和 WebKit，编译、项目依赖、编码、�
 
 ## 构建
 
+从仓库根目录运行 `cd macos`，以下命令均以此为工作目录。构建需要同一提交的 `../shared/`、`../prompts/`、`../licenses/` 和 `../examples/`。
+
 ```sh
 scripts/build-macos.sh
 ```
 
-脚本在当前处理器架构上构建，并生成 `artifacts/macos/TeXeed.app`。可用 `DOTNET=/绝对路径/dotnet` 指定 SDK。Apple Silicon 上的构建已验证。未配置固定签名的环境使用临时签名；配置后，应用及内部程序均使用同一份本机签名身份。
+脚本在当前处理器架构上构建，并生成 `artifacts/macos/TeXeed.app`。可用 `DOTNET=/绝对路径/dotnet` 指定 SDK。未配置固定签名的环境使用临时签名；配置后，应用及内部程序均使用同一份本机签名身份。
 
 TeX 自动检测覆盖 MacTeX 的 `/Library/TeX/texbin`、常见 TeX Live 目录和 Homebrew。设置中可指定引擎或 SyncTeX 的绝对路径。随包提供 ResearchNote，首次打开时复制到个人应用支持目录。
 
@@ -52,11 +54,11 @@ Windows 开发会话逐项复核了 `2235abb` 的源码和实测记录。后续�
 
 | 部件 | Windows 原版的参照和验收 |
 | --- | --- |
-| AI 输入区 | 行号取逻辑行首的实际字符矩形，并沿用输入文字的字体、字重和字号。空白从最后的输入位置按 20 DIP 继续排，折行续段不编号。滚动 20 DIP 时实测文字和行号都移动 20 DIP。 [行号源码](../src/TeXeed.App/Controls/TextBoxLineNumbers.cs) |
-| AI 底栏 | 对比权限、用量、模型和推理强度当前值的实际字形中线，0.6.20 实测组内差 0.28 DIP。加号和发送箭头的含描边尺寸分别为 15.6×15.6 和 12.23×14 DIP，居中放在 24 DIP 的控件内。 [底栏源码](../src/TeXeed.App/Controls/AiPanel.xaml) |
-| 行内公式和气泡 | 公式各段按 TeX 盒的 SVG 指标恢复基线，并与所在文字行对齐。Windows 原版实测容差小于 0.5 DIP。追问气泡则对齐相邻正文字形的可见中线，原测试容差 1.25 DIP。 [公式指标](../src/TeXeed.App/Controls/ChatSvg.cs) [气泡定位](../src/TeXeed.App/Controls/MarkdownView.BranchLinks.cs) |
-| 侧栏和标签 | 侧栏折叠为 42 DIP 并收起分隔线，恢复时取折叠前的实际宽度。拖动标签按可见标签的中点提示插入位置，松手时换位。溢出时进入边缘 30 DIP 停留区，每 50 ms 滚动 24 DIP。目标栏正文四边的分栏热区各占对应宽度或高度的 24%，角落按占比最近的边判断，占比相同时取上边或下边。 [侧栏源码](../src/TeXeed.App/MainWindow.Navigation.cs) [标签排序](../src/TeXeed.App/Controls/EditorTabStrip.xaml.cs) [分栏落点](../src/TeXeed.App/MainWindow.Tabs.cs) |
-| PDF 视口 | 缩放前保存指针下的页内坐标，窗口重排前保存阅读中心对应的页内坐标。重排后用文档点的屏幕位移补偿滚动，页间空隙吸附最近的页边。核对同一内容点的屏幕位置。 [PDF 锚点源码](../src/TeXeed.App/Controls/PdfPreview.cs) |
+| AI 输入区 | 行号取逻辑行首的实际字符矩形，并沿用输入文字的字体、字重和字号。空白从最后的输入位置按 20 DIP 继续排，折行续段不编号。滚动 20 DIP 时实测文字和行号都移动 20 DIP。 [行号源码](../../windows/src/TeXeed.App/Controls/TextBoxLineNumbers.cs) |
+| AI 底栏 | 对比权限、用量、模型和推理强度当前值的实际字形中线，0.6.20 实测组内差 0.28 DIP。加号和发送箭头的含描边尺寸分别为 15.6×15.6 和 12.23×14 DIP，居中放在 24 DIP 的控件内。 [底栏源码](../../windows/src/TeXeed.App/Controls/AiPanel.xaml) |
+| 行内公式和气泡 | 公式各段按 TeX 盒的 SVG 指标恢复基线，并与所在文字行对齐。Windows 原版实测容差小于 0.5 DIP。追问气泡则对齐相邻正文字形的可见中线，原测试容差 1.25 DIP。 [公式指标](../../windows/src/TeXeed.App/Controls/ChatSvg.cs) [气泡定位](../../windows/src/TeXeed.App/Controls/MarkdownView.BranchLinks.cs) |
+| 侧栏和标签 | 侧栏折叠为 42 DIP 并收起分隔线，恢复时取折叠前的实际宽度。拖动标签按可见标签的中点提示插入位置，松手时换位。溢出时进入边缘 30 DIP 停留区，每 50 ms 滚动 24 DIP。目标栏正文四边的分栏热区各占对应宽度或高度的 24%，角落按占比最近的边判断，占比相同时取上边或下边。 [侧栏源码](../../windows/src/TeXeed.App/MainWindow.Navigation.cs) [标签排序](../../windows/src/TeXeed.App/Controls/EditorTabStrip.xaml.cs) [分栏落点](../../windows/src/TeXeed.App/MainWindow.Tabs.cs) |
+| PDF 视口 | 缩放前保存指针下的页内坐标，窗口重排前保存阅读中心对应的页内坐标。重排后用文档点的屏幕位移补偿滚动，页间空隙吸附最近的页边。核对同一内容点的屏幕位置。 [PDF 锚点源码](../../windows/src/TeXeed.App/Controls/PdfPreview.cs) |
 
 | 场景 | Windows | macOS |
 | --- | --- | --- |

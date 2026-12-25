@@ -6,9 +6,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -123,7 +127,7 @@ def main():
             source_snapshot = run / "baseline-source"
             source_snapshot.mkdir()
             source_path = "src/TeXeed.Mac/Sources/TeXeedMac"
-            archive = subprocess.check_output(["git", "archive", revision, source_path], cwd=REPO)
+            archive = subprocess.check_output(mac_history.archive(revision, source_path), cwd=REPO)
             subprocess.run(["tar", "-x", "-C", source_snapshot], input=archive, check=True)
             compile_probe(source_snapshot / source_path, before, offscreen=offscreen, owner_sheet=owner_sheet)
         if args.compare_paper_hit:

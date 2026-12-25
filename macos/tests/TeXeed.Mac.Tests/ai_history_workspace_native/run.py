@@ -4,12 +4,16 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import re
 import runpy
 import statistics
 import subprocess
 import tempfile
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 view = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
@@ -153,7 +157,7 @@ def main():
             old = run / "historical"
             old.mkdir()
             subprocess.run(["tar","xf","-","-C",old], check=True, input=subprocess.check_output(
-                ["git","archive",args.baseline,str(SOURCE)], cwd=ROOT))
+                mac_history.archive(args.baseline, str(SOURCE)), cwd=ROOT))
             before = build(run, old / SOURCE, "before", HERE / "Probe.swift")
         report["pairs"] = []
         for i in range(8):

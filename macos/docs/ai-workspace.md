@@ -196,18 +196,18 @@ Shell 默认在项目根目录启动独立非交互进程，可访问当前 Wind
 
 同一会话内，引用另一轮的公式可写作 `\eqref{1:eq:receiver-w}`。如果目标是第 1 轮的公式（17），阅读区显示「（1:17）」。旧公式没有标签时也可写 `\eqref{1:17}`。同轮引用显示「（17）」。单击编号可就地预览，包括已折叠轮次中的公式。双击编号会定位到公式并展开它所在的轮次和章节。焦点在引用上时也可按 Ctrl+Enter。跨轮跳转打开目标的最新已保存稿，保留正文公式的横向位置和目标轮的整理草稿。重新进入该轮整理时可继续，其他轮的整理区继续打开。
 
-[AGENTS.md](../AGENTS.md) 约束 TeXeed 仓库的开发协作。原生程序在 [AiResponses.cs](../src/TeXeed.App/AI/AiResponses.cs) 组装每次 Responses 请求的 `instructions`；项目目录中的 `AGENTS.md` 和其他说明可以按需读取，其内容属于项目资料。
+[仓库规则](../../AGENTS.md)和 [macOS 补充规则](../AGENTS.md) 约束开发协作。内置提示词正文见 [prompts](../../prompts/)。Mac 端在 [Program.AiAttachments.cs](../src/TeXeed.Mac.Bridge/Program.AiAttachments.cs) 按可用工具选择指令，再由 [AiResponses.cs](../../shared/ai/AiResponses.cs) 组装请求。用户项目内的 `AGENTS.md` 和其他说明是项目资料。
 
 | 请求场景 | 发给模型的指令 |
 | --- | --- |
-| 普通会话 | [AiAgentPrompt.cs](../src/TeXeed.App/AI/AiAgentPrompt.cs) 规定如何理解项目、使用工具、精确编辑和验证结果。[AiPermissions.cs](../src/TeXeed.App/AI/AiPermissions.cs) 附加本会话权限说明。有工作区时使用这两部分；无工作区工具接入时使用简短的只读助手指令。两条路径都追加 Markdown、公式、标题和表单控件规则。 |
-| 指定轮次改稿 | 用户在主编辑框、轮次菜单或所选回答的批注中明确要求改稿后，宿主按权限提供读取当前稿、复核受影响轮次、保存修订和等待澄清的工具。首次读取带回用户指令、批注来源和已收到的澄清。写入时校验目标、版本、保护对象、公式入链和历史操作标识。[改稿指令和工具](../src/TeXeed.App/AI/AiAnswerRevision.cs) |
+| 普通会话 | [AiAgentPrompt.cs](../../shared/ai/AiAgentPrompt.cs) 规定如何理解项目、使用工具、精确编辑和验证结果。Mac 有编译能力时使用其中四段，跳过 Windows 命令和决策说明。只读访问、附件目录、macOS PowerShell 和 `ask_user` 各按实际能力追加说明。使用 Responses 的常规对话追加 Markdown、公式、标题和表单控件规则。 |
+| 指定轮次改稿 | 用户在主编辑框、轮次菜单或所选回答的批注中明确要求改稿后，宿主按权限提供读取当前稿、复核受影响轮次、保存修订和等待澄清的工具。首次读取带回用户指令、批注来源和已收到的澄清。写入时校验目标、版本、保护对象、公式入链和历史操作标识。[改稿指令和工具](../../shared/ai/AiAnswerRevision.cs) |
 | 重试和选区追问 | 重试追加续接已完成工作要求，选区追问追加按当前疑问回答的要求。两种条件同时成立时均追加。 |
 | 正文内等待答案 | 模型调用 `await_user_input` 并在答复中给出题目。Windows 改稿也可调用 `await_revision_reply`。宿主按轮次记录问题和已确认的答案，确认前暂停后续操作。 |
 | 执行中询问决定 | `ask_user` 在所属项目窗口上打开独立决策窗，返回选择、意见或未作决定。宿主只把结果交给发起该询问的请求，不以此批准改稿或文件写入。 |
-| 生成判题 | 普通答复请求也携带 [AiFormGrading.cs](../src/TeXeed.App/AI/AiFormGrading.cs) 的判题条件和 `texeed-grade` 格式。只在符合条件时由模型输出结构化判题，宿主根据实际提交校验并应用。公式修正请求不附加判题规则。 |
+| 生成判题 | 普通答复请求也携带 [AiFormGrading.cs](../../shared/ai/AiFormGrading.cs) 的判题条件和 `texeed-grade` 格式。只在符合条件时由模型输出结构化判题，宿主根据实际提交校验并应用。公式修正请求不附加判题规则。 |
 | 自动修正公式 | 沿用普通回答的排版要求，额外要求根据编译诊断只修正数学排版并返回完整正文；此请求的工具列表为空。 |
-| 历史与工作上下文压缩 | 单独使用 [AiResponses.Summary.cs](../src/TeXeed.App/AI/AiResponses.Summary.cs) 的摘要指令，只返回精确的工作状态摘要，工具列表为空。 |
+| 历史与工作上下文压缩 | 单独使用 [AiResponses.Summary.cs](../../shared/ai/AiResponses.Summary.cs) 的摘要指令，只返回精确的工作状态摘要，工具列表为空。 |
 
 新回答的排版提示词引导模型在标题、正文和表格里直接书写独立数值，例如“取 512 或 64”。算式、上下标、原文引用及用户指定的数学排版保留相应写法。已有回答仍按其保存的 Markdown 渲染。需要分节的新回答从一级标题开始，并逐级展开，省去包裹全文的标题及手写标题序号。简短回答可直接写正文。层级编号由显示层添加，已有内容依原文展示。原生程序在本地从首问截取初始会话名。原型答复使用本地回放，标题和回答指令存入模拟请求记录。[原生标题生成](../src/TeXeed.App/AI/AiModels.cs) · [原型提示词](../prototypes/ai-chat-v02/prompts.json)
 

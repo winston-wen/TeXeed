@@ -6,11 +6,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import re
 import shutil
 import subprocess
 import tempfile
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -135,7 +139,7 @@ def main():
         baseline.mkdir()
         for name in FILES + OPTIONAL_FILES:
             path = f"{args.baseline_ref}:{PRODUCT / name}"
-            result = subprocess.run(["git", "show", path], cwd=REPO, capture_output=True, check=name in FILES)
+            result = subprocess.run(["git", "show", mac_history.source(path)], cwd=REPO, capture_output=True, check=name in FILES)
             if result.returncode == 0:
                 (baseline / name).write_bytes(result.stdout)
         versions["baseline"] = baseline

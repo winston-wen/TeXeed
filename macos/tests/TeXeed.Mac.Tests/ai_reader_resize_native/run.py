@@ -5,10 +5,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -116,7 +120,7 @@ def main():
         if args.ref:
             source_root = out / "snapshot"
             source_root.mkdir()
-            snapshot = subprocess.check_output(["git", "archive", args.ref, str(SOURCE)], cwd=ROOT)
+            snapshot = subprocess.check_output(mac_history.archive(args.ref, str(SOURCE)), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", source_root], input=snapshot, check=True)
         build = runpy.run_path(str(HERE.parent / "markdown_live_native/run.py"))["build_probe"]
         build.__globals__["HERE"] = HERE

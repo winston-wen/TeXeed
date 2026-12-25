@@ -4,10 +4,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -89,8 +93,7 @@ def main():
 
     previous = run / "previous"
     previous.mkdir()
-    archive = subprocess.check_output(["git", "archive", args.baseline, "src", "Directory.Build.props"], cwd=ROOT)
-    subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
+    previous = mac_history.export_build(args.baseline, previous)
     baseline_bridge = previous / "bridge"
     subprocess.run([args.dotnet, "build", "src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj", "-c", "Release",
                     "-r", "osx-arm64", "-o", baseline_bridge], check=True, cwd=previous)

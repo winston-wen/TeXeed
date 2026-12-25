@@ -6,6 +6,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import sys
 import platform
 from statistics import median
 import subprocess
@@ -13,6 +14,9 @@ import tempfile
 
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -39,7 +43,7 @@ def compile_probe(folder, revision=None):
         source = folder / "baseline-sources"
         source.mkdir()
         for name in ("PDFPrintDocument.swift", "PDFPrintPlan.swift"):
-            (source / name).write_bytes(run("git", "show", f"{revision}:{SOURCES / name}"))
+            (source / name).write_bytes(run("git", "show", mac_history.source(f"{revision}:{SOURCES / name}")))
     target = folder / label
     run("swiftc", "-O", "-parse-as-library", "-module-cache-path", folder / "module-cache", *flags,
         source / "PDFPrintDocument.swift", source / "PDFPrintPlan.swift", HERE / "Probe.swift", "-o", target)

@@ -5,12 +5,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 import shutil
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -120,7 +124,7 @@ def main():
     if old is None:
         tree = run / "before-tree"
         tree.mkdir()
-        files = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
+        files = subprocess.check_output(mac_history.archive(args.before, str(SOURCE)), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", tree], input=files, check=True)
         old = compile_tree(tree, run / "baseline")
     variants = [("before", old, "--before"), ("candidate", binary, "--measure")]

@@ -8,10 +8,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
 
 from run import ROOT, SWIFT_SOURCE, build_probe, prepare_sample
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 FIXTURE_SHA256 = "b3388e32d8c1b44305a1fdbd089eab9fb113ef8e04aa3fb0d7878a491e3c4435"
@@ -68,7 +72,7 @@ def main():
     print("Evidence:", result, flush=True)
     history = result / "history"
     history.mkdir()
-    archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT_SOURCE)], cwd=ROOT)
+    archive = subprocess.check_output(mac_history.archive(args.baseline, str(SWIFT_SOURCE)), cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", history], input=archive, check=True)
     variants = [("before", history), ("candidate", ROOT)]
     with ThreadPoolExecutor(max_workers=2) as pool:

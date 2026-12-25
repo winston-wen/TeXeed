@@ -7,12 +7,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import re
 import shutil
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -42,7 +46,7 @@ def equal_first_two_pages(fixture):
 
 def build(output, revision=None):
     if revision:
-        archive = subprocess.check_output(["git", "archive", revision, str(SOURCES)], cwd=REPO)
+        archive = subprocess.check_output(mac_history.archive(revision, str(SOURCES)), cwd=REPO)
         subprocess.run(["tar", "-xf", "-", "-C", output], input=archive, check=True)
     else:
         shutil.copytree(REPO / SOURCES, output / SOURCES)

@@ -7,12 +7,16 @@ from http.server import ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 from statistics import median
 import subprocess
 import tempfile
 from threading import Thread
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -109,7 +113,7 @@ def main():
     if baseline is None:
         old = run / "previous"
         old.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.before, str(SOURCE)), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", old], input=archive, check=True)
         baseline = build(old, run / "baseline", "Probe.swift", ("-O", "-j", "4", "-D", "AI_ATTACHMENT_DROP_BASELINE"),
                          foreground=False)

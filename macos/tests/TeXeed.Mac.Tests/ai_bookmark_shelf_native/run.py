@@ -6,11 +6,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import re
 import subprocess
 import tarfile
 import tempfile
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -205,7 +209,7 @@ def main():
             relative = APP.relative_to(ROOT)
             archive = run / "baseline.tar"
             with archive.open("wb") as stream:
-                subprocess.run(["git", "archive", args.compare, str(relative)], cwd=ROOT, stdout=stream, check=True)
+                subprocess.run(mac_history.archive(args.compare, str(relative)), cwd=ROOT, stdout=stream, check=True)
             baseline_sources = run / "baseline-source"
             baseline_sources.mkdir()
             with tarfile.open(archive) as files:

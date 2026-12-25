@@ -104,7 +104,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, default=REPO / SWIFT_SOURCES)
     parser.add_argument("--before-sources", type=Path)
-    parser.add_argument("--project", type=Path, default=REPO / "examples/ResearchNote")
+    parser.add_argument("--project", type=Path, default=REPO.parent / "examples/ResearchNote")
     parser.add_argument("--output", type=Path, default=REPO / "artifacts/macos-divider-native")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--app-dispatch", action="store_true", help="Dispatch mouse events through NSApplication")

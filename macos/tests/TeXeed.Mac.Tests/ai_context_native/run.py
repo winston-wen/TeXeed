@@ -7,10 +7,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -180,7 +184,7 @@ def main():
         if args.before:
             previous = work / "previous"
             previous.mkdir()
-            source = subprocess.check_output(["git", "archive", args.before, SOURCES], cwd=ROOT)
+            source = subprocess.check_output(mac_history.archive(args.before, SOURCES), cwd=ROOT)
             subprocess.run(["tar", "-x", "-C", previous], input=source, check=True)
             snapshots["baseline"] = previous
         with ThreadPoolExecutor(len(snapshots)) as pool:

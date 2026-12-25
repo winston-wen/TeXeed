@@ -7,12 +7,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tarfile
 import tempfile
 from threading import Thread
 from time import monotonic, sleep
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -152,7 +156,7 @@ def main():
         old.mkdir()
         archive = folder / "baseline.tar"
         with archive.open("wb") as output:
-            subprocess.run(["git", "archive", args.before, "src/TeXeed.Mac/Sources"], cwd=ROOT, stdout=output, check=True)
+            subprocess.run(mac_history.archive(args.before, "src/TeXeed.Mac/Sources"), cwd=ROOT, stdout=output, check=True)
         with tarfile.open(archive) as source:
             source.extractall(old, filter="data")
         baseline = build(old, folder / "baseline", optimize=True)

@@ -4,10 +4,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -38,7 +42,7 @@ def main():
     elif args.baseline:
         ref = here / "snapshot"
         ref.mkdir()
-        data = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
+        data = subprocess.check_output(mac_history.archive(args.baseline, SOURCE), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", ref], input=data, check=True)
         apps["baseline"] = build(ref, here/"baseline", source, flags, foreground=False)
     for exe in apps.values():

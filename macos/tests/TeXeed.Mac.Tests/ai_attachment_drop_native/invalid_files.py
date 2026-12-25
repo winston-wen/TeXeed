@@ -7,11 +7,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 import shutil
 from statistics import median
 import subprocess
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -28,7 +32,7 @@ def save(path, document):
 def build_probes(output):
     historical = output / "historical"
     historical.mkdir()
-    archive = subprocess.check_output(["git", "archive", OLD, SOURCE], cwd=ROOT)
+    archive = subprocess.check_output(mac_history.archive(OLD, SOURCE), cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", historical], input=archive, check=True)
     current = output / "current"
     shutil.copytree(ROOT / SOURCE, current / SOURCE)

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 from statistics import median
@@ -17,6 +18,9 @@ import tempfile
 from threading import Thread
 import time
 from zlib import crc32
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -202,7 +206,7 @@ def main():
             return args.baseline_probe
         previous = run / "previous"
         previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.before, str(SOURCE)), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
         flags = ["-O", "-j", "4", "-D", "AI_HISTORY_PICTURE_ANCHOR_BASELINE"]
         if "init(page: AIRevisionHistoryPage, projectRoot:" not in (previous / SOURCE / "AIRevisionHistoryDialog.swift").read_text():

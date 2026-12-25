@@ -15,6 +15,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ai_viewport_native"))
 from run import ROOT, SOURCE, STAMP, build
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
+
 DRAFT = "未发送的草稿不能被跳转改动"
 QUOTE = "可点击的同轮追问"
 
@@ -98,7 +101,7 @@ def main():
             archive = run / "history"
             archive.mkdir()
             subprocess.run(["tar", "-xf", "-", "-C", archive], input=subprocess.check_output(
-                ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
+                mac_history.archive(args.baseline, str(SOURCE)), cwd=ROOT), check=True)
             prior = build_button_probe(run, archive / SOURCE, "before")
             pairs = []
             for i in range(args.pairs + 1):

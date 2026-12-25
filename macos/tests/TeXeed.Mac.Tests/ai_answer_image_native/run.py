@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 from statistics import median
@@ -16,6 +17,9 @@ import tempfile
 from threading import Thread
 import time
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -142,7 +146,7 @@ def verify_persisted(store, project):
 def build_baseline(build, run, revision, supports_images, preview=False, ready_controls=False):
     before = run / "previous"
     before.mkdir()
-    archive = subprocess.check_output(["git", "archive", revision, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
+    archive = subprocess.check_output(mac_history.archive(revision, "src/TeXeed.Mac/Sources/TeXeedMac"), cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", before], input=archive, check=True)
     flag = ("AI_PICTURE_STATUS_BASELINE" if ready_controls else
             "AI_ANSWER_PICTURE_FLOW_BASELINE" if supports_images else "AI_IMAGE_BASELINE")

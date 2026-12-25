@@ -7,11 +7,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 from threading import Thread
 from time import monotonic, sleep
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -27,7 +31,7 @@ FIXTURES = {
 def build(folder, baseline):
     sources = folder / "sources"
     if baseline:
-        archive = subprocess.check_output(["git", "archive", baseline, str(SWIFT)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(baseline, str(SWIFT)), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", folder], input=archive, check=True)
         (folder / SWIFT).rename(sources)
     else:

@@ -3,12 +3,16 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import sys
 import argparse
 import json
 import os
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -74,7 +78,7 @@ def main():
         if not args.existing:
             old = work / "snapshot"
             old.mkdir()
-            archive = subprocess.check_output(["git", "archive", args.before, str(SOURCES)], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.before, str(SOURCES)), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", old], input=archive, check=True)
             snapshots["baseline"] = old / SOURCES
     if args.existing:

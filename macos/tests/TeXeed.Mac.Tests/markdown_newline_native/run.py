@@ -6,11 +6,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 from statistics import median
 import subprocess
 import tempfile
 import uuid
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -234,7 +238,7 @@ def main():
     if args.compare and old is None:
         base = run / "baseline"
         base.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.compare, str(SWIFT)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.compare, str(SWIFT)), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", base], input=archive, check=True)
         if new is None:
             with ThreadPoolExecutor(max_workers=2) as pool:

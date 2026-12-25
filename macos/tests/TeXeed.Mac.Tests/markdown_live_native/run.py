@@ -7,12 +7,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import runpy
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -58,8 +62,7 @@ def prepare_sample(result, bridge, *, image_fallback=False):
 def measure(result, revision, bridge, dotnet, rounds, *, image_fallback=False):
     historical = result / "previous"
     historical.mkdir()
-    archive = subprocess.check_output(["git", "archive", revision, "src", "Directory.Build.props"], cwd=ROOT)
-    subprocess.run(["tar", "-x", "-C", historical], input=archive, check=True)
+    historical = mac_history.export_build(revision, historical)
     out = historical / "bridge"
     old_bridge = out / "TeXeed.Mac.Bridge"
     old_flags = ("-O",) if image_fallback else ("-O", "-DPREVIOUS_MARKDOWN")
@@ -115,7 +118,7 @@ def main():
     document, environment = prepare_sample(result, args.bridge, image_fallback=not args.table_focus)
     flags = []
     if not args.table_focus:
-        shutil.copytree(ROOT / "examples/ResearchNote", result / "ResearchNote", ignore=shutil.ignore_patterns(".texeed"))
+        shutil.copytree(ROOT.parent / "examples/ResearchNote", result / "ResearchNote", ignore=shutil.ignore_patterns(".texeed"))
         flags.append("--command-state")
     subprocess.run([executable, document, *flags], env=environment, check=True, timeout=45)
 

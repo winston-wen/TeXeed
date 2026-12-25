@@ -4,7 +4,7 @@ param(
     [string]$Output
 )
 $ErrorActionPreference = 'Stop'
-$repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
 $baseline = (Resolve-Path -LiteralPath $BaselineDll).Path
 $candidate = (Resolve-Path -LiteralPath $CandidateDll).Path
 if (-not $Output) { $Output = Join-Path $repoRoot 'artifacts/ai-workspace-labels-perf' }

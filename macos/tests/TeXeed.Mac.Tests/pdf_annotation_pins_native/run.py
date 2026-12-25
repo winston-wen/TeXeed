@@ -5,9 +5,13 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -187,7 +191,7 @@ def main():
             historical = run / "baseline-checkout"
             historical.mkdir()
             relative_source = SOURCE.relative_to(ROOT)
-            archive = subprocess.check_output(["git", "archive", args.compare, str(relative_source)], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.compare, str(relative_source)), cwd=ROOT)
             subprocess.run(["tar", "-x", "-C", historical], input=archive, check=True)
             baseline_binary = build(historical / relative_source, run / "baseline")
         baseline = (baseline_binary, args.baseline_bridge or args.bridge, True)

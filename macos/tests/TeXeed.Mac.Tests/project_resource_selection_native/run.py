@@ -6,12 +6,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import plistlib
 import shutil
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -47,7 +51,7 @@ def fixture(directory):
 def build(directory, revision):
     relative = "src/TeXeed.Mac/Sources/TeXeedMac"
     if revision:
-        archive = subprocess.check_output(["git", "archive", revision, relative], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, relative), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", directory], input=archive, check=True)
     else:
         shutil.copytree(ROOT / relative, directory / relative)

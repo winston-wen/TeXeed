@@ -6,10 +6,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -18,7 +22,7 @@ SOURCE = "src/TeXeed.Mac/Sources/TeXeedMac"
 
 def run():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--project", type=Path, default=ROOT / "examples/ResearchNote")
+    p.add_argument("--project", type=Path, default=ROOT.parent / "examples/ResearchNote")
     p.add_argument("--output", type=Path, default=ROOT / "artifacts/workspace-source-chrome")
     p.add_argument("--baseline", default="5900b9fc")
     p.add_argument("--pairs", type=int, default=7)
@@ -57,7 +61,7 @@ def run():
         if not binaries["baseline"]:
             base = out / "previous"
             base.mkdir()
-            archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.baseline, SOURCE), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", base], input=archive, check=True)
             tasks["baseline"] = pool.submit(build, base, out / "baseline", "Probe.swift", flags, foreground=False)
         if not binaries["candidate"]:

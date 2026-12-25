@@ -6,9 +6,13 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -107,7 +111,7 @@ def main():
         else:
             checkout = run / "baseline"
             checkout.mkdir()
-            archive = subprocess.check_output(["git", "archive", args.compare, str(SOURCES)], cwd=REPO)
+            archive = subprocess.check_output(mac_history.archive(args.compare, str(SOURCES)), cwd=REPO)
             subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
             before = build(checkout, run / "before", multi=args.compare_menus)
         binaries.append(("before", before))

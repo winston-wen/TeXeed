@@ -5,10 +5,14 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
 
 from run import ROOT, build
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 def main():
@@ -28,7 +32,7 @@ def main():
     else:
         source = work / "reference"
         source.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, "src/TeXeed.Mac"], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, "src/TeXeed.Mac"), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", source], input=archive, check=True)
         with ThreadPoolExecutor(2) as pool:
             jobs = {v: pool.submit(build, tree, work / v) for v, tree in (("before", source), ("candidate", ROOT))}

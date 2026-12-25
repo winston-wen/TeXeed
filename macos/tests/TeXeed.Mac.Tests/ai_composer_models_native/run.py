@@ -7,12 +7,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import statistics
 import subprocess
 import tempfile
 from threading import Thread
 import time
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -144,12 +148,12 @@ def run(binary, bridge, output, measuring=False, historical=False, check_context
 
 def compare(args):
     composer_catalog = 'src/TeXeed.Mac/Sources/TeXeedMac/AIComposerCatalog.swift'
-    baseline_dialog = subprocess.run(['git', 'cat-file', '-e', f'{args.baseline}:{composer_catalog}'],
+    baseline_dialog = subprocess.run(["git", "cat-file", '-e', mac_history.source(f'{args.baseline}:{composer_catalog}')],
                                      cwd=ROOT, stderr=subprocess.DEVNULL).returncode != 0
     previous = args.output / 'previous-source'
     if not args.baseline_binary:
         previous.mkdir()
-        tar = subprocess.check_output(['git', 'archive', args.baseline, 'src/TeXeed.Mac'], cwd=ROOT)
+        tar = subprocess.check_output(mac_history.archive(args.baseline, 'src/TeXeed.Mac'), cwd=ROOT)
         subprocess.run(['tar', '-x', '-C', previous], input=tar, check=True)
     with ThreadPoolExecutor(2) as pool:
         candidate = pool.submit(build, ROOT, args.output / 'candidate') if not args.binary else None

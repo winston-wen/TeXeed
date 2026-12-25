@@ -5,10 +5,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -130,7 +134,7 @@ def main():
     if baseline is None and ("baseline" in args.cases or args.pairs > 0):
         previous = run / "before"
         previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, SOURCE), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
         baseline = run / "baseline"
         source = previous / SOURCE

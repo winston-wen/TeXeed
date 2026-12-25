@@ -4,10 +4,14 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 import platform
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -23,7 +27,7 @@ extension FullscreenMenu {
 
 def build(output, working, baseline):
     files = {
-        "before": subprocess.check_output(["git", "show", f"{baseline}:{SOURCE}"], cwd=ROOT, text=True),
+        "before": subprocess.check_output(["git", "show", mac_history.source(f"{baseline}:{SOURCE}")], cwd=ROOT, text=True),
         "after": (ROOT / SOURCE).read_text() + INSTRUMENTATION,
     }
     for version, content in files.items():

@@ -5,12 +5,16 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import platform
 import plistlib
 import runpy
 import shutil
 from statistics import median
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -34,7 +38,7 @@ def main():
     reference = run / "reference"
     reference.mkdir()
     source = Path("src/TeXeed.Mac/Sources/TeXeedMac")
-    archive = subprocess.check_output(["git", "archive", args.baseline, str(source)], cwd=ROOT)
+    archive = subprocess.check_output(mac_history.archive(args.baseline, str(source)), cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", reference], input=archive, check=True)
     binaries = {}
     for key in ("before", "candidate"):

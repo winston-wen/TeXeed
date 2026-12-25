@@ -6,9 +6,13 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -66,7 +70,7 @@ def main():
     if args.measure:
         previous = run / "previous"
         previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, "src/TeXeed.Mac/Sources/TeXeedMac"], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, "src/TeXeed.Mac/Sources/TeXeedMac"), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
         baseline = args.baseline_probe or build(previous, run / "baseline", "Probe.swift")
         variants = [("baseline", baseline), ("candidate", candidate)]

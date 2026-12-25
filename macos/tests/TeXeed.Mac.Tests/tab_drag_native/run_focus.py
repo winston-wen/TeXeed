@@ -4,10 +4,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -18,7 +22,7 @@ def build(out, revision, tab_grip=False, tab_image=False):
     out.mkdir()
     binary = out / "TeXeedDockFocusProbe"
     if revision:
-        archive = subprocess.check_output(["git", "archive", revision, str(SWIFT)], cwd=REPO)
+        archive = subprocess.check_output(mac_history.archive(revision, str(SWIFT)), cwd=REPO)
         subprocess.run(["tar", "-x", "-C", out], input=archive, check=True)
         path = out / SWIFT
     else:

@@ -8,10 +8,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -179,7 +183,7 @@ def main():
     else:
         if args.before:
             versions["baseline"].mkdir()
-            source = subprocess.check_output(["git", "archive", args.before, SOURCES], cwd=ROOT)
+            source = subprocess.check_output(mac_history.archive(args.before, SOURCES), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", versions["baseline"]], input=source, check=True)
         with ThreadPoolExecutor(len(versions)) as build:
             tasks = {name: (build.submit(build_citation, path, work / name) if args.citation

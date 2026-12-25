@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import re
 import shutil
@@ -12,6 +13,9 @@ import statistics
 import subprocess
 import tempfile
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 BASE = runpy.run_path(str(HERE.parent / "ai_viewport_native/run.py"))
@@ -122,7 +126,7 @@ def main():
         archived = run / "historical"
         archived.mkdir()
         subprocess.run(["tar", "-xf", "-", "-C", archived], input=subprocess.check_output(
-            ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
+            mac_history.archive(args.baseline, str(SOURCE)), cwd=ROOT), check=True)
         ref = build(run, archived / SOURCE, "baseline", HERE / "Probe.swift")
         pairs = []
         for i in range(args.pairs + 1):

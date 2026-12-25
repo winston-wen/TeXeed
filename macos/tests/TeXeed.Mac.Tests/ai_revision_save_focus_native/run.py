@@ -6,9 +6,13 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -23,7 +27,7 @@ def build(output, revision=None):
     if revision:
         source = output / 'before-snapshot'
         source.mkdir()
-        archive = subprocess.check_output(['git', 'archive', revision, SWIFT], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, SWIFT), cwd=ROOT)
         subprocess.run(['tar', '-xf', '-', '-C', source], input=archive, check=True)
     return BUILD(source, output / ('before' if revision else 'candidate'), 'Probe.swift', ('-O', '-j6'), foreground=False)
 

@@ -4,9 +4,13 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import sys
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -46,7 +50,7 @@ def main():
     elif args.pairs:
         previous = output / "previous"
         previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=REPO)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, SOURCE), cwd=REPO)
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
         baseline = output / "baseline"
         with ThreadPoolExecutor(2) as pool:

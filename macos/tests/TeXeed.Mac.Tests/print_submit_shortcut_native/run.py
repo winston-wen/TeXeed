@@ -5,10 +5,14 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import platform
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -35,7 +39,7 @@ def compile_probe(output, revision=None, probe_file=HERE / "Probe.swift", captur
     for name in SOURCES:
         source = SOURCE_PATH / name
         text = (ROOT / source).read_text() if revision is None else subprocess.check_output(
-            ["git", "show", f"{revision}:{source.as_posix()}"], cwd=ROOT, text=True)
+            ["git", "show", mac_history.source(f"{revision}:{source.as_posix()}")], cwd=ROOT, text=True)
         if name == "AdvancedPrintWindow.swift":
             text = replace_once(text, "        realWindow.center()",
                                 "        realWindow.setFrameOrigin(NSPoint(x: -3500, y: 60))")

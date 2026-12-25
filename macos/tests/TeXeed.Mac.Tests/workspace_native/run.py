@@ -155,7 +155,7 @@ extension Workspace {
         env["TEXEED_WORKSPACE_PROBE_RENAME"] = "1"
     if args.divider_history:
         other = run / "SecondNote"
-        shutil.copytree(REPO / "examples/ResearchNote", other, ignore=shutil.ignore_patterns(".texeed"))
+        shutil.copytree(REPO.parent / "examples/ResearchNote", other, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE_DIVIDER_HISTORY"] = str(other / "main.tex")
     if args.file_order:
         env["TEXEED_WORKSPACE_PROBE"] = str(file_order_fixture(run))
@@ -168,7 +168,7 @@ extension Workspace {
         env["TEXEED_WORKSPACE_PROBE_CATALOGUE"] = "before" if args.catalogue_before else "check"
     elif not args.settings_only:
         project = run / "ResearchNote"
-        shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
+        shutil.copytree(REPO.parent / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
         env["TEXEED_WORKSPACE_PROBE"] = str(project / "main.tex")
         if args.sidebar_focus:
             env["TEXEED_WORKSPACE_PROBE_SIDEBAR_FOCUS"] = args.sidebar_focus

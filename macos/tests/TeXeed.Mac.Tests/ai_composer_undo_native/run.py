@@ -6,10 +6,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 from threading import Thread
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -22,7 +26,7 @@ def build(binary, baseline, revision=BASELINE):
     if baseline:
         snapshot = binary.parent / "snapshot"
         snapshot.mkdir()
-        archive = subprocess.check_output(["git", "archive", revision, SOURCE.as_posix()], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, SOURCE.as_posix()), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
         shutil.copytree(snapshot / SOURCE, sources)
     else:

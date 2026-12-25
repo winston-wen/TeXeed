@@ -5,8 +5,12 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 def main():
@@ -36,7 +40,7 @@ def main():
         if verify_arrows and (args.bridge is None or not args.bridge.is_file()):
             parser.error("The production arrow fixture requires --bridge")
         with tempfile.TemporaryDirectory(prefix="texeed-fullscreen-legacy-sources-") as work:
-            archived = subprocess.check_output(["git", "archive", args.overlay_revision, str(sources)], cwd=repo)
+            archived = subprocess.check_output(mac_history.archive(args.overlay_revision, str(sources)), cwd=repo)
             subprocess.run(["tar", "-xf", "-", "-C", work], input=archived, check=True)
             verify_settings(Path(work) / sources, here, output, args.bridge if verify_arrows else None)
         return
@@ -45,19 +49,19 @@ def main():
         with tempfile.TemporaryDirectory(prefix="texeed-fullscreen-menu-") as scratch:
             files = ("TeXeedWindow.swift", "FullscreenMenu.swift", "CaptionWindowMenu.swift", "ProjectWindowPlacement.swift")
             baseline_has_menu = subprocess.run(
-                ["git", "cat-file", "-e", f"{baseline_revision}:{sources / 'FullscreenMenu.swift'}"],
+                ["git", "cat-file", "-e", mac_history.source(f"{baseline_revision}:{sources / 'FullscreenMenu.swift'}")],
                 cwd=repo, capture_output=True).returncode == 0
             baseline = []
             for name in files if baseline_has_menu else files[:1]:
                 destination = Path(scratch) / ("before-" + name)
                 destination.write_bytes(subprocess.check_output(
-                    ["git", "show", f"{baseline_revision}:{sources / name}"], cwd=repo))
+                    ["git", "show", mac_history.source(f"{baseline_revision}:{sources / name}")], cwd=repo))
                 baseline.append(destination)
             candidate = []
             for name in files:
                 destination = Path(scratch) / name
                 destination.write_bytes(subprocess.check_output(
-                    ["git", "show", f"{args.overlay_revision}:{sources / name}"], cwd=repo))
+                    ["git", "show", mac_history.source(f"{args.overlay_revision}:{sources / name}")], cwd=repo))
                 candidate.append(destination)
             inputs = {
                 "baseline": [*(["-D", "HAS_MENU"] if baseline_has_menu else []), *baseline],

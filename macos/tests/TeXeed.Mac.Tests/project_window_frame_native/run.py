@@ -7,11 +7,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 from statistics import median
 import subprocess
 import tempfile
 import uuid
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -31,8 +35,8 @@ def build(run, name, revision=None):
     destination = run / name
     destination.mkdir()
     if revision:
-        paths = output("git", "ls-tree", "-r", "--name-only", revision, str(SOURCES)).splitlines()
-        files = {Path(path).name: output("git", "show", f"{revision}:{path}") + "\n"
+        paths = output(*mac_history.list_files(revision, str(SOURCES))).splitlines()
+        files = {Path(path).name: output("git", "show", mac_history.source(f"{revision}:{path}")) + "\n"
                  for path in paths if path.endswith(".swift")}
     else:
         files = {path.name: path.read_text() for path in (REPO / SOURCES).glob("*.swift")}

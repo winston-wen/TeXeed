@@ -5,8 +5,12 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -20,7 +24,7 @@ def build(run, variant, revision=None):
     if revision:
         source_path = SOURCE / "TeXeedWindow.swift"
         wrapper = folder / "TeXeedWindow.swift"
-        wrapper.write_bytes(subprocess.check_output(["git", "show", f"{revision}:{source_path}"], cwd=REPO))
+        wrapper.write_bytes(subprocess.check_output(["git", "show", mac_history.source(f"{revision}:{source_path}")], cwd=REPO))
         sources = [wrapper]
         defines = []
     else:

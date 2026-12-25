@@ -32,7 +32,7 @@ def build(source_root, binary):
 def run(binary, bridge, directory, before):
     directory.mkdir(parents=True, exist_ok=True)
     project = directory / "ResearchNote"
-    shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
+    shutil.copytree(REPO.parent / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
     home = directory / "settings"
     home.mkdir()
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(directory / "core"),

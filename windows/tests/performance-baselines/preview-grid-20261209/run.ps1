@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string[]]$ReleaseDirectory, [Parameter(Mandatory)][string]$Output, [string]$AdditionalSample)
 $ErrorActionPreference = 'Stop'
-$repo = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
 $outputRoot = (New-Item -ItemType Directory -Force $Output).FullName
 $hostDir = (New-Item -ItemType Directory -Force (Join-Path $outputRoot 'runner')).FullName
 $source = Get-Content (Join-Path $PSScriptRoot '../preview-split-20261117/split-fixture.cs.txt') -Raw

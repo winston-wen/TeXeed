@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import shutil
 import subprocess
@@ -14,6 +15,9 @@ import tempfile
 import time
 import zlib
 from struct import pack
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -74,7 +78,7 @@ def build(directory, revision=None):
     source = directory / SOURCES
     directory.mkdir()
     if revision:
-        archive = subprocess.check_output(["git","archive",revision,str(SOURCES)],cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, str(SOURCES)),cwd=ROOT)
         subprocess.run(["tar","-xf","-","-C",directory],input=archive,check=True)
     else:
         shutil.copytree(ROOT / SOURCES, source)

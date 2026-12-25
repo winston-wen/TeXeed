@@ -4,10 +4,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 shared = runpy.run_path(str(HERE.parent / "ai_formula_table_native/run.py"))
@@ -55,7 +59,7 @@ def main():
             snapshot = run / "baseline"
             snapshot.mkdir()
             subprocess.run(["tar", "xf", "-", "-C", snapshot], check=True,
-                           input=subprocess.check_output(["git", "archive", args.before, str(SOURCE)], cwd=ROOT))
+                           input=subprocess.check_output(mac_history.archive(args.before, str(SOURCE)), cwd=ROOT))
             before = build(run, snapshot / SOURCE, "before", HERE / "Probe.swift")
         pairs = []
         for i in range(args.pairs + 1):

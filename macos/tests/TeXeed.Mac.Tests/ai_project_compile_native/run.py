@@ -44,7 +44,7 @@ def run(bridge, binary, output, research_note=False):
     root = evidence / 'project'
     if research_note:
         scenario = json.loads((HERE / 'research-note.json').read_text())
-        shutil.copytree(ROOT / 'examples/ResearchNote', root, symlinks=True, ignore=shutil.ignore_patterns('.texeed'))
+        shutil.copytree(ROOT.parent / 'examples/ResearchNote', root, symlinks=True, ignore=shutil.ignore_patterns('.texeed'))
         for name, content in scenario['sources'].items():
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)

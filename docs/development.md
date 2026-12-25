@@ -1,8 +1,10 @@
 # 开发指南
 
-TeXeed 使用 C#、.NET 10 和 WPF，编辑器基于 AvalonEdit，PDF 渲染使用 PDFium。开发需要 Windows x64 与 .NET 10 SDK。以下命令在仓库根目录执行。
+TeXeed 的 Windows 客户端使用 C#、.NET 10 和 WPF，编辑器基于 AvalonEdit，PDF 渲染使用 PDFium。开发需要 Windows x64 与 .NET 10 SDK。以下命令在仓库根目录执行。根目录的 `scripts/` 将原有命令转发到 `windows/scripts/`。macOS 的构建入口见 [macOS 开发指南](../macos/docs/macos.md)。
 
 ## 文档
+
+- [两端工程、存储与提示词](platforms.md)
 
 - [编辑器与工作区](ui-chrome.md)：导航、标签、侧栏、快捷键和主题。
 - [AI 工作区](ai-workspace.md)：会话、连接、工具、权限和存储。
@@ -16,7 +18,7 @@ TeXeed 使用 C#、.NET 10 和 WPF，编辑器基于 AvalonEdit，PDF 渲染使�
 ```powershell
 dotnet restore TeXeed.slnx -r win-x64 --locked-mode
 dotnet build TeXeed.slnx -c Release --no-restore
-dotnet run --project src/TeXeed.App -c Release --no-build
+dotnet run --project windows/src/TeXeed.App -c Release --no-build
 ```
 
 排版项目需要 TeX Live、MiKTeX 或 Tectonic。在应用的“排版 → 设置”中检测引擎，也可填写引擎和 SyncTeX 的绝对路径。AI 数学排版需要 `latex`、`xelatex`、`dvisvgm`、AMS 宏包；含中文的公式使用 xeCJK。
@@ -32,7 +34,13 @@ pwsh -NoProfile -File ./scripts/test-windows.ps1
 pwsh -NoProfile -File ./scripts/test-windows.ps1 -Suite Formula
 ```
 
-第一条命令依次运行全部分组，第二条只复测公式组。GitHub Actions 在独立的 Windows 环境并行调用同一入口。
+第一条命令依次运行全部分组，第二条只复测公式组。GitHub Actions 在独立的 Windows 环境并行调用同一入口。沿用 `codex/macos-*` 平台开发分支时，Windows 工作流跳过该分支的推送和相关拉取请求。
+
+CI 在 Core 通过后还会检查 Windows 程序内编译的提示词。可在仓库根目录复测。
+
+```powershell
+dotnet run --project prompts/tests -- windows windows/src/TeXeed.App/bin/Release/net10.0-windows/win-x64/TeXeed.dll
+```
 
 | 分组 | 覆盖范围 |
 | --- | --- |
@@ -50,10 +58,10 @@ pwsh -NoProfile -File ./scripts/test-windows.ps1 -Suite Formula
 ### 单独运行测试项目
 
 ```powershell
-dotnet run --project tests/TeXeed.Tests -c Release --no-build
-dotnet run --project tests/TeXeed.EditorTests -c Release --no-build
-dotnet run --project tests/TeXeed.PdfTests -c Release --no-build
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build
+dotnet run --project windows/tests/TeXeed.Tests -c Release --no-build
+dotnet run --project windows/tests/TeXeed.EditorTests -c Release --no-build
+dotnet run --project windows/tests/TeXeed.PdfTests -c Release --no-build
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build
 ```
 
 测试以非零退出码报告失败。核心测试使用子进程模拟编译器；编辑器、PDF 和应用测试需要可访问鼠标与剪贴板的 Windows 桌面会话。应用测试使用独立的 `TEXEED_HOME`，截图和测试数据默认写入 `artifacts/ui-check`。用 `--output` 指定独立目录。
@@ -88,7 +96,7 @@ dotnet run --project tests/TeXeed.AppTests -c Release --no-build
 
 编译调度回归分别检查排队期限和最终 PDF。旧编译结束时，已到期的编辑应立即续排，未到期的编辑应保留最初的截止时间。随后等待最新修订的 PDF 实际出现在预览里。保存文件、启动编译器以及测试线程获调度的耗时均独立于防抖期限。
 
-当前 AI 原型与脚本测试位于 [prototypes/ai-chat-v02](../prototypes/ai-chat-v02/README.md)。完整测试参数以 `tests/TeXeed.AppTests/Program.cs` 为准。
+当前 AI 原型与脚本测试位于 [prototypes/ai-chat-v02](../prototypes/ai-chat-v02/README.md)。完整测试参数以 `windows/tests/TeXeed.AppTests/Program.cs` 为准。
 
 ## 发布
 
@@ -109,13 +117,15 @@ dotnet run --project tests/TeXeed.AppTests -c Release --no-build
 
 | 目录 | 职责 |
 | --- | --- |
-| `src/TeXeed.Core` | 项目发现、保存、索引、格式化、编译和 SyncTeX |
-| `src/TeXeed.App` | WPF 工作区、编辑器、PDF、AI 和设置 |
-| `tests` | 核心、控件和应用回归 |
+| `shared/core` | 项目发现、保存、索引、格式化、编译和 SyncTeX |
+| `windows/src/TeXeed.App` | WPF 工作区、编辑器、PDF、AI 和设置 |
+| `windows/tests` | Windows 核心、控件和应用回归 |
 | `examples` | 示例工程 |
 | `prototypes/ai-chat-v02` | AI 交互原型 |
-| `shared` | 原生与原型共享资料 |
-| `scripts` | 发布和资源生成 |
+| `macos` | Swift 客户端、Bridge、MarkdownEdit 及 macOS 回归 |
+| `shared` | 两端使用的 C# 源码和项目 |
+| `prompts` | 内置提示词与构建规则 |
+| `windows/scripts` | Windows 发布、回归和资源生成 |
 
 项目中间文件位于 `.texeed/build`，最近成功的 PDF 与 SyncTeX 位于 `.texeed/preview`。缓存通过源码、资源、依赖和引擎信息验证；过期时显示已有预览并安排更新。手动编译可刷新结果。
 

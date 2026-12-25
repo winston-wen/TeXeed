@@ -1,6 +1,6 @@
 # Emoji 资源与索引
 
-AI 回答、追问链接、TeX 和 Markdown 源码、Markdown 即时编辑、代码块、表格及回答整理区使用离线 Noto Emoji，缺少对应图像时使用 Twemoji。原文、选区和撤销记录保留 Unicode 字符。原生 TextBox 输入区，包括 AI 输入、批注和练习，在可见文本范围内按完整字素叠加图像，保留原控件的输入与命中测试。普通标签、显式文字变体和图集外字符沿用系统字体。素材及归属、许可文本在 `src/TeXeed.App/Assets/Emoji/`，发布时一并携带。
+AI 回答、追问链接、TeX 和 Markdown 源码、Markdown 即时编辑、代码块、表格及回答整理区使用离线 Noto Emoji，缺少对应图像时使用 Twemoji。原文、选区和撤销记录保留 Unicode 字符。原生 TextBox 输入区，包括 AI 输入、批注和练习，在可见文本范围内按完整字素叠加图像，保留原控件的输入与命中测试。普通标签、显式文字变体和图集外字符沿用系统字体。素材及归属、许可文本在 `windows/src/TeXeed.App/Assets/Emoji/`，发布时一并携带。
 
 浏览器原型的编辑字体在 emoji 码位优先加载 `@fontsource/noto-color-emoji@5.3.4` 的离线 WOFF2。字体与 OFL 许可位于 `prototypes/ai-chat-v02/fonts/emoji/`，由浏览器完成组合字形排版。
 
@@ -11,7 +11,7 @@ AI 回答、追问链接、TeX 和 Markdown 源码、Markdown 即时编辑、代
 从 `emoji-datasource` 对应版本的包中提取 `package/emoji.json` 和两个 `sheets-clean/32.png` 后，在仓库根目录核验：
 
 ```powershell
-node scripts/emoji-index.cjs <emoji.json> src/TeXeed.App/Assets/Emoji/noto.png src/TeXeed.App/Assets/Emoji/twemoji.png
+node scripts/emoji-index.cjs <emoji.json> windows/src/TeXeed.App/Assets/Emoji/noto.png windows/src/TeXeed.App/Assets/Emoji/twemoji.png
 node scripts/emoji-index.test.cjs
 ```
 

@@ -5,8 +5,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -20,7 +24,7 @@ def compile_probe(run, label, revision=None):
         sources = run / "before-sources"
         sources.mkdir()
         for name in FILES:
-            data = subprocess.check_output(["git", "show", f"{revision}:{SOURCES / name}"], cwd=REPO)
+            data = subprocess.check_output(["git", "show", mac_history.source(f"{revision}:{SOURCES / name}")], cwd=REPO)
             (sources / name).write_bytes(data)
     binary = run / label
     document = (sources / "PDFPrintDocument.swift").read_text()

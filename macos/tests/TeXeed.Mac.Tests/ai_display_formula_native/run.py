@@ -5,9 +5,13 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -43,7 +47,7 @@ def build(directory, before=None):
     if before:
         snapshot = directory / "snapshot"
         snapshot.mkdir()
-        archive = subprocess.check_output(["git", "archive", before, SWIFT], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(before, SWIFT), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
     else:
         snapshot = ROOT

@@ -6,10 +6,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -24,7 +28,7 @@ def build(binary, revision=None):
     if revision:
         checkout = binary.parent / "baseline-source"
         checkout.mkdir()
-        snapshot = subprocess.check_output(["git", "archive", revision, SOURCE.as_posix()], cwd=REPO)
+        snapshot = subprocess.check_output(mac_history.archive(revision, SOURCE.as_posix()), cwd=REPO)
         subprocess.run(["tar", "-x", "-C", checkout], input=snapshot, check=True)
         sources = checkout / SOURCE
     swift = sorted(source for source in sources.glob("*.swift") if source.name != "AppDelegate.swift")

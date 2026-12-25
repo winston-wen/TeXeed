@@ -5,9 +5,13 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -75,7 +79,7 @@ def main():
 
     baseline_source = run / "baseline-source"
     baseline_source.mkdir()
-    archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT_SOURCE)], cwd=REPO)
+    archive = subprocess.check_output(mac_history.archive(args.baseline, str(SWIFT_SOURCE)), cwd=REPO)
     subprocess.run(["tar", "-x", "-C", baseline_source], input=archive, check=True)
     baseline = build(baseline_source / SWIFT_SOURCE, run / "baseline", True)
     samples = {"before": [], "after": []}

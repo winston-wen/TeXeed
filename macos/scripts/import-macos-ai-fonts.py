@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 FONTS = {
     "SarasaMonoSC-Light.ttf": "a34e473e9716c82bc7aa89cc68fdf3fc7ab1c1d674a6eb32119b6f5b10d707ea",
     "SarasaMonoSC-Regular_0.ttf": "5abab4b83d0c21cbd371162f00f8bcdfc8c1a4003c1a2153580b5db45e64934a",

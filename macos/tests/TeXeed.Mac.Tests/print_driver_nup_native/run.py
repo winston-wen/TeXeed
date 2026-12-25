@@ -5,10 +5,14 @@ import base64
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
 import platform
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -28,7 +32,7 @@ def build(folder, revision):
     for name in ("PDFPrintDevice.swift", "PDFPrintDocument.swift", "PDFPrintPlan.swift"):
         file = SOURCE / name
         text = (ROOT / file).read_text() if revision is None else subprocess.check_output(
-            ["git", "show", f"{revision}:{file.as_posix()}"], cwd=ROOT, text=True)
+            ["git", "show", mac_history.source(f"{revision}:{file.as_posix()}")], cwd=ROOT, text=True)
         if name == "PDFPrintDevice.swift":
             text = replace_once(text,
                 '        try PDFPrintSpoolJob.check(PMSessionSetDestination(session, settings, PMDestinationType(kPMDestinationPrinter), nil, nil), "选择打印输出")',

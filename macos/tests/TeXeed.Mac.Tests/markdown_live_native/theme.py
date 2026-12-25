@@ -6,12 +6,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 from statistics import median
 import subprocess
 import tempfile
 from time import monotonic, sleep
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -59,7 +63,7 @@ def main():
         if args.before:
             historical = sources["before"]
             historical.mkdir()
-            archive = subprocess.check_output(["git", "archive", args.before, "src/TeXeed.Mac/Sources"], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.before, "src/TeXeed.Mac/Sources"), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", historical], input=archive, check=True)
         with ThreadPoolExecutor(max_workers=len(sources)) as workers:
             builds = {name: workers.submit(BUILD, source, run / name, "ThemeProbe.swift", ("-O", "-j", "4"), foreground=False)

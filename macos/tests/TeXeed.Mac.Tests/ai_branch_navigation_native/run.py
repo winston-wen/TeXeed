@@ -5,11 +5,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import re
 import zlib
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -80,7 +84,7 @@ def main():
     if args.baseline:
         ref = out / "snapshot"
         ref.mkdir()
-        source = subprocess.check_output(["git", "archive", args.baseline, SOURCE], cwd=ROOT)
+        source = subprocess.check_output(mac_history.archive(args.baseline, SOURCE), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-","-C",ref], input=source, check=True)
     flags = ("-Onone", "-j", "8") if args.debug else ("-O", "-j", "5")
     apps = {"candidate": args.executable.resolve() if args.executable else

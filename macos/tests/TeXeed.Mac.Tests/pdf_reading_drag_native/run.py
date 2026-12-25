@@ -3,10 +3,14 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 import runpy
 from statistics import median
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -20,7 +24,7 @@ def build(directory, revision=None):
     if revision is not None:
         root = directory / "snapshot"
         root.mkdir(parents=True)
-        archive = subprocess.check_output(["git", "archive", revision, SOURCE], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, SOURCE), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", root], input=archive, check=True)
     return BUILD(root, directory / "probe", "Probe.swift", ("-O", "-j", "5"), foreground=False)
 

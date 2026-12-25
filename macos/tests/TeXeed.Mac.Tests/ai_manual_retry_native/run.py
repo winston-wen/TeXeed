@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import platform
@@ -14,6 +15,9 @@ import subprocess
 import tempfile
 from threading import Lock, Thread
 import time
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -209,7 +213,7 @@ def main():
         return
     old = folder / "source"
     old.mkdir()
-    snapshot = subprocess.check_output(["git", "archive", args.baseline, SWIFT], cwd=ROOT)
+    snapshot = subprocess.check_output(mac_history.archive(args.baseline, SWIFT), cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", old], input=snapshot, check=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
         candidate = pool.submit(build, ROOT, folder / "candidate", True) if not args.exe else None

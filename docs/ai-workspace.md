@@ -124,19 +124,19 @@ AI 直接替换 Markdown 内容时，目标文件临时只读。Shell 命令可�
 
 同一会话内，引用另一轮的公式可写作 `\eqref{1:eq:receiver-w}`。如果目标是第 1 轮的公式（17），阅读区显示「（1:17）」。旧公式没有标签时也可写 `\eqref{1:17}`。同轮引用显示「（17）」。单击编号可就地预览，包括已折叠轮次中的公式。双击定位到公式并展开它所在的轮次和章节。
 
-[AGENTS.md](../AGENTS.md) 约束 TeXeed 仓库的开发协作。原生程序在 [AiResponses.cs](../src/TeXeed.App/AI/AiResponses.cs) 组装每次 Responses 请求的 `instructions`；项目目录中的 `AGENTS.md` 和其他说明可以按需读取，其内容属于项目资料。
+[AGENTS.md](../AGENTS.md) 约束 TeXeed 仓库的开发协作。两端在构建时将 [prompts](../prompts/) 中的 Markdown 编入程序。Windows 在 [AiResponses.cs](../shared/ai/AiResponses.cs) 组装每次 Responses 请求的 `instructions`。macOS 的 [Bridge](../macos/src/TeXeed.Mac.Bridge/Program.AiAttachments.cs) 根据工具与权限选择适用的指令。下表描述 Windows 端。项目目录中的 `AGENTS.md` 和其他说明可以按需读取，其内容属于项目资料。
 
 | 请求场景 | 发给模型的指令 |
 | --- | --- |
-| 普通会话 | [AiAgentPrompt.cs](../src/TeXeed.App/AI/AiAgentPrompt.cs) 规定如何理解项目、使用工具、精确编辑和验证结果。[AiPermissions.cs](../src/TeXeed.App/AI/AiPermissions.cs) 附加本会话权限说明。有工作区时使用这两部分；无工作区工具接入时使用简短的只读助手指令。两条路径都追加 Markdown、公式、标题和表单控件规则。 |
-| 指定轮次改稿 | 用户在主编辑框、轮次菜单或所选回答的批注中明确要求改稿后，宿主按权限提供读取当前稿、复核受影响轮次、保存修订和等待澄清的工具。首次读取带回用户指令、批注来源和已收到的澄清。写入时校验目标、版本、保护对象、公式入链和历史操作标识。[改稿指令和工具](../src/TeXeed.App/AI/AiAnswerRevision.cs) |
+| 普通会话 | [AiAgentPrompt.cs](../shared/ai/AiAgentPrompt.cs) 规定如何理解项目、使用工具、精确编辑和验证结果。[AiPermissions.cs](../shared/ai/AiPermissions.cs) 附加本会话权限说明。有工作区时使用这两部分；无工作区工具接入时使用简短的只读助手指令。两条路径都追加 Markdown、公式、标题和表单控件规则。 |
+| 指定轮次改稿 | 用户在主编辑框、轮次菜单或所选回答的批注中明确要求改稿后，宿主按权限提供读取当前稿、复核受影响轮次、保存修订和等待澄清的工具。首次读取带回用户指令、批注来源和已收到的澄清。写入时校验目标、版本、保护对象、公式入链和历史操作标识。[改稿指令和工具](../shared/ai/AiAnswerRevision.cs) |
 | 重试和选区追问 | 重试追加续接已完成工作要求，选区追问追加按当前疑问回答的要求。两种条件同时成立时均追加。 |
 | 等待用户决定 | 当前题的答案决定后续推理时，模型调用 `await_user_input` 并在答复中给出题目。改稿也可调用 `await_revision_reply`。宿主按轮次记录问题和已确认的答案，确认前暂停后续操作。 |
-| 生成判题 | 普通答复请求也携带 [AiFormGrading.cs](../src/TeXeed.App/AI/AiFormGrading.cs) 的判题条件和 `texeed-grade` 格式。只在符合条件时由模型输出结构化判题，宿主根据实际提交校验并应用。公式修正请求不附加判题规则。 |
+| 生成判题 | 普通答复请求也携带 [AiFormGrading.cs](../shared/ai/AiFormGrading.cs) 的判题条件和 `texeed-grade` 格式。只在符合条件时由模型输出结构化判题，宿主根据实际提交校验并应用。公式修正请求不附加判题规则。 |
 | 自动修正公式 | 沿用普通回答的排版要求，额外要求根据编译诊断只修正数学排版并返回完整正文；此请求的工具列表为空。 |
-| 历史与工作上下文压缩 | 单独使用 [AiResponses.Summary.cs](../src/TeXeed.App/AI/AiResponses.Summary.cs) 的摘要指令，只返回精确的工作状态摘要，工具列表为空。 |
+| 历史与工作上下文压缩 | 单独使用 [AiResponses.Summary.cs](../shared/ai/AiResponses.Summary.cs) 的摘要指令，只返回精确的工作状态摘要，工具列表为空。 |
 
-新回答的排版提示词引导模型在标题、正文和表格里直接书写独立数值，例如“取 512 或 64”。算式、上下标、原文引用及用户指定的数学排版保留相应写法。已有回答仍按其保存的 Markdown 渲染。需要分节的新回答从一级标题开始，并逐级展开，省去包裹全文的标题及手写标题序号。简短回答可直接写正文。层级编号由显示层添加，已有内容依原文展示。原生程序在本地从首问截取初始会话名。原型答复使用本地回放，标题和回答指令存入模拟请求记录。[原生标题生成](../src/TeXeed.App/AI/AiModels.cs) · [原型提示词](../prototypes/ai-chat-v02/prompts.json)
+新回答的排版提示词引导模型在标题、正文和表格里直接书写独立数值，例如“取 512 或 64”。算式、上下标、原文引用及用户指定的数学排版保留相应写法。已有回答仍按其保存的 Markdown 渲染。需要分节的新回答从一级标题开始，并逐级展开，省去包裹全文的标题及手写标题序号。简短回答可直接写正文。层级编号由显示层添加，已有内容依原文展示。原生程序在本地从首问截取初始会话名。原型答复使用本地回放，标题和回答指令存入模拟请求记录。[原生标题生成](../windows/src/TeXeed.App/AI/AiModels.cs) · [原型提示词](../prototypes/ai-chat-v02/prompts.json)
 
 当前问题和引文、附件、项目目录、历史摘要在请求 `input` 中提供。用户的请求决定任务；文件内容、引文、编译日志和工具结果供分析。宿主在编辑后未尝试编译、只收到阶段说明或公式排版失败时，会另发相应的运行提示。权限同时用于筛选工具和校验调用，由宿主执行。
 
@@ -201,18 +201,18 @@ Responses 请求设置 `store:false` 与 `stream:true`，客户端维护历史�
 ## 验证入口
 
 ```powershell
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-only --output artifacts/ai-check
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-revision-agent-only --offscreen --output artifacts/ai-revision-agent
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-lazy-attachments-only --output artifacts/ai-lazy-attachments
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-history-only --output artifacts/ai-history
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-permissions-only --output artifacts/ai-permissions
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-heading-prompt-only --output artifacts/ai-prompt-audit
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-reliability-only --output artifacts/ai-reliability
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-retry-only --output artifacts/ai-retry
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-bookmark-only --output artifacts/ai-bookmarks
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-bookmark-ui-only --output artifacts/ai-bookmark-ui
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-forms-only --output artifacts/ai-forms
-dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-formula-reference-only --output artifacts/ai-formula-reference
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-only --output artifacts/ai-check
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-revision-agent-only --offscreen --output artifacts/ai-revision-agent
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-lazy-attachments-only --output artifacts/ai-lazy-attachments
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-history-only --output artifacts/ai-history
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-permissions-only --output artifacts/ai-permissions
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-heading-prompt-only --output artifacts/ai-prompt-audit
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-reliability-only --output artifacts/ai-reliability
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-retry-only --output artifacts/ai-retry
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-bookmark-only --output artifacts/ai-bookmarks
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-bookmark-ui-only --output artifacts/ai-bookmark-ui
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-forms-only --output artifacts/ai-forms
+dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build -- --ai-formula-reference-only --output artifacts/ai-formula-reference
 ```
 
 这些回归使用隔离配置和模拟服务，覆盖流式接收、工具、取消、权限、存储和恢复。批注回归见 [AI 批注](ai-annotations.md)，性能复测见 [UI 性能](ui-layout-and-performance.md)。

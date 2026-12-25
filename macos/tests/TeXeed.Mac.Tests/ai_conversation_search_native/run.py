@@ -6,10 +6,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -63,7 +67,7 @@ def build(binary, revision=None):
     if revision:
         snapshot = run / "snapshot"
         snapshot.mkdir()
-        archive = subprocess.check_output(["git", "archive", revision, SOURCE.as_posix()], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, SOURCE.as_posix()), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
         shutil.copytree(snapshot / SOURCE, sources)
     else:

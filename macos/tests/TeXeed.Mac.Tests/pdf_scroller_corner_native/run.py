@@ -7,12 +7,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import statistics
 import subprocess
 import tempfile
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
+
 HERE = Path(__file__).resolve().parent
-ROOT = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
+ROOT = HERE.parents[2]
 SWIFT_SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 FIXTURE_HASHES = (
     "58ec2d87aa28ad7c0e83dc737114041f87b8f3b3787d6584feac8d9868029337",
@@ -83,7 +87,7 @@ def main():
 
     sources = {"candidate": args.candidate_source.resolve()}
     if args.before and not args.existing:
-        archive = subprocess.check_output(["git", "archive", args.before, SWIFT_SOURCES], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.before, SWIFT_SOURCES), cwd=ROOT)
         checkout = work / "baseline-sources"
         checkout.mkdir()
         subprocess.run(["tar", "-xf", "-", "-C", checkout], input=archive, check=True)

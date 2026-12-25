@@ -8,10 +8,14 @@ import json
 import os
 import re
 from pathlib import Path
+import sys
 import struct
 import subprocess
 import tempfile
 import zlib
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -192,7 +196,7 @@ def main():
         if args.baseline:
             older = work / "baseline-source"
             older.mkdir()
-            archive = subprocess.check_output(["git","archive",args.baseline,str(source)],cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.baseline, str(source)),cwd=ROOT)
             subprocess.run(["tar","-xf","-","-C",older],input=archive,check=True)
             builds.append(pool.submit(compile_probe, older / source, work / "baseline"))
         for build in builds:

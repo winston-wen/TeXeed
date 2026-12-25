@@ -4,21 +4,21 @@
 
 比较必须匹配夹具、测量方式、软硬件、DPI、字体、主题和计时边界。采集 Release 版本、隔离测试数据、至少一次热身及七个样本；等待 ApplicationIdle 等所有计划内任务完成。滚动方向、窗口尺寸方向或不同内容密度应单独记录，避免样本分布改变导致中位数不可比。新方法另建场景，不丢弃旧记录。旧版本缺少新功能时，同场景结果仍应保留，并解释功能成本，不把它当作无效数据抹掉。
 
-历史候选归档在 `tests/performance-baselines/history/`，相应源夹具在 `tests/performance-fixtures/`。0.3.47、0.3.48 和 0.3.49 的普通／高密度数据保留七个原始样本与摘要。它们缺少完整运行环境和程序集证据，且部分样本混合滚动方向，只能作为【未核验的历史候选】；重测时要在同机交替运行历史与当前版本。查看候选及与本次摘要的差距：
+历史候选归档在 `../windows/tests/performance-baselines/history/`，相应源夹具在 `../windows/tests/performance-fixtures/`。0.3.47、0.3.48 和 0.3.49 的普通／高密度数据保留七个原始样本与摘要。它们缺少完整运行环境和程序集证据，且部分样本混合滚动方向，只能作为【未核验的历史候选】；重测时要在同机交替运行历史与当前版本。查看候选及与本次摘要的差距：
 
 ```powershell
-node scripts/perf-history.cjs archive-report --archive tests/performance-baselines/history/history.json --scenario ordinary
-node scripts/perf-history.cjs archive-report --archive tests/performance-baselines/history/history.json --scenario dense --current-summary artifacts/当前测试/ui-performance.json
+node scripts/perf-history.cjs archive-report --archive ../windows/tests/performance-baselines/history/history.json --scenario ordinary
+node scripts/perf-history.cjs archive-report --archive ../windows/tests/performance-baselines/history/history.json --scenario dense --current-summary artifacts/当前测试/ui-performance.json
 ```
 
 候选报告不会自动把无法核实的环境和程序集身份当成已验证事实。比较报告对各指标使用对应的最低候选，注明版本和样本；测试方法与环境尚未核实时，百分比仅供定位后续复测。旧基线工具的 `--baseline` 仍可用于修改前对照，它不会自动读取历史数据库，不能单独作为历史最佳比较。
 
-2026-11-04 已在同一环境下对 0.3.47 与 0.3.49 的高密度场景交错运行各三次，六组原始数据与清单保存在 `tests/performance-baselines/verified-history.json`，测试宿主、方法、依赖和环境指纹也已保存。该场景调整窗口宽度的 UI 线程分配，稳定的历史基准为 1,854,424 B，0.3.49 为 3,615,632 B，增加约 95%，触发报警；滚动分配由 4,701,976 B 增至 5,840,544 B，增加约 24%。旧版没有波浪强调，先前的分项测试显示主要增量来自 WPF 查询文字位置，仍须区分新增功能成本和可避免的开销。0.3.49 的滚动及缩放耗时在三批之间波动较大，不将它们标为稳定成绩。
+2026-11-04 已在同一环境下对 0.3.47 与 0.3.49 的高密度场景交错运行各三次，六组原始数据与清单保存在 `../windows/tests/performance-baselines/verified-history.json`，测试宿主、方法、依赖和环境指纹也已保存。该场景调整窗口宽度的 UI 线程分配，稳定的历史基准为 1,854,424 B，0.3.49 为 3,615,632 B，增加约 95%，触发报警；滚动分配由 4,701,976 B 增至 5,840,544 B，增加约 24%。旧版没有波浪强调，先前的分项测试显示主要增量来自 WPF 查询文字位置，仍须区分新增功能成本和可避免的开销。0.3.49 的滚动及缩放耗时在三批之间波动较大，不将它们标为稳定成绩。
 
 复查这次已保存的结果：
 
 ```powershell
-$history = 'tests/performance-baselines/verified-history.json'
+$history = '../windows/tests/performance-baselines/verified-history.json'
 $runs = (Get-Content -Raw $history | ConvertFrom-Json).runs
 $old3 = ($runs | Where-Object { $_.manifest.execution_id -eq '20261104-dense-old-3' }).id
 $new3 = ($runs | Where-Object { $_.manifest.execution_id -eq '20261104-dense-new-3' }).id

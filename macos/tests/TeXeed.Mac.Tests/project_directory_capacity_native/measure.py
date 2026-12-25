@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sys
 import platform
 import runpy
 from statistics import median
@@ -13,6 +14,9 @@ import subprocess
 import tempfile
 
 from run import HERE, ROOT, prepare_fixture
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 def sample(probe, bridge, folder, *, complete):
@@ -52,7 +56,7 @@ if __name__ == "__main__":
         if not baseline:
             previous = folder / "previous"
             previous.mkdir()
-            archive = subprocess.check_output(["git", "archive", args.before, "src/TeXeed.Mac"], cwd=ROOT)
+            archive = subprocess.check_output(mac_history.archive(args.before, "src/TeXeed.Mac"), cwd=ROOT)
             subprocess.run(["tar", "-xf", "-", "-C", previous], input=archive, check=True)
             comparison = pool.submit(build, previous, folder / "baseline", "Probe.swift", flags, foreground=False)
         if not candidate:

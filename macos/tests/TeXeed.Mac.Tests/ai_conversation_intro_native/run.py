@@ -5,10 +5,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -54,7 +58,7 @@ def main():
     if a.baseline:
         src = out / "snapshot"
         src.mkdir()
-        blob = subprocess.check_output(["git", "archive", a.baseline, SOURCE], cwd=ROOT)
+        blob = subprocess.check_output(mac_history.archive(a.baseline, SOURCE), cwd=ROOT)
         subprocess.run(["tar","-xf","-","-C",src], input=blob, check=True)
         apps["baseline"] = build(src, out/"baseline", "Probe.swift", flags, foreground=False)
     for app in apps.values():

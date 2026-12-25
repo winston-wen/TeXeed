@@ -4,9 +4,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 import re
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -47,7 +51,7 @@ def main():
     out = Path(tempfile.mkdtemp(prefix="run-", dir=args.output.resolve()))
     print("Evidence:", out, flush=True)
     previous = args.baseline_file.read_text() if args.baseline_file else subprocess.check_output(
-        ["git", "show", f"{args.baseline}:{FILE}"], text=True, cwd=REPO)
+        ["git", "show", mac_history.source(f"{args.baseline}:{FILE}")], text=True, cwd=REPO)
     candidate = args.candidate_file.read_text()
     binaries = {
         "baseline": args.before_binary or build(previous, out / "baseline"),

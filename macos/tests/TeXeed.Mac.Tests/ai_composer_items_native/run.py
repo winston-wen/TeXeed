@@ -7,8 +7,12 @@ import os
 import re
 import zlib
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -71,7 +75,7 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="paired-", dir=args.output.resolve()))
     reference = work / "reference"
     reference.mkdir()
-    archive = subprocess.check_output(["git", "archive", args.baseline, str(SOURCES)], cwd=ROOT)
+    archive = subprocess.check_output(mac_history.archive(args.baseline, str(SOURCES)), cwd=ROOT)
     subprocess.run(["tar", "-xf", "-", "-C", reference], check=True, input=archive)
     print("Evidence:", work, flush=True)
     binary = {name:work / name for name in ("before","candidate")}

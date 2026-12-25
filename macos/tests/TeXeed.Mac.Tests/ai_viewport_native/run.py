@@ -5,11 +5,15 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import shutil
 import statistics
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -107,7 +111,7 @@ def main():
         baseline = run / "historical"
         baseline.mkdir()
         subprocess.run(["tar", "-xf", "-", "-C", baseline], input=subprocess.check_output(
-            ["git", "archive", args.baseline, str(SOURCE)], cwd=ROOT), check=True)
+            mac_history.archive(args.baseline, str(SOURCE)), cwd=ROOT), check=True)
         return build(run, baseline / SOURCE, "before")
 
     verification = {}

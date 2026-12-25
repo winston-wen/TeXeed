@@ -7,11 +7,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 from threading import Thread
 import time
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -24,7 +28,7 @@ REPLY = '已收到普通消息。'
 def build(directory, revision):
     source = directory / SWIFT
     if revision:
-        archive = subprocess.check_output(['git', 'archive', revision, str(SWIFT)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(revision, str(SWIFT)), cwd=ROOT)
         subprocess.run(['tar', '-x', '-C', directory], input=archive, check=True)
     else:
         shutil.copytree(ROOT / SWIFT, source)

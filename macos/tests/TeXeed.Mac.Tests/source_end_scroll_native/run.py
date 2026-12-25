@@ -6,9 +6,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -17,7 +21,7 @@ SOURCES = Path("src/TeXeed.Mac/Sources/TeXeedMac")
 
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=ROOT / "examples/ResearchNote")
+    parser.add_argument("--project", type=Path, default=ROOT.parent / "examples/ResearchNote")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/macos-source-end-scroll")
     parser.add_argument("--baseline", default="e753bfb")
     parser.add_argument("--pairs", type=int, default=0)
@@ -35,7 +39,7 @@ def run():
     if args.pairs and not binaries["baseline"]:
         base = output / "previous"
         base.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, str(SOURCES)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, str(SOURCES)), cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", base], input=archive, check=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         pending = {}

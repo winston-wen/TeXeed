@@ -6,9 +6,13 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -59,7 +63,7 @@ def main():
     binaries = {}
     variants = {"candidate": ROOT / SWIFT_SOURCES}
     if args.before:
-        archive = subprocess.check_output(["git", "archive", args.before, SWIFT_SOURCES], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.before, SWIFT_SOURCES), cwd=ROOT)
         temp = work / "baseline-sources"
         temp.mkdir()
         subprocess.run(["tar", "-xf", "-", "-C", temp], input=archive, check=True)

@@ -44,7 +44,7 @@ def main():
     home = run / "home"
     home.mkdir()
     project = run / "ResearchNote"
-    shutil.copytree(REPO / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
+    shutil.copytree(REPO.parent / "examples/ResearchNote", project, ignore=shutil.ignore_patterns(".texeed"))
     env = dict(os.environ, CFFIXED_USER_HOME=str(home), TEXEED_HOME=str(run / "core"),
                TEXEED_MAC_BRIDGE=str(bridge), TEXEED_MINIMUM_PROJECT=str(project / "main.tex"))
     result = subprocess.run([binary], env=env, capture_output=True, text=True, timeout=45)

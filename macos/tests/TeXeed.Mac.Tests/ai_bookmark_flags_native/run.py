@@ -5,10 +5,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 from time import sleep
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -171,7 +175,7 @@ def main():
     if args.compare:
         checkout = directory / "checkout"
         checkout.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.compare, str(SOURCE)], cwd=REPO)
+        archive = subprocess.check_output(mac_history.archive(args.compare, str(SOURCE)), cwd=REPO)
         subprocess.run(["tar", "-x", "-C", checkout], input=archive, check=True)
         builds.append(("baseline", build(checkout / SOURCE, directory / "baseline", baseline=True)))
     builds.append(("candidate", build(REPO / SOURCE, directory / "candidate", baseline=False)))

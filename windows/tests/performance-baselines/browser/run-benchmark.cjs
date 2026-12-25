@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),cp=require('node:child_process'),crypto=require('node:crypto'),os=require('node:os');
 const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
-const root=path.resolve(__dirname,'../../..'),prototype=path.join(root,'prototypes/ai-chat-v02'),fixturePath=path.join(root,'tests/performance-fixtures/browser-bookmarks-v1.cjs'),fixture=require(fixturePath);
+const root=path.resolve(__dirname,'../../../..'),prototype=path.join(root,'prototypes/ai-chat-v02'),fixturePath=path.join(root,'windows/tests/performance-fixtures/browser-bookmarks-v1.cjs'),fixture=require(fixturePath);
 const flag=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];};
 const baseline=flag('--baseline');if(!baseline)throw new Error('Pass --baseline <commit>; the complete prototype resources are read from that commit.');
 const output=path.resolve(flag('--output')||path.join(root,'artifacts/browser-bookmarks-performance.json'));
@@ -19,7 +19,7 @@ const allocated=node=>(node.selfSize||0)+(node.children||[]).reduce((sum,child)=
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true,...(process.env.TEXEED_BROWSER_PATH?{executablePath:process.env.TEXEED_BROWSER_PATH}:{})});
- const result={schema:'texeed-browser-performance-candidate-v1',baselineCommit,environment:{platform:os.platform(),release:os.release(),architecture:os.arch(),cpu:os.cpus()[0]?.model||null,node:process.version,browser:browser.version(),viewport:{width:1000,height:820}},method:{fixture:'tests/performance-fixtures/browser-bookmarks-v1.cjs',fixtureSha256:crypto.createHash('sha256').update(fs.readFileSync(fixturePath)).digest('hex'),iterations:9,warmups:2,frames:2,extraWaitMs:200,heapSamplingInterval:1024,limitations:['The extra 200 ms is a fixed wait in the reported completion duration, not measured work.','Frame timings depend on frame phase; sampled retained heap is not total allocation.','The after side reads the working tree; identify the exact committed files separately.']},measurements:{}};
+ const result={schema:'texeed-browser-performance-candidate-v1',baselineCommit,environment:{platform:os.platform(),release:os.release(),architecture:os.arch(),cpu:os.cpus()[0]?.model||null,node:process.version,browser:browser.version(),viewport:{width:1000,height:820}},method:{fixture:'windows/tests/performance-fixtures/browser-bookmarks-v1.cjs',fixtureSha256:crypto.createHash('sha256').update(fs.readFileSync(fixturePath)).digest('hex'),iterations:9,warmups:2,frames:2,extraWaitMs:200,heapSamplingInterval:1024,limitations:['The extra 200 ms is a fixed wait in the reported completion duration, not measured work.','Frame timings depend on frame phase; sampled retained heap is not total allocation.','The after side reads the working tree; identify the exact committed files separately.']},measurements:{}};
  try{
   for(const mode of ['before','after']){
    const page=await browser.newPage({viewport:{width:1000,height:820}}),client=await page.context().newCDPSession(page),errors=[];page.on('pageerror',e=>errors.push(e.message));

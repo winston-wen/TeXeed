@@ -6,10 +6,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import runpy
 import subprocess
 import tempfile
 from threading import Event, Thread
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -142,7 +146,7 @@ def main():
     if args.baseline_bridge and not before:
         snapshot = evidence / "baseline-snapshot"
         snapshot.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.before, SOURCE], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.before, SOURCE), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
         before = build(evidence / "baseline-build", snapshot)
 

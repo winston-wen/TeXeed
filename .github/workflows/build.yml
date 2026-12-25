@@ -1,11 +1,22 @@
 name: Windows build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/macos-*'
+    tags:
+      - '**'
+  pull_request:
+    branches-ignore:
+      - 'codex/macos-*'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
+    # Pull request branch filters apply to the base, not the head.
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
     runs-on: windows-latest
     timeout-minutes: 15
     outputs:
@@ -16,6 +27,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: ./scripts/test-windows.ps1 -Suite Core
+      - name: Verify Windows prompt fingerprints
+        run: dotnet run --project prompts/tests -- windows windows/src/TeXeed.App/bin/Release/net10.0-windows/win-x64/TeXeed.dll
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
@@ -35,6 +48,7 @@ jobs:
           if-no-files-found: error
 
   checks:
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
@@ -67,6 +81,7 @@ jobs:
           if-no-files-found: ignore
 
   full-ui-regression:
+    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import plistlib
 import shutil
 import statistics
@@ -14,6 +15,9 @@ import subprocess
 import tempfile
 from threading import Lock, Thread
 import time
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -182,8 +186,7 @@ def compare(bridge, output, baseline, dotnet, rounds, shared_bridge=False, steer
     builds = Path(tempfile.mkdtemp(prefix='benchmark-', dir=output.resolve()))
     old = builds / 'previous'
     old.mkdir()
-    archive = subprocess.check_output(['git', 'archive', baseline, 'src', 'Directory.Build.props'], cwd=ROOT)
-    subprocess.run(['tar', '-x', '-C', old], input=archive, check=True)
+    old = mac_history.export_build(baseline, old)
     old_runtime = old / 'bridge'
     with ThreadPoolExecutor(max_workers=3) as pool:
         baseline_build = pool.submit(build, old, old, True)

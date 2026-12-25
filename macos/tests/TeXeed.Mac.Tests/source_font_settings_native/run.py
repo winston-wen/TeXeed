@@ -5,10 +5,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
 import uuid
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import mac_history
 
 
 HERE = Path(__file__).resolve().parent
@@ -82,7 +86,7 @@ def main():
     if args.measure:
         previous = run / "previous"
         previous.mkdir()
-        archive = subprocess.check_output(["git", "archive", args.baseline, str(SWIFT)], cwd=ROOT)
+        archive = subprocess.check_output(mac_history.archive(args.baseline, str(SWIFT)), cwd=ROOT)
         subprocess.run(["tar", "-x", "-C", previous], input=archive, check=True)
         baseline = build(previous, run / "baseline")
         pairs = []
