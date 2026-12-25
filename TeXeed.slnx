@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="windows/src/TeXeed.App/TeXeed.App.csproj" />
-    <Project Path="windows/src/TeXeed.Core/TeXeed.Core.csproj" />
+    <Project Path="shared/core/TeXeed.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="windows/tests/TeXeed.AppTests/TeXeed.AppTests.csproj" />

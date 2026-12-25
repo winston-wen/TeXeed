@@ -94,12 +94,7 @@ internal static partial class Program
             if (bearer.Length > 0 && task.Contains(bearer, StringComparison.Ordinal))
                 throw new InvalidOperationException("所选内容包含当前连接密钥，无法提交给模型。");
             var input = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = task });
-            const string instructions = "原轮改稿已经保存。按 instruction 逐项复核 potentiallyAffected 中的轮次。" +
-                "before、savedAnswer 和工具读取的文稿仅供参考。每个候选必须先调用 read_related_answer_revision 读取最新版；" +
-                "仅在确实沿用已改的定义、公式或结论时才用 apply_answer_revision 写回该轮。保留 Markdown、TeX、表格控件和已有 keep 的次序。" +
-                "若需修改，请返回该轮最新版本与增量段落。候选若无须修改，可以直接继续核查其他轮次。" +
-                "不要重新修改原轮、无关联轮次或其他会话。下游会话保留其创建时引文。用户拒绝后停止写入。" +
-                "最后只概括实际保存的修改，无需修改时可以正常结束。";
+            const string instructions = BuiltInPrompts.MacRelatedRevisions;
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
             var deadline = new MacModelDecision.ActiveDeadline(limit, TimeSpan.FromMinutes(3));
             Task<string> Ask(string arguments, CancellationToken cancellation) => denied

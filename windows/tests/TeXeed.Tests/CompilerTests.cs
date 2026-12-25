@@ -149,6 +149,8 @@ public static class CompilerTests
                 Environment.SetEnvironmentVariable("SYNCTEX_EDITOR", priorEditor);
                 Environment.SetEnvironmentVariable("TEXEED_TEST_ASCII_CONSOLE", priorConsole);
             }
+
+            await VerifyLatexmkRepeatAsync(project, executable);
         }
         finally
         {
@@ -165,12 +167,46 @@ public static class CompilerTests
         }
     }
 
+    private static async Task VerifyLatexmkRepeatAsync(TexProject project, string executable)
+    {
+        var tools = Path.Combine(project.Root, "fake-xetex");
+        Directory.CreateDirectory(tools);
+        var fakeXeLaTex = Path.Combine(tools, OperatingSystem.IsWindows() ? "xelatex.exe" : "xelatex");
+        File.Copy(executable, fakeXeLaTex);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(fakeXeLaTex, File.GetUnixFileMode(executable));
+        var originalPath = Environment.GetEnvironmentVariable("PATH");
+        try
+        {
+            Environment.SetEnvironmentVariable("PATH", tools + Path.PathSeparator + originalPath);
+            Environment.SetEnvironmentVariable("TEXEED_TEST_FAKE_ENGINE", "latexmk-xdv");
+            var settings = new AppSettings { Engine = TexEngine.Latexmk, EnginePath = executable };
+            var compiler = new CompileService();
+            var first = await compiler.CompileAsync(project, settings);
+            Check.True(first.Success && first.SynctexAvailable, first.Log);
+            var second = await compiler.CompileAsync(project, settings);
+            Check.True(second.Success && second.SynctexAvailable, "Repeated latexmk compilation must publish fresh SyncTeX: " + second.Log);
+        }
+        finally { Environment.SetEnvironmentVariable("PATH", originalPath); }
+    }
+
     private static void DiagnosticParsing(TexProject project)
     {
         var errors = CompileService.ParseDiagnostics($"{project.MainPath}:7: Undefined control sequence.\n! Missing $ inserted.\nl.19 Oops\nLaTeX Warning: Reference `eq:missing' on page 1 undefined on input line 24.\n", project);
         Check.True(errors.Any(d => d.Path == project.MainPath && d.Line == 7 && !d.IsWarning));
         Check.True(errors.Any(d => d.Line == 19 && d.Message == "Missing $ inserted."));
         Check.True(errors.Any(d => d.Line == 24 && d.IsWarning));
+        var split = project.MainPath.LastIndexOf(Path.DirectorySeparatorChar) - 1;
+        var wrapped = CompileService.ParseDiagnostics(
+            project.MainPath[..split] + "\n" + project.MainPath[split..] + ":7: Undefined control sequence.\n", project);
+        Check.True(wrapped.Any(d => d.Path == project.MainPath && d.Line == 7),
+            "Wrapped TeX diagnostic filenames retain their source paths");
+        const string detail = "Undefined control sequence.";
+        var physical = $"{project.MainPath}:7: {detail}";
+        var width = (physical.Length - detail.Length / 2) / 2;
+        var continued = string.Join('\n', physical.Chunk(width).Select(chars => new string(chars))) + "\nl.7 \\Unknown\n";
+        var longError = CompileService.ParseDiagnostics(continued, project);
+        Check.True(longError.Any(d => d.Path == project.MainPath && d.Line == 7 && d.Message == detail),
+            "Wrapped diagnostic text retains the full message before the TeX source line");
         var hostile = CompileService.ParseDiagnostics("../../outside.tex:4: Error\n", project);
         Check.True(hostile.All(d => d.Path == project.MainPath), "Diagnostic navigation cannot escape the project");
     }
@@ -483,9 +519,10 @@ public static class CompilerTests
             }
             return 0;
         }
-        var outputArgument = args.FirstOrDefault(a => a.StartsWith("-output-directory=", StringComparison.Ordinal))
+        var outputPrefix = mode == "latexmk-xdv" ? "-outdir=" : "-output-directory=";
+        var outputArgument = args.FirstOrDefault(a => a.StartsWith(outputPrefix, StringComparison.Ordinal))
             ?? throw new Exception("Compiler did not provide its output directory");
-        var outputDirectory = outputArgument["-output-directory=".Length..];
+        var outputDirectory = outputArgument[outputPrefix.Length..];
         Directory.CreateDirectory(outputDirectory);
         if (args.Contains("--fake-child"))
         {
@@ -520,6 +557,14 @@ public static class CompilerTests
             return 1;
         }
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, job + ".pdf"), "%PDF-1.4\nsuccessful test PDF");
+        if (mode == "latexmk-xdv")
+        {
+            Check.True(args.Contains("-xelatex"), "The XDV regression fixture must use XeLaTeX.");
+            var xdv = Path.Combine(outputDirectory, job + ".xdv");
+            // latexmk may convert an existing XDV even after the SyncTeX file is removed.
+            if (File.Exists(xdv)) return 0;
+            await File.WriteAllTextAsync(xdv, "Intermediate XeLaTeX output");
+        }
         var log = mode == "rerun" ? "LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right."
             : mode == "undefined" ? "LaTeX Warning: There were undefined references." : "Output written successfully.";
         await File.WriteAllTextAsync(Path.Combine(outputDirectory, job + ".log"), log);

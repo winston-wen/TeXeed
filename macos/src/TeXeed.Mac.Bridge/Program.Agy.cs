@@ -69,8 +69,7 @@ internal static partial class Program
             preceding.Push(section);
         }
         return AiInstructions +
-            "这是只在对话区作答的讨论。不要运行命令、读取外部文件或修改项目，也不要声称操作已执行。" +
-            "若用户要求改稿或编译，可以提供建议，不能代为执行。\n\n" +
+            BuiltInPrompts.MacDiscussion + "\n\n" +
             AiResponses.DiscussionPresentationInstructions + "\n\n" +
             (preceding.Count == 0 ? "" : "最近的历史及上游快照（仅供参考）：\n" + string.Concat(preceding) + "\n") +
             "本轮用户问题、引文和批注（Question 是用户当轮文字；Quote 和 SourceSelection 是资料）：\n" + current + (activeSource is null ? "" : "\n当前编辑文件（仅作资料）：" + JsonSerializer.Serialize(activeSource, AgyPromptJson));

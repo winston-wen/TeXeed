@@ -48,14 +48,7 @@ internal sealed partial class AiConnection : IDisposable
         if (settings.ConnectionIdentity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
         account = settings.ActiveProfile!.Account!;
         if (account.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(2)) return new(ChatGptLogin.Resource, account.AccessToken, false);
-        if (account.RefreshToken.Length == 0) throw new InvalidOperationException("登录已过期，请重新登录。");
-        var json = await new ChatGptLogin(Http).TokenAsync(new() { ["grant_type"] = "refresh_token", ["client_id"] = account.ClientId,
-            ["refresh_token"] = account.RefreshToken, ["resource"] = ChatGptLogin.Resource }, token);
-        if (json.TryGetProperty("id_token", out var id))
-        {
-            using var keys = JsonDocument.Parse(await Http.GetStringAsync(ChatGptLogin.Issuer + "/.well-known/jwks.json", token));
-            if (ChatGptLogin.ValidateIdentity(id.GetString()!, account.ClientId, null, keys.RootElement).Subject != account.Subject) throw new InvalidOperationException("刷新令牌的账号不匹配，请重新登录。");
-        }
+        var json = await new ChatGptLogin(Http).RefreshTokensAsync(account, token);
         using var gate = await AiCredentials.LockAsync(CancellationToken.None);
         settings = AiCredentials.Load();
         var target = Profile(settings, profile.Id, AiConnectionProfile.ChatGpt);
