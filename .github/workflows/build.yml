@@ -1,28 +1,48 @@
-name: Windows build
+name: TeXeed CI
 on:
-  push:
-    branches-ignore:
-      - 'codex/macos-*'
-    tags:
-      - '**'
   pull_request:
-    branches-ignore:
-      - 'codex/macos-*'
+    branches: [main]
+  push:
+    tags: ['windows-v*', 'macos-v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: texeed-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      windows: ${{ steps.select.outputs.windows }}
+      macos: ${{ steps.select.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # A PR checkout is the test merge. Fetch both parents for the diff.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
+      - run: python3 .github/test_ci_scope.py
+      - id: select
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/ci_scope.py
+
   build:
-    # Pull request branch filters apply to the base, not the head.
-    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
+    needs: scope
+    if: needs.scope.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     outputs:
       version: ${{ steps.package.outputs.version }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
@@ -48,7 +68,8 @@ jobs:
           if-no-files-found: error
 
   checks:
-    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
+    needs: scope
+    if: needs.scope.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 20
     strategy:
@@ -57,6 +78,8 @@ jobs:
         suite: [Reading, Workspace, Formula, Browser]
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         if: matrix.suite != 'Browser'
         with:
@@ -81,11 +104,14 @@ jobs:
           if-no-files-found: ignore
 
   full-ui-regression:
-    if: ${{ !startsWith(github.ref, 'refs/heads/codex/macos-') && !startsWith(github.head_ref, 'codex/macos-') }}
+    needs: scope
+    if: needs.scope.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
@@ -99,9 +125,77 @@ jobs:
             artifacts/windows-tests/*/*/*.png
           if-no-files-found: ignore
 
-  release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build, full-ui-regression, checks]
+  macos:
+    needs: scope
+    if: needs.scope.outputs.macos == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      archive: ${{ steps.package.outputs.archive }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and verify the native app
+        id: app
+        run: bash macos/scripts/ci-macos.sh build
+      - id: package
+        run: bash macos/scripts/package-macos.sh
+      - name: AppKit queue
+        if: "!cancelled() && steps.app.outcome == 'success'"
+        run: bash macos/scripts/ci-macos.sh queue
+      - name: AppKit Markdown table
+        if: "!cancelled() && steps.app.outcome == 'success'"
+        run: bash macos/scripts/ci-macos.sh table
+      - name: Bridge and OAuth
+        if: "!cancelled() && steps.app.outcome == 'success'"
+        run: bash macos/scripts/ci-macos.sh bridge
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TeXeed-macOS-${{ github.sha }}
+          path: macos/artifacts/release/*
+          if-no-files-found: error
+
+  gate:
+    name: TeXeed required
+    needs: [scope, build, checks, full-ui-regression, macos]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require every selected platform
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        shell: python
+        run: |
+          import json, os
+          jobs = json.loads(os.environ["JOBS"])
+          scope = jobs["scope"]
+          if scope["result"] != "success":
+              raise SystemExit("Failed to determine affected platforms")
+          selected = scope["outputs"]
+          if "true" not in (selected["windows"], selected["macos"]):
+              raise SystemExit("No platform selected")
+          for name in ("build", "checks", "full-ui-regression", "macos"):
+              platform = "macos" if name == "macos" else "windows"
+              expected = {"true": "success", "false": "skipped"}[selected[platform]]
+              actual = jobs[name]["result"]
+              print(f"{name}: {actual} (expected {expected})")
+              if actual != expected:
+                  raise SystemExit(f"Unexpected result for {name}")
+
+  release-windows:
+    needs: [gate, build]
+    if: >-
+      !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/windows-v')
     runs-on: windows-latest
     concurrency:
       group: release-${{ needs.build.outputs.version }}
@@ -110,6 +204,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           name: TeXeed-release-${{ github.sha }}
@@ -119,3 +215,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: ./scripts/release-github.ps1 -Version $env:RELEASE_VERSION -Commit $env:GITHUB_SHA -Repository $env:GITHUB_REPOSITORY
+
+  release-macos:
+    needs: [gate, macos]
+    if: >-
+      !cancelled() && needs.gate.result == 'success' && github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/macos-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: TeXeed-macOS-${{ github.sha }}
+          path: macos/artifacts/release
+      - name: Publish macOS verification build
+        working-directory: macos/artifacts/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.macos.outputs.version }}
+          ARCHIVE: ${{ needs.macos.outputs.archive }}
+        run: |
+          test "$GITHUB_REF_NAME" = "macos-v$VERSION"
+          sha256sum -c "$ARCHIVE.sha256"
+          gh release create "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title "TeXeed macOS $VERSION (CI)" \
+            --notes "仅供验证。采用临时签名，未经 Apple 公证。正式安装请在 Mac 上运行本地发布脚本。"
