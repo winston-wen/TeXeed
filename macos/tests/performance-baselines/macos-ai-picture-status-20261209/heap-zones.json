@@ -1,0 +1,78 @@
+{
+  "baseline": "20ed9415",
+  "instrumentation": "heap -s with MallocStackLogging",
+  "samples": [
+    {
+      "width": 430,
+      "pair": 0,
+      "variant": "before",
+      "totalHeapBytes": 25404291,
+      "purgeableZoneNodes": 6,
+      "purgeableZoneBytes": 12845056,
+      "remainingHeapBytes": 12559235
+    },
+    {
+      "width": 430,
+      "pair": 0,
+      "variant": "candidate",
+      "totalHeapBytes": 31707043,
+      "purgeableZoneNodes": 9,
+      "purgeableZoneBytes": 19120128,
+      "remainingHeapBytes": 12586915
+    },
+    {
+      "width": 430,
+      "pair": 1,
+      "variant": "before",
+      "totalHeapBytes": 25445027,
+      "purgeableZoneNodes": 6,
+      "purgeableZoneBytes": 12845056,
+      "remainingHeapBytes": 12599971
+    },
+    {
+      "width": 430,
+      "pair": 1,
+      "variant": "candidate",
+      "totalHeapBytes": 29769811,
+      "purgeableZoneNodes": 8,
+      "purgeableZoneBytes": 17186816,
+      "remainingHeapBytes": 12582995
+    },
+    {
+      "width": 620,
+      "pair": 0,
+      "variant": "before",
+      "totalHeapBytes": 32090291,
+      "purgeableZoneNodes": 6,
+      "purgeableZoneBytes": 19480576,
+      "remainingHeapBytes": 12609715
+    },
+    {
+      "width": 620,
+      "pair": 0,
+      "variant": "candidate",
+      "totalHeapBytes": 41605843,
+      "purgeableZoneNodes": 9,
+      "purgeableZoneBytes": 28983296,
+      "remainingHeapBytes": 12622547
+    },
+    {
+      "width": 620,
+      "pair": 1,
+      "variant": "before",
+      "totalHeapBytes": 32096003,
+      "purgeableZoneNodes": 6,
+      "purgeableZoneBytes": 19480576,
+      "remainingHeapBytes": 12615427
+    },
+    {
+      "width": 620,
+      "pair": 1,
+      "variant": "candidate",
+      "totalHeapBytes": 38133619,
+      "purgeableZoneNodes": 7,
+      "purgeableZoneBytes": 25526272,
+      "remainingHeapBytes": 12607347
+    }
+  ]
+}

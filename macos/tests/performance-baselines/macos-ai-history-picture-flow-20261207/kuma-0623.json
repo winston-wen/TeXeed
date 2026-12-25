@@ -1,0 +1,45 @@
+{
+  "platform": "KUMA",
+  "product": "Windows TeXeed 0.6.23 / f00d9546",
+  "dpi": [192,192],
+  "raw": "C:/Users/winst/Desktop/texeed/artifacts/revision-history-pictures-kuma-0623/run-04/measurements.json",
+  "readout": "C:/Users/winst/Desktop/texeed/artifacts/revision-history-pictures-kuma-0623/run-04/readout.json",
+  "nativeInput": "正式版主窗口的原生编辑历史入口和版本选择器；实际窗口像素",
+  "panel": {
+    "widths": [720, 420],
+    "themes": ["Ristretto", "GitHub Light Default"],
+    "defaultPresenter": [0, 0, 641, 459.21],
+    "shortPresenter": [0, 0, 627, 69.21]
+  },
+  "history": {
+    "lineHeight": 28.125,
+    "paragraphGap": 10,
+    "textBaselines": [22.1766666666667, 98.43],
+    "left": 5,
+    "bottom": 60.30333333333333,
+    "imageUpperY": {"original": 12.30, "user": -3.71, "ai": -19.70666666666667},
+    "imageDIP": {"ai": [96.01339721679688,80.01116943359375]},
+    "visible200PercentHeight": {"original": 95, "user": 120, "ai": 120},
+    "clipsBy": "ScrollContentPresenter",
+    "twoLeadingParagraphs": {
+      "paragraphs": ["第一段额外标记。","第二段额外标记。"],
+      "textBaselines": [22.1766666666667,60.3033333333333,98.43,174.683333333333],
+      "aiTop": 56.54666666666666,
+      "bottom": 136.55666666666664,
+      "aiOverdrawPixels": {"第一段额外标记。":0,"第二段额外标记。":615,"AI稿。":1000}
+    },
+    "shortBottomVerticalOffset": 35.17,
+    "shortSwitchVerticalOffset": 0
+  },
+  "ordinaryAnswer": {
+    "imageRectInAnswerReadingViewport": [5,-19.70666666666667,96.01339721679688,80.01116943359375],
+    "clipsBy": "non-shared inner MarkdownView's ScrollContentPresenter",
+    "requiresSeparateMacWork": true
+  },
+  "action": {
+    "directWpfImageReleaseOpenedNativePreview": true,
+    "previewOriginalPixels": [96,80],
+    "physicalDoubleClick": "not verified; delivery did not route to the image"
+  },
+  "captures": 59
+}

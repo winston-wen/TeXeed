@@ -1,0 +1,169 @@
+{
+  "group": "heading-and-restore",
+  "units": "DIP",
+  "widths": [
+    876,
+    520
+  ],
+  "baselineSamples": [
+    {
+      "line": "主标题 x² 接公式",
+      "number": "[7:1]",
+      "numberBaselineXY": [
+        56,
+        212.11
+      ],
+      "titleBaselineXY": [
+        103.27,
+        212.74
+      ],
+      "tex": "x^2",
+      "texBaselineY": 212.73846
+    },
+    {
+      "line": "正文公式 a+b 再看 (1)",
+      "bodyBaselineXY": [
+        56,
+        250.86333
+      ],
+      "referenceBaselineXY": [
+        217.98,
+        250.86333
+      ],
+      "tex": "a+b",
+      "texBaselineY": 250.86333
+    },
+    {
+      "line": "子标题 y₁ 子段",
+      "number": "[7:1.1]",
+      "numberBaselineXY": [
+        56,
+        288.41067
+      ],
+      "titleBaselineXY": [
+        118.96667,
+        288.98667
+      ],
+      "tex": "y_1",
+      "texBaselineY": 288.986
+    }
+  ],
+  "glyphs": {
+    "numberAndReference": {
+      "face": "IBM Plex Sans / Regular",
+      "em": 18
+    },
+    "headingAndProse": {
+      "face": "Hiragino Sans GB / W3",
+      "em": 18
+    },
+    "foldedTag": {
+      "text": "（已折叠）",
+      "face": "Hiragino Sans GB / W3",
+      "em": 12.8,
+      "baselineX": 236.36,
+      "baselineDeltaFromHeadingText": 0
+    }
+  },
+  "paintKey": [
+    "headingNumber",
+    "headingAndProse",
+    "formulaReference",
+    "foldedTag"
+  ],
+  "ristretto": [
+    "#FFD8C09B",
+    "#FFFFF1F3",
+    "#FFF9CC6C",
+    "#FFC3B7B8"
+  ],
+  "github-light-default": [
+    "#FF8B6428",
+    "#FF1F2328",
+    "#FF0969DA",
+    "#FF656D76"
+  ],
+  "interaction": {
+    "plainProseSingleClick": {
+      "scrollBeforeAfter": [
+        395.20333,
+        395.20333
+      ],
+      "focusAfter": "MarkdownView"
+    },
+    "h2SingleClick": {
+      "scrollBeforeAfter": [
+        436.45,
+        436.45
+      ],
+      "lineTopBeforeAfter": [
+        229.29,
+        229.29
+      ],
+      "focusAfter": "标题 Hyperlink",
+      "folded": true
+    },
+    "h1CollapseThenReopen": "折叠父标题时子标题隐藏，展开父标题后子标题仍折叠。",
+    "enterOnFocusedH2": "展开子标题。"
+  },
+  "coverageLimits": [
+    "轮次键鼠事件在 876 DIP 验证，520 DIP 复测布局及标题点击。",
+    "正文公式引用的字形和同行基线已测，未单独测其预览或双击跳转。"
+  ],
+  "headingKeyboard": {
+    "WindowsBuild": "2235abb6",
+    "screenScaleDpi": 192,
+    "machine": "KUMA",
+    "notes": "原生鼠标、Tab、Shift+Tab、Enter、Space；比较 Keyboard.FocusedElement。焦点画面未见虚线框。",
+    "proseTab": [
+      "MarkdownView",
+      "同轮 AiReplyStatus"
+    ],
+    "titleTab": [
+      "标题 Hyperlink",
+      "同轮 AiReplyStatus",
+      "下一轮提问 MarkdownView"
+    ],
+    "titleBackTab": [
+      "标题 Hyperlink",
+      "同轮答复 MarkdownView",
+      "同轮发送时间 TextBlock"
+    ],
+    "enter": "切换当前标题折叠，Hyperlink 仍为焦点。",
+    "space": "保持原折叠状态和同一标题焦点。",
+    "mathHit": [
+      {
+        "source": "x^2",
+        "hit": "ChatFormula",
+        "xywhDIP": [
+          161.516667,
+          224.29,
+          20.36252,
+          17.096459
+        ],
+        "scrollBeforeAfter": [
+          993.456667,
+          993.456667
+        ],
+        "focus": "主标题 Hyperlink",
+        "collapsed": true
+      },
+      {
+        "source": "y_1",
+        "hit": "ChatFormula",
+        "xywhDIP": [
+          177.213333,
+          224.29,
+          18.90011,
+          13.6459997
+        ],
+        "scrollBeforeAfter": [
+          1076.646667,
+          1076.646667
+        ],
+        "focus": "子标题 Hyperlink",
+        "collapsed": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "before": [
+    {
+      "heapBytes": 433664,
+      "matches": 2,
+      "settledMs": 325.723291,
+      "syncMs": 3.855375,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 436272,
+      "matches": 2,
+      "settledMs": 325.410042,
+      "syncMs": 3.35725,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 432800,
+      "matches": 2,
+      "settledMs": 319.098333,
+      "syncMs": 3.192167,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 394688,
+      "matches": 2,
+      "settledMs": 322.561208,
+      "syncMs": 3.522333,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 841376,
+      "matches": 2,
+      "settledMs": 348.108125,
+      "syncMs": 3.490417,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 375744,
+      "matches": 2,
+      "settledMs": 333.242708,
+      "syncMs": 3.824583,
+      "visibleControls": 12
+    },
+    {
+      "heapBytes": 417152,
+      "matches": 2,
+      "settledMs": 341.3455,
+      "syncMs": 4.049042,
+      "visibleControls": 12
+    }
+  ],
+  "after": [
+    {
+      "heapBytes": 784736,
+      "matches": 2,
+      "settledMs": 153.527542,
+      "syncMs": 4.108084,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 423104,
+      "matches": 2,
+      "settledMs": 141.448,
+      "syncMs": 3.388084,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 830640,
+      "matches": 2,
+      "settledMs": 152.322042,
+      "syncMs": 3.731584,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 405792,
+      "matches": 2,
+      "settledMs": 138.743,
+      "syncMs": 4.036792,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 384080,
+      "matches": 2,
+      "settledMs": 84.473833,
+      "syncMs": 4.806375,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 400032,
+      "matches": 2,
+      "settledMs": 143.172458,
+      "syncMs": 4.31625,
+      "visibleControls": 8
+    },
+    {
+      "heapBytes": 385632,
+      "matches": 2,
+      "settledMs": 73.512542,
+      "syncMs": 3.549458,
+      "visibleControls": 8
+    }
+  ]
+}

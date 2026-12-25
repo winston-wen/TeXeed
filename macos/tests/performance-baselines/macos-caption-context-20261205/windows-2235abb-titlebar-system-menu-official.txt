@@ -1,0 +1,8 @@
+dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --caption-only --offscreen --output <private temp>
+PASS: all preview follow modes round-trip, with legacy migration, key priority and invalid-value defaults
+PASS: excluded Alt menu area, and native system menu top-left at physical right-click coordinates
+System.Exception: Native menu top-left was (2356,100), expected physical click (2394.0,100.0)
+   at Program.CheckNativeWindowMenuAsync(MainWindow window, FrameworkElement title, Menu menu, Button compact) in /_/tests/TeXeed.AppTests/WindowMenuTests.cs:line 38
+   at Program.CheckTitleBarAsync(MainWindow window, String output, Boolean includeFullscreen) in /_/tests/TeXeed.AppTests/TitleBarTests.cs:line 169
+   at Program.<>c__DisplayClass336_0.<<Main>b__1>d.MoveNext() in /_/tests/TeXeed.AppTests/Program.cs:line 858
+EXIT 1; wall 4.19 s

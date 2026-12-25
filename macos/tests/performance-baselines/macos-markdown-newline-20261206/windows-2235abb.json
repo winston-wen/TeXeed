@@ -1,0 +1,55 @@
+{
+  "revision": "2235abb",
+  "host": "Win11HyperV private WPF desktop",
+  "nativeRun": {
+    "turn": "01a24782-264a-7043-8850-c10af84e254b",
+    "artifact": "markdown-enter-indent-win-2235abb-1796496050084/native-2-final/events.jsonl",
+    "exitCode": 0,
+    "elapsedSeconds": 5.34
+  },
+  "cases": {
+    "A": {
+      "input": "End, Return, enter - 新子项, Ctrl+/, Save",
+      "sourceSHA256": "dba67a4091dde0e3e84b3df7b705d326a4ecb149a16769088ee8960a449a1485",
+      "savedSHA256": "1d3f2ade09425e947240cee824b641ef8fd0aa63a9112224309a94fda67dd0f7",
+      "caretAfterReturnUTF16": 16,
+      "caretAfterTypingUTF16": 21,
+      "typingUndo": "Individual WM_CHAR events undid individually",
+      "newlineUndo": "One undo removed the line separator and inherited spaces together",
+      "savedBOMCRLF": true
+    },
+    "B": {
+      "input": "Ctrl+/, select original text, Shift+Return, Undo, Redo, Save",
+      "sourceSHA256": "5c0fb311567111bf5e64b160a4a0bc30b757c8caeb80a7ce6db9dced075a7679",
+      "savedSHA256": "b7b48b50af47a3a88603ec449d55770d3f246e15127ab0f43135cd374c5f6dde",
+      "originalRangeUTF16": [
+        7,
+        2
+      ],
+      "caretAfterReturnUTF16": 12,
+      "restoredUndoRangeUTF16": [
+        7,
+        2
+      ],
+      "redoSelectedText": "\r\n",
+      "redoCaretUTF16": 9,
+      "appKitAtB021292": {
+        "redoRangeUTF16": [
+          12,
+          0
+        ],
+        "probe": "The exact B fixture asserts the redo selection equals the fresh Return selection."
+      },
+      "savedBOMCRLF": true,
+      "currentAppKit": {
+        "redoRangeUTF16": [
+          7,
+          2
+        ],
+        "redoActiveEndUTF16": 9,
+        "rightArrowCaretUTF16": 9,
+        "savedSHA256": "b7b48b50af47a3a88603ec449d55770d3f246e15127ab0f43135cd374c5f6dde"
+      }
+    }
+  }
+}

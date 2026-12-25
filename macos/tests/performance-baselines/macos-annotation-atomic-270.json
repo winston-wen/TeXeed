@@ -1,0 +1,242 @@
+{
+  "historical": {
+    "beforeRevision": "c636d710",
+    "warmupPairs": 1,
+    "before": [
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 69280,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 210.241875,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 241440,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 329.756625,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 108368,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 214.159292,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 70528,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 253.765916,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 149920,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 168.896625,
+        "oldPin": true
+      }
+    ],
+    "candidate": [
+      {
+        "active": "target",
+        "bytes": 183120,
+        "controls": 3,
+        "first": "target",
+        "ms": 261.45525,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 210992,
+        "controls": 3,
+        "first": "target",
+        "ms": 257.406125,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": -25632,
+        "controls": 3,
+        "first": "target",
+        "ms": 311.983,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 235120,
+        "controls": 3,
+        "first": "target",
+        "ms": 264.054125,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 499344,
+        "controls": 3,
+        "first": "target",
+        "ms": 261.615292,
+        "oldPin": false
+      }
+    ]
+  },
+  "paired": {
+    "beforeRevision": "c98a61af",
+    "warmupPairs": 1,
+    "before": [
+      {
+        "active": "target",
+        "bytes": 352288,
+        "controls": 3,
+        "first": "target",
+        "ms": 335.793125,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 1072,
+        "controls": 3,
+        "first": "target",
+        "ms": 301.887917,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 331520,
+        "controls": 3,
+        "first": "target",
+        "ms": 322.234125,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 73120,
+        "controls": 3,
+        "first": "target",
+        "ms": 310.046542,
+        "oldPin": false
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 369488,
+        "controls": 3,
+        "first": "target",
+        "ms": 231.025916,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 252240,
+        "controls": 3,
+        "first": "target",
+        "ms": 254.824708,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 124304,
+        "controls": 3,
+        "first": "target",
+        "ms": 359.48575,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 262544,
+        "controls": 3,
+        "first": "target",
+        "ms": 257.600375,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 175056,
+        "controls": 3,
+        "first": "target",
+        "ms": 290.912125,
+        "oldPin": false
+      }
+    ],
+    "candidate": [
+      {
+        "active": "target",
+        "bytes": 173216,
+        "controls": 3,
+        "first": "target",
+        "ms": 217.889708,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 739552,
+        "controls": 3,
+        "first": "target",
+        "ms": 244.318292,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 214720,
+        "controls": 3,
+        "first": "target",
+        "ms": 180.687792,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 266720,
+        "controls": 3,
+        "first": "target",
+        "ms": 162.449958,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 299040,
+        "controls": 3,
+        "first": "target",
+        "ms": 312.156375,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 187056,
+        "controls": 3,
+        "first": "target",
+        "ms": 171.397834,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 185936,
+        "controls": 3,
+        "first": "target",
+        "ms": 173.870541,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 248288,
+        "controls": 3,
+        "first": "target",
+        "ms": 163.855083,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 351840,
+        "controls": 3,
+        "first": "target",
+        "ms": 227.799041,
+        "oldPin": false
+      }
+    ]
+  }
+}

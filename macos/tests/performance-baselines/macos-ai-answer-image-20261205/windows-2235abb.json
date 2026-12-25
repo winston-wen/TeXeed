@@ -1,0 +1,481 @@
+{
+  "commit": "2235abb",
+  "method": "Actual WPF AiPanel and native HWND mouse and keyboard messages on private guest desktop where recorded; temporary fixture and isolated app profile; explicit WPF command invocation where private popup delivery did not preserve the selection.",
+  "fixture": [
+    {
+      "turnId": "answer-image-alt",
+      "markdown": "图前1。\n\n![四色角 · 有描述](art/large%20corners.png)\n\n图后1。",
+      "path": "art/large corners.png",
+      "size": [
+        1600,
+        1152
+      ],
+      "quadrants": [
+        "#E53935",
+        "#43A047",
+        "#1E88E5",
+        "#FDD835"
+      ]
+    },
+    {
+      "turnId": "answer-image-no-alt",
+      "markdown": "图前2。\n\n![](art/no%20alt.png)\n\n图后2。",
+      "path": "art/no alt.png",
+      "size": [
+        912,
+        720
+      ],
+      "quadrants": [
+        "#8E24AA",
+        "#00ACC1",
+        "#FB8C00",
+        "#607D8B"
+      ]
+    },
+    {
+      "turnId": "answer-image-data",
+      "markdownPattern": "图前3。\n\n![内嵌四色](data:image/png;base64,<fixture-png-base64>)\n\n图后3。",
+      "path": "art/data inline.png",
+      "size": [
+        96,
+        72
+      ],
+      "quadrants": [
+        "#D81B60",
+        "#5E35B1",
+        "#00897B",
+        "#C0CA33"
+      ]
+    },
+    {
+      "turnId": "answer-image-http",
+      "markdownPattern": "图前4。\n\n![回环四色](http://127.0.0.1:<ephemeral-port>/four-corners.png)\n\n图后4。",
+      "path": "art/loopback corners.png",
+      "size": [
+        144,
+        112
+      ],
+      "quadrants": [
+        "#6D4C41",
+        "#3949AB",
+        "#7CB342",
+        "#F4511E"
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "Turn": "answer-image-alt",
+      "Width": 1600,
+      "Height": 1152,
+      "pngSha256": "B0213FA353EE4B00A461D8CD59991957840765B6D954FA0CAEBA1880AEE695F9",
+      "markdownSha256": "3E5A37C689D92373B316FF6A419BAA98569736DC764E7414A9EEC6CF354A4FAA"
+    },
+    {
+      "Turn": "answer-image-no-alt",
+      "Width": 912,
+      "Height": 720,
+      "pngSha256": "6F780692A6DDF469ECA9A580558FB78045FD7871529C828CCE4158579C1749C6",
+      "markdownSha256": "564105D8D7D9BE651B731401B9839A6E44E4658FEAA2C8DD605B4877ED6F7BBF"
+    },
+    {
+      "Turn": "answer-image-data",
+      "Width": 96,
+      "Height": 72,
+      "pngSha256": "DA7B464A2087F7AF9A41866EF1177F7484EDFFFEEC512765A1E970C05ED4F175",
+      "markdownSha256": "AF5D6B753C42CABFFD94E49D303ADD5BD91A77FB62A569B9FFADEA5A1BBFC760"
+    },
+    {
+      "Turn": "answer-image-http",
+      "Width": 144,
+      "Height": 112,
+      "pngSha256": "0E8C7151563957A36ED48658649D2A5F68A385378071D09E56B1BCC44B2CD440",
+      "markdownSha256": "20F4C9AA2752FC5E4CDC315B06EA9841F8A03182047FD3CA58B5AF5B15738328"
+    }
+  ],
+  "geometry": [
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 620,
+        "h": 850
+      },
+      "viewport": {
+        "x": 8,
+        "y": 39.29,
+        "w": 576,
+        "h": 671.08
+      },
+      "image": {
+        "x": 48,
+        "y": -212,
+        "w": 485,
+        "h": 349.2
+      },
+      "actualImageHit": {
+        "x": 48,
+        "y": 77,
+        "w": 485,
+        "h": 60
+      },
+      "renderClip": {
+        "bounds": {
+          "x": 48,
+          "y": 76.9,
+          "w": 485,
+          "h": 60.3
+        },
+        "clips": [
+          {
+            "node": "ScrollContentPresenter",
+            "bounds": {
+              "x": 43,
+              "y": 76.9,
+              "w": 495,
+              "h": 104.38
+            }
+          }
+        ]
+      },
+      "kind": "alt"
+    },
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 620,
+        "h": 850
+      },
+      "viewport": {
+        "x": 8,
+        "y": 39.29,
+        "w": 576,
+        "h": 671.08
+      },
+      "image": {
+        "x": 48,
+        "y": 9.09,
+        "w": 485,
+        "h": 382.89
+      },
+      "actualImageHit": {
+        "x": 48,
+        "y": 332,
+        "w": 485,
+        "h": 60
+      },
+      "renderClip": {
+        "bounds": {
+          "x": 48,
+          "y": 331.68,
+          "w": 485,
+          "h": 60.3
+        },
+        "clips": [
+          {
+            "node": "ScrollContentPresenter",
+            "bounds": {
+              "x": 43,
+              "y": 331.68,
+              "w": 495,
+              "h": 104.38
+            }
+          }
+        ]
+      },
+      "kind": "no-alt"
+    },
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 850
+      },
+      "viewport": {
+        "x": 8,
+        "y": 39.29,
+        "w": 386,
+        "h": 645.08
+      },
+      "image": {
+        "x": 48,
+        "y": -75.2,
+        "w": 295,
+        "h": 212.4
+      },
+      "actualImageHit": {
+        "x": 48,
+        "y": 77,
+        "w": 295,
+        "h": 60
+      },
+      "renderClip": {
+        "bounds": {
+          "x": 48,
+          "y": 76.9,
+          "w": 295,
+          "h": 60.3
+        },
+        "clips": [
+          {
+            "node": "ScrollContentPresenter",
+            "bounds": {
+              "x": 43,
+              "y": 76.9,
+              "w": 305,
+              "h": 104.38
+            }
+          }
+        ]
+      },
+      "kind": "alt"
+    },
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 850
+      },
+      "viewport": {
+        "x": 8,
+        "y": 39.29,
+        "w": 386,
+        "h": 645.08
+      },
+      "image": {
+        "x": 48,
+        "y": 145,
+        "w": 295,
+        "h": 232.89
+      },
+      "actualImageHit": {
+        "x": 48,
+        "y": 318,
+        "w": 295,
+        "h": 60
+      },
+      "renderClip": {
+        "bounds": {
+          "x": 48,
+          "y": 317.59,
+          "w": 295,
+          "h": 60.3
+        },
+        "clips": [
+          {
+            "node": "ScrollContentPresenter",
+            "bounds": {
+              "x": 43,
+              "y": 317.59,
+              "w": 305,
+              "h": 104.38
+            }
+          }
+        ]
+      },
+      "kind": "no-alt"
+    }
+  ],
+  "noAltCopyAndAnchor": {
+    "copy": "[图片] ",
+    "canonical": "[图片] ",
+    "quote": "[图片]",
+    "range": [
+      9,
+      12
+    ],
+    "offset": 9,
+    "length": 3,
+    "textOffset": 6,
+    "Before": "图前2。\r\n",
+    "After": " \r\n图后2。\r\n"
+  },
+  "preview": {
+    "initialFit": {
+      "Scale": 0.5219270833333334,
+      "label": "52%",
+      "fit": true,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 835.08,
+        "h": 601.26
+      },
+      "ViewportWidth": 955,
+      "ViewportHeight": 603.26,
+      "ScrollableWidth": 0,
+      "ScrollableHeight": 0,
+      "HorizontalOffset": 0,
+      "VerticalOffset": 0
+    },
+    "plus": {
+      "Scale": 0.6524088541666667,
+      "label": "65%",
+      "fit": false,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 1043.85,
+        "h": 751.58
+      },
+      "ViewportWidth": 941,
+      "ViewportHeight": 591.26,
+      "ScrollableWidth": 102.85416666666674,
+      "ScrollableHeight": 160.31500000000005,
+      "HorizontalOffset": 0,
+      "VerticalOffset": 0
+    },
+    "minus": {
+      "Scale": 0.5219270833333334,
+      "label": "52%",
+      "fit": false,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 835.08,
+        "h": 601.26
+      },
+      "ViewportWidth": 955,
+      "ViewportHeight": 603.26,
+      "ScrollableWidth": 0,
+      "ScrollableHeight": 0,
+      "HorizontalOffset": 0,
+      "VerticalOffset": 0
+    },
+    "100%": {
+      "Scale": 1,
+      "label": "100%",
+      "fit": false,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 1600,
+        "h": 1152
+      },
+      "ViewportWidth": 941,
+      "ViewportHeight": 591.26,
+      "ScrollableWidth": 659,
+      "ScrollableHeight": 560.74,
+      "HorizontalOffset": 0,
+      "VerticalOffset": 0
+    },
+    "scrollBoth": {
+      "Scale": 1,
+      "label": "100%",
+      "fit": false,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 1600,
+        "h": 1152
+      },
+      "ViewportWidth": 941,
+      "ViewportHeight": 591.26,
+      "ScrollableWidth": 659,
+      "ScrollableHeight": 560.74,
+      "HorizontalOffset": 127.52391073326247,
+      "VerticalOffset": 146.1286067043264
+    },
+    "fitAgain": {
+      "Scale": 0.5219270833333334,
+      "label": "52%",
+      "fit": true,
+      "size": {
+        "x": 0,
+        "y": 0,
+        "w": 835.08,
+        "h": 601.26
+      },
+      "ViewportWidth": 955,
+      "ViewportHeight": 603.26,
+      "ScrollableWidth": 0,
+      "ScrollableHeight": 0,
+      "HorizontalOffset": 0,
+      "VerticalOffset": 0
+    },
+    "close": {
+      "method": "private HWND Escape WM_KEYDOWN/WM_KEYUP",
+      "keySeen": true
+    }
+  },
+  "sourceReturns": [
+    {
+      "success": true,
+      "point": {
+        "x": 48,
+        "y": 115.03
+      },
+      "offset": 9,
+      "path": "main.tex"
+    },
+    {
+      "success": true,
+      "point": {
+        "x": 48,
+        "y": 335.54
+      },
+      "offset": 9,
+      "path": "main.tex"
+    }
+  ],
+  "drawingSampleCounts": [
+    [
+      "0/1",
+      "0/1",
+      "1/1"
+    ],
+    [
+      "0/5",
+      "0/5",
+      "5/5"
+    ],
+    [
+      "0/2",
+      "0/2",
+      "2/2"
+    ],
+    [
+      "0/1",
+      "0/1",
+      "1/1"
+    ],
+    [
+      "0/5",
+      "0/5",
+      "5/5"
+    ],
+    [
+      "0/3",
+      "0/3",
+      "3/3"
+    ],
+    [
+      "0/3",
+      "0/3",
+      "3/3"
+    ],
+    [
+      "0/3",
+      "0/3",
+      "3/3"
+    ],
+    [
+      "0/5",
+      "0/5",
+      "5/5"
+    ],
+    [
+      "0/5",
+      "0/5",
+      "5/5"
+    ],
+    [
+      "0/5",
+      "0/5",
+      "5/5"
+    ]
+  ]
+}

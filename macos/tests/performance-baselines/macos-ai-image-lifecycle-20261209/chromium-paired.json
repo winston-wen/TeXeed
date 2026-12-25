@@ -1,0 +1,236 @@
+{
+  "before": "cc0bdf31",
+  "version": "151.0.7922.34",
+  "medianPairedDifference": {
+    "dispatchMs": 0.09999996423721313,
+    "settledMs": 1.0000000298023224,
+    "sampledBytes": -2468,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 0.30000001192092896,
+        "settledMs": 20.599999994039536,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 41812
+      },
+      "candidate": {
+        "dispatchMs": 0.19999998807907104,
+        "settledMs": 20.599999994039536,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 39344
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.20000001788139343,
+        "settledMs": 18.299999982118607,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 47148
+      },
+      "before": {
+        "dispatchMs": 0.09999999403953552,
+        "settledMs": 15.599999994039536,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 29352
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.09999999403953552,
+        "settledMs": 14.700000017881393,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 30696
+      },
+      "candidate": {
+        "dispatchMs": 0.20000001788139343,
+        "settledMs": 15.299999982118607,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 33676
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.19999998807907104,
+        "settledMs": 15.600000023841858,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 38760
+      },
+      "before": {
+        "dispatchMs": 0.20000001788139343,
+        "settledMs": 12.699999988079071,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 38268
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.10000002384185791,
+        "settledMs": 12.299999982118607,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 33544
+      },
+      "candidate": {
+        "dispatchMs": 0.19999998807907104,
+        "settledMs": 12,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 17200
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.20000001788139343,
+        "settledMs": 10.600000023841858,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 33588
+      },
+      "before": {
+        "dispatchMs": 0.09999999403953552,
+        "settledMs": 9.599999994039536,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 67364
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.19999998807907104,
+        "settledMs": 10.200000017881393,
+        "focus": "image-close",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 59948
+      },
+      "candidate": {
+        "dispatchMs": 0.10000002384185791,
+        "settledMs": 13.799999982118607,
+        "focus": "image-actual",
+        "before": [
+          40,
+          50
+        ],
+        "after": [
+          40,
+          50
+        ],
+        "visibleControls": 8,
+        "sampledBytes": 29400
+      }
+    }
+  ]
+}

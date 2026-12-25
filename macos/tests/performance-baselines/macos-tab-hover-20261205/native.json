@@ -1,0 +1,234 @@
+{
+  "comparison": "3bc6224 vs live same-strip reordering",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "bridgeSha256": "07002c8ec9fd79b89454ce3b3aa22dffac8effb20c81d1058aeba95e3b7febcb",
+  "fixture": "Native AppDelegate test with separate 1-, 2- and 3-page TeX-generated PDFs; [A,B,C] in an additional bottom group with C active; B moved beyond C midpoint.",
+  "method": "One warm-up per variant, five independent process pairs using alternating variant order. Synchronous wall time through AppKit layout; settled wall time includes two 18-ms delays and layout. Net heap uses all native malloc zones and includes concurrent native file/layout activity.",
+  "samples": {
+    "baseline": [
+      {
+        "hover": {
+          "netHeapBytes": -2574768,
+          "settledMilliseconds": 47.59075,
+          "synchronousMilliseconds": 0.07575
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "preservedActiveAtRelease": false,
+        "release": {
+          "netHeapBytes": 737552,
+          "settledMilliseconds": 58.910125,
+          "synchronousMilliseconds": 20.466958
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": false
+      },
+      {
+        "hover": {
+          "netHeapBytes": -7376720,
+          "settledMilliseconds": 56.361042,
+          "synchronousMilliseconds": 0.0635
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "preservedActiveAtRelease": false,
+        "release": {
+          "netHeapBytes": 723408,
+          "settledMilliseconds": 76.386625,
+          "synchronousMilliseconds": 33.315
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": false
+      },
+      {
+        "hover": {
+          "netHeapBytes": -8250016,
+          "settledMilliseconds": 61.208583,
+          "synchronousMilliseconds": 0.070875
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "preservedActiveAtRelease": false,
+        "release": {
+          "netHeapBytes": 753904,
+          "settledMilliseconds": 83.796917,
+          "synchronousMilliseconds": 41.068334
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": false
+      },
+      {
+        "hover": {
+          "netHeapBytes": -13065408,
+          "settledMilliseconds": 66.996583,
+          "synchronousMilliseconds": 0.062958
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "preservedActiveAtRelease": false,
+        "release": {
+          "netHeapBytes": 906080,
+          "settledMilliseconds": 88.161,
+          "synchronousMilliseconds": 39.549083
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "reorderedOnHover": false
+      },
+      {
+        "hover": {
+          "netHeapBytes": -13093184,
+          "settledMilliseconds": 70.642583,
+          "synchronousMilliseconds": 0.07275
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "preservedActiveAtRelease": false,
+        "release": {
+          "netHeapBytes": 805824,
+          "settledMilliseconds": 89.1705,
+          "synchronousMilliseconds": 40.073333
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 169
+        },
+        "reorderedOnHover": false
+      }
+    ],
+    "candidate": [
+      {
+        "hover": {
+          "netHeapBytes": -4155200,
+          "settledMilliseconds": 55.454917,
+          "synchronousMilliseconds": 0.191834
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "preservedActiveAtRelease": true,
+        "release": {
+          "netHeapBytes": 57328,
+          "settledMilliseconds": 37.074625,
+          "synchronousMilliseconds": 0.176
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": true
+      },
+      {
+        "hover": {
+          "netHeapBytes": -5037984,
+          "settledMilliseconds": 56.488041,
+          "synchronousMilliseconds": 0.221
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "preservedActiveAtRelease": true,
+        "release": {
+          "netHeapBytes": 608,
+          "settledMilliseconds": 40.311292,
+          "synchronousMilliseconds": 0.170084
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": true
+      },
+      {
+        "hover": {
+          "netHeapBytes": -10518560,
+          "settledMilliseconds": 63.0455,
+          "synchronousMilliseconds": 0.189416
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "preservedActiveAtRelease": true,
+        "release": {
+          "netHeapBytes": 640,
+          "settledMilliseconds": 37.835042,
+          "synchronousMilliseconds": 0.174459
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": true
+      },
+      {
+        "hover": {
+          "netHeapBytes": -11431520,
+          "settledMilliseconds": 65.708709,
+          "synchronousMilliseconds": 0.215042
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "preservedActiveAtRelease": true,
+        "release": {
+          "netHeapBytes": 640,
+          "settledMilliseconds": 39.935666,
+          "synchronousMilliseconds": 0.168916
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": true
+      },
+      {
+        "hover": {
+          "netHeapBytes": -12961968,
+          "settledMilliseconds": 67.519791,
+          "synchronousMilliseconds": 0.165
+        },
+        "hoverCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "preservedActiveAtRelease": true,
+        "release": {
+          "netHeapBytes": 512,
+          "settledMilliseconds": 39.373541,
+          "synchronousMilliseconds": 0.150708
+        },
+        "releaseCounts": {
+          "controls": 54,
+          "views": 168
+        },
+        "reorderedOnHover": true
+      }
+    ]
+  }
+}

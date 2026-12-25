@@ -1,0 +1,238 @@
+{
+  "before": "4650f8d0",
+  "platform": "27.2.1",
+  "arch": "arm64",
+  "fixtureSHA256": "202e52c4c56841e801857a41b79467cfc2e65386065841c7c02b68fc6475c5e6",
+  "pairs": [
+    {
+      "candidate": {
+        "assetMilliseconds": 78.141792,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 0.960917,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 648704,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 3,
+        "previewSize": [
+          309.41354063125,
+          81.11352079999999
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 166.115042,
+        "switchReloadedPreview": false
+      },
+      "before": {
+        "assetMilliseconds": 76.151333,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 0.714208,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 628720,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "previewSize": [
+          360,
+          108
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 159.479417,
+        "switchReloadedPreview": false
+      }
+    },
+    {
+      "before": {
+        "assetMilliseconds": 68.01425,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 0.740125,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 638672,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "previewSize": [
+          360,
+          108
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 158.088833,
+        "switchReloadedPreview": false
+      },
+      "candidate": {
+        "assetMilliseconds": 69.313333,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 0.925708,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 646736,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 3,
+        "previewSize": [
+          309.41354063125,
+          81.11352079999999
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 154.113,
+        "switchReloadedPreview": false
+      }
+    },
+    {
+      "candidate": {
+        "assetMilliseconds": 71.763125,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 0.94,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 646128,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 3,
+        "previewSize": [
+          309.41354063125,
+          81.11352079999999
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 158.260708,
+        "switchReloadedPreview": false
+      },
+      "before": {
+        "assetMilliseconds": 82.477459,
+        "assetSize": [
+          246.1435211,
+          63.11352079999999
+        ],
+        "caption": "(2:3)",
+        "crossDoubleKeptPreview": false,
+        "dispatchMilliseconds": 1.388625,
+        "handled": true,
+        "latestCaptionGlyphs": {},
+        "localDoubleRevealedFormula": false,
+        "localOffsets": [],
+        "localTargetViewportFrame": [],
+        "missingStayedMissing": false,
+        "netLiveHeapBytes": 603936,
+        "oldTeX": "\\begin{aligned}w_x&=(\\boldsymbol b'_x)^{\\mathsf T}(\\boldsymbol v\\bmod p)+h_1,\\\\w'&=\\boldsymbol b^{\\mathsf T}(\\boldsymbol u\\bmod p)+h_1.\\end{aligned}",
+        "previewControls": 2,
+        "previewSize": [
+          360,
+          108
+        ],
+        "referenceViewportY": [
+          14,
+          14
+        ],
+        "savedCaptionGlyphs": {
+          "font": "TimesNewRomanPSMT",
+          "inkHeight": 11.806640625,
+          "inkWidth": 24.20361328125,
+          "size": 13
+        },
+        "scrollOffset": 0,
+        "settledMilliseconds": 172.549709,
+        "switchReloadedPreview": false
+      }
+    }
+  ],
+  "pairedMedians": {
+    "dispatchMilliseconds": 0.18558299999999994,
+    "assetMilliseconds": 1.299082999999996,
+    "settledMilliseconds": -3.9758329999999944,
+    "netLiveHeapBytes": 19984,
+    "previewControls": 1
+  },
+  "bridgeComparison": "Same candidate bridge"
+}

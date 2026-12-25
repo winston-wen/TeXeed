@@ -1,0 +1,158 @@
+{
+  "baseline": "182fc958",
+  "samples": [
+    {
+      "dragMilliseconds": 22.68025001103524,
+      "netLiveHeapBytes": 3296272,
+      "settledMilliseconds": 985.6525416689692,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 1
+    },
+    {
+      "dragMilliseconds": 24.026374987442978,
+      "netLiveHeapBytes": 3640592,
+      "settledMilliseconds": 1001.9125416729366,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 1
+    },
+    {
+      "dragMilliseconds": 14.582375006284565,
+      "netLiveHeapBytes": 3636320,
+      "settledMilliseconds": 975.3614999935962,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 2
+    },
+    {
+      "dragMilliseconds": 16.980250002234243,
+      "netLiveHeapBytes": 3678176,
+      "settledMilliseconds": 978.8885833404493,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 2
+    },
+    {
+      "dragMilliseconds": 19.445791651378386,
+      "netLiveHeapBytes": 3649376,
+      "settledMilliseconds": 984.5832083228743,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 3
+    },
+    {
+      "dragMilliseconds": 19.37008334789425,
+      "netLiveHeapBytes": 3610784,
+      "settledMilliseconds": 983.2656249927823,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 3
+    },
+    {
+      "dragMilliseconds": 11.04341669997666,
+      "netLiveHeapBytes": 3525072,
+      "settledMilliseconds": 989.93670832715,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 4
+    },
+    {
+      "dragMilliseconds": 23.855999956140295,
+      "netLiveHeapBytes": 3657728,
+      "settledMilliseconds": 995.8557083446067,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 4
+    },
+    {
+      "dragMilliseconds": 14.949916658224538,
+      "netLiveHeapBytes": 3301504,
+      "settledMilliseconds": 984.7434166586027,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 5
+    },
+    {
+      "dragMilliseconds": 29.006166660110466,
+      "netLiveHeapBytes": 3633328,
+      "settledMilliseconds": 1005.1538333354983,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 5
+    },
+    {
+      "dragMilliseconds": 14.035375003004447,
+      "netLiveHeapBytes": 3632944,
+      "settledMilliseconds": 991.3940416736295,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 6
+    },
+    {
+      "dragMilliseconds": 17.81041666981764,
+      "netLiveHeapBytes": 4008176,
+      "settledMilliseconds": 1015.910416666884,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 6
+    },
+    {
+      "dragMilliseconds": 23.695916650467552,
+      "netLiveHeapBytes": 3627520,
+      "settledMilliseconds": 972.7142916672165,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "candidate",
+      "pair": 7
+    },
+    {
+      "dragMilliseconds": 21.17608333355747,
+      "netLiveHeapBytes": 3600048,
+      "settledMilliseconds": 995.6938749965047,
+      "visibleControls": 22,
+      "visibleViews": 64,
+      "variant": "before",
+      "pair": 7
+    }
+  ],
+  "medians": {
+    "before": {
+      "dragMilliseconds": 19.37008334789425,
+      "settledMilliseconds": 991.3940416736295,
+      "netLiveHeapBytes": 3632944,
+      "visibleViews": 64,
+      "visibleControls": 22
+    },
+    "candidate": {
+      "dragMilliseconds": 19.445791651378386,
+      "settledMilliseconds": 984.7434166586027,
+      "netLiveHeapBytes": 3649376,
+      "visibleViews": 64,
+      "visibleControls": 22
+    }
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "swift": "6.4.2",
+    "arch": "arm64",
+    "windowPoints": [
+      980,
+      700
+    ],
+    "pairs": 7,
+    "bridgeBuild": 174
+  }
+}

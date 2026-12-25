@@ -1,0 +1,1072 @@
+{
+  "before": "a1f51e4f",
+  "arch": "arm64",
+  "macOS": "27.2.1",
+  "versions": 48,
+  "pairs": [
+    {
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 37.255417,
+            "height": 320,
+            "netHeapBytes": -480,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 30.109375,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 34.939125,
+            "height": 320,
+            "netHeapBytes": 1197376,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 33.904375,
+            "height": 320,
+            "netHeapBytes": 70640,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 31.997375,
+            "height": 320,
+            "netHeapBytes": 173824,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 30.587916,
+            "height": 320,
+            "netHeapBytes": 6448,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 33.296667,
+            "height": 320,
+            "netHeapBytes": 27456,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 40.770917,
+            "height": 320,
+            "netHeapBytes": 1178768,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 35.729375,
+            "height": 320,
+            "netHeapBytes": 55120,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 32.411833,
+            "height": 320,
+            "netHeapBytes": 199168,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 34.729666,
+            "height": 320,
+            "netHeapBytes": 6768,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 37.006542,
+            "height": 320,
+            "netHeapBytes": 24096,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 44.83075,
+            "height": 320,
+            "netHeapBytes": 1166272,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 33.222041,
+            "height": 320,
+            "netHeapBytes": 60608,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.665,
+            "height": 320,
+            "netHeapBytes": 101824,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 28.711166,
+            "height": 320,
+            "netHeapBytes": -416,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 33.002166,
+            "height": 320,
+            "netHeapBytes": 320,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 42.052041,
+            "height": 320,
+            "netHeapBytes": 1199664,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 31.611542,
+            "height": 320,
+            "netHeapBytes": 62448,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 32.310916,
+            "height": 320,
+            "netHeapBytes": 91776,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 37.290833,
+            "height": 320,
+            "netHeapBytes": -416,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 37.306875,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 35.050833,
+            "height": 320,
+            "netHeapBytes": 1163760,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 31.19875,
+            "height": 320,
+            "netHeapBytes": 66544,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 33.361542,
+            "height": 320,
+            "netHeapBytes": 85616,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.988583,
+            "height": 320,
+            "netHeapBytes": 6960,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 37.32625,
+            "height": 320,
+            "netHeapBytes": 26944,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 34.017958,
+            "height": 320,
+            "netHeapBytes": 1171232,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 33.480625,
+            "height": 320,
+            "netHeapBytes": 64064,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 38.169417,
+            "height": 320,
+            "netHeapBytes": 184976,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 28.782375,
+            "height": 320,
+            "netHeapBytes": 4016,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 28.944292,
+            "height": 320,
+            "netHeapBytes": 24096,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 37.167709,
+            "height": 320,
+            "netHeapBytes": 1208000,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 33.314625,
+            "height": 320,
+            "netHeapBytes": 58000,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 32.393167,
+            "height": 320,
+            "netHeapBytes": 96832,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 36.01875,
+            "height": 320,
+            "netHeapBytes": -608,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 37.16575,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 43.03475,
+            "height": 320,
+            "netHeapBytes": 1163888,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 30.335125,
+            "height": 320,
+            "netHeapBytes": 70768,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 32.354583,
+            "height": 320,
+            "netHeapBytes": 183552,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 29.901417,
+            "height": 320,
+            "netHeapBytes": -672,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 32.98475,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 45.01375,
+            "height": 320,
+            "netHeapBytes": 1169184,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 39.7265,
+            "height": 320,
+            "netHeapBytes": 68720,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 33.187041,
+            "height": 320,
+            "netHeapBytes": 94000,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 29.362667,
+            "height": 320,
+            "netHeapBytes": 6960,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 37.329333,
+            "height": 320,
+            "netHeapBytes": 24096,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 40.496208,
+            "height": 320,
+            "netHeapBytes": 1195872,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 33.987292,
+            "height": 320,
+            "netHeapBytes": 57312,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 35.8035,
+            "height": 320,
+            "netHeapBytes": 85040,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.863417,
+            "height": 320,
+            "netHeapBytes": 3568,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 31.649833,
+            "height": 320,
+            "netHeapBytes": 24608,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 45.3915,
+            "height": 320,
+            "netHeapBytes": 1191248,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 34.516,
+            "height": 320,
+            "netHeapBytes": 69328,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.178417,
+            "height": 320,
+            "netHeapBytes": 91264,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 30.141208,
+            "height": 320,
+            "netHeapBytes": -416,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 37.339083,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 43.045292,
+            "height": 320,
+            "netHeapBytes": 1157984,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 36.182625,
+            "height": 320,
+            "netHeapBytes": 62784,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 40.0085,
+            "height": 320,
+            "netHeapBytes": 180912,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    },
+    {
+      "candidate": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:13　AI",
+            "candidateIndex": 34,
+            "candidateTop": 272.8999999999995,
+            "candidateVisible": true,
+            "elapsedMs": 33.023333,
+            "height": 320,
+            "netHeapBytes": -416,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 32.917834,
+            "height": 320,
+            "netHeapBytes": -2528,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 44.43925,
+            "height": 320,
+            "netHeapBytes": 1197424,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": -1.1368683772161603e-13,
+            "candidateVisible": true,
+            "elapsedMs": 35.042083,
+            "height": 320,
+            "netHeapBytes": 62784,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.96,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 272.9000000000001,
+            "candidateVisible": true,
+            "elapsedMs": 32.988,
+            "height": 320,
+            "netHeapBytes": 188496,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 1009.7299999999991,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      },
+      "before": {
+        "states": {
+          "PageDown": {
+            "candidate": "2026-12-09 08:00:12　AI",
+            "candidateIndex": 35,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 35.037625,
+            "height": 320,
+            "netHeapBytes": 6192,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 664.4399999999995,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "PageUp": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 32.888167,
+            "height": 320,
+            "netHeapBytes": 24608,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 654.9599999999999,
+            "selected": 24,
+            "visibleRows": 13
+          },
+          "start-0": {
+            "candidate": "2026-12-09 08:00:47　AI",
+            "candidateIndex": 0,
+            "candidateTop": 0,
+            "candidateVisible": true,
+            "elapsedMs": 43.474917,
+            "height": 320,
+            "netHeapBytes": 1194464,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 0,
+            "selected": 0,
+            "visibleRows": 12
+          },
+          "start-24": {
+            "candidate": "2026-12-09 08:00:23　AI",
+            "candidateIndex": 24,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.210667,
+            "height": 320,
+            "netHeapBytes": 64112,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 364.2499999999999,
+            "selected": 24,
+            "visibleRows": 12
+          },
+          "start-47": {
+            "candidate": "2026-12-06 08:00:00　原答 · AI",
+            "candidateIndex": 47,
+            "candidateTop": 290.71000000000004,
+            "candidateVisible": true,
+            "elapsedMs": 31.279792,
+            "height": 320,
+            "netHeapBytes": 84640,
+            "open": true,
+            "ownerFocus": "picker",
+            "scrollY": 991.9199999999992,
+            "selected": 47,
+            "visibleRows": 12
+          }
+        },
+        "versions": 48
+      }
+    }
+  ]
+}

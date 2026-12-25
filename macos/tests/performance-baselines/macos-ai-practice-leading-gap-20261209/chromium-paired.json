@@ -1,0 +1,135 @@
+{
+  "baseline": "081f36fa",
+  "chromium": "151.0.7922.34",
+  "selector": ".exercise-single-full",
+  "leadingProse": true,
+  "scenario": "Focus and edit the same single-line practice field in branching.html; shrink viewport from 1000×800 to 720×800; two animation frames after resize. Two warmups, seven alternating pairs. V8 heap sampling interval 4,096 bytes; CSS/native allocations not included.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMS": 0.30000001192092896,
+        "settledMS": 13.599999994039536,
+        "cpuMS": 3.2849999999999966,
+        "paragraphGap": 18,
+        "sampledBytes": 41668,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "dispatchMS": 0.20000001788139343,
+        "settledMS": 15.900000005960464,
+        "cpuMS": 2.969999999999999,
+        "paragraphGap": 10,
+        "sampledBytes": 41908,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.29999998211860657,
+        "settledMS": 15.699999988079071,
+        "cpuMS": 3.22199999999998,
+        "paragraphGap": 10,
+        "sampledBytes": 29172,
+        "visibleControls": 1
+      },
+      "before": {
+        "dispatchMS": 0.29999998211860657,
+        "settledMS": 24.799999982118607,
+        "cpuMS": 4.23299999999999,
+        "paragraphGap": 18,
+        "sampledBytes": 30464,
+        "visibleControls": 1
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.30000001192092896,
+        "settledMS": 28.200000017881393,
+        "cpuMS": 3.711999999999989,
+        "paragraphGap": 18,
+        "sampledBytes": 51020,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "dispatchMS": 0.30000001192092896,
+        "settledMS": 17.900000005960464,
+        "cpuMS": 4.323999999999998,
+        "paragraphGap": 10,
+        "sampledBytes": 59156,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.29999998211860657,
+        "settledMS": 13.799999982118607,
+        "cpuMS": 3.575000000000017,
+        "paragraphGap": 10,
+        "sampledBytes": 20876,
+        "visibleControls": 1
+      },
+      "before": {
+        "dispatchMS": 0.4000000059604645,
+        "settledMS": 15.300000011920929,
+        "cpuMS": 3.787000000000006,
+        "paragraphGap": 18,
+        "sampledBytes": 58792,
+        "visibleControls": 1
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.19999998807907104,
+        "settledMS": 23.900000005960464,
+        "cpuMS": 3.4710000000000036,
+        "paragraphGap": 18,
+        "sampledBytes": 25268,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "dispatchMS": 0.29999998211860657,
+        "settledMS": 16.5,
+        "cpuMS": 3.490000000000009,
+        "paragraphGap": 10,
+        "sampledBytes": 16680,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.30000001192092896,
+        "settledMS": 24.30000001192093,
+        "cpuMS": 3.734000000000009,
+        "paragraphGap": 10,
+        "sampledBytes": 21736,
+        "visibleControls": 1
+      },
+      "before": {
+        "dispatchMS": 0.29999998211860657,
+        "settledMS": 24.599999994039536,
+        "cpuMS": 4.223000000000013,
+        "paragraphGap": 18,
+        "sampledBytes": 30284,
+        "visibleControls": 1
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.30000001192092896,
+        "settledMS": 33.099999994039536,
+        "cpuMS": 4.4839999999999804,
+        "paragraphGap": 18,
+        "sampledBytes": 75592,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "dispatchMS": 0.20000001788139343,
+        "settledMS": 14.800000011920929,
+        "cpuMS": 3.030000000000001,
+        "paragraphGap": 10,
+        "sampledBytes": 25392,
+        "visibleControls": 1
+      }
+    }
+  ]
+}

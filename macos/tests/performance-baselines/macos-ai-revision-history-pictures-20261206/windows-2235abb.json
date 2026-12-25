@@ -1,0 +1,26 @@
+{
+  "reference": "2235abb",
+  "turn": "01a24773-c4f1-7213-84b6-ead0e66248a0",
+  "relativeRoot": "work/ai-revision-history-images-win-2235abb-1796495276777",
+  "run": "native-3-layout-scroll/events.jsonl",
+  "exitCode": 0,
+  "wallSeconds": 4.75,
+  "input": "Window-directed native right mouse button on the source answer, UI Automation for the History menu item and version chooser",
+  "windowDIP": [720, 560],
+  "viewportDIP": [641, 459.21],
+  "stages": [
+    {"version": "ai", "decodedPixels": [96, 80], "decodedColor": "1E88E5", "imageBoundsViewportY": [-19.71, 60.30], "afterImageTopViewportY": 79.98},
+    {"version": "user", "decodedPixels": [96, 64], "decodedColor": "43A047", "imageBoundsViewportY": [-3.71, 60.30], "afterImageTopViewportY": 79.98},
+    {"version": "original", "decodedPixels": [96, 48], "decodedColor": "E53935", "imageBoundsViewportY": [12.30, 60.30], "afterImageTopViewportY": 79.98},
+    {"version": "ai", "decodedPixels": [96, 80], "decodedColor": "1E88E5", "imageBoundsViewportY": [-19.71, 60.30], "afterImageTopViewportY": 79.98}
+  ],
+  "initialScrollOffsetDIP": 0,
+  "reducedWindowHeightDIP": 170,
+  "reducedWindowBottomOffsetDIP": 35.17,
+  "userVersionAfterBottomScrollOffsetDIP": 0,
+  "ordinaryReadingDecodedPixels": [96, 80],
+  "ordinaryReadingDecodedColor": "1E88E5",
+  "imageAndSourceHashesPreserved": true,
+  "versionsAndDraftPreserved": true,
+  "httpRequests": 0
+}

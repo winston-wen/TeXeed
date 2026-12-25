@@ -1,0 +1,1887 @@
+{
+  "beforeRevision": "8e997e9",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. Real File menu action and native AppKit key equivalents. Measure through first raster. Net live native malloc delta and visible NSControls. Offscreen optimized AppKit. Use PDF page size, change all print layouts, and return to Single.",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "backToSingle": {
+        "actionMilliseconds": 102.166834,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6679456,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 143.287791,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.253959,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 7263776,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 143.048708,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.193375,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 28352,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 137.944583,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 100.479916,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9401776,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 141.366084,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.642375,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 19227376,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 143.449667,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.215834,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6684112,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 137.901875,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.153958,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 7253888,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 141.089167,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.205625,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 31936,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 141.476291,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 101.228959,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9396080,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 137.889291,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 101.928291,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 10387200,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 147.521417,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.6815,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13995264,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 142.482,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.005667,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 7263840,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 138.97475,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 100.865125,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9109856,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 139.90675,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 101.556958,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9403360,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 137.599042,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 90.853334,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 493264,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 141.402916,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.474625,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6468656,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 141.250208,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.058708,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 10065200,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 146.398625,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.179792,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 15850272,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 142.555667,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 100.688,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 13888,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 140.50125,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.322125,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 334944,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 137.914625,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.169666,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6696784,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 135.987709,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.711584,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 588016,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 142.369541,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.228583,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 6689888,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 145.251,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 102.224583,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9397168,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 141.840875,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 99.535541,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 19151296,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 143.137375,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 102.192667,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13972688,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 143.697208,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.232542,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 16656064,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 150.7035,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.247584,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 22160,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 143.144958,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 100.637334,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 3296,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 135.584791,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.833667,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 19147760,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 150.013708,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.122583,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13983984,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 154.762417,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.884625,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 6678208,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 141.741125,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 47
+      },
+      "fourUp": {
+        "actionMilliseconds": 27.816375,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9109648,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 141.040708,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "poster": {
+        "actionMilliseconds": 102.1995,
+        "checkboxEnabled": true,
+        "checkboxVisible": false,
+        "checked": true,
+        "netLiveMallocBytes": 9942112,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 145.227583,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 49
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 76.865959,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 1629552,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 140.204416,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.394417,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6676768,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 137.624833,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.336041,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 588528,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 137.981084,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.035208,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 15780912,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 143.656667,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 101.093958,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9394000,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 137.4695,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 93.134875,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 335888,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 142.530667,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 100.19975,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13980848,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 148.198375,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.190916,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 7264128,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 140.308875,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 101.076458,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9112128,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 142.221917,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 102.166458,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9398096,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 136.43225,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.867542,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9352480,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 138.02375,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.279083,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6671792,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 138.267792,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 101.194208,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 16672416,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 142.839959,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 102.17225,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 25520,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 148.420458,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 102.181458,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": -5968,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 135.099875,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.634708,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 18961472,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 153.789292,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 100.507583,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13984192,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 147.267167,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.177167,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 589008,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 137.684333,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 101.673709,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6701520,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 148.447208,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 101.141083,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9407040,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 142.518292,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 101.1105,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 18889328,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 148.330125,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 100.671583,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 13983360,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 143.776625,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 102.217583,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 16650976,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 145.2345,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 100.725875,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9142176,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 139.636459,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 101.3965,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 10832,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 137.451292,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 89.901125,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 1763936,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 135.516208,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 100.605667,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6677568,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 139.677041,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 100.795166,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 7259648,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 138.764375,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 101.765292,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 37920,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 144.745291,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 102.199042,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9407504,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 136.3985,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.570916,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 19137680,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 144.880542,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    },
+    {
+      "backToSingle": {
+        "actionMilliseconds": 101.374958,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6682944,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 135.080792,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      },
+      "booklet": {
+        "actionMilliseconds": 100.59625,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 581392,
+        "paperSizes": [
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ]
+        ],
+        "rasterMilliseconds": 137.719542,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 48
+      },
+      "fourUp": {
+        "actionMilliseconds": 101.004875,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 6711584,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 143.952917,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 49
+      },
+      "poster": {
+        "actionMilliseconds": 101.663625,
+        "checkboxEnabled": false,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 9394896,
+        "paperSizes": [
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            841.8897637795276,
+            595.2755905511812
+          ],
+          [
+            595.2755905511812,
+            841.8897637795276
+          ]
+        ],
+        "rasterMilliseconds": 140.066709,
+        "usesSourcePaper": false,
+        "visibleNativeControls": 50
+      },
+      "sourcePaper": {
+        "actionMilliseconds": 100.612042,
+        "checkboxEnabled": true,
+        "checkboxVisible": true,
+        "checked": true,
+        "netLiveMallocBytes": 18761312,
+        "paperSizes": [
+          [
+            612,
+            792
+          ],
+          [
+            792,
+            612
+          ],
+          [
+            288,
+            432
+          ]
+        ],
+        "rasterMilliseconds": 148.42075,
+        "usesSourcePaper": true,
+        "visibleNativeControls": 48
+      }
+    }
+  ]
+}

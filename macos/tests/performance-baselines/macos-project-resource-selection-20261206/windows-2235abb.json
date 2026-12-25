@@ -1,0 +1,32 @@
+{
+  "commit": "2235abb",
+  "method": "Native WPF window on a private desktop, with mouse down and up sent to the file tree and priority button",
+  "raw": "work/project-pdf-resource-routing-win-2235abb-1796502958050/routing-evidence/events.jsonl",
+  "elapsedSeconds": 7.51,
+  "exitCode": 0,
+  "fixtureSHA256": {
+    "main.tex": "07fd6b98371a961c7426afd44fb3c18faad2cdf6c9835666c989dd8666d93a12",
+    "figure.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+    "loose.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+    "note.txt": "bcf09b2013145f7a34005cebba4cda66427af1c5368837e2385baae30d2e903f"
+  },
+  "preview": {"engine": "latexmk", "buildSecondsApproximate": 1.8, "page": 1, "zoomRatio": 1.25},
+  "menus": {
+    "figure.pdf": ["重命名", "优先显示"],
+    "loose.pdf": ["重命名", "优先显示"],
+    "dismissal": "The tester closed the private-desktop popup after Escape did not close it"
+  },
+  "resourceSelections": [
+    {"path": "figure.pdf", "status": "项目资源：figure.pdf", "focus": "project file tree row"},
+    {"path": "loose.pdf", "status": "项目资源：loose.pdf", "focus": "project file tree row"},
+    {"path": "figure.pdf", "status": "项目资源：figure.pdf", "focus": "priority button"}
+  ],
+  "sourceDuringResourceSelections": {"path": "main.tex", "line": 4, "column": 6, "utf16Offset": 68},
+  "editableSelection": {"path": "note.txt", "utf16Offset": 0, "focus": "project file tree row"},
+  "observedExternalWindows": 0,
+  "observedExternalProcesses": 0,
+  "observedErrors": 0,
+  "postSelectionObservationMillisecondsApproximate": 380,
+  "originalBytesUnchanged": true,
+  "originalModificationTimesUnchanged": true
+}

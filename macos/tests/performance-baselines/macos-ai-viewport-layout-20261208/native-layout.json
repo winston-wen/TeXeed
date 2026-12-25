@@ -1,0 +1,485 @@
+{
+  "before": {
+    "reading-middle": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区"
+    },
+    "empty-440": {
+      "viewport": [
+        8,
+        39.5,
+        396,
+        513.5
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "focus": "AI 回答阅读区"
+    },
+    "notice-one": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        517.5
+      ],
+      "noticeText": [
+        24,
+        561,
+        108.5,
+        14
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26.5,
+        563,
+        101.75,
+        10.25
+      ]
+    },
+    "notice-wrap": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        503.5
+      ],
+      "noticeText": [
+        24,
+        547,
+        736,
+        28
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26.5,
+        549,
+        721.25,
+        24.25
+      ]
+    },
+    "notice-three": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        503.5
+      ],
+      "noticeText": [
+        24,
+        547,
+        736,
+        28
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26.5,
+        549,
+        721.25,
+        24.25
+      ]
+    },
+    "notice-long": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        503.5
+      ],
+      "noticeText": [
+        24,
+        547,
+        736,
+        28
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26.5,
+        549,
+        721.25,
+        24.25
+      ]
+    },
+    "notice-mixed": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        517.5
+      ],
+      "noticeText": [
+        24,
+        561,
+        179,
+        14
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26.25,
+        563,
+        172.5,
+        10.25
+      ]
+    },
+    "search-open": {
+      "viewport": [
+        8,
+        77.5,
+        736,
+        501.5
+      ],
+      "searchBar": [
+        0,
+        35.5,
+        780,
+        38
+      ],
+      "origin": [
+        0,
+        438
+      ],
+      "focus": ""
+    },
+    "search-and-notice": {
+      "viewport": [
+        8,
+        77.5,
+        736,
+        465.5
+      ],
+      "noticeText": [
+        24,
+        547,
+        736,
+        28
+      ],
+      "searchBar": [
+        0,
+        35.5,
+        780,
+        38
+      ],
+      "origin": [
+        0,
+        438
+      ],
+      "focus": "",
+      "noticeInk": [
+        26.5,
+        549,
+        721.25,
+        24.25
+      ]
+    },
+    "search-closed": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 对话输入"
+    },
+    "notice-cleared": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区"
+    }
+  },
+  "candidate": {
+    "reading-middle": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区"
+    },
+    "empty-440": {
+      "viewport": [
+        8,
+        39.5,
+        396,
+        513.5
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "focus": "AI 回答阅读区"
+    },
+    "notice-one": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "noticeText": [
+        26,
+        564.5,
+        732,
+        14.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26,
+        567,
+        103.25,
+        11
+      ]
+    },
+    "notice-wrap": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        506
+      ],
+      "noticeText": [
+        26,
+        549.5,
+        732,
+        29.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26,
+        552,
+        726,
+        25.5
+      ]
+    },
+    "notice-three": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        491.5
+      ],
+      "noticeText": [
+        26,
+        535,
+        732,
+        44
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26,
+        537.5,
+        726,
+        40.25
+      ]
+    },
+    "notice-long": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        491.5
+      ],
+      "noticeText": [
+        26,
+        535,
+        732,
+        44
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26,
+        537.5,
+        726,
+        40.25
+      ]
+    },
+    "notice-mixed": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "noticeText": [
+        26,
+        564.5,
+        732,
+        14.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区",
+      "noticeInk": [
+        26,
+        567,
+        165.5,
+        11
+      ]
+    },
+    "search-open": {
+      "viewport": [
+        8,
+        77.5,
+        736,
+        501.5
+      ],
+      "searchBar": [
+        0,
+        35.5,
+        780,
+        38
+      ],
+      "origin": [
+        0,
+        438
+      ],
+      "focus": ""
+    },
+    "search-and-notice": {
+      "viewport": [
+        8,
+        77.5,
+        736,
+        468
+      ],
+      "noticeText": [
+        26,
+        549.5,
+        732,
+        29.5
+      ],
+      "searchBar": [
+        0,
+        35.5,
+        780,
+        38
+      ],
+      "origin": [
+        0,
+        438
+      ],
+      "focus": "",
+      "noticeInk": [
+        26,
+        552,
+        726,
+        25.5
+      ]
+    },
+    "search-closed": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 对话输入"
+    },
+    "notice-cleared": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 回答阅读区"
+    },
+    "missing-connection": {
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "noticeText": [
+        26,
+        564.5,
+        732,
+        14.5
+      ],
+      "origin": [
+        0,
+        400
+      ],
+      "focus": "AI 对话输入",
+      "noticeInk": [
+        26,
+        567,
+        163.25,
+        11
+      ]
+    }
+  }
+}

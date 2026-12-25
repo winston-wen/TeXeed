@@ -1,0 +1,302 @@
+[
+  {
+    "build": 250,
+    "warmup": true,
+    "pair": 0,
+    "hover": {
+      "netHeapBytes": -11061792,
+      "settledMilliseconds": 62.578667,
+      "synchronousMilliseconds": 0.17475
+    },
+    "hoverCounts": {
+      "controls": 46,
+      "views": 152
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 231056,
+      "settledMilliseconds": 37.701375,
+      "synchronousMilliseconds": 0.152
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  },
+  {
+    "build": 251,
+    "warmup": true,
+    "pair": 0,
+    "hover": {
+      "netHeapBytes": -10333888,
+      "settledMilliseconds": 78.016083,
+      "synchronousMilliseconds": 0.238
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": -29328,
+      "settledMilliseconds": 38.996459,
+      "synchronousMilliseconds": 0.454125
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 251,
+    "warmup": false,
+    "pair": 1,
+    "hover": {
+      "netHeapBytes": -10350368,
+      "settledMilliseconds": 74.893542,
+      "synchronousMilliseconds": 0.240833
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": -26464,
+      "settledMilliseconds": 37.701084,
+      "synchronousMilliseconds": 0.357834
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 250,
+    "warmup": false,
+    "pair": 1,
+    "hover": {
+      "netHeapBytes": -10765648,
+      "settledMilliseconds": 72.092042,
+      "synchronousMilliseconds": 0.1745
+    },
+    "hoverCounts": {
+      "controls": 46,
+      "views": 152
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 784160,
+      "settledMilliseconds": 39.163375,
+      "synchronousMilliseconds": 0.162125
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  },
+  {
+    "build": 250,
+    "warmup": false,
+    "pair": 2,
+    "hover": {
+      "netHeapBytes": -10113632,
+      "settledMilliseconds": 74.275542,
+      "synchronousMilliseconds": 0.225292
+    },
+    "hoverCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 45952,
+      "settledMilliseconds": 38.66275,
+      "synchronousMilliseconds": 0.155291
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  },
+  {
+    "build": 251,
+    "warmup": false,
+    "pair": 2,
+    "hover": {
+      "netHeapBytes": -10372928,
+      "settledMilliseconds": 71.705583,
+      "synchronousMilliseconds": 0.31375
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 18336,
+      "settledMilliseconds": 38.940625,
+      "synchronousMilliseconds": 0.388542
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 251,
+    "warmup": false,
+    "pair": 3,
+    "hover": {
+      "netHeapBytes": -11084160,
+      "settledMilliseconds": 80.890875,
+      "synchronousMilliseconds": 0.300625
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": -30736,
+      "settledMilliseconds": 38.977375,
+      "synchronousMilliseconds": 0.462416
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 250,
+    "warmup": false,
+    "pair": 3,
+    "hover": {
+      "netHeapBytes": -25264128,
+      "settledMilliseconds": 76.745125,
+      "synchronousMilliseconds": 0.161
+    },
+    "hoverCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 23920,
+      "settledMilliseconds": 38.6935,
+      "synchronousMilliseconds": 0.161125
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  },
+  {
+    "build": 250,
+    "warmup": false,
+    "pair": 4,
+    "hover": {
+      "netHeapBytes": -10983984,
+      "settledMilliseconds": 59.147417,
+      "synchronousMilliseconds": 0.177459
+    },
+    "hoverCounts": {
+      "controls": 46,
+      "views": 152
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 754016,
+      "settledMilliseconds": 38.687209,
+      "synchronousMilliseconds": 0.148042
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  },
+  {
+    "build": 251,
+    "warmup": false,
+    "pair": 4,
+    "hover": {
+      "netHeapBytes": -10448320,
+      "settledMilliseconds": 70.812208,
+      "synchronousMilliseconds": 0.219375
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": -13200,
+      "settledMilliseconds": 38.946333,
+      "synchronousMilliseconds": 0.426083
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 251,
+    "warmup": false,
+    "pair": 5,
+    "hover": {
+      "netHeapBytes": -10542656,
+      "settledMilliseconds": 70.15575,
+      "synchronousMilliseconds": 0.225834
+    },
+    "hoverCounts": {
+      "controls": 48,
+      "views": 159
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 170992,
+      "settledMilliseconds": 38.852583,
+      "synchronousMilliseconds": 0.350625
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": false
+  },
+  {
+    "build": 250,
+    "warmup": false,
+    "pair": 5,
+    "hover": {
+      "netHeapBytes": -10549184,
+      "settledMilliseconds": 69.791833,
+      "synchronousMilliseconds": 0.174458
+    },
+    "hoverCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "preservedActiveAtRelease": true,
+    "release": {
+      "netHeapBytes": 51952,
+      "settledMilliseconds": 38.664417,
+      "synchronousMilliseconds": 0.138959
+    },
+    "releaseCounts": {
+      "controls": 47,
+      "views": 155
+    },
+    "reorderedOnHover": true
+  }
+]

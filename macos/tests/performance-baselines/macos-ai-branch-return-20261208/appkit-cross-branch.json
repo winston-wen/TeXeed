@@ -1,0 +1,1890 @@
+{
+  "verification": {
+    "876-prose-dark-medium": {
+      "actualButtonSize": [
+        454.248,
+        23.4
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 36.844667,
+      "drawing": {
+        "hoverChangedBytes": 110997,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 128347,
+        "titleInkSamples": 731
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1891648,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 458.5,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.105042,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 444.625,
+      "returnNetHeapBytes": 88480,
+      "returnSettledMs": 142.204292,
+      "settledMs": 415.535875,
+      "sourceLines": [
+        [
+          156,
+          739.125,
+          460.24800000000005,
+          28.125
+        ]
+      ],
+      "titleLineAdvances": [
+        454.248
+      ],
+      "visibleControls": 51
+    },
+    "876-prose-dark-long": {
+      "actualButtonSize": [
+        742.248,
+        46.8
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 93.681708,
+      "drawing": {
+        "hoverChangedBytes": 371049,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 421251,
+        "titleInkSamples": 1868
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 2420320,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 458.5,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.864958,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 444.625,
+      "returnNetHeapBytes": 115616,
+      "returnSettledMs": 133.751458,
+      "settledMs": 634.568875,
+      "sourceLines": [
+        [
+          48,
+          767.25,
+          748.248,
+          46.799999999999955
+        ]
+      ],
+      "titleLineAdvances": [
+        742.248,
+        468
+      ],
+      "visibleControls": 51
+    },
+    "876-prose-light-medium": {
+      "actualButtonSize": [
+        454.248,
+        23.4
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 44.534167,
+      "drawing": {
+        "hoverChangedBytes": 107249,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 100000,
+        "titleInkSamples": 718
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1844256,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 458.5,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.515042,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 444.625,
+      "returnNetHeapBytes": 88736,
+      "returnSettledMs": 141.7495,
+      "settledMs": 595.804333,
+      "sourceLines": [
+        [
+          156,
+          739.125,
+          460.24800000000005,
+          28.125
+        ]
+      ],
+      "titleLineAdvances": [
+        454.248
+      ],
+      "visibleControls": 51
+    },
+    "876-prose-light-long": {
+      "actualButtonSize": [
+        742.248,
+        46.8
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 88.857834,
+      "drawing": {
+        "hoverChangedBytes": 360389,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 314977,
+        "titleInkSamples": 1842
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1980704,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 458.5,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.627625,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 444.625,
+      "returnNetHeapBytes": 101248,
+      "returnSettledMs": 135.64575,
+      "settledMs": 647.418042,
+      "sourceLines": [
+        [
+          48,
+          767.25,
+          748.248,
+          46.799999999999955
+        ]
+      ],
+      "titleLineAdvances": [
+        742.248,
+        468
+      ],
+      "visibleControls": 51
+    },
+    "876-table-dark-medium": {
+      "actualButtonSize": [
+        448.92,
+        23.4
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 32.83,
+      "drawing": {
+        "hoverChangedBytes": 145077,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 168483,
+        "titleInkSamples": 1161
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1717792,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 708.125,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.608166,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 499.75,
+      "returnNetHeapBytes": 1736592,
+      "returnSettledMs": 135.419833,
+      "settledMs": 576.62775,
+      "sourceLines": [
+        [
+          9,
+          79,
+          454.92,
+          25
+        ]
+      ],
+      "titleLineAdvances": [
+        448.91999999999996
+      ],
+      "visibleControls": 51
+    },
+    "876-table-dark-long": {
+      "actualButtonSize": [
+        550.692,
+        70.19999999999999
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 99.496083,
+      "drawing": {
+        "hoverChangedBytes": 559980,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 620425,
+        "titleInkSamples": 3102
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1574560,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 708.125,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.605083,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 499.75,
+      "returnNetHeapBytes": 1733504,
+      "returnSettledMs": 140.201916,
+      "settledMs": 660.479541,
+      "sourceLines": [
+        [
+          9,
+          79,
+          556.692,
+          70.19999999999999
+        ]
+      ],
+      "titleLineAdvances": [
+        460.06199999999995,
+        550.692,
+        206.64
+      ],
+      "visibleControls": 51
+    },
+    "876-table-light-medium": {
+      "actualButtonSize": [
+        448.92,
+        23.4
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 33.703167,
+      "drawing": {
+        "hoverChangedBytes": 145345,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 168498,
+        "titleInkSamples": 1150
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1838352,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 708.125,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.738166,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 499.75,
+      "returnNetHeapBytes": 457904,
+      "returnSettledMs": 144.0465,
+      "settledMs": 587.287917,
+      "sourceLines": [
+        [
+          9,
+          79,
+          454.92,
+          25
+        ]
+      ],
+      "titleLineAdvances": [
+        448.91999999999996
+      ],
+      "visibleControls": 51
+    },
+    "876-table-light-long": {
+      "actualButtonSize": [
+        550.692,
+        70.19999999999999
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 97.629959,
+      "drawing": {
+        "hoverChangedBytes": 560691,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 620728,
+        "titleInkSamples": 3081
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1602224,
+      "paneWidth": 876,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 708.125,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.449333,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 499.75,
+      "returnNetHeapBytes": 1738688,
+      "returnSettledMs": 135.861,
+      "settledMs": 642.703167,
+      "sourceLines": [
+        [
+          9,
+          79,
+          556.692,
+          70.19999999999999
+        ]
+      ],
+      "titleLineAdvances": [
+        460.06199999999995,
+        550.692,
+        206.64
+      ],
+      "visibleControls": 51
+    },
+    "450-prose-dark-medium": {
+      "actualButtonSize": [
+        328.248,
+        46.8
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 45.0625,
+      "drawing": {
+        "hoverChangedBytes": 167335,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 186099,
+        "titleInkSamples": 686
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 2015232,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1034,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.576125,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1020.125,
+      "returnNetHeapBytes": 103904,
+      "returnSettledMs": 141.727375,
+      "settledMs": 597.194333,
+      "sourceLines": [
+        [
+          48,
+          1329.75,
+          334.248,
+          46.799999999999955
+        ]
+      ],
+      "titleLineAdvances": [
+        328.248,
+        126
+      ],
+      "visibleControls": 49
+    },
+    "450-prose-dark-long": {
+      "actualButtonSize": [
+        328.248,
+        93.6
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 78.664791,
+      "drawing": {
+        "hoverChangedBytes": 318546,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 370079,
+        "titleInkSamples": 1950
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 2639152,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1034,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.092458,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1020.125,
+      "returnNetHeapBytes": 111504,
+      "returnSettledMs": 137.283208,
+      "settledMs": 459.310083,
+      "sourceLines": [
+        [
+          48,
+          1329.75,
+          334.248,
+          93.59999999999991
+        ]
+      ],
+      "titleLineAdvances": [
+        328.248,
+        324,
+        324,
+        234
+      ],
+      "visibleControls": 49
+    },
+    "450-prose-light-medium": {
+      "actualButtonSize": [
+        328.248,
+        46.8
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 43.485042,
+      "drawing": {
+        "hoverChangedBytes": 163667,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 135928,
+        "titleInkSamples": 673
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 2095568,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1034,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.932458,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1020.125,
+      "returnNetHeapBytes": 89760,
+      "returnSettledMs": 140.383166,
+      "settledMs": 602.705375,
+      "sourceLines": [
+        [
+          48,
+          1329.75,
+          334.248,
+          46.799999999999955
+        ]
+      ],
+      "titleLineAdvances": [
+        328.248,
+        126
+      ],
+      "visibleControls": 49
+    },
+    "450-prose-light-long": {
+      "actualButtonSize": [
+        328.248,
+        93.6
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 78.874584,
+      "drawing": {
+        "hoverChangedBytes": 307745,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 282672,
+        "titleInkSamples": 1921
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 2159696,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1034,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.505916,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1020.125,
+      "returnNetHeapBytes": 117904,
+      "returnSettledMs": 140.75,
+      "settledMs": 630.823125,
+      "sourceLines": [
+        [
+          48,
+          1329.75,
+          334.248,
+          93.59999999999991
+        ]
+      ],
+      "titleLineAdvances": [
+        328.248,
+        324,
+        324,
+        234
+      ],
+      "visibleControls": 49
+    },
+    "450-table-dark-medium": {
+      "actualButtonSize": [
+        214.884,
+        70.19999999999999
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 45.082166,
+      "drawing": {
+        "hoverChangedBytes": 218466,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 241584,
+        "titleInkSamples": 1140
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1421584,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1270.625,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 4.111167,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1075.125,
+      "returnNetHeapBytes": 56816,
+      "returnSettledMs": 140.2965,
+      "settledMs": 601.132,
+      "sourceLines": [
+        [
+          9,
+          79,
+          220.884,
+          70.19999999999999
+        ]
+      ],
+      "titleLineAdvances": [
+        193.78799999999998,
+        214.884,
+        36
+      ],
+      "visibleControls": 52
+    },
+    "450-table-dark-long": {
+      "actualButtonSize": [
+        227.088,
+        140.39999999999998
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 83.661125,
+      "drawing": {
+        "hoverChangedBytes": 450020,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 510610,
+        "titleInkSamples": 3132
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1369296,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1270.625,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.392167,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1075.125,
+      "returnNetHeapBytes": 56800,
+      "returnSettledMs": 142.820209,
+      "settledMs": 480.943708,
+      "sourceLines": [
+        [
+          9,
+          79,
+          233.088,
+          140.39999999999998
+        ]
+      ],
+      "titleLineAdvances": [
+        193.78799999999998,
+        214.884,
+        194.274,
+        227.088,
+        226.224,
+        152.64
+      ],
+      "visibleControls": 52
+    },
+    "450-table-light-medium": {
+      "actualButtonSize": [
+        214.884,
+        70.19999999999999
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 42.506917,
+      "drawing": {
+        "hoverChangedBytes": 218737,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 241887,
+        "titleInkSamples": 1132
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1969200,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1270.625,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 3.504666,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1075.125,
+      "returnNetHeapBytes": 55024,
+      "returnSettledMs": 140.292083,
+      "settledMs": 587.516042,
+      "sourceLines": [
+        [
+          9,
+          79,
+          220.884,
+          70.19999999999999
+        ]
+      ],
+      "titleLineAdvances": [
+        193.78799999999998,
+        214.884,
+        36
+      ],
+      "visibleControls": 52
+    },
+    "450-table-light-long": {
+      "actualButtonSize": [
+        227.088,
+        140.39999999999998
+      ],
+      "childFocus": "window",
+      "childGrid": "base-right",
+      "composerSelectionPreserved": true,
+      "dispatchMs": 84.224625,
+      "drawing": {
+        "hoverChangedBytes": 450731,
+        "inactiveSelectionChangedBytes": 0,
+        "pressChangedBytes": 510774,
+        "titleInkSamples": 3092
+      },
+      "focusOnPress": "TeXeed.AI.CrossConversationLink",
+      "netHeapBytes": 1827024,
+      "paneWidth": 450,
+      "parentFocus": "window",
+      "parentGrid": "base-right",
+      "parentOffset": 1270.625,
+      "readingSelectionPreserved": true,
+      "returnCenterDelta": 0,
+      "returnDispatchMs": 2.948375,
+      "returnedFocus": "window",
+      "returnedGrid": "base-right",
+      "returnedOffset": 1075.125,
+      "returnNetHeapBytes": 59856,
+      "returnSettledMs": 140.039083,
+      "settledMs": 646.929792,
+      "sourceLines": [
+        [
+          9,
+          79,
+          233.088,
+          140.39999999999998
+        ]
+      ],
+      "titleLineAdvances": [
+        193.78799999999998,
+        214.884,
+        194.274,
+        227.088,
+        226.224,
+        152.64
+      ],
+      "visibleControls": 52
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.744292,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1711472,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.095208,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1079248,
+          "returnSettledMs": 140.411416,
+          "settledMs": 463.700292,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.782167,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1585456,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.450792,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 2649600,
+          "returnSettledMs": 143.979125,
+          "settledMs": 645.131125,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.264666,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1759584,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 3.219709,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1099616,
+          "returnSettledMs": 138.922584,
+          "settledMs": 559.390291,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.113083,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 2066288,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 3.431375,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 2689680,
+          "returnSettledMs": 144.102208,
+          "settledMs": 797.60825,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.195958,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1744544,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 3.506792,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1096032,
+          "returnSettledMs": 142.804167,
+          "settledMs": 562.261041,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.049041,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 2034800,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 4.252167,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 2686992,
+          "returnSettledMs": 137.805,
+          "settledMs": 811.977041,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.923792,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1746816,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.282875,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1084368,
+          "returnSettledMs": 140.610958,
+          "settledMs": 482.8935,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.802416,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1592992,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.278917,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 1371488,
+          "returnSettledMs": 140.304333,
+          "settledMs": 549.65175,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.933541,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1743856,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.297667,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1084016,
+          "returnSettledMs": 135.263959,
+          "settledMs": 546.470916,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.795375,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 2043472,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.66125,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 1373008,
+          "returnSettledMs": 135.178833,
+          "settledMs": 805.662333,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.798083,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1741408,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 2.770375,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1088224,
+          "returnSettledMs": 143.175708,
+          "settledMs": 639.081916,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 12.063416,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1660080,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 3.044541,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 2664816,
+          "returnSettledMs": 143.581416,
+          "settledMs": 574.363458,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 8.719958,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1727744,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 3.075875,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1101920,
+          "returnSettledMs": 143.61425,
+          "settledMs": 870.167833,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 11.092208,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1607536,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 3.546792,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 2667504,
+          "returnSettledMs": 144.155959,
+          "settledMs": 557.924042,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 12.837167,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1704208,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.030042,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1089792,
+          "returnSettledMs": 134.38375,
+          "settledMs": 890.146917,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 10.170916,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 2058960,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.28325,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 1394272,
+          "returnSettledMs": 137.976583,
+          "settledMs": 876.398958,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 12.184166,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1753824,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.092333,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1093776,
+          "returnSettledMs": 140.52775,
+          "settledMs": 724.548791,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 11.531167,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1557280,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 3.333167,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 1378000,
+          "returnSettledMs": 137.621084,
+          "settledMs": 884.153542,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 8.65475,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 2206320,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 3.671125,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1067456,
+          "returnSettledMs": 143.422167,
+          "settledMs": 628.417167,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 8.080791,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1616720,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 2.374708,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 2685728,
+          "returnSettledMs": 134.9905,
+          "settledMs": 610.144625,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.20425,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1687264,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 2.2995,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1099680,
+          "returnSettledMs": 142.788917,
+          "settledMs": 396.649334,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 9.558125,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1579632,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 2.388208,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 1329520,
+          "returnSettledMs": 136.968542,
+          "settledMs": 675.626292,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.129,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1731568,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.952291,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1092032,
+          "returnSettledMs": 138.506041,
+          "settledMs": 501.356625,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 8.792166,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1593648,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.185541,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 2654736,
+          "returnSettledMs": 135.089416,
+          "settledMs": 465.815125,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    },
+    {
+      "candidate": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.900584,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1712864,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.136958,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 444.625,
+          "returnNetHeapBytes": 1094384,
+          "returnSettledMs": 139.5695,
+          "settledMs": 392.703042,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 7.461875,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1575072,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": 0,
+          "returnDispatchMs": 2.172125,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 499.75,
+          "returnNetHeapBytes": 1378080,
+          "returnSettledMs": 142.568625,
+          "settledMs": 642.729625,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      },
+      "before": {
+        "prose": {
+          "actualButtonSize": [
+            742.248,
+            46.8
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 6.842583,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1712752,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 458.5,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -14.0625,
+          "returnDispatchMs": 2.023333,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 458.6875,
+          "returnNetHeapBytes": 1089296,
+          "returnSettledMs": 141.854333,
+          "settledMs": 387.666667,
+          "sourceLines": [
+            [
+              48,
+              767.25,
+              748.248,
+              46.799999999999955
+            ]
+          ],
+          "titleLineAdvances": [
+            742.248,
+            468
+          ],
+          "visibleControls": 51
+        },
+        "table": {
+          "actualButtonSize": [
+            550.692,
+            70.19999999999999
+          ],
+          "childFocus": "window",
+          "childGrid": "base-right",
+          "composerSelectionPreserved": true,
+          "dispatchMs": 9.779542,
+          "drawing": {},
+          "focusOnPress": "TeXeed.AI.CrossConversationLink",
+          "netHeapBytes": 1582608,
+          "paneWidth": 876,
+          "parentFocus": "window",
+          "parentGrid": "base-right",
+          "parentOffset": 708.125,
+          "readingSelectionPreserved": true,
+          "returnCenterDelta": -12.5,
+          "returnDispatchMs": 2.118375,
+          "returnedFocus": "window",
+          "returnedGrid": "base-right",
+          "returnedOffset": 512.25,
+          "returnNetHeapBytes": 1324080,
+          "returnSettledMs": 142.510792,
+          "settledMs": 741.573375,
+          "sourceLines": [
+            [
+              9,
+              79,
+              556.692,
+              70.19999999999999
+            ]
+          ],
+          "titleLineAdvances": [
+            460.06199999999995,
+            550.692,
+            206.64
+          ],
+          "visibleControls": 51
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "prose": {
+      "dispatchMs": 0.05800099999999997,
+      "settledMs": 5.036374999999964,
+      "netHeapBytes": 112,
+      "visibleControls": 0,
+      "returnDispatchMs": -0.04583300000000001,
+      "returnSettledMs": -2.8944170000000042,
+      "returnNetHeapBytes": -7648
+    },
+    "table": {
+      "dispatchMs": -0.7659590000000005,
+      "settledMs": -98.84375,
+      "netHeapBytes": -7536,
+      "visibleControls": 0,
+      "returnDispatchMs": 0.019416999999999796,
+      "returnSettledMs": -0.12308299999997985,
+      "returnNetHeapBytes": -1273232
+    }
+  }
+}

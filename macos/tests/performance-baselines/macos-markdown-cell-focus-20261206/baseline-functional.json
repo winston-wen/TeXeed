@@ -1,0 +1,38 @@
+{
+  "escapeAlone": {
+    "caretUTF16": 69,
+    "diskUntouched": true,
+    "dispatchMS": 0.22441667318344116,
+    "draft": "A11-edited",
+    "liveBytesChanged": -18816,
+    "newDestinationKept": true,
+    "settledMS": 395.4935833364725,
+    "sourceFocusedImmediately": false,
+    "visibleControls": 3,
+    "visibleControlsBefore": 4
+  },
+  "escapeThenSecondTable": {
+    "caretUTF16": 69,
+    "diskUntouched": true,
+    "dispatchMS": 3.83024999499321,
+    "draft": "A11-edited",
+    "liveBytesChanged": 185824,
+    "newDestinationKept": false,
+    "settledMS": 389.1394166648388,
+    "sourceFocusedImmediately": false,
+    "visibleControls": 3,
+    "visibleControlsBefore": 4
+  },
+  "returnThenParagraph": {
+    "caretUTF16": 69,
+    "diskUntouched": true,
+    "dispatchMS": 0.7895833402872086,
+    "draft": "A11-edited",
+    "liveBytesChanged": 3312,
+    "newDestinationKept": false,
+    "settledMS": 384.45900002121925,
+    "sourceFocusedImmediately": false,
+    "visibleControls": 3,
+    "visibleControlsBefore": 4
+  }
+}

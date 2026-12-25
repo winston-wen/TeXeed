@@ -1,0 +1,1319 @@
+{
+  "dateLocal": "2026-12-06",
+  "method": {
+    "beforeRevision": "6b55965",
+    "bridgeRevision": "6b55965",
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "platform": {
+      "macOS": "27.2.1",
+      "build": "26B7131",
+      "architecture": "arm64",
+      "processor": "Apple M6",
+      "swift": "Apple Swift 6.4.2 -O -j6"
+    },
+    "input": "Actual offscreen AppKit NSEvent secondary down and up. Menu phase from NSMenu.didBeginTrackingNotification. App activation prohibited and host alpha zero, outside all screens.",
+    "menuDismissal": "Try delivering Escape locally and use NSMenu.cancelTrackingWithoutAnimation if it remains open; fallback is recorded on every visit. Then invoke actual Command-W through the app menu.",
+    "stabilizationMilliseconds": 410,
+    "queuedPersistenceMs": 350,
+    "warmupForegroundChanged": true,
+    "formalForegroundChanges": 0,
+    "sampleClosureRoute": {
+      "before": "Command-W closed the left source",
+      "candidate": "Command-W closed the visible right settings or active dock PDF"
+    },
+    "sampleOrder": "First pair warmup, then alternate before/candidate and candidate/before"
+  },
+  "windows": {
+    "revision": "2235abb",
+    "evidenceType": "Original WPF source",
+    "focusBeforeMenu": "MainWindow.Tabs.cs:31 and MainWindow.PreviewDocks.cs:42",
+    "menuOnRelease": "Controls/EditorTabStrip.xaml.cs:160",
+    "closeActive": "MainWindow.xaml.cs:887–888"
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 703.780541,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.203208,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 658000,
+          "pressReturnedMs": 0.051208,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 704.738084,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 8.183042,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 737312,
+          "pressReturnedMs": 0.04875,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 706.124834,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 2.780958,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -2482656,
+          "pressReturnedMs": 0.036292,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 688.405042,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.265208,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -14868704,
+          "pressReturnedMs": 0.036292,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 707.280417,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.539084,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 67488,
+          "pressReturnedMs": 283.606709,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 721.412459,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.348375,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 962624,
+          "pressReturnedMs": 297.21475,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 704.2065,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 2.228584,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 38224,
+          "pressReturnedMs": 282.756709,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 717.799458,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.564875,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -17569120,
+          "pressReturnedMs": 280.153958,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.806708,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.672833,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 80768,
+          "pressReturnedMs": 280.649958,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 723.986167,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.244167,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 904944,
+          "pressReturnedMs": 292.708208,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 710.578917,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.533542,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 128960,
+          "pressReturnedMs": 280.051583,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 712.63675,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.492334,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -17476432,
+          "pressReturnedMs": 275.008292,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.13725,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.194042,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 70928,
+          "pressReturnedMs": 0.050959,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 721.085834,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 6.578584,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 787392,
+          "pressReturnedMs": 0.05175,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 717.678833,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.160583,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -88304,
+          "pressReturnedMs": 0.023083,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 715.862542,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.17175,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -17526416,
+          "pressReturnedMs": 0.028584,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 717.701417,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.200625,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 54112,
+          "pressReturnedMs": 0.051209,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 720.762208,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 7.172916,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 772400,
+          "pressReturnedMs": 0.045583,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 712.071459,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.158834,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -176896,
+          "pressReturnedMs": 0.0215,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 699.442542,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.181083,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -17711696,
+          "pressReturnedMs": 0.0305,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 688.195542,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.672458,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 69232,
+          "pressReturnedMs": 277.529292,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 715.937667,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.266292,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 924688,
+          "pressReturnedMs": 291.206542,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.180125,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.403458,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -39568,
+          "pressReturnedMs": 280.052375,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 699.395125,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.642292,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -17562752,
+          "pressReturnedMs": 278.873125,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 702.658667,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.547125,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 75312,
+          "pressReturnedMs": 278.934125,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 703.28875,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.3995,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 958208,
+          "pressReturnedMs": 292.582292,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 723.274125,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.400291,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -170304,
+          "pressReturnedMs": 285.735625,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 713.950875,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.445208,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -19459136,
+          "pressReturnedMs": 276.304583,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.031167,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.209375,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 54496,
+          "pressReturnedMs": 0.0485,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 718.785625,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 8.32325,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 766768,
+          "pressReturnedMs": 0.053167,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 714.0165,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.161,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -203728,
+          "pressReturnedMs": 0.0265,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.440541,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.181833,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -17698224,
+          "pressReturnedMs": 0.043791,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.944417,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.287125,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 54016,
+          "pressReturnedMs": 0.052459,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 721.991375,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 8.206708,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 764128,
+          "pressReturnedMs": 0.051417,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 708.3955,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.159125,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -624512,
+          "pressReturnedMs": 0.026209,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 714.912041,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.207792,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -17668752,
+          "pressReturnedMs": 0.035416,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 717.239042,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.689125,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 70640,
+          "pressReturnedMs": 279.549084,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 720.994167,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.482292,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 938240,
+          "pressReturnedMs": 290.496459,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 694.504292,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.409417,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 137744,
+          "pressReturnedMs": 282.123667,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 695.076292,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.631709,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -17544512,
+          "pressReturnedMs": 278.986417,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 706.4785,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.544292,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 70272,
+          "pressReturnedMs": 277.750209,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 717.402584,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.055375,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 949344,
+          "pressReturnedMs": 289.878417,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 723.253542,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.410875,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 490976,
+          "pressReturnedMs": 285.705333,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 701.818291,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 1.013,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -14854608,
+          "pressReturnedMs": 278.966125,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 712.880375,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.276917,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 67424,
+          "pressReturnedMs": 0.049,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 734.817667,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 7.217125,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 712160,
+          "pressReturnedMs": 0.049084,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 718.53275,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.164083,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 20784,
+          "pressReturnedMs": 0.025708,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 688.645875,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.214834,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -4530272,
+          "pressReturnedMs": 0.03325,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.483834,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.209583,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 59984,
+          "pressReturnedMs": 0.049042,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 702.782333,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 7.276875,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 766064,
+          "pressReturnedMs": 0.048583,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 718.82375,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.594333,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 247008,
+          "pressReturnedMs": 0.024916,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 705.044875,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.181208,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -22593536,
+          "pressReturnedMs": 0.028541,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 703.696792,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.67475,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 78224,
+          "pressReturnedMs": 281.512167,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 721.86125,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.241709,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 945504,
+          "pressReturnedMs": 289.38375,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 698.208333,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.419542,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 247184,
+          "pressReturnedMs": 285.608083,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 687.988375,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.516917,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -4443712,
+          "pressReturnedMs": 277.619542,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    },
+    {
+      "before": {
+        "baseControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 718.74925,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.679875,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 62880,
+          "pressReturnedMs": 281.06425,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 726.946792,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 9.514708,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 952368,
+          "pressReturnedMs": 297.521625,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 693.76225,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.41425,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": 122784,
+          "pressReturnedMs": 283.349167,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 704.02825,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.655875,
+          "menuOpenedOn": "press",
+          "netLiveMallocBytes": -17534880,
+          "pressReturnedMs": 279.078417,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      },
+      "candidate": {
+        "baseControl": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 716.777083,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.280667,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 62208,
+          "pressReturnedMs": 0.050542,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "baseRight": {
+          "baseGroupAfterPress": "right",
+          "baseGroupAtMenu": "right",
+          "controlsBefore": 38,
+          "escapeUsedFallback": true,
+          "finishedMs": 713.795875,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 7.118917,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 778944,
+          "pressReturnedMs": 0.049041,
+          "visibleControls": 38,
+          "visibleDockSelectionAfterPress": null
+        },
+        "dockControl": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 41,
+          "escapeUsedFallback": true,
+          "finishedMs": 711.590583,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.173209,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": 133536,
+          "pressReturnedMs": 0.024666,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "dockRight": {
+          "baseGroupAfterPress": "left",
+          "baseGroupAtMenu": "left",
+          "controlsBefore": 40,
+          "escapeUsedFallback": true,
+          "finishedMs": 691.103583,
+          "menuCommands": [
+            "全部关闭",
+            "关闭其他标签",
+            "关闭左侧标签",
+            "关闭右侧标签"
+          ],
+          "menuOnsetMs": 0.188667,
+          "menuOpenedOn": "release",
+          "netLiveMallocBytes": -18791872,
+          "pressReturnedMs": 0.031917,
+          "visibleControls": 41,
+          "visibleDockSelectionAfterPress": "article-alpha.tex"
+        },
+        "draftPreserved": true
+      }
+    }
+  ]
+}

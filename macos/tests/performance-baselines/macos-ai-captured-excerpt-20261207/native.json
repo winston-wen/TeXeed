@@ -1,0 +1,1163 @@
+{
+  "baseline": "9d565bb9",
+  "functional": {
+    "baseline": {
+      "focused": [],
+      "layouts": [
+        [
+          {
+            "client": [
+              16,
+              16,
+              648,
+              336
+            ],
+            "clip": [
+              0,
+              0,
+              648,
+              336
+            ],
+            "controls": 1,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 40.125,
+                "frame": [
+                  0,
+                  0,
+                  620,
+                  28.125
+                ],
+                "start": 0
+              },
+              {
+                "baseline": 68.25,
+                "frame": [
+                  0,
+                  28.125,
+                  620,
+                  28.125
+                ],
+                "start": 34
+              }
+            ],
+            "text": "旧句写道，春雨沿着旧河岸缓慢落下。岸边的石阶留下清晰的水痕，远处的灯火还没有亮起。第二段简记这一次批注保存时的语句。",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              16,
+              16,
+              320,
+              171
+            ],
+            "clip": [
+              0,
+              0,
+              320,
+              171
+            ],
+            "controls": 1,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 40.125,
+                "frame": [
+                  0,
+                  0,
+                  292,
+                  28.125
+                ],
+                "start": 0
+              },
+              {
+                "baseline": 68.25,
+                "frame": [
+                  0,
+                  28.125,
+                  292,
+                  28.125
+                ],
+                "start": 15
+              },
+              {
+                "baseline": 96.375,
+                "frame": [
+                  0,
+                  56.25,
+                  292,
+                  28.125
+                ],
+                "start": 31
+              },
+              {
+                "baseline": 124.5,
+                "frame": [
+                  0,
+                  84.375,
+                  292,
+                  28.125
+                ],
+                "start": 47
+              }
+            ],
+            "text": "旧句写道，春雨沿着旧河岸缓慢落下。岸边的石阶留下清晰的水痕，远处的灯火还没有亮起。第二段简记这一次批注保存时的语句。",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              16,
+              16,
+              648,
+              336
+            ],
+            "clip": [
+              0,
+              0,
+              648,
+              336
+            ],
+            "controls": 1,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -2.4999940000000005,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "box": [
+                  108.248,
+                  24.137004824,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "display": false,
+                "glyphBaseline": 25.624994,
+                "hasImage": true,
+                "resolved": true,
+                "source": "x+1"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 37.125,
+                "frame": [
+                  0,
+                  0,
+                  620,
+                  28.125
+                ],
+                "start": 0
+              }
+            ],
+            "text": "旧式的前文 ￼ 后面仍有普通中文。",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              16,
+              16,
+              320,
+              171
+            ],
+            "clip": [
+              0,
+              0,
+              320,
+              171
+            ],
+            "controls": 1,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -2.4999940000000005,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "box": [
+                  108.248,
+                  24.137004824,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "display": false,
+                "glyphBaseline": 25.624994,
+                "hasImage": true,
+                "resolved": true,
+                "source": "x+1"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 37.125,
+                "frame": [
+                  0,
+                  0,
+                  292,
+                  28.125
+                ],
+                "start": 0
+              },
+              {
+                "baseline": 68.25,
+                "frame": [
+                  0,
+                  28.125,
+                  292,
+                  28.125
+                ],
+                "start": 15
+              }
+            ],
+            "text": "旧式的前文 ￼ 后面仍有普通中文。",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              16,
+              16,
+              648,
+              336
+            ],
+            "clip": [
+              0,
+              0,
+              648,
+              336
+            ],
+            "controls": 1,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -15.426854005712494,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "box": [
+                  14,
+                  14,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "display": true,
+                "glyphBaseline": 39.57996466358749,
+                "hasImage": true,
+                "resolved": true,
+                "source": "\\frac{a}{b}=2"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 53.57996466358749,
+                "frame": [
+                  0,
+                  0,
+                  620,
+                  39.57996466358749
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼ (1)",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              16,
+              16,
+              320,
+              171
+            ],
+            "clip": [
+              0,
+              0,
+              320,
+              171
+            ],
+            "controls": 1,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -15.426854005712494,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "box": [
+                  14,
+                  14,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "display": true,
+                "glyphBaseline": 39.57996466358749,
+                "hasImage": true,
+                "resolved": true,
+                "source": "\\frac{a}{b}=2"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 53.57996466358749,
+                "frame": [
+                  0,
+                  0,
+                  292,
+                  39.57996466358749
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼ (1)",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              16,
+              16,
+              648,
+              336
+            ],
+            "clip": [
+              0,
+              0,
+              648,
+              336
+            ],
+            "controls": 1,
+            "formulas": [],
+            "pictures": 1,
+            "rows": [
+              {
+                "baseline": 62,
+                "frame": [
+                  0,
+                  0,
+                  620,
+                  48
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              16,
+              16,
+              320,
+              171
+            ],
+            "clip": [
+              0,
+              0,
+              320,
+              171
+            ],
+            "controls": 1,
+            "formulas": [],
+            "pictures": 1,
+            "rows": [
+              {
+                "baseline": 62,
+                "frame": [
+                  0,
+                  0,
+                  292,
+                  48
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼",
+            "textOrigin": [
+              14,
+              14
+            ],
+            "views": 9,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ]
+      ],
+      "netLiveBytes": 5227168,
+      "settledMS": 878.6975
+    },
+    "candidate": {
+      "focused": [],
+      "layouts": [
+        [
+          {
+            "client": [
+              6.5,
+              29,
+              667,
+              364.5
+            ],
+            "clip": [
+              0,
+              -3,
+              667,
+              364.5
+            ],
+            "controls": 5,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  657,
+                  28.125
+                ],
+                "start": 0
+              },
+              {
+                "baseline": 46.625,
+                "frame": [
+                  0,
+                  28.125,
+                  657,
+                  28.125
+                ],
+                "start": 36
+              }
+            ],
+            "text": "旧句写道，春雨沿着旧河岸缓慢落下。岸边的石阶留下清晰的水痕，远处的灯火还没有亮起。第二段简记这一次批注保存时的语句。",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              6.5,
+              29,
+              339,
+              199.5
+            ],
+            "clip": [
+              0,
+              -3,
+              339,
+              199.5
+            ],
+            "controls": 5,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  329,
+                  28.125
+                ],
+                "start": 0
+              },
+              {
+                "baseline": 46.625,
+                "frame": [
+                  0,
+                  28.125,
+                  329,
+                  28.125
+                ],
+                "start": 18
+              },
+              {
+                "baseline": 74.75,
+                "frame": [
+                  0,
+                  56.25,
+                  329,
+                  28.125
+                ],
+                "start": 36
+              },
+              {
+                "baseline": 102.875,
+                "frame": [
+                  0,
+                  84.375,
+                  329,
+                  28.125
+                ],
+                "start": 54
+              }
+            ],
+            "text": "旧句写道，春雨沿着旧河岸缓慢落下。岸边的石阶留下清晰的水痕，远处的灯火还没有亮起。第二段简记这一次批注保存时的语句。",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              6.5,
+              29,
+              667,
+              364.5
+            ],
+            "clip": [
+              0,
+              -3,
+              667,
+              364.5
+            ],
+            "controls": 5,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -2.4999940000000005,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "box": [
+                  99.248,
+                  5.512004824,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "display": false,
+                "glyphBaseline": 20.999994,
+                "hasImage": true,
+                "resolved": true,
+                "source": "x+1"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  657,
+                  28.125
+                ],
+                "start": 0
+              }
+            ],
+            "text": "旧式的前文 ￼ 后面仍有普通中文。",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              6.5,
+              29,
+              339,
+              199.5
+            ],
+            "clip": [
+              0,
+              -3,
+              339,
+              199.5
+            ],
+            "controls": 5,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -2.4999940000000005,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "box": [
+                  99.248,
+                  5.512004824,
+                  43.287356,
+                  15.487989176000001
+                ],
+                "display": false,
+                "glyphBaseline": 20.999994,
+                "hasImage": true,
+                "resolved": true,
+                "source": "x+1"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  329,
+                  28.125
+                ],
+                "start": 0
+              }
+            ],
+            "text": "旧式的前文 ￼ 后面仍有普通中文。",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              6.5,
+              29,
+              667,
+              364.5
+            ],
+            "clip": [
+              0,
+              -3,
+              667,
+              364.5
+            ],
+            "controls": 5,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -15.426854005712494,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "box": [
+                  5,
+                  0,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "display": true,
+                "glyphBaseline": 39.57996466358749,
+                "hasImage": true,
+                "resolved": true,
+                "source": "\\frac{a}{b}=2"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 39.57996466358749,
+                "frame": [
+                  0,
+                  0,
+                  657,
+                  39.57996466358749
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              6.5,
+              29,
+              339,
+              199.5
+            ],
+            "clip": [
+              0,
+              -3,
+              339,
+              199.5
+            ],
+            "controls": 5,
+            "formulas": [
+              {
+                "bounds": [
+                  0,
+                  -15.426854005712494,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "box": [
+                  5,
+                  0,
+                  55.8595784,
+                  39.57996466358749
+                ],
+                "display": true,
+                "glyphBaseline": 39.57996466358749,
+                "hasImage": true,
+                "resolved": true,
+                "source": "\\frac{a}{b}=2"
+              }
+            ],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 39.57996466358749,
+                "frame": [
+                  0,
+                  0,
+                  329,
+                  39.57996466358749
+                ],
+                "start": 0
+              }
+            ],
+            "text": "￼",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ],
+        [
+          {
+            "client": [
+              6.5,
+              29,
+              667,
+              364.5
+            ],
+            "clip": [
+              0,
+              -3,
+              667,
+              364.5
+            ],
+            "controls": 5,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  657,
+                  28.125
+                ],
+                "start": 0
+              }
+            ],
+            "text": "旧插图蓝方块",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              680,
+              400
+            ]
+          },
+          {
+            "client": [
+              6.5,
+              29,
+              339,
+              199.5
+            ],
+            "clip": [
+              0,
+              -3,
+              339,
+              199.5
+            ],
+            "controls": 5,
+            "formulas": [],
+            "pictures": 0,
+            "rows": [
+              {
+                "baseline": 18.5,
+                "frame": [
+                  0,
+                  0,
+                  329,
+                  28.125
+                ],
+                "start": 0
+              }
+            ],
+            "text": "旧插图蓝方块",
+            "textOrigin": [
+              5,
+              0
+            ],
+            "views": 16,
+            "window": [
+              352,
+              235
+            ]
+          }
+        ]
+      ],
+      "netLiveBytes": 5384912,
+      "settledMS": 796.104333
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "settledMS": 820.647916,
+        "netLiveBytes": 8633296,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "candidate": {
+        "settledMS": 767.73375,
+        "netLiveBytes": 5400080,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "settledMS": 769.200625,
+        "netLiveBytes": 8767808,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      "baseline": {
+        "settledMS": 806.541542,
+        "netLiveBytes": 5240528,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "settledMS": 821.660375,
+        "netLiveBytes": 8630464,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "candidate": {
+        "settledMS": 755.884625,
+        "netLiveBytes": 5362768,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "settledMS": 793.978833,
+        "netLiveBytes": 8754448,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      "baseline": {
+        "settledMS": 835.3855,
+        "netLiveBytes": 5294384,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "settledMS": 829.569084,
+        "netLiveBytes": 5263776,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "candidate": {
+        "settledMS": 774.384125,
+        "netLiveBytes": 5421472,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "settledMS": 758.019166,
+        "netLiveBytes": 5410192,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      },
+      "baseline": {
+        "settledMS": 823.629083,
+        "netLiveBytes": 8618672,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "settledMS": 795.8955,
+        "netLiveBytes": 5242464,
+        "visibleControls": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "visibleViews": [
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "candidate": {
+        "settledMS": 756.649042,
+        "netLiveBytes": 5382064,
+        "visibleControls": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "visibleViews": [
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "settledMS": -52.91416600000002,
+    "netLiveBytes": 139600
+  },
+  "foreground": {
+    "previousCandidate": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "finalForegroundAttempt": "macOS GUI login session locked before latest binary became key"
+  }
+}

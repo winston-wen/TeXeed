@@ -1,0 +1,1051 @@
+{
+  "baselineVersion": "0.6.20 build 59 (c8121da)",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "candidateVersion": "0.6.20 build 59 with native outline gesture separation",
+  "fixture": "ResearchNote, 1260 × 767 AppKit content area",
+  "host": {
+    "macOS": "27.2.1",
+    "processor": "Apple M6"
+  },
+  "medians": {
+    "collapsedDouble": {
+      "controls": {
+        "baseline": 12,
+        "candidate": 10,
+        "pairedDelta": -2
+      },
+      "milliseconds": {
+        "baseline": 9.573583,
+        "candidate": 11.090917,
+        "pairedDelta": 1.5818750000000001
+      },
+      "netLiveHeap": {
+        "baseline": 523344,
+        "candidate": 408448,
+        "pairedDelta": -106064
+      }
+    },
+    "expandedDouble": {
+      "controls": {
+        "baseline": 10,
+        "candidate": 12,
+        "pairedDelta": 2
+      },
+      "milliseconds": {
+        "baseline": 7.826375,
+        "candidate": 7.172541,
+        "pairedDelta": -0.603459
+      },
+      "netLiveHeap": {
+        "baseline": -86992,
+        "candidate": -51200,
+        "pairedDelta": 29632
+      }
+    },
+    "keyboardNavigation": {
+      "controls": {
+        "baseline": 10,
+        "candidate": 12,
+        "pairedDelta": 2
+      },
+      "milliseconds": {
+        "baseline": 3.531542,
+        "candidate": 5.398916,
+        "pairedDelta": 1.665458
+      },
+      "netLiveHeap": {
+        "baseline": -328512,
+        "candidate": -62128,
+        "pairedDelta": 266896
+      }
+    },
+    "single": {
+      "controls": {
+        "baseline": 10,
+        "candidate": 10,
+        "pairedDelta": 0
+      },
+      "milliseconds": {
+        "baseline": 5.114166,
+        "candidate": 2.317667,
+        "pairedDelta": -2.284083
+      },
+      "netLiveHeap": {
+        "baseline": -93824,
+        "candidate": -91808,
+        "pairedDelta": 2016
+      }
+    }
+  },
+  "method": "Local event dispatch through first layout. Net live malloc heap and visible sidebar controls after another 70 ms.",
+  "pairs": [
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 11.897542,
+          "netLiveHeap": 500288
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 10.551042,
+          "netLiveHeap": -94704
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 5.473875,
+          "netLiveHeap": -322144
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 5.114166,
+          "netLiveHeap": -93824
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 13.03425,
+          "netLiveHeap": 405408
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 6.716208,
+          "netLiveHeap": -65072
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 4.99525,
+          "netLiveHeap": -60384
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 2.830083,
+          "netLiveHeap": -91808
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 8.793208,
+          "netLiveHeap": 511472
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 10.255375,
+          "netLiveHeap": -95584
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 3.531542,
+          "netLiveHeap": -325904
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 2.101459,
+          "netLiveHeap": -82272
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 11.090917,
+          "netLiveHeap": 400160
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 7.443166,
+          "netLiveHeap": -43696
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 5.398916,
+          "netLiveHeap": -66816
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 4.018917,
+          "netLiveHeap": -94768
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 11.604625,
+          "netLiveHeap": 496528
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 7.422959,
+          "netLiveHeap": -103488
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 3.419209,
+          "netLiveHeap": -323984
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 7.494792,
+          "netLiveHeap": -93488
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 11.731625,
+          "netLiveHeap": 421152
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 6.8195,
+          "netLiveHeap": -50656
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 5.225541,
+          "netLiveHeap": -62352
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 1.874292,
+          "netLiveHeap": -97008
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 9.573583,
+          "netLiveHeap": 523344
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 7.826375,
+          "netLiveHeap": -86992
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 3.056459,
+          "netLiveHeap": -332464
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 1.880333,
+          "netLiveHeap": -98320
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 10.512208,
+          "netLiveHeap": 417280
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 7.483458,
+          "netLiveHeap": -54864
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 4.015833,
+          "netLiveHeap": -65568
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 1.969416,
+          "netLiveHeap": -92816
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 8.8825,
+          "netLiveHeap": 525552
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 9.433792,
+          "netLiveHeap": -80384
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 2.451333,
+          "netLiveHeap": -333072
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 6.0065,
+          "netLiveHeap": -88576
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 10.464375,
+          "netLiveHeap": 408448
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 7.172541,
+          "netLiveHeap": -61904
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 5.616834,
+          "netLiveHeap": -62128
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 2.317667,
+          "netLiveHeap": -88704
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 9.872291,
+          "netLiveHeap": 526752
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 6.924708,
+          "netLiveHeap": -66064
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 3.889667,
+          "netLiveHeap": -335648
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 9.166708,
+          "netLiveHeap": -94048
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 11.879459,
+          "netLiveHeap": 405600
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 8.560208,
+          "netLiveHeap": -46240
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 5.555125,
+          "netLiveHeap": -48208
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 1.908583,
+          "netLiveHeap": -79344
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    },
+    {
+      "baseline": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 12,
+          "milliseconds": 8.524209,
+          "netLiveHeap": 529216
+        },
+        "collapsedDoubleExpanded": true,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 10,
+          "milliseconds": 7.203583,
+          "netLiveHeap": -47056
+        },
+        "expandedDoubleExpanded": false,
+        "keyboardExpanded": false,
+        "keyboardNavigation": {
+          "controls": 10,
+          "milliseconds": 3.959417,
+          "netLiveHeap": -328512
+        },
+        "keyboardSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "leftExpanded": true,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 4.083834,
+          "netLiveHeap": -101120
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      },
+      "candidate": {
+        "afterLeft": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "afterRight": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "collapsedDouble": {
+          "controls": 10,
+          "milliseconds": 10.641917,
+          "netLiveHeap": 436816
+        },
+        "collapsedDoubleExpanded": false,
+        "doubleSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "expandedDouble": {
+          "controls": 12,
+          "milliseconds": 6.860917,
+          "netLiveHeap": -51200
+        },
+        "expandedDoubleExpanded": true,
+        "keyboardExpanded": true,
+        "keyboardNavigation": {
+          "controls": 12,
+          "milliseconds": 5.558167,
+          "netLiveHeap": -18624
+        },
+        "keyboardSource": {
+          "caret": [
+            1,
+            1
+          ],
+          "editorFocus": true,
+          "file": "method.tex"
+        },
+        "leftExpanded": false,
+        "rightExpanded": true,
+        "single": {
+          "controls": 10,
+          "milliseconds": 2.72725,
+          "netLiveHeap": -82848
+        },
+        "singleSource": {
+          "caret": [
+            10,
+            1
+          ],
+          "editorFocus": false,
+          "file": "main.tex"
+        },
+        "textReturnStayedLocal": true
+      }
+    }
+  ],
+  "schedule": "Alternating pairs, each run in a clean offscreen process on a project copy",
+  "warmup": "One separate verified native run per build"
+}

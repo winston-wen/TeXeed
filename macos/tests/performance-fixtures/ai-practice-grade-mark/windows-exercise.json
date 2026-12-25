@@ -1,0 +1,8 @@
+{
+  "question": "计算 4+4。",
+  "answer": "请写答案。\n\n{{text:answer}}",
+  "field": "answer",
+  "value": "9",
+  "result": "incorrect",
+  "comment": "请重新计算"
+}

@@ -1,0 +1,100 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.20+2235abb6",
+  "dpi": 192,
+  "frames": {
+    "A/876": {
+      "viewport": 741,
+      "columns": [
+        98.491,
+        100.806,
+        98.491,
+        443.211
+      ],
+      "rows": [
+        47.997,
+        72.993,
+        47.997
+      ],
+      "scrollEnd": 0
+    },
+    "A/450": {
+      "viewport": 315,
+      "columns": [
+        80,
+        81.88,
+        80,
+        360
+      ],
+      "rows": [
+        47.997,
+        72.993,
+        47.997
+      ],
+      "scrollEnd": 286.88
+    },
+    "B/876": {
+      "viewport": 741,
+      "columns": [
+        80,
+        360,
+        80,
+        360,
+        80
+      ],
+      "rows": [
+        47.997,
+        97.99,
+        47.997
+      ],
+      "scrollEnd": 219
+    },
+    "B/450": {
+      "viewport": 315,
+      "columns": [
+        80,
+        360,
+        80,
+        360,
+        80
+      ],
+      "rows": [
+        47.997,
+        97.99,
+        47.997
+      ],
+      "scrollEnd": 645
+    }
+  },
+  "cellPadding": [
+    9,
+    6,
+    9,
+    6
+  ],
+  "bottomBorder": 1,
+  "paragraphBottom": 10,
+  "columnRange": [
+    80,
+    360
+  ],
+  "headerWeight": "Normal",
+  "colors": {
+    "dark": {
+      "header": "#403838",
+      "line": "#5B5353"
+    },
+    "light": {
+      "header": "#EAEEF2",
+      "line": "#D8DEE4"
+    }
+  },
+  "firstBaselineFromRow": 24.45,
+  "linePitch": 24.997,
+  "precedingTextBoxToTable": 11,
+  "scrollContainerToFollowingTextBox": 19.727,
+  "horizontalRailHeight": 12,
+  "alignment": "Left",
+  "clickFocus": "MarkdownView",
+  "tabFocus": "AiReplyStatus"
+}

@@ -1,0 +1,163 @@
+[
+  {
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1609248,
+      "settledMilliseconds": 465.070583,
+      "updatedMilliseconds": 277.800375,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1583680,
+      "settledMilliseconds": 477.986333,
+      "updatedMilliseconds": 287.386041,
+      "visibleControls": 25
+    },
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1209952,
+      "settledMilliseconds": 470.559208,
+      "updatedMilliseconds": 281.82075,
+      "visibleControls": 25
+    }
+  },
+  {
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1215344,
+      "settledMilliseconds": 476.503042,
+      "updatedMilliseconds": 295.190709,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1672112,
+      "settledMilliseconds": 484.451292,
+      "updatedMilliseconds": 292.669959,
+      "visibleControls": 25
+    },
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1578528,
+      "settledMilliseconds": 463.029833,
+      "updatedMilliseconds": 274.348875,
+      "visibleControls": 25
+    }
+  },
+  {
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1732576,
+      "settledMilliseconds": 482.090666,
+      "updatedMilliseconds": 301.216875,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1600640,
+      "settledMilliseconds": 499.852,
+      "updatedMilliseconds": 317.80175,
+      "visibleControls": 25
+    },
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1176208,
+      "settledMilliseconds": 470.67475,
+      "updatedMilliseconds": 278.514458,
+      "visibleControls": 25
+    }
+  },
+  {
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1220048,
+      "settledMilliseconds": 481.189709,
+      "updatedMilliseconds": 300.581292,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1566784,
+      "settledMilliseconds": 543.904708,
+      "updatedMilliseconds": 359.415458,
+      "visibleControls": 25
+    },
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1653136,
+      "settledMilliseconds": 570.753542,
+      "updatedMilliseconds": 390.513125,
+      "visibleControls": 25
+    }
+  },
+  {
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1600752,
+      "settledMilliseconds": 518.72675,
+      "updatedMilliseconds": 333.385375,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1598928,
+      "settledMilliseconds": 641.570042,
+      "updatedMilliseconds": 456.043542,
+      "visibleControls": 25
+    },
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1190720,
+      "settledMilliseconds": 486.368958,
+      "updatedMilliseconds": 302.6195,
+      "visibleControls": 25
+    }
+  },
+  {
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1003040,
+      "settledMilliseconds": 464.9955,
+      "updatedMilliseconds": 282.972416,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1630560,
+      "settledMilliseconds": 616.856833,
+      "updatedMilliseconds": 428.300917,
+      "visibleControls": 25
+    },
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1386528,
+      "settledMilliseconds": 494.4655,
+      "updatedMilliseconds": 311.713,
+      "visibleControls": 25
+    }
+  },
+  {
+    "markerAndFormula": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1582160,
+      "settledMilliseconds": 537.096834,
+      "updatedMilliseconds": 344.932959,
+      "visibleControls": 25
+    },
+    "markerOnly": {
+      "historyLinks": 1,
+      "netLiveHeapBytes": 1584688,
+      "settledMilliseconds": 549.812916,
+      "updatedMilliseconds": 358.765625,
+      "visibleControls": 25
+    },
+    "oldUI": {
+      "historyLinks": 0,
+      "netLiveHeapBytes": 1201056,
+      "settledMilliseconds": 546.876958,
+      "updatedMilliseconds": 365.071375,
+      "visibleControls": 25
+    }
+  }
+]

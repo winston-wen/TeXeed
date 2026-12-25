@@ -1,0 +1,409 @@
+{
+  "candidate": {
+    "anchorY": 283.355,
+    "matchedFaces": [
+      "SegoeUI",
+      "MicrosoftYaHeiUI"
+    ],
+    "measurement": {
+      "mountMs": 50.077208,
+      "mountNetHeap": 9940288,
+      "searchNetHeap": 644640,
+      "searchRoundTripMs": 184.294166,
+      "visibleControls": 21
+    },
+    "menus": [],
+    "search": [
+      [
+        8,
+        39.289999999999964,
+        854,
+        566.71
+      ],
+      [
+        8,
+        77.53999999999996,
+        854,
+        528.46
+      ],
+      [
+        8,
+        39.289999999999964,
+        854,
+        566.71
+      ]
+    ],
+    "states": [
+      {
+        "centerHits": [
+          false,
+          false,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.289999999999964
+        ],
+        "down": [
+          111.6967,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.289999999999964
+        ],
+        "phase": "isolated",
+        "tab": "isolated",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.289999999999964
+        ],
+        "up": [
+          23,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "viewport": [
+          8,
+          39.289999999999964,
+          854,
+          566.71
+        ]
+      },
+      {
+        "centerHits": [
+          false,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.289999999999964
+        ],
+        "down": [
+          111.6967,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "enabled": [
+          false,
+          true,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.289999999999964
+        ],
+        "phase": "root",
+        "tab": "root",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.289999999999964
+        ],
+        "up": [
+          23,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "viewport": [
+          8,
+          39.289999999999964,
+          854,
+          566.71
+        ]
+      },
+      {
+        "centerHits": [
+          true,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.289999999999964
+        ],
+        "down": [
+          111.6967,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "mainFocus": true,
+        "map": [
+          789,
+          7,
+          70,
+          25.289999999999964
+        ],
+        "phase": "middle-from-menu",
+        "tab": "middle",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.289999999999964
+        ],
+        "up": [
+          23,
+          7,
+          79.6967,
+          25.289999999999964
+        ],
+        "viewport": [
+          8,
+          39.289999999999964,
+          854,
+          566.71
+        ]
+      }
+    ]
+  },
+  "baseline": {
+    "anchorY": 283.25,
+    "matchedFaces": [],
+    "measurement": {
+      "mountMs": 49.586,
+      "mountNetHeap": 9403008,
+      "searchNetHeap": 663616,
+      "searchRoundTripMs": 169.905083,
+      "visibleControls": 21
+    },
+    "menus": [],
+    "search": [
+      [
+        8,
+        39.5,
+        854,
+        566.5
+      ],
+      [
+        8,
+        77.5,
+        854,
+        528.5
+      ],
+      [
+        8,
+        39.5,
+        854,
+        566.5
+      ]
+    ],
+    "states": [
+      {
+        "centerHits": [
+          false,
+          false,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "isolated",
+        "tab": "isolated",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      },
+      {
+        "centerHits": [
+          false,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          false,
+          true,
+          true
+        ],
+        "mainFocus": false,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "root",
+        "tab": "root",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      },
+      {
+        "centerHits": [
+          true,
+          true,
+          true
+        ],
+        "cornerHits": [
+          false,
+          false,
+          false
+        ],
+        "dock": [
+          20,
+          7,
+          842,
+          25.5
+        ],
+        "down": [
+          111.5,
+          7,
+          80,
+          25.5
+        ],
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "mainFocus": true,
+        "map": [
+          789,
+          7,
+          70,
+          25.5
+        ],
+        "phase": "middle-from-menu",
+        "tab": "middle",
+        "toolbar": [
+          0,
+          0,
+          876,
+          35.5
+        ],
+        "up": [
+          23,
+          7,
+          79.5,
+          25.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          854,
+          566.5
+        ]
+      }
+    ]
+  }
+}

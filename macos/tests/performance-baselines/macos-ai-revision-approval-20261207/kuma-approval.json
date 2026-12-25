@@ -1,0 +1,3689 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "assemblySHA256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+  "theme": "ristretto",
+  "dpi": 192,
+  "scope": {
+    "backend": "Synthetic tool and model replies over local SSE.",
+    "input": "Actual released WPF windows with native private-desktop mouse and key messages.",
+    "wheel": "Private-desktop wheel messages had no native pointer target. Actual scrollbar-track and PageUp/PageDown scrolling verified.",
+    "resize": "Dynamic SizeToContent anchoring verified. Manual edge drag and maximize not covered."
+  },
+  "modelAttempts": 0,
+  "loopback": 9,
+  "coordinates": "DIP relative to native client top-left; native rectangles also recorded in screen pixels.",
+  "layouts": {
+    "collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        183.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        0.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            108
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "expanded": {
+      "client": [
+        0,
+        0,
+        687,
+        238
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        273.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        45.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            238
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            238
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            198
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "after-space-collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        183.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        0.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            108
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": null
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "expanded-after-editor-keys": {
+      "client": [
+        0,
+        0,
+        687,
+        238
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        273.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        45.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            238
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            238
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            198
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "feedback-open-empty": {
+      "client": [
+        0,
+        0,
+        687,
+        371.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        407
+      ],
+      "ownerCenterDelta": [
+        0,
+        112
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            331
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            230,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            230,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            318,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "feedback-with-details-collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        281.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        317
+      ],
+      "ownerCenterDelta": [
+        0,
+        67
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            281
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            281
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            241
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": null
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            140,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            140,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            228,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": true,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "feedback-empty-after-submit": {
+      "client": [
+        0,
+        0,
+        687,
+        371.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        407
+      ],
+      "ownerCenterDelta": [
+        0,
+        112
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            331
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            230,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            230,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            318,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "feedback-multiline": {
+      "client": [
+        0,
+        0,
+        687,
+        371.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        407
+      ],
+      "ownerCenterDelta": [
+        0,
+        112
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            371
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            331
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            230,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            230,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            318,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "feedback-overflow": {
+      "client": [
+        0,
+        0,
+        687,
+        451.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        487
+      ],
+      "ownerCenterDelta": [
+        0,
+        152
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            451
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            451
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            411
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            117
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            27.5,
+            62.5,
+            8.5,
+            5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": [
+            21,
+            77.5,
+            645,
+            90
+          ]
+        },
+        "lineNumbers": [
+          {
+            "type": "LineNumberMargin",
+            "name": "",
+            "box": [
+              29,
+              85.5,
+              15,
+              74
+            ]
+          }
+        ],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            180.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              184.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              184.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              184.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            230,
+            647,
+            201
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            230,
+            647,
+            160
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            398,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 114
+      }
+    },
+    "reapproval-collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        183.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        0.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            108
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "related-approval-collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        183.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        0.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            108
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "related-feedback": {
+      "client": [
+        0,
+        0,
+        687,
+        281.5
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        317
+      ],
+      "ownerCenterDelta": [
+        0,
+        67
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            281
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            281
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            241
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            140,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            140,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            228,
+            60,
+            33
+          ]
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": true,
+        "text": "相关轮请保留现有说明。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    "close-probe-collapsed": {
+      "client": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "outer": [
+        -6.5,
+        -29,
+        700,
+        183.5
+      ],
+      "ownerCenterDelta": [
+        0,
+        0.25
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            148
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            108
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            17.5
+          ]
+        },
+        "expander": {
+          "type": "Expander",
+          "name": "",
+          "box": [
+            20,
+            51.5,
+            647,
+            27
+          ]
+        },
+        "toggle": {
+          "type": "ToggleButton",
+          "name": "",
+          "box": [
+            21,
+            52.5,
+            645,
+            25
+          ]
+        },
+        "arrow": {
+          "type": "Path",
+          "name": "Arrow",
+          "box": [
+            29,
+            60.5,
+            5,
+            8.5
+          ]
+        },
+        "header": {
+          "type": "ContentPresenter",
+          "name": "",
+          "box": [
+            42,
+            56.5,
+            616,
+            17
+          ]
+        },
+        "editor": {
+          "type": "TextEditor",
+          "name": "",
+          "box": null
+        },
+        "lineNumbers": [],
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            431,
+            90.5,
+            236,
+            37.5
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "拒绝",
+            "box": [
+              431,
+              94.5,
+              56,
+              33.5
+            ]
+          },
+          {
+            "caption": "同意修改",
+            "box": [
+              495,
+              94.5,
+              82,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              585,
+              94.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "buttonGaps": [
+          8,
+          8
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      },
+      "status": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    }
+  },
+  "keys": [
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-enter",
+      "key": 13,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-space",
+      "key": 32,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-esc",
+      "key": 27,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-tab-0",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-tab-1",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:拒绝",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-tab-2",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:拒绝",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:同意修改",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-tab-3",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:同意修改",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:其他意见",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-tab-4",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:其他意见",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-shift-tab-0",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:其他意见",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-shift-tab-1",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:其他意见",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:同意修改",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-shift-tab-2",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:同意修改",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:拒绝",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-shift-tab-3",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:拒绝",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "collapsed-shift-tab-4",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Button:其他意见",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "expander-enter",
+      "key": 13,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "expander-esc",
+      "key": 27,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "expander-space",
+      "key": 32,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "ToggleButton:查看拟保存的正文",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "readonly-editor-enter",
+      "key": 13,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "readonly-editor-space",
+      "key": 32,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "readonly-editor-esc",
+      "key": 27,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "expanded-tab-forward",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "expanded-shift-tab",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": false,
+        "text": "",
+        "focus": "TextArea",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-empty-ctrl-enter",
+      "key": 13,
+      "shift": false,
+      "ctrl": true,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-tab",
+      "key": 9,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "Button:提交",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-shift-tab",
+      "key": 9,
+      "shift": true,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "Button:提交",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-enter-newline",
+      "key": 13,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-space-insert",
+      "key": 32,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 ",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-esc",
+      "key": 27,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-real-wheel",
+      "beforeScroll": 114,
+      "afterUp": 114,
+      "afterDown": 114,
+      "hit": "none",
+      "ExtentHeight": 260,
+      "ViewportHeight": 146,
+      "outerOffset": 0
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-overflow-page-up",
+      "key": 33,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 114
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-overflow-page-down",
+      "key": 34,
+      "shift": false,
+      "ctrl": false,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 114
+      }
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-scrollbar-native-click",
+      "before": 114,
+      "up": 0,
+      "down": 114
+    },
+    {
+      "caseName": "initial-proposal",
+      "scenario": "feedback-ctrl-enter-submit",
+      "key": 13,
+      "shift": false,
+      "ctrl": true,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": true,
+        "feedback": true,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 114
+      },
+      "after": {
+        "visible": false,
+        "expanded": true,
+        "feedback": false,
+        "text": "第一条：请保留旧题控件。\r\n第二条：请改为更短 并保留原意。\r\n滚动探针第 01 行。\r\n滚动探针第 02 行。\r\n滚动探针第 03 行。\r\n滚动探针第 04 行。\r\n滚动探针第 05 行。\r\n滚动探针第 06 行。\r\n滚动探针第 07 行。\r\n滚动探针第 08 行。\r\n滚动探针第 09 行。\r\n滚动探针第 10 行。\r\n滚动探针第 11 行。\r\n滚动探针第 12 行。\r\n滚动探针第 13 行。\r\n滚动探针第 14 行。",
+        "focus": "Window:fixture.md — TeXeed",
+        "ownerActive": true,
+        "dialogActive": false,
+        "outerOffset": 0,
+        "innerOffset": 114
+      }
+    },
+    {
+      "caseName": "related-revision",
+      "scenario": "related-feedback-ctrl-enter",
+      "key": 13,
+      "shift": false,
+      "ctrl": true,
+      "alt": false,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": true,
+        "text": "相关轮请保留现有说明。",
+        "focus": "TextBox:DecisionFeedback",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": false,
+        "expanded": false,
+        "feedback": false,
+        "text": "相关轮请保留现有说明。",
+        "focus": "Window:fixture.md — TeXeed",
+        "ownerActive": true,
+        "dialogActive": false,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    },
+    {
+      "caseName": "separate-close-probe",
+      "scenario": "caption-alt-f4",
+      "key": 115,
+      "shift": false,
+      "ctrl": false,
+      "alt": true,
+      "before": {
+        "visible": true,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:允许修改会话正文？",
+        "ownerActive": false,
+        "dialogActive": true,
+        "outerOffset": 0,
+        "innerOffset": 0
+      },
+      "after": {
+        "visible": false,
+        "expanded": false,
+        "feedback": false,
+        "text": "",
+        "focus": "Window:fixture.md — TeXeed",
+        "ownerActive": true,
+        "dialogActive": false,
+        "outerOffset": 0,
+        "innerOffset": 0
+      }
+    }
+  ],
+  "ownerEvents": [
+    {
+      "caseName": "initial-proposal",
+      "evt": "owner.Deactivated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": false,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "initial-proposal",
+      "evt": "dialog.firstObserved",
+      "title": "允许修改会话正文？",
+      "ownerActive": false,
+      "keyboard": "Window:允许修改会话正文？",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "initial-proposal",
+      "evt": "owner.Activated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": true,
+      "keyboard": "TextBox:DecisionFeedback",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "initial-proposal",
+      "evt": "dialog.Closed",
+      "title": "允许修改会话正文？",
+      "ownerActive": true,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "reproposal-after-opinion",
+      "evt": "owner.Deactivated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": false,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "reproposal-after-opinion",
+      "evt": "dialog.firstObserved",
+      "title": "允许修改会话正文？",
+      "ownerActive": false,
+      "keyboard": "Window:允许修改会话正文？",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "reproposal-after-opinion",
+      "evt": "owner.Activated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": true,
+      "keyboard": "Button:同意修改",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "reproposal-after-opinion",
+      "evt": "dialog.Closed",
+      "title": "允许修改会话正文？",
+      "ownerActive": true,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "related-revision",
+      "evt": "owner.Deactivated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": false,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "related-revision",
+      "evt": "dialog.firstObserved",
+      "title": "允许修改会话正文？",
+      "ownerActive": false,
+      "keyboard": "Window:允许修改会话正文？",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "related-revision",
+      "evt": "owner.Activated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": true,
+      "keyboard": "TextBox:DecisionFeedback",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "related-revision",
+      "evt": "dialog.Closed",
+      "title": "允许修改会话正文？",
+      "ownerActive": true,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "separate-close-probe",
+      "evt": "owner.Deactivated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": false,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    },
+    {
+      "caseName": "separate-close-probe",
+      "evt": "dialog.firstObserved",
+      "title": "允许修改会话正文？",
+      "ownerActive": false,
+      "keyboard": "Window:允许修改会话正文？",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "separate-close-probe",
+      "evt": "owner.Activated",
+      "title": "fixture.md — TeXeed",
+      "ownerActive": true,
+      "keyboard": "Window:允许修改会话正文？",
+      "native": "允许修改会话正文？"
+    },
+    {
+      "caseName": "separate-close-probe",
+      "evt": "dialog.Closed",
+      "title": "允许修改会话正文？",
+      "ownerActive": true,
+      "keyboard": "Window:fixture.md — TeXeed",
+      "native": "fixture.md — TeXeed"
+    }
+  ],
+  "previewFonts": {
+    "latin": {
+      "family": "Cascadia Code",
+      "subfamily": "Regular",
+      "postScriptName": "CascadiaCode-Regular",
+      "version": "Version 2407.024",
+      "weightClass": 400,
+      "sha256": "54eae6e26961e980eb3e1ec4ee30f6d3ba7a932a2028832baceb91cc65844a65"
+    },
+    "chineseFallback": {
+      "family": "Microsoft YaHei UI",
+      "subfamily": "Regular",
+      "postScriptName": "MicrosoftYaHeiUI",
+      "version": "Version 6.31",
+      "weightClass": 400,
+      "sha256": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f"
+    }
+  },
+  "themes": {
+    "dark": {
+      "themeId": "ristretto",
+      "previewSource": "旧题首段拟改。\n\n合成旧题答案 {{text:cross-old}}。",
+      "previewStyle": {
+        "configuredFamily": "Cascadia Code, Consolas",
+        "FontSize": 13,
+        "IsReadOnly": true,
+        "foreground": "#FFD8CCC8",
+        "background": "#FF2C2525",
+        "windowForeground": "#FFFFF1F3",
+        "windowBackground": "#FF2C2525",
+        "explanationForeground": "#FFFFF1F3",
+        "buttonForeground": "#FFFFF1F3"
+      },
+      "collapsedClientDIP": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "expandedClientDIP": [
+        0,
+        0,
+        687,
+        238
+      ]
+    },
+    "light": {
+      "themeId": "github-light-default",
+      "previewSource": "旧题首段拟改。\n\n合成旧题答案 {{text:cross-old}}。",
+      "previewStyle": {
+        "configuredFamily": "Cascadia Code, Consolas",
+        "FontSize": 13,
+        "IsReadOnly": true,
+        "foreground": "#FF1F2328",
+        "background": "#FFFFFFFF",
+        "windowForeground": "#FF1F2328",
+        "windowBackground": "#FFFFFFFF",
+        "explanationForeground": "#FF1F2328",
+        "buttonForeground": "#FF1F2328"
+      },
+      "collapsedClientDIP": [
+        0,
+        0,
+        687,
+        148
+      ],
+      "expandedClientDIP": [
+        0,
+        0,
+        687,
+        238
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "file": "approval-collapsed.png",
+      "stage": "collapsed",
+      "method": "Native frame plus actual WPF client pixels rendered from this window",
+      "sha256": "03a2af23458206da9615c39a151ff3215de5a888c23125d19ab50a56c5be1ec4"
+    },
+    {
+      "file": "approval-feedback.png",
+      "stage": "feedback-multiline",
+      "method": "Native frame plus actual WPF client pixels rendered from this window",
+      "sha256": "0ebb860a204cd0d2ad59db2e5922b6727a98e63a7c0a0a64b9ddba21f45a92be"
+    }
+  ]
+}

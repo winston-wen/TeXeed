@@ -1,0 +1,119 @@
+{
+  "baseline": "f03ccf30",
+  "chromium": "159.0.8154.6",
+  "scenario": "Six folded turns and one mixed answer; click the h2 twice, then wait two animation frames. Two warmups and seven interleaved pairs.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 66.30000000447035,
+        "settledMs": 92.30000000447035,
+        "cpuMs": 13.46499999999999,
+        "sampledBytes": 422020,
+        "visibleElements": 4
+      },
+      "candidate": {
+        "dispatchMs": 66.10000000149012,
+        "settledMs": 93.40000000596046,
+        "cpuMs": 11.681000000000012,
+        "sampledBytes": 421168,
+        "visibleElements": 4
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 64.60000000149012,
+        "settledMs": 91.19999999552965,
+        "cpuMs": 12.72699999999999,
+        "sampledBytes": 442100,
+        "visibleElements": 4
+      },
+      "before": {
+        "dispatchMs": 65.30000000447035,
+        "settledMs": 93,
+        "cpuMs": 12.203000000000003,
+        "sampledBytes": 491796,
+        "visibleElements": 4
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 64.5,
+        "settledMs": 91.89999999850988,
+        "cpuMs": 12.779999999999973,
+        "sampledBytes": 443872,
+        "visibleElements": 4
+      },
+      "candidate": {
+        "dispatchMs": 65.60000000149012,
+        "settledMs": 93.70000000298023,
+        "cpuMs": 12.014999999999986,
+        "sampledBytes": 482816,
+        "visibleElements": 4
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 68.59999999403954,
+        "settledMs": 95.69999999552965,
+        "cpuMs": 12.781000000000006,
+        "sampledBytes": 465636,
+        "visibleElements": 4
+      },
+      "before": {
+        "dispatchMs": 65.60000000149012,
+        "settledMs": 94.70000000298023,
+        "cpuMs": 12.211999999999989,
+        "sampledBytes": 563644,
+        "visibleElements": 4
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 66.30000000447035,
+        "settledMs": 93.30000000447035,
+        "cpuMs": 13.214000000000027,
+        "sampledBytes": 465216,
+        "visibleElements": 4
+      },
+      "candidate": {
+        "dispatchMs": 67.19999999552965,
+        "settledMs": 94.79999999701977,
+        "cpuMs": 13.677999999999997,
+        "sampledBytes": 502924,
+        "visibleElements": 4
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 68.60000000149012,
+        "settledMs": 95.10000000149012,
+        "cpuMs": 13.323999999999984,
+        "sampledBytes": 489372,
+        "visibleElements": 4
+      },
+      "before": {
+        "dispatchMs": 67.30000000447035,
+        "settledMs": 94.30000000447035,
+        "cpuMs": 11.700000000000017,
+        "sampledBytes": 444200,
+        "visibleElements": 4
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 66.39999999850988,
+        "settledMs": 93.79999999701977,
+        "cpuMs": 12.33499999999998,
+        "sampledBytes": 426824,
+        "visibleElements": 4
+      },
+      "candidate": {
+        "dispatchMs": 67.29999999701977,
+        "settledMs": 94.79999999701977,
+        "cpuMs": 12.27400000000003,
+        "sampledBytes": 473892,
+        "visibleElements": 4
+      }
+    }
+  ]
+}

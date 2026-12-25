@@ -1,0 +1,87 @@
+{
+  "ActiveConversationId": "stopped-fixture",
+  "Conversations": [
+    {
+      "Id": "stopped-fixture",
+      "Title": "中止回答测试",
+      "Draft": "",
+      "Permission": 2,
+      "Turns": [
+        {
+          "Id": "original",
+          "Question": "原始历史",
+          "Prompt": "原始历史",
+          "Answer": "这轮旧回答必须保留。",
+          "Incomplete": false,
+          "SentAt": "2026-12-06T01:00:00Z",
+          "CreatedAt": "2026-12-06T01:00:00Z",
+          "Segments": [
+            {
+              "Id": "original-segment",
+              "Kind": "final",
+              "Text": "这轮旧回答必须保留。",
+              "CreatedAt": "2026-12-06T01:00:00Z"
+            }
+          ],
+          "AnsweredAt": "2026-12-06T01:00:00Z"
+        },
+        {
+          "Id": "program-stop",
+          "Question": "旧的程序中止",
+          "Prompt": "旧的程序中止",
+          "Answer": "这段程序中止旧稿依然存在。",
+          "Incomplete": true,
+          "SentAt": "2026-12-06T01:00:00Z",
+          "CreatedAt": "2026-12-06T01:00:00Z",
+          "Segments": [
+            {
+              "Id": "program-stop-segment",
+              "Kind": "final",
+              "Text": "这段程序中止旧稿依然存在。",
+              "CreatedAt": "2026-12-06T01:00:00Z"
+            }
+          ],
+          "EndedAt": "2026-12-06T01:00:00Z",
+          "EndReason": "program"
+        },
+        {
+          "Id": "dangling",
+          "Question": "未写结束时间",
+          "Prompt": "未写结束时间",
+          "Answer": "尚无结束时间的草稿片段。",
+          "Incomplete": true,
+          "SentAt": "2026-12-06T01:00:00Z",
+          "CreatedAt": "2026-12-06T01:00:00Z",
+          "Segments": [
+            {
+              "Id": "dangling-segment",
+              "Kind": "final",
+              "Text": "尚无结束时间的草稿片段。",
+              "CreatedAt": "2026-12-06T01:00:00Z"
+            }
+          ],
+          "EndReason": "program"
+        },
+        {
+          "Id": "active-form",
+          "Question": "练习仍在继续",
+          "Prompt": "练习仍在继续",
+          "Answer": "仍在继续的练习原文。",
+          "Incomplete": true,
+          "SentAt": "2026-12-06T01:00:00Z",
+          "CreatedAt": "2026-12-06T01:00:00Z",
+          "Segments": [
+            {
+              "Id": "active-form-segment",
+              "Kind": "final",
+              "Text": "仍在继续的练习原文。",
+              "CreatedAt": "2026-12-06T01:00:00Z"
+            }
+          ],
+          "EndReason": "program",
+          "InputAttemptId": "pending"
+        }
+      ]
+    }
+  ]
+}

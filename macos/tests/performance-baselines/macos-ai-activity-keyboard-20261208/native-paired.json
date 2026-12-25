@@ -1,0 +1,217 @@
+{
+  "baseline": "44be888c (build 186)",
+  "candidate": "0.6.24 build 187",
+  "scenario": "780x700 dark, six identical Tab keydowns from question, same bridge, one warmup pair",
+  "samples": [
+    {
+      "after": {
+        "dispatchMs": 7.007875,
+        "liveBytes": 287616,
+        "settledMs": 90.805084,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      },
+      "before": {
+        "dispatchMs": 7.076,
+        "liveBytes": 269040,
+        "settledMs": 93.369333,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 6.798916,
+        "liveBytes": 270096,
+        "settledMs": 96.865291,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      },
+      "after": {
+        "dispatchMs": 6.921208,
+        "liveBytes": 287552,
+        "settledMs": 89.322125,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 6.947208,
+        "liveBytes": 291648,
+        "settledMs": 91.609292,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      },
+      "before": {
+        "dispatchMs": 6.928,
+        "liveBytes": 270032,
+        "settledMs": 92.580875,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 6.564417,
+        "liveBytes": 270432,
+        "settledMs": 95.228834,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      },
+      "after": {
+        "dispatchMs": 7.636041,
+        "liveBytes": 326944,
+        "settledMs": 91.204833,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 6.571875,
+        "liveBytes": 293920,
+        "settledMs": 87.462459,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      },
+      "before": {
+        "dispatchMs": 6.894,
+        "liveBytes": 268976,
+        "settledMs": 90.904458,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 6.803917,
+        "liveBytes": 270032,
+        "settledMs": 90.87475,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      },
+      "after": {
+        "dispatchMs": 7.021375,
+        "liveBytes": 287216,
+        "settledMs": 97.158458,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 7.024208,
+        "liveBytes": 291648,
+        "settledMs": 93.448083,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "正在检查项目",
+          "正在读取文件",
+          "正在核对输出",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复"
+        ],
+        "visibleViews": 66
+      },
+      "before": {
+        "dispatchMs": 6.547041,
+        "liveBytes": 289504,
+        "settledMs": 92.04575,
+        "stops": [
+          "2026-12-08 (+8) 10:00:00 发送",
+          "answer",
+          "2026-12-08 (+8) 10:00:04 答复",
+          "answer",
+          "2026-12-05 (+8) 23:59:55 发送",
+          "answer"
+        ],
+        "visibleViews": 66
+      }
+    }
+  ]
+}

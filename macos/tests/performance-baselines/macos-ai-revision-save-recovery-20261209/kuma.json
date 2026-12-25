@@ -1,0 +1,33 @@
+{
+  "source": {
+    "machine": "KUMA",
+    "version": "Windows TeXeed 0.6.29",
+    "commit": "07173444",
+    "directory": "C:/Users/winst/Desktop/texeed/artifacts/ai-revision-save-recovery-0629-kuma-20261209",
+    "modelRequests": 0
+  },
+  "commit": {
+    "draftRowsDurableBeforeFault": 2,
+    "error": "0x80070005",
+    "failureStage": "replace the notebook with a temporary file containing both edits",
+    "notebookSha256Unchanged": true,
+    "publishedHistoryCountAfterFailure": 2,
+    "focusedParagraphAfterFailure": 2,
+    "caretOffsetAfterFailure": 18,
+    "draftRowsAfterFailure": 2,
+    "publishedHistoryCountAfterRetry": 3,
+    "newHistoryAuthor": "user",
+    "composerDraftPreserved": true,
+    "raw": "retry-main-window/revision-save-recovery.json",
+    "savedNotebook": "retry-main-window/retry-saved-notebook.json"
+  },
+  "openAnotherTurn": {
+    "oldEditorRemainsMounted": true,
+    "oldDraftRowsDurable": 2,
+    "oldErrorRemainsVisible": true,
+    "newTurnGetsFocus": true,
+    "historyUnchanged": true,
+    "raw": "cross-main-window/revision-save-recovery.json",
+    "screenshot": "cross-main-window/another-turn-opened-with-old-draft.png"
+  }
+}

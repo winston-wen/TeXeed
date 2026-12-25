@@ -1,0 +1,1111 @@
+{
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 876,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 392.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 392.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 652,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 280.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 280.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 651,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 280
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 280
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 650,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 560,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 450,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 876,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 392.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 392.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        }
+      ],
+      "loadedMs": 433.084709,
+      "netHeapBytes": 6598496,
+      "resizeMs": 1091.199374,
+      "visibleControls": 22
+    },
+    "light": {
+      "captures": [
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 876,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 392.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 392.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 652,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 280.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 280.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 651,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 280
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 280
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 650,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 560,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+          "selectionAfterResize": 63,
+          "visibleFence": false,
+          "width": 450,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 60.30199999999999,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 98.42699999999999,
+              "blocks": 0,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 5
+            },
+            {
+              "baseline": 136.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 5
+            },
+            {
+              "baseline": 174.677,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 5
+            },
+            {
+              "baseline": 212.80200000000002,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        },
+        {
+          "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+          "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+          "selectionAfterResize": 0,
+          "visibleFence": false,
+          "width": 876,
+          "words": [
+            {
+              "baseline": 22.176999999999992,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "引头 Before。",
+              "x": 5
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "左栏 Alpha 首行。",
+              "x": 22
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 38.125,
+              "text": "左栏 A2。",
+              "x": 22
+            },
+            {
+              "baseline": 77.30199999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 Beta 首行。",
+              "x": 392.5
+            },
+            {
+              "baseline": 115.42699999999999,
+              "blocks": 1,
+              "rowHeight": 28.125,
+              "text": "右栏 B2。",
+              "x": 392.5
+            },
+            {
+              "baseline": 182.552,
+              "blocks": 0,
+              "rowHeight": 28.125,
+              "text": "末段 After。",
+              "x": 5
+            }
+          ]
+        }
+      ],
+      "loadedMs": 420.118958,
+      "netHeapBytes": 6642784,
+      "resizeMs": 1084.319166,
+      "visibleControls": 22
+    }
+  },
+  "edges": [
+    {
+      "clipboard": "引头 Before。\n空列旁正文。\n左右外一。\n左右外二。\n列内标题\n标题后的正文。\n内层左列。\n内层右列。\n对侧外栏。\n末段 After。",
+      "groupRuns": 5,
+      "rows": [
+        {
+          "baseline": 93.80199999999999,
+          "cells": [],
+          "text": "引头 Before。",
+          "x": 44
+        },
+        {
+          "baseline": 109.75,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 148.927,
+          "cells": [
+            0
+          ],
+          "text": "空列旁正文。",
+          "x": 61
+        },
+        {
+          "baseline": 148.927,
+          "cells": [
+            1
+          ],
+          "text": "⁣",
+          "x": 431.5
+        },
+        {
+          "baseline": 193.875,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 233.052,
+          "cells": [
+            0
+          ],
+          "text": "左右外一。",
+          "x": 61
+        },
+        {
+          "baseline": 233.052,
+          "cells": [
+            1
+          ],
+          "text": "左右外二。",
+          "x": 431.5
+        },
+        {
+          "baseline": 278,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 316.52,
+          "cells": [
+            0
+          ],
+          "text": "[1:1] 列内标题",
+          "x": 61
+        },
+        {
+          "baseline": 333.125,
+          "cells": [
+            0
+          ],
+          "text": "",
+          "x": 61
+        },
+        {
+          "baseline": 355.302,
+          "cells": [
+            0
+          ],
+          "text": "标题后的正文。",
+          "x": 61
+        },
+        {
+          "baseline": 371.25,
+          "cells": [
+            0
+          ],
+          "text": "",
+          "x": 61
+        },
+        {
+          "baseline": 410.427,
+          "cells": [
+            0,
+            0
+          ],
+          "text": "内层左列。",
+          "x": 78
+        },
+        {
+          "baseline": 410.427,
+          "cells": [
+            0,
+            1
+          ],
+          "text": "内层右列。",
+          "x": 246.25
+        },
+        {
+          "baseline": 317.177,
+          "cells": [
+            1
+          ],
+          "text": "对侧外栏。",
+          "x": 431.5
+        },
+        {
+          "baseline": 455.375,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 477.552,
+          "cells": [],
+          "text": "末段 After。",
+          "x": 44
+        }
+      ],
+      "width": 876
+    },
+    {
+      "clipboard": "引头 Before。\n空列旁正文。\n左右外一。\n公用列间正文。\n左右外二。\n列内标题\n标题后的正文。\n内层左列。\n内层右列。\n对侧外栏。\n末段 After。",
+      "groupRuns": 0,
+      "rows": [
+        {
+          "baseline": 93.80199999999999,
+          "cells": [],
+          "text": "引头 Before。",
+          "x": 44
+        },
+        {
+          "baseline": 109.75,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 131.927,
+          "cells": [],
+          "text": "空列旁正文。",
+          "x": 44
+        },
+        {
+          "baseline": 147.875,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 170.052,
+          "cells": [],
+          "text": "左右外一。",
+          "x": 44
+        },
+        {
+          "baseline": 208.177,
+          "cells": [],
+          "text": "公用列间正文。",
+          "x": 44
+        },
+        {
+          "baseline": 246.302,
+          "cells": [],
+          "text": "左右外二。",
+          "x": 44
+        },
+        {
+          "baseline": 262.25,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 283.77,
+          "cells": [],
+          "text": "[1:1] 列内标题",
+          "x": 44
+        },
+        {
+          "baseline": 300.375,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 322.552,
+          "cells": [],
+          "text": "标题后的正文。",
+          "x": 44
+        },
+        {
+          "baseline": 338.5,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 360.677,
+          "cells": [],
+          "text": "内层左列。",
+          "x": 44
+        },
+        {
+          "baseline": 398.802,
+          "cells": [],
+          "text": "内层右列。",
+          "x": 44
+        },
+        {
+          "baseline": 436.927,
+          "cells": [],
+          "text": "对侧外栏。",
+          "x": 44
+        },
+        {
+          "baseline": 452.875,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 475.052,
+          "cells": [],
+          "text": "末段 After。",
+          "x": 44
+        }
+      ],
+      "width": 650
+    },
+    {
+      "clipboard": "引头 Before。\n空列旁正文。\n左右外一。\n左右外二。\n列内标题\n标题后的正文。\n内层左列。\n内层右列。\n对侧外栏。\n末段 After。",
+      "groupRuns": 5,
+      "rows": [
+        {
+          "baseline": 93.80199999999999,
+          "cells": [],
+          "text": "引头 Before。",
+          "x": 44
+        },
+        {
+          "baseline": 109.75,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 148.927,
+          "cells": [
+            0
+          ],
+          "text": "空列旁正文。",
+          "x": 61
+        },
+        {
+          "baseline": 148.927,
+          "cells": [
+            1
+          ],
+          "text": "⁣",
+          "x": 431.5
+        },
+        {
+          "baseline": 193.875,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 233.052,
+          "cells": [
+            0
+          ],
+          "text": "左右外一。",
+          "x": 61
+        },
+        {
+          "baseline": 233.052,
+          "cells": [
+            1
+          ],
+          "text": "左右外二。",
+          "x": 431.5
+        },
+        {
+          "baseline": 278,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 316.52,
+          "cells": [
+            0
+          ],
+          "text": "[1:1] 列内标题",
+          "x": 61
+        },
+        {
+          "baseline": 333.125,
+          "cells": [
+            0
+          ],
+          "text": "",
+          "x": 61
+        },
+        {
+          "baseline": 355.302,
+          "cells": [
+            0
+          ],
+          "text": "标题后的正文。",
+          "x": 61
+        },
+        {
+          "baseline": 371.25,
+          "cells": [
+            0
+          ],
+          "text": "",
+          "x": 61
+        },
+        {
+          "baseline": 410.427,
+          "cells": [
+            0,
+            0
+          ],
+          "text": "内层左列。",
+          "x": 78
+        },
+        {
+          "baseline": 410.427,
+          "cells": [
+            0,
+            1
+          ],
+          "text": "内层右列。",
+          "x": 246.25
+        },
+        {
+          "baseline": 317.177,
+          "cells": [
+            1
+          ],
+          "text": "对侧外栏。",
+          "x": 431.5
+        },
+        {
+          "baseline": 455.375,
+          "cells": [],
+          "text": "",
+          "x": 44
+        },
+        {
+          "baseline": 477.552,
+          "cells": [],
+          "text": "末段 After。",
+          "x": 44
+        }
+      ],
+      "width": 876
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 # Historical benchmark evidence is verified by its exact SHA-256 bytes.
-tests/performance-baselines/** -text whitespace=cr-at-eol
-tests/performance-baselines/**/*.patch -text whitespace=cr-at-eol,-blank-at-eol
-tests/performance-fixtures/** -text whitespace=cr-at-eol
+*/tests/performance-baselines/** -text whitespace=cr-at-eol
+*/tests/performance-baselines/**/*.patch -text whitespace=cr-at-eol,-blank-at-eol
+*/tests/performance-fixtures/** -text whitespace=cr-at-eol
+macos/scripts/*.sh text eol=lf

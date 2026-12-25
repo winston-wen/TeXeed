@@ -1,0 +1,245 @@
+{
+  "baseline": "491e6904",
+  "environment": "Apple M6, macOS 27.2.1",
+  "method": "Actual NSWindow resizing at 727 pt tall. One initialized reader per sample. 876 → 479 → 876 points. Seven alternating pairs after two warm-up pairs. Dispatch ends with synchronous layout. Settled includes 180 ms waiting for asynchronous work. Heap is net bytes, not total allocation.",
+  "pairs": [
+    {
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 8.538667,
+          "settledMs": 197.681583,
+          "netHeap": 147136,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 5.234166,
+          "settledMs": 185.918541,
+          "netHeap": 494528,
+          "controls": 4
+        }
+      ],
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 6.938709,
+          "settledMs": 191.954292,
+          "netHeap": 149808,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.789792,
+          "settledMs": 196.970458,
+          "netHeap": 482432,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 7.374583,
+          "settledMs": 199.471292,
+          "netHeap": 149536,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.824875,
+          "settledMs": 196.918375,
+          "netHeap": 498864,
+          "controls": 4
+        }
+      ],
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 7.287583,
+          "settledMs": 198.52325,
+          "netHeap": 146800,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.938541,
+          "settledMs": 197.032666,
+          "netHeap": 482240,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 7.591708,
+          "settledMs": 198.36225,
+          "netHeap": 146624,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.386166,
+          "settledMs": 185.739916,
+          "netHeap": 482368,
+          "controls": 4
+        }
+      ],
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 6.906875,
+          "settledMs": 188.893958,
+          "netHeap": 148960,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.53925,
+          "settledMs": 191.259334,
+          "netHeap": 483120,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 7.124625,
+          "settledMs": 192.881,
+          "netHeap": 149824,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.988583,
+          "settledMs": 185.562,
+          "netHeap": 498016,
+          "controls": 4
+        }
+      ],
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 6.114125,
+          "settledMs": 198.249292,
+          "netHeap": 148992,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 5.559417,
+          "settledMs": 190.493083,
+          "netHeap": 494720,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 5.778916,
+          "settledMs": 189.650458,
+          "netHeap": 147520,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.909375,
+          "settledMs": 187.23725,
+          "netHeap": 482192,
+          "controls": 4
+        }
+      ],
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 7.427208,
+          "settledMs": 199.569167,
+          "netHeap": 153296,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.979583,
+          "settledMs": 197.093458,
+          "netHeap": 482560,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 6.825167,
+          "settledMs": 187.442667,
+          "netHeap": 149536,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.751958,
+          "settledMs": 194.576167,
+          "netHeap": 482816,
+          "controls": 4
+        }
+      ],
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 7.963584,
+          "settledMs": 189.382334,
+          "netHeap": 144096,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 5.095083,
+          "settledMs": 188.84875,
+          "netHeap": 502576,
+          "controls": 4
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "width": 479,
+          "dispatchMs": 7.647208,
+          "settledMs": 191.439708,
+          "netHeap": 143184,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 4.85225,
+          "settledMs": 195.006042,
+          "netHeap": 498400,
+          "controls": 4
+        }
+      ],
+      "after": [
+        {
+          "width": 479,
+          "dispatchMs": 7.345042,
+          "settledMs": 190.846917,
+          "netHeap": 153296,
+          "controls": 4
+        },
+        {
+          "width": 876,
+          "dispatchMs": 5.269625,
+          "settledMs": 185.491292,
+          "netHeap": 482432,
+          "controls": 4
+        }
+      ]
+    }
+  ]
+}

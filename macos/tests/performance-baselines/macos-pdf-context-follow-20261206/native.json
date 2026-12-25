@@ -1,0 +1,1507 @@
+{
+  "baseline": "5900b9fcafaa1bab5318da8b03f23cdb2d826b49",
+  "fixtureSHA256": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "probeSHA256": "d0af73d2a3ca51e85975b0141cb3607ed0c5399e1f0a7a80855d9edd620fc149",
+  "environment": {
+    "os": "27.2.1",
+    "machine": "arm64",
+    "build": "26B7131",
+    "cpu": "Apple M6",
+    "conditions": "Optimized native AppKit and PDFKit in a hidden isolated window. The two input trials dispatch actual local NSEvent through NSApplication. Only the final visible NSMenu popup is replaced with recording. Real B.tex compile and first-page SyncTeX complete before the held result is released between down/up. The original two-second highlight cleanup is included."
+  },
+  "warmup": {
+    "baseline": {
+      "blank": {
+        "afterHeldSync": [
+          -211.23096774198862,
+          -388.0169354839505
+        ],
+        "before": [
+          -211.23096774198865,
+          882.1443548390062
+        ],
+        "dispatchMS": 0.056417,
+        "enabled": [
+          false,
+          true
+        ],
+        "followSettledMS": 0.878459,
+        "menu": [
+          "跳转到源码",
+          "AI 圈点"
+        ],
+        "menuAnchor": [
+          700.3,
+          167.5999999999998
+        ],
+        "menuLiveBytes": 16224,
+        "menuLocationPage": null,
+        "menuReadyMS": 120.664,
+        "onPaperPage": null,
+        "pageOnDown": 3,
+        "pageWhileHeld": 1,
+        "remainingHighlights": 0,
+        "settledLiveBytes": 7888,
+        "settledMS": 2236.52425,
+        "sourceFirstResponder": true,
+        "sourceSelection": [
+          122,
+          0
+        ],
+        "syncCancelledOnDown": false,
+        "syncTarget": 1,
+        "type": "Control+click",
+        "visibleControls": 35,
+        "whitespace": true,
+        "zoom": 0.62
+      },
+      "paper": {
+        "afterHeldSync": [
+          -211.29032258068239,
+          -387.9032258066723
+        ],
+        "before": [
+          -211.29032258068236,
+          882.2580645162843
+        ],
+        "dispatchMS": 0.103458,
+        "enabled": [
+          true,
+          true
+        ],
+        "followSettledMS": 1.207125,
+        "menu": [
+          "跳转到源码",
+          "AI 圈点"
+        ],
+        "menuAnchor": [
+          826.9000000000108,
+          167.60000000000002
+        ],
+        "menuLiveBytes": 59216,
+        "menuLocationPage": 3,
+        "menuReadyMS": 113.908291,
+        "onPaperPage": 3,
+        "pageOnDown": 3,
+        "pageWhileHeld": 1,
+        "remainingHighlights": 0,
+        "settledLiveBytes": 90944,
+        "settledMS": 2164.845083,
+        "sourceFirstResponder": true,
+        "sourceSelection": [
+          122,
+          0
+        ],
+        "syncCancelledOnDown": false,
+        "syncTarget": 1,
+        "type": "secondary button",
+        "visibleControls": 35,
+        "whitespace": false,
+        "zoom": 0.62
+      },
+      "platform": "isolated NSEvent and native NSMenu; display seam only"
+    },
+    "candidate": {
+      "blank": {
+        "afterHeldSync": [
+          -211.23096774198865,
+          882.1443548390062
+        ],
+        "before": [
+          -211.23096774198865,
+          882.1443548390062
+        ],
+        "dispatchMS": 0.055834,
+        "enabled": [
+          false,
+          true
+        ],
+        "followSettledMS": 0.150959,
+        "menu": [
+          "跳转到源码",
+          "AI 圈点"
+        ],
+        "menuAnchor": [
+          700.3,
+          167.5999999999998
+        ],
+        "menuLiveBytes": 336,
+        "menuLocationPage": null,
+        "menuReadyMS": 125.330709,
+        "onPaperPage": null,
+        "pageOnDown": 3,
+        "pageWhileHeld": 3,
+        "remainingHighlights": 0,
+        "settledLiveBytes": -2416,
+        "settledMS": 2248.926917,
+        "sourceFirstResponder": true,
+        "sourceSelection": [
+          122,
+          0
+        ],
+        "syncCancelledOnDown": true,
+        "syncTarget": 1,
+        "type": "Control+click",
+        "visibleControls": 35,
+        "whitespace": true,
+        "zoom": 0.62
+      },
+      "paper": {
+        "afterHeldSync": [
+          -211.29032258068236,
+          882.2580645162843
+        ],
+        "before": [
+          -211.29032258068236,
+          882.2580645162843
+        ],
+        "dispatchMS": 0.0925,
+        "enabled": [
+          true,
+          true
+        ],
+        "followSettledMS": 0.1185,
+        "menu": [
+          "跳转到源码",
+          "AI 圈点"
+        ],
+        "menuAnchor": [
+          826.9000000000108,
+          167.60000000000002
+        ],
+        "menuLiveBytes": 0,
+        "menuLocationPage": 3,
+        "menuReadyMS": 120.352541,
+        "onPaperPage": 3,
+        "pageOnDown": 3,
+        "pageWhileHeld": 3,
+        "remainingHighlights": 0,
+        "settledLiveBytes": -8800,
+        "settledMS": 2197.584875,
+        "sourceFirstResponder": true,
+        "sourceSelection": [
+          122,
+          0
+        ],
+        "syncCancelledOnDown": true,
+        "syncTarget": 1,
+        "type": "secondary button",
+        "visibleControls": 35,
+        "whitespace": false,
+        "zoom": 0.62
+      },
+      "platform": "isolated NSEvent and native NSMenu; display seam only"
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.065209,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.992917,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 12672,
+          "menuLocationPage": null,
+          "menuReadyMS": 122.69025,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 4432,
+          "settledMS": 2175.109375,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.107292,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.235333,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 67408,
+          "menuLocationPage": 3,
+          "menuReadyMS": 122.378083,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 99136,
+          "settledMS": 2178.877,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.052708,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.184708,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 117.398083,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2168.473875,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.104917,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.174625,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 0,
+          "menuLocationPage": 3,
+          "menuReadyMS": 116.538958,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -8800,
+          "settledMS": 2169.165792,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.064583,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.125666,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 123.173708,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2179.108666,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.111167,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.380833,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 0,
+          "menuLocationPage": 3,
+          "menuReadyMS": 127.641083,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -8800,
+          "settledMS": 2193.88375,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.057958,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.866583,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 15808,
+          "menuLocationPage": null,
+          "menuReadyMS": 116.231875,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 7472,
+          "settledMS": 2207.486708,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.107,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 4.49925,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 58016,
+          "menuLocationPage": 3,
+          "menuReadyMS": 126.861167,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 89744,
+          "settledMS": 2297.235458,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.060625,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 1.026792,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 12192,
+          "menuLocationPage": null,
+          "menuReadyMS": 125.398833,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 3952,
+          "settledMS": 2190.588875,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.096083,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.036375,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 67488,
+          "menuLocationPage": 3,
+          "menuReadyMS": 122.827375,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 99216,
+          "settledMS": 2179.805333,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.061708,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.127166,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 125.4825,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2198.601458,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.115667,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.184542,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 0,
+          "menuLocationPage": 3,
+          "menuReadyMS": 116.134167,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -7520,
+          "settledMS": 2185.713333,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.059416,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.156541,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 111.755166,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2162.654916,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.08975,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.14875,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": -76592,
+          "menuLocationPage": 3,
+          "menuReadyMS": 125.245167,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -973408,
+          "settledMS": 2178.710334,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.059375,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 5.943708,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 17408,
+          "menuLocationPage": null,
+          "menuReadyMS": 119.938416,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 9168,
+          "settledMS": 2170.925166,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.110291,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.253875,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 67408,
+          "menuLocationPage": 3,
+          "menuReadyMS": 113.982,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 100416,
+          "settledMS": 2167.603916,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.070625,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 1.000708,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 16880,
+          "menuLocationPage": null,
+          "menuReadyMS": 123.868042,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 8544,
+          "settledMS": 2207.123083,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.111667,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.330417,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 57344,
+          "menuLocationPage": 3,
+          "menuReadyMS": 114.019,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 89072,
+          "settledMS": 2244.703833,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.060542,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.123709,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 115.884125,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2169.354292,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.110209,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.177542,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 8192,
+          "menuLocationPage": 3,
+          "menuReadyMS": 125.428375,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -608,
+          "settledMS": 2310.93075,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.056833,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.125292,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 125.006583,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2206.74675,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.109542,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.178459,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": -2176,
+          "menuLocationPage": 3,
+          "menuReadyMS": 127.118459,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -8800,
+          "settledMS": 2193.991417,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.056667,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 2.416334,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 16128,
+          "menuLocationPage": null,
+          "menuReadyMS": 123.246375,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 7888,
+          "settledMS": 2174.772917,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.101916,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.052583,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 57936,
+          "menuLocationPage": 3,
+          "menuReadyMS": 121.666791,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 89664,
+          "settledMS": 2175.755666,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    },
+    {
+      "baseline": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198862,
+            -388.0169354839505
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.06075,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.930375,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 19600,
+          "menuLocationPage": null,
+          "menuReadyMS": 123.600166,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 11360,
+          "settledMS": 2206.415833,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068239,
+            -387.9032258066723
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.102167,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 1.08625,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": 65552,
+          "menuLocationPage": 3,
+          "menuReadyMS": 123.054958,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 1,
+          "remainingHighlights": 0,
+          "settledLiveBytes": 97280,
+          "settledMS": 2253.764167,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": false,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      },
+      "candidate": {
+        "blank": {
+          "afterHeldSync": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "before": [
+            -211.23096774198865,
+            882.1443548390062
+          ],
+          "dispatchMS": 0.059834,
+          "enabled": [
+            false,
+            true
+          ],
+          "followSettledMS": 0.122125,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            700.3,
+            167.5999999999998
+          ],
+          "menuLiveBytes": 336,
+          "menuLocationPage": null,
+          "menuReadyMS": 125.220334,
+          "onPaperPage": null,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -2416,
+          "settledMS": 2198.961709,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "Control+click",
+          "visibleControls": 35,
+          "whitespace": true,
+          "zoom": 0.62
+        },
+        "paper": {
+          "afterHeldSync": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "before": [
+            -211.29032258068236,
+            882.2580645162843
+          ],
+          "dispatchMS": 0.1185,
+          "enabled": [
+            true,
+            true
+          ],
+          "followSettledMS": 0.190208,
+          "menu": [
+            "跳转到源码",
+            "AI 圈点"
+          ],
+          "menuAnchor": [
+            826.9000000000108,
+            167.60000000000002
+          ],
+          "menuLiveBytes": -1552,
+          "menuLocationPage": 3,
+          "menuReadyMS": 118.260458,
+          "onPaperPage": 3,
+          "pageOnDown": 3,
+          "pageWhileHeld": 3,
+          "remainingHighlights": 0,
+          "settledLiveBytes": -8800,
+          "settledMS": 2229.538625,
+          "sourceFirstResponder": true,
+          "sourceSelection": [
+            122,
+            0
+          ],
+          "syncCancelledOnDown": true,
+          "syncTarget": 1,
+          "type": "secondary button",
+          "visibleControls": 35,
+          "whitespace": false,
+          "zoom": 0.62
+        },
+        "platform": "isolated NSEvent and native NSMenu; display seam only"
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "paper": {
+      "dispatchMS": 0.004167000000000004,
+      "followSettledMS": -1.060708,
+      "menuReadyMS": 0.779916,
+      "settledMS": 5.9080000000003565,
+      "menuLiveBytes": -67104,
+      "settledLiveBytes": -106080,
+      "visibleControls": 0
+    },
+    "blank": {
+      "dispatchMS": 4.099999999999937e-05,
+      "followSettledMS": -0.876999,
+      "menuReadyMS": 0.08366700000000549,
+      "settledMS": -7.454123999999865,
+      "menuLiveBytes": -15792,
+      "settledLiveBytes": -10304,
+      "visibleControls": 0
+    }
+  }
+}

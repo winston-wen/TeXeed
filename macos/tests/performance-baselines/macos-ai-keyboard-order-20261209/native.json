@@ -1,0 +1,511 @@
+{
+  "baseline": "b3527064",
+  "pixelScale": 4,
+  "warmupPairs": 1,
+  "settleMs": 0,
+  "widths": [
+    970,
+    520
+  ],
+  "reference": "b3527064",
+  "candidateBuild": 207,
+  "sample": {
+    "candidate": {
+      "520": {
+        "editorKeys": [
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": false
+          },
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": true
+          }
+        ],
+        "footer": {
+          "AI 对话模型": [
+            "AI 推理强度",
+            "附件 · 0"
+          ],
+          "AI 推理强度": [
+            "发送",
+            "AI 对话模型"
+          ],
+          "书签与跳转": [
+            "书签与跳转",
+            "会话关系"
+          ],
+          "会话关系": [
+            "书签与跳转",
+            "发送"
+          ],
+          "会话权限": [
+            "引用 · 0",
+            "添加圈点与对话操作"
+          ],
+          "发送": [
+            "会话关系",
+            "AI 推理强度"
+          ],
+          "引用 · 0": [
+            "附件 · 0",
+            "会话权限"
+          ],
+          "添加圈点与对话操作": [
+            "会话权限",
+            "AI 对话输入"
+          ],
+          "附件 · 0": [
+            "AI 对话模型",
+            "引用 · 0"
+          ]
+        },
+        "readerOffset": 0
+      },
+      "970": {
+        "editorKeys": [
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": false
+          },
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": true
+          }
+        ],
+        "footer": {
+          "AI 对话模型": [
+            "AI 推理强度",
+            "附件 · 0"
+          ],
+          "AI 推理强度": [
+            "发送",
+            "AI 对话模型"
+          ],
+          "书签与跳转": [
+            "书签与跳转",
+            "会话关系"
+          ],
+          "会话关系": [
+            "书签与跳转",
+            "发送"
+          ],
+          "会话权限": [
+            "引用 · 0",
+            "添加圈点与对话操作"
+          ],
+          "发送": [
+            "会话关系",
+            "AI 推理强度"
+          ],
+          "引用 · 0": [
+            "附件 · 0",
+            "会话权限"
+          ],
+          "添加圈点与对话操作": [
+            "会话权限",
+            "AI 对话输入"
+          ],
+          "附件 · 0": [
+            "AI 对话模型",
+            "引用 · 0"
+          ]
+        },
+        "readerOffset": 0
+      },
+      "metrics": {
+        "dispatchMs": 19.80008333339356,
+        "netLiveBytes": 1937584,
+        "visibleControls": 23
+      },
+      "search": {
+        "escape": "AI 对话输入",
+        "focus": {
+          "上一个匹配": [
+            "查找当前 AI 对话",
+            "下一个匹配"
+          ],
+          "下一个匹配": [
+            "上一个匹配",
+            "下一个匹配"
+          ],
+          "查找当前 AI 对话": [
+            "AI 回答阅读区",
+            "上一个匹配"
+          ]
+        },
+        "hidden": true,
+        "previousEnterAndSpace": [
+          "2/2",
+          "1/2"
+        ],
+        "queryEnter": "1/2"
+      }
+    },
+    "before": {
+      "520": {
+        "editorKeys": [
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": false
+          },
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": true
+          }
+        ],
+        "footer": {
+          "AI 对话模型": [
+            "AI 对话模型",
+            "AI 对话模型"
+          ],
+          "AI 推理强度": [
+            "AI 推理强度",
+            "AI 推理强度"
+          ],
+          "书签与跳转": [
+            "书签与跳转",
+            "书签与跳转"
+          ],
+          "会话关系": [
+            "会话关系",
+            "会话关系"
+          ],
+          "会话权限": [
+            "会话权限",
+            "会话权限"
+          ],
+          "发送": [
+            "发送",
+            "发送"
+          ],
+          "引用 · 0": [
+            "引用 · 0",
+            "引用 · 0"
+          ],
+          "添加圈点与对话操作": [
+            "添加圈点与对话操作",
+            "添加圈点与对话操作"
+          ],
+          "附件 · 0": [
+            "附件 · 0",
+            "附件 · 0"
+          ]
+        },
+        "readerOffset": 0
+      },
+      "970": {
+        "editorKeys": [
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": false
+          },
+          {
+            "caret": 2,
+            "draft": "先\t不发送",
+            "focus": "AI 对话输入",
+            "shift": true
+          }
+        ],
+        "footer": {
+          "AI 对话模型": [
+            "AI 对话模型",
+            "AI 对话模型"
+          ],
+          "AI 推理强度": [
+            "AI 推理强度",
+            "AI 推理强度"
+          ],
+          "书签与跳转": [
+            "书签与跳转",
+            "书签与跳转"
+          ],
+          "会话关系": [
+            "会话关系",
+            "会话关系"
+          ],
+          "会话权限": [
+            "会话权限",
+            "会话权限"
+          ],
+          "发送": [
+            "发送",
+            "发送"
+          ],
+          "引用 · 0": [
+            "引用 · 0",
+            "引用 · 0"
+          ],
+          "添加圈点与对话操作": [
+            "添加圈点与对话操作",
+            "添加圈点与对话操作"
+          ],
+          "附件 · 0": [
+            "附件 · 0",
+            "附件 · 0"
+          ]
+        },
+        "readerOffset": 0
+      },
+      "metrics": {
+        "dispatchMs": 24.43962497636676,
+        "netLiveBytes": 1944864,
+        "visibleControls": 23
+      },
+      "search": {
+        "escape": "AI 对话输入",
+        "focus": {
+          "上一个匹配": [
+            "上一个匹配",
+            "上一个匹配"
+          ],
+          "下一个匹配": [
+            "下一个匹配",
+            "下一个匹配"
+          ],
+          "查找当前 AI 对话": [
+            "AI 回答阅读区",
+            "AI 回答阅读区"
+          ]
+        },
+        "hidden": true,
+        "previousEnterAndSpace": [
+          "1/2",
+          "1/2"
+        ],
+        "queryEnter": "1/2"
+      }
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 24.43962497636676,
+        "netLiveBytes": 1944864,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 19.80008333339356,
+        "netLiveBytes": 1937584,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 20.56674999766983,
+        "netLiveBytes": 1939296,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 17.60687501518987,
+        "netLiveBytes": 1932064,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 22.342208336340263,
+        "netLiveBytes": 1940016,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 17.14479166548699,
+        "netLiveBytes": 1920928,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 20.79816666082479,
+        "netLiveBytes": 1900528,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 18.055166670819744,
+        "netLiveBytes": 1921472,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 21.49670833023265,
+        "netLiveBytes": 1940256,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 17.24695833399892,
+        "netLiveBytes": 1920496,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 21.212249994277954,
+        "netLiveBytes": 1899936,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 17.717083333991468,
+        "netLiveBytes": 1934816,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 20.497833320405334,
+        "netLiveBytes": 1921104,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMs": 22.508791647851467,
+        "netLiveBytes": 1933376,
+        "visibleControls": 23
+      }
+    }
+  ],
+  "medians": {
+    "dispatchMs": {
+      "before": 21.212249994277954,
+      "candidate": 17.717083333991468,
+      "pairedDelta": -3.495166660286486
+    },
+    "netLiveBytes": {
+      "before": 1939296,
+      "candidate": 1932064,
+      "pairedDelta": -7232
+    },
+    "visibleControls": {
+      "before": 23,
+      "candidate": 23,
+      "pairedDelta": 0
+    }
+  },
+  "attachmentKeyboardSamples": [
+    {
+      "anchor": [
+        857,
+        461,
+        53,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        857,
+        485,
+        480,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 850,
+      "stage": "attachments-escape",
+      "title": [
+        13,
+        46.5,
+        454,
+        17
+      ]
+    },
+    {
+      "anchor": [
+        857,
+        487,
+        53,
+        24
+      ],
+      "controls": 0,
+      "controlTypes": [],
+      "done": [],
+      "focus": "Window",
+      "frame": [],
+      "key": false,
+      "open": false,
+      "owned": false,
+      "panelWidth": 368,
+      "stage": "attachments-done",
+      "title": []
+    },
+    {
+      "anchor": [
+        857,
+        461,
+        53,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "NSTextField"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "focus": "AttachmentsButton",
+      "frame": [
+        857,
+        485,
+        480,
+        83
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelWidth": 520,
+      "stage": "attachments-space",
+      "title": [
+        13,
+        46.5,
+        454,
+        17
+      ]
+    },
+    {
+      "anchor": [
+        857,
+        461,
+        53,
+        24
+      ],
+      "controls": 0,
+      "controlTypes": [],
+      "done": [],
+      "focus": "AttachmentsButton",
+      "frame": [],
+      "key": false,
+      "open": false,
+      "owned": false,
+      "panelWidth": 520,
+      "stage": "attachments-enter",
+      "title": []
+    }
+  ]
+}

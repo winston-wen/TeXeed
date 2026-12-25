@@ -1,0 +1,450 @@
+{
+  "reference": "2235abb",
+  "run": "native-4",
+  "exitCode": 0,
+  "wallSeconds": 17.1,
+  "method": "WM_MOUSEWHEEL via guest private desktop HWND",
+  "fixture": "workspace-entry-routing A.tex and B.tex",
+  "events": [
+    {
+      "name": "after plain B wheel",
+      "data": {
+        "aDelta": {
+          "x": 0,
+          "y": 0
+        },
+        "bDelta": {
+          "x": 0,
+          "y": 48
+        },
+        "beforeBReading": {
+          "Page": 1,
+          "X": 297.6380004882813,
+          "Y": -6.103515625e-05,
+          "FitWidth": false,
+          "Zoom": 0.72
+        },
+        "afterBReading": {
+          "Page": 1,
+          "X": 297.6380004882813,
+          "Y": 48.95827584754752,
+          "FitWidth": false,
+          "Zoom": 0.72
+        }
+      },
+      "queued": null,
+      "active": "B.tex",
+      "status": "当前预览：B.tex"
+    },
+    {
+      "name": "before Ctrl wheel",
+      "data": {
+        "volume": 0.72,
+        "pointer": {
+          "x": 157.3473,
+          "y": 427.4247
+        },
+        "Page": 1,
+        "world": {
+          "x": 158.0692,
+          "y": 160.3382
+        }
+      },
+      "queued": null,
+      "active": "A.tex",
+      "status": "当前预览：A.tex"
+    },
+    {
+      "name": "after Ctrl wheel",
+      "data": {
+        "aZoom": 0.72,
+        "bBefore": 0.72,
+        "bAfter": 0.792,
+        "pointer": {
+          "x": 157.3473,
+          "y": 427.4247
+        },
+        "Page": 1,
+        "beforeDoc": {
+          "x": 158.0692,
+          "y": 160.3382
+        },
+        "afterDoc": {
+          "x": 158.0521,
+          "y": 160.3453
+        },
+        "driftPdfPoints": 0.0185,
+        "aMoved": false
+      },
+      "queued": null,
+      "active": "A.tex",
+      "status": "当前预览：A.tex"
+    },
+    {
+      "name": "after B wheel with A armed",
+      "data": {
+        "A": false,
+        "B": false
+      },
+      "queued": null,
+      "active": "B.tex",
+      "status": "当前预览：B.tex"
+    },
+    {
+      "name": "after B wheel with B armed",
+      "data": {
+        "A": false,
+        "B": true,
+        "bMoved": true
+      },
+      "queued": null,
+      "active": "B.tex",
+      "status": "PDF AI 圈点：拖动选择区域；Esc 退出"
+    },
+    {
+      "name": "B plain drag selection after wheel",
+      "data": {
+        "selection": {
+          "x": 290.7224,
+          "y": 124,
+          "width": 66,
+          "height": 38.5
+        },
+        "bMoved": true
+      },
+      "queued": null,
+      "active": "B.tex",
+      "status": "已退出 PDF AI 圈点"
+    },
+    {
+      "name": "A still compiling after B wheel",
+      "data": {
+        "aMoved": false,
+        "bMoved": true,
+        "bReadBefore": {
+          "Page": 1,
+          "X": 284.9328237206045,
+          "Y": -6.103515625e-05,
+          "FitWidth": false,
+          "Zoom": 0.792
+        },
+        "bReadAfter": {
+          "Page": 1,
+          "X": 284.9328237206045,
+          "Y": 44.5075179491199,
+          "FitWidth": false,
+          "Zoom": 0.792
+        },
+        "aPrintPathStayed": true
+      },
+      "queued": "B.tex",
+      "active": "A.tex",
+      "status": "正在编译；完成后切换到所选预览。"
+    },
+    {
+      "name": "A compile completed after gate release",
+      "data": {
+        "Success": true,
+        "engine": "pdflatex",
+        "compilePdf": ".texeed/preview/entry-65ca5310130939c8/A.pdf"
+      },
+      "queued": null,
+      "active": "B.tex",
+      "status": "当前预览：B.tex"
+    },
+    {
+      "name": "ordinary-wheel actual print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 48,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "pages": 3,
+      "current": "当前页 1",
+      "pageCount": "/ 3 面",
+      "virtual": "Microsoft Print to PDF",
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "ordinary-wheel cancelled print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 48,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "at B top before outward wheel",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 0,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "after outward B top wheel",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 0,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": true,
+      "anchor": null
+    },
+    {
+      "name": "top-edge actual print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 0,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "pages": 3,
+      "current": "当前页 1",
+      "pageCount": "/ 3 面",
+      "virtual": "Microsoft Print to PDF",
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "top-edge cancelled print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 0,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "at B bottom before outward wheel",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 2462.6432,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "after outward B bottom wheel",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 2462.6432,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": true,
+      "anchor": null
+    },
+    {
+      "name": "bottom-edge actual print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 2462.6432,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "pages": 3,
+      "current": "当前页 3",
+      "pageCount": "/ 3 面",
+      "virtual": "Microsoft Print to PDF",
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "bottom-edge cancelled print preview",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 2462.6432,
+      "Bmax": 2462.6432,
+      "aZoom": 0.72,
+      "bZoom": 0.72,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "after Ctrl wheel",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 15.4,
+      "Bmax": 2705.1076,
+      "aZoom": 0.72,
+      "bZoom": 0.792,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": 0.0185
+    },
+    {
+      "name": "ctrl-wheel actual print preview",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 15.4,
+      "Bmax": 2705.1076,
+      "aZoom": 0.72,
+      "bZoom": 0.792,
+      "queued": null,
+      "source": ".texeed/preview/A.pdf",
+      "pages": 1,
+      "current": "当前页 1",
+      "pageCount": "/ 1 面",
+      "virtual": "Microsoft Print to PDF",
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "ctrl-wheel cancelled print preview",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 15.4,
+      "Bmax": 2705.1076,
+      "aZoom": 0.72,
+      "bZoom": 0.792,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "A still compiling after B wheel",
+      "active": "A.tex",
+      "path": ".texeed/preview/A.pdf",
+      "by": 48,
+      "Bmax": 2705.1076,
+      "aZoom": 0.72,
+      "bZoom": 0.792,
+      "queued": "B.tex",
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    },
+    {
+      "name": "A compile completed after gate release",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "by": 48,
+      "Bmax": 2705.1076,
+      "aZoom": 0.72,
+      "bZoom": 0.792,
+      "queued": null,
+      "source": null,
+      "pages": null,
+      "current": null,
+      "pageCount": null,
+      "virtual": null,
+      "sameReading": null,
+      "anchor": null
+    }
+  ],
+  "verified": {
+    "ordinaryWheel": {
+      "bDeltaDIP": 48,
+      "aMoved": false,
+      "source": "B.pdf",
+      "pages": 3
+    },
+    "outwardEdgeWheel": {
+      "viewportDIP": [
+        0,
+        2462.6432
+      ],
+      "source": "B.pdf",
+      "pages": 3,
+      "currentPages": [
+        1,
+        3
+      ]
+    },
+    "controlWheel": {
+      "bZoom": [
+        0.72,
+        0.792
+      ],
+      "anchorDeltaPoint": 0.0185,
+      "source": "A.pdf",
+      "pages": 1
+    },
+    "marking": {
+      "aCancelled": true,
+      "bOwnModePreserved": true,
+      "bPendingRectanglePreserved": true
+    },
+    "compile": {
+      "before": "A.tex",
+      "bDeltaDIP": 48,
+      "after": "B.tex"
+    }
+  }
+}

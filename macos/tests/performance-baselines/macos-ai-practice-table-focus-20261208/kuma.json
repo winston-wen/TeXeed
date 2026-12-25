@@ -1,0 +1,47 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "pane": [780, 700],
+  "artifact": "artifacts/ai-wide-practice-table-0629-kuma/wide-geometry-0629-final-no-status/wide-table-geometry.json",
+  "interactionArtifact": "artifacts/ai-wide-practice-table-0629-kuma/wide-geometry-0629-final-no-status/measurements.json",
+  "outer": [56, 162.690, 667, 119.496667],
+  "clip": [56, 162.690, 667, 107.496667],
+  "documentWidth": 1131.560,
+  "columns": [
+    [0, 144],
+    [144, 138],
+    [282, 164.360],
+    [446.360, 136.800],
+    [583.160, 136.800],
+    [719.960, 136.800],
+    [856.760, 136.800],
+    [993.560, 138]
+  ],
+  "farInDocument": [1002.560, 53.996667, 120, 36.5],
+  "farBeforePartialTab": [573, 53.996667, 120, 36.5],
+  "farAfterTab": [547, 53.996667, 120, 36.5],
+  "farOffset": 455.56,
+  "maximumOffset": 464.56,
+  "tabMatrix": {
+    "artifact": "artifacts/ai-wide-table-focus-matrix-0629-kuma/focus-matrix-main-window/focus-scroll-matrix.json",
+    "starts": [100, 200, 350, 429.56, 455.56],
+    "beforeVisibleWidths": [0, 0, 14.44, 94, 120],
+    "focus": ["attachment", "far"],
+    "firstRenderOffset": 0,
+    "settledOffset": 455.56,
+    "reverse": {"start": 200, "from": "far", "to": "attachment", "settledOffset": 0}
+  },
+  "focusedFields": {
+    "table-text": [209, 53.996667, 120, 36.5],
+    "attachment": [350, 53.996667, 140.36, 29.4],
+    "far": [603, 53.996667, 120, 36.5],
+    "甲": [68, 54.496667, 37, 22.4],
+    "乙": [122.247, 54.496667, 37, 22.4]
+  },
+  "historical": {
+    "release": "0.6.23",
+    "artifact": "artifacts/ai-wide-practice-table-0629-kuma/wide-geometry-0623-no-status/wide-table-geometry.json",
+    "clipWidth": 645,
+    "farOffset": 477.56
+  }
+}

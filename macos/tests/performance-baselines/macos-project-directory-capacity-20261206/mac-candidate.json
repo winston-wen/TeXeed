@@ -1,0 +1,18 @@
+{
+  "broadFilterAndReadbackMS": 71.366042,
+  "coldSidebarDispatchMS": 1.579917,
+  "filesOnDisk": 2400,
+  "firstShowsLoading": true,
+  "matchedNativeFiles": 2400,
+  "nativeRowsForPrefix": 2424,
+  "omittedNativeFiles": 0,
+  "presentExactQuery": "capacity-0000.txt",
+  "presentNativeRows": 2,
+  "presentRelativePath": "group-00/capacity-0000.txt",
+  "sourceBytesAndForegroundPreserved": true,
+  "witnessExactQuery": "capacity-0200.txt",
+  "witnessFound": true,
+  "witnessRelativePath": "group-02/capacity-0200.txt",
+  "manifestSHA256": "edaf32d7199c04e036cc257098e96a6c37dc76f8d1e4673a48f209a321486ae1",
+  "mainSHA256": "8223b35f0a2a3cea5293f1d976ccfe6f842f2606be890566881c2821271dc129"
+}

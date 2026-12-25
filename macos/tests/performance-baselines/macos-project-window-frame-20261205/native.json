@@ -1,0 +1,2146 @@
+{
+  "beforeCommit": "7f65e8bc78d185165dab02321955ec6213498d3d",
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+  },
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "fixtureSha256": "6933c4e9dd55756c8497525472c654f99307afcdd50e1abf273d43f10819b1dc",
+  "conditions": {
+    "windows": "AppKit accessory app, ordered behind existing windows; no native Space transitions",
+    "configuration": "Optimized Swift with name-scoped preferences and Core data per process; global frame autosave disabled; cached-only PDF",
+    "readyMs": "Open dispatch to selected project's editable source, sampled at 4 ms",
+    "displayedMs": "Through synchronous layout, display and Core Animation flush",
+    "settledMs": "Through another 380 ms after display to include the 350 ms persistence debounce",
+    "liveMallocBytes": "Change in live malloc-zone bytes from before opening to settled stage",
+    "visibleControls": "Available NSControl descendants with nonempty visible rect and no hidden ancestor"
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "firstA": {
+          "displayedMs": 179.090584,
+          "liveMallocBytes": 3457472,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 179.052667,
+          "settledMs": 562.227959,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 160.409834,
+          "liveMallocBytes": 95936,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 160.396459,
+          "settledMs": 547.778584,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 170.675375,
+          "liveMallocBytes": 722640,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 170.665291,
+          "settledMs": 575.066416,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 213.887167,
+          "liveMallocBytes": -83760,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 213.875125,
+          "settledMs": 598.938875,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 213.504334,
+          "liveMallocBytes": 202448,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 213.486584,
+          "settledMs": 597.836042,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 169.658125,
+          "liveMallocBytes": 212176,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 169.647666,
+          "settledMs": 550.075791,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 285.9085,
+          "liveMallocBytes": 52208,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 285.898625,
+          "settledMs": 667.363875,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 279.074125,
+          "liveMallocBytes": 58848,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 276.929166,
+          "settledMs": 666.469833,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 281.151875,
+          "liveMallocBytes": 19520,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 281.139417,
+          "settledMs": 667.216542,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 277.852875,
+          "liveMallocBytes": -220272,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 277.842333,
+          "settledMs": 660.364708,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 207.811125,
+          "liveMallocBytes": 490048,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 207.798125,
+          "settledMs": 598.793125,
+          "visibleControls": 41
+        }
+      },
+      "before": {
+        "firstA": {
+          "displayedMs": 190.162917,
+          "liveMallocBytes": 3462768,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 190.144542,
+          "settledMs": 595.599959,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 154.095916,
+          "liveMallocBytes": 88000,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 154.08325,
+          "settledMs": 537.382666,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 153.192291,
+          "liveMallocBytes": 725264,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 153.176,
+          "settledMs": 548.947916,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 268.766417,
+          "liveMallocBytes": -98928,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 268.752709,
+          "settledMs": 654.33675,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 218.822125,
+          "liveMallocBytes": 174608,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 218.384125,
+          "settledMs": 622.57475,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 211.189417,
+          "liveMallocBytes": 227008,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 211.178959,
+          "settledMs": 608.66175,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 155.154584,
+          "liveMallocBytes": 60272,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 155.143875,
+          "settledMs": 551.35825,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 275.655375,
+          "liveMallocBytes": 43744,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 275.6465,
+          "settledMs": 658.014542,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 271.100875,
+          "liveMallocBytes": 42416,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 271.086,
+          "settledMs": 676.600625,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 273.334375,
+          "liveMallocBytes": -195824,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 273.320666,
+          "settledMs": 657.795833,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 271.004042,
+          "liveMallocBytes": 484768,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 270.993459,
+          "settledMs": 657.126209,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "before": {
+        "firstA": {
+          "displayedMs": 254.450875,
+          "liveMallocBytes": 3420752,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 254.423916,
+          "settledMs": 635.274791,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 152.026875,
+          "liveMallocBytes": 87424,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 152.009375,
+          "settledMs": 551.505375,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 165.324334,
+          "liveMallocBytes": 751184,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 165.066917,
+          "settledMs": 549.137042,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 142.468625,
+          "liveMallocBytes": -116256,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 142.450958,
+          "settledMs": 547.895,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 155.798958,
+          "liveMallocBytes": 147600,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 155.780958,
+          "settledMs": 537.752708,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 176.347708,
+          "liveMallocBytes": -74896,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 176.330583,
+          "settledMs": 580.733333,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 155.999292,
+          "liveMallocBytes": 28256,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 155.980042,
+          "settledMs": 537.166625,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 158.305292,
+          "liveMallocBytes": 27024,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 158.2895,
+          "settledMs": 538.616125,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 161.543958,
+          "liveMallocBytes": 39056,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 161.523958,
+          "settledMs": 543.091125,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 154.282125,
+          "liveMallocBytes": -194416,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 154.271542,
+          "settledMs": 543.062375,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 151.329,
+          "liveMallocBytes": 479792,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 151.312292,
+          "settledMs": 531.632042,
+          "visibleControls": 41
+        }
+      },
+      "candidate": {
+        "firstA": {
+          "displayedMs": 184.313792,
+          "liveMallocBytes": 3474336,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 184.293542,
+          "settledMs": 565.775458,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 154.904375,
+          "liveMallocBytes": 114144,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 154.891166,
+          "settledMs": 535.433708,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 148.758,
+          "liveMallocBytes": 731936,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 148.741792,
+          "settledMs": 537.993875,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 204.570875,
+          "liveMallocBytes": -93840,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 204.560458,
+          "settledMs": 584.8285,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 276.885834,
+          "liveMallocBytes": 189872,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 276.875584,
+          "settledMs": 672.828334,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 169.033667,
+          "liveMallocBytes": 179216,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 169.024042,
+          "settledMs": 553.691459,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 279.801334,
+          "liveMallocBytes": 58192,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 277.429667,
+          "settledMs": 664.273375,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 280.340625,
+          "liveMallocBytes": 38864,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 280.331417,
+          "settledMs": 661.363917,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 279.97425,
+          "liveMallocBytes": 22816,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 277.845042,
+          "settledMs": 684.109917,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 159.547625,
+          "liveMallocBytes": -207056,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 159.538083,
+          "settledMs": 544.579417,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 272.047583,
+          "liveMallocBytes": 459888,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 272.038208,
+          "settledMs": 677.389458,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "candidate": {
+        "firstA": {
+          "displayedMs": 187.2785,
+          "liveMallocBytes": 3464096,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 187.263459,
+          "settledMs": 573.267584,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 154.942958,
+          "liveMallocBytes": 92496,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 154.928167,
+          "settledMs": 538.515167,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 149.674833,
+          "liveMallocBytes": 739088,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 149.657083,
+          "settledMs": 548.011625,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 267.762334,
+          "liveMallocBytes": -101488,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 267.280042,
+          "settledMs": 668.77575,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 278.12625,
+          "liveMallocBytes": 181584,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 278.111666,
+          "settledMs": 658.507166,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 175.736042,
+          "liveMallocBytes": 224672,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 173.083167,
+          "settledMs": 571.252708,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 282.62275,
+          "liveMallocBytes": 44144,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 282.61325,
+          "settledMs": 674.9155,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 168.866084,
+          "liveMallocBytes": 53504,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 168.856417,
+          "settledMs": 550.942084,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 276.386292,
+          "liveMallocBytes": 25408,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 276.376208,
+          "settledMs": 658.663875,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 275.614958,
+          "liveMallocBytes": -201424,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 275.605458,
+          "settledMs": 657.158208,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 268.250959,
+          "liveMallocBytes": 489040,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 268.238375,
+          "settledMs": 653.062084,
+          "visibleControls": 41
+        }
+      },
+      "before": {
+        "firstA": {
+          "displayedMs": 207.264292,
+          "liveMallocBytes": 3450496,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 207.255375,
+          "settledMs": 597.012542,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 156.476666,
+          "liveMallocBytes": 79120,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 156.462791,
+          "settledMs": 537.296375,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 158.077084,
+          "liveMallocBytes": 741488,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 158.059375,
+          "settledMs": 547.936334,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 268.442875,
+          "liveMallocBytes": -95392,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 267.962875,
+          "settledMs": 649.447542,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 161.645916,
+          "liveMallocBytes": 177904,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 161.636291,
+          "settledMs": 543.07775,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 163.002,
+          "liveMallocBytes": 227216,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 162.991625,
+          "settledMs": 567.199541,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 274.374208,
+          "liveMallocBytes": 48096,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 274.364375,
+          "settledMs": 679.79375,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 157.706583,
+          "liveMallocBytes": 64736,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 157.698583,
+          "settledMs": 559.276583,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 270.744708,
+          "liveMallocBytes": 38320,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 270.732583,
+          "settledMs": 659.3245,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 156.714708,
+          "liveMallocBytes": -191296,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 156.702958,
+          "settledMs": 551.19175,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 272.600416,
+          "liveMallocBytes": 483920,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 272.37475,
+          "settledMs": 654.1915,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "before": {
+        "firstA": {
+          "displayedMs": 334.4415,
+          "liveMallocBytes": 3437248,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 334.397375,
+          "settledMs": 717.529833,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 193.644541,
+          "liveMallocBytes": 71728,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 193.622791,
+          "settledMs": 599.093958,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 246.53275,
+          "liveMallocBytes": 752688,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 246.509292,
+          "settledMs": 632.635167,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 208.504375,
+          "liveMallocBytes": -99328,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 208.493333,
+          "settledMs": 596.063416,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 165.96175,
+          "liveMallocBytes": 188512,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 165.952209,
+          "settledMs": 552.3205,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 178.28075,
+          "liveMallocBytes": 223040,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 178.27125,
+          "settledMs": 574.705209,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 274.674125,
+          "liveMallocBytes": 63360,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 274.664458,
+          "settledMs": 662.110417,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 268.877,
+          "liveMallocBytes": 51552,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 268.422,
+          "settledMs": 673.462667,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 181.600083,
+          "liveMallocBytes": 38128,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 181.589166,
+          "settledMs": 565.540125,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 272.84625,
+          "liveMallocBytes": -178448,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 272.8355,
+          "settledMs": 658.820584,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 212.158583,
+          "liveMallocBytes": 482528,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 212.148916,
+          "settledMs": 594.528458,
+          "visibleControls": 41
+        }
+      },
+      "candidate": {
+        "firstA": {
+          "displayedMs": 183.1305,
+          "liveMallocBytes": 3429920,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 183.113417,
+          "settledMs": 570.330042,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 146.329125,
+          "liveMallocBytes": 103840,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 146.318334,
+          "settledMs": 551.278584,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 150.697834,
+          "liveMallocBytes": 769296,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 150.682875,
+          "settledMs": 556.226375,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 274.333958,
+          "liveMallocBytes": -97936,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 274.324041,
+          "settledMs": 679.968083,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 250.530709,
+          "liveMallocBytes": 187584,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 250.519167,
+          "settledMs": 654.613417,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 167.9535,
+          "liveMallocBytes": 192896,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 165.641292,
+          "settledMs": 554.463625,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 285.260125,
+          "liveMallocBytes": 68576,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 285.25125,
+          "settledMs": 665.613416,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 182.182042,
+          "liveMallocBytes": 36816,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 182.174375,
+          "settledMs": 580.099584,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 221.28025,
+          "liveMallocBytes": 25152,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 221.268375,
+          "settledMs": 626.108375,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 176.594,
+          "liveMallocBytes": -220864,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 176.582416,
+          "settledMs": 559.809458,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 211.257,
+          "liveMallocBytes": 490800,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 211.242042,
+          "settledMs": 595.291292,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "candidate": {
+        "firstA": {
+          "displayedMs": 169.809542,
+          "liveMallocBytes": 3470688,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 169.788834,
+          "settledMs": 554.422375,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 154.638875,
+          "liveMallocBytes": 99920,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 154.628916,
+          "settledMs": 541.750208,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 171.097917,
+          "liveMallocBytes": 739680,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 171.08,
+          "settledMs": 576.711125,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 211.211167,
+          "liveMallocBytes": -98400,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 211.200584,
+          "settledMs": 596.284125,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 181.283417,
+          "liveMallocBytes": 192016,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 180.846125,
+          "settledMs": 574.61175,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 159.933625,
+          "liveMallocBytes": 212016,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 157.646792,
+          "settledMs": 546.843292,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 283.826834,
+          "liveMallocBytes": 51664,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 283.818417,
+          "settledMs": 665.273667,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 286.789583,
+          "liveMallocBytes": 40784,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 286.780791,
+          "settledMs": 671.919375,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 215.782083,
+          "liveMallocBytes": 16544,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 215.77225,
+          "settledMs": 607.92425,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 173.453333,
+          "liveMallocBytes": -223328,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 173.442958,
+          "settledMs": 579.041083,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 278.292042,
+          "liveMallocBytes": 491408,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 278.040584,
+          "settledMs": 659.16025,
+          "visibleControls": 41
+        }
+      },
+      "before": {
+        "firstA": {
+          "displayedMs": 175.801791,
+          "liveMallocBytes": 3461968,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 175.776375,
+          "settledMs": 559.351041,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 153.16525,
+          "liveMallocBytes": 114960,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 153.150417,
+          "settledMs": 552.922875,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 170.1155,
+          "liveMallocBytes": 729264,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 170.1015,
+          "settledMs": 563.551584,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 156.2235,
+          "liveMallocBytes": -93584,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 156.212584,
+          "settledMs": 547.069292,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 174.336084,
+          "liveMallocBytes": 179280,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 174.327959,
+          "settledMs": 567.889834,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 172.635,
+          "liveMallocBytes": 207952,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 172.625375,
+          "settledMs": 561.073458,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 215.988792,
+          "liveMallocBytes": 57488,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 215.979625,
+          "settledMs": 596.352417,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 279.242042,
+          "liveMallocBytes": 60176,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 279.2325,
+          "settledMs": 676.466917,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 212.984125,
+          "liveMallocBytes": 39008,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 212.640375,
+          "settledMs": 598.932834,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 213.673208,
+          "liveMallocBytes": -208976,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 213.663708,
+          "settledMs": 617.789375,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 213.604792,
+          "liveMallocBytes": 476656,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 213.378042,
+          "settledMs": 604.815625,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "before": {
+        "firstA": {
+          "displayedMs": 171.815459,
+          "liveMallocBytes": 3451472,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 171.806542,
+          "settledMs": 560.35625,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 171.609542,
+          "liveMallocBytes": 104336,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 171.590709,
+          "settledMs": 556.059792,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 170.074666,
+          "liveMallocBytes": 739552,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 170.058458,
+          "settledMs": 558.609083,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 176.406833,
+          "liveMallocBytes": -95520,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 175.95325,
+          "settledMs": 581.495791,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 173.553333,
+          "liveMallocBytes": 176096,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 173.543667,
+          "settledMs": 567.339875,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 165.248458,
+          "liveMallocBytes": 225536,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 165.238125,
+          "settledMs": 564.640041,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 216.278833,
+          "liveMallocBytes": 48928,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 216.269875,
+          "settledMs": 617.796541,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 213.524292,
+          "liveMallocBytes": 55920,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 213.515084,
+          "settledMs": 616.535709,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 214.251125,
+          "liveMallocBytes": 13280,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 214.237542,
+          "settledMs": 615.26875,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 167.120458,
+          "liveMallocBytes": -200368,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 166.794916,
+          "settledMs": 572.714041,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 214.501041,
+          "liveMallocBytes": 513008,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 214.487958,
+          "settledMs": 605.006875,
+          "visibleControls": 41
+        }
+      },
+      "candidate": {
+        "firstA": {
+          "displayedMs": 171.248375,
+          "liveMallocBytes": 3455888,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 171.233334,
+          "settledMs": 558.255,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 158.912792,
+          "liveMallocBytes": 108576,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 158.904,
+          "settledMs": 564.081167,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 168.4,
+          "liveMallocBytes": 730256,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 168.382042,
+          "settledMs": 556.047458,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 174.354,
+          "liveMallocBytes": -96672,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 173.900625,
+          "settledMs": 571.609125,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 225.997584,
+          "liveMallocBytes": 191120,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 225.989167,
+          "settledMs": 625.98575,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 180.949584,
+          "liveMallocBytes": 221504,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 180.940667,
+          "settledMs": 562.965417,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 227.473042,
+          "liveMallocBytes": 44128,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 227.465042,
+          "settledMs": 608.278125,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 219.980625,
+          "liveMallocBytes": 32784,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 219.971583,
+          "settledMs": 607.998125,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 285.902458,
+          "liveMallocBytes": -336704,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 285.892,
+          "settledMs": 667.669542,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 213.570917,
+          "liveMallocBytes": -204784,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 213.561,
+          "settledMs": 598.462667,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 211.40025,
+          "liveMallocBytes": 484736,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 211.388792,
+          "settledMs": 599.334584,
+          "visibleControls": 41
+        }
+      }
+    },
+    {
+      "candidate": {
+        "firstA": {
+          "displayedMs": 222.11525,
+          "liveMallocBytes": 3441776,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 221.839417,
+          "settledMs": 602.253292,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 151.388916,
+          "liveMallocBytes": 86144,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 151.121333,
+          "settledMs": 547.203583,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 225.221958,
+          "liveMallocBytes": 761856,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 225.19975,
+          "settledMs": 618.997833,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 161.945041,
+          "liveMallocBytes": -115440,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 161.921666,
+          "settledMs": 546.428041,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 165.3665,
+          "liveMallocBytes": 168016,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 165.341958,
+          "settledMs": 546.539791,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 160.479917,
+          "liveMallocBytes": -104080,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 160.469792,
+          "settledMs": 548.742333,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 172.457834,
+          "liveMallocBytes": 20960,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 172.44825,
+          "settledMs": 562.38975,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 179.364625,
+          "liveMallocBytes": 24576,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 179.355417,
+          "settledMs": 569.618,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 173.552042,
+          "liveMallocBytes": 12240,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 173.544167,
+          "settledMs": 553.798875,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 159.840291,
+          "liveMallocBytes": -189152,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 159.831666,
+          "settledMs": 540.38625,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 153.411041,
+          "liveMallocBytes": 456720,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 153.16,
+          "settledMs": 541.477,
+          "visibleControls": 41
+        }
+      },
+      "before": {
+        "firstA": {
+          "displayedMs": 193.595208,
+          "liveMallocBytes": 3475488,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 193.322167,
+          "settledMs": 573.940708,
+          "visibleControls": 34
+        },
+        "firstCMaximized": {
+          "displayedMs": 163.246125,
+          "liveMallocBytes": 53536,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 163.227041,
+          "settledMs": 546.719208,
+          "visibleControls": 34
+        },
+        "firstIndependentB": {
+          "displayedMs": 196.402542,
+          "liveMallocBytes": 721504,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 196.363,
+          "settledMs": 587.702417,
+          "visibleControls": 34
+        },
+        "firstSameFolderIndependent": {
+          "displayedMs": 162.833167,
+          "liveMallocBytes": -116144,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 162.812792,
+          "settledMs": 543.774167,
+          "visibleControls": 34
+        },
+        "firstSharedProject": {
+          "displayedMs": 171.87775,
+          "liveMallocBytes": 152816,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 171.863833,
+          "settledMs": 553.419875,
+          "visibleControls": 34
+        },
+        "reopenA": {
+          "displayedMs": 165.627666,
+          "liveMallocBytes": -65792,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 165.612916,
+          "settledMs": 571.265916,
+          "visibleControls": 34
+        },
+        "reopenB": {
+          "displayedMs": 168.723125,
+          "liveMallocBytes": 39968,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 168.477292,
+          "settledMs": 558.841792,
+          "visibleControls": 34
+        },
+        "reopenC": {
+          "displayedMs": 174.500583,
+          "liveMallocBytes": 32384,
+          "outerFrame": [
+            105,
+            345,
+            760,
+            450
+          ],
+          "readyMs": 174.486,
+          "settledMs": 570.817167,
+          "visibleControls": 34
+        },
+        "reopenSameFolderIndependent": {
+          "displayedMs": 181.084542,
+          "liveMallocBytes": 39072,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 181.065834,
+          "settledMs": 574.622875,
+          "visibleControls": 34
+        },
+        "reopenSameFolderMain": {
+          "displayedMs": 162.284291,
+          "liveMallocBytes": 1547264,
+          "outerFrame": [
+            0,
+            80,
+            1352,
+            769
+          ],
+          "readyMs": 162.083083,
+          "settledMs": 548.609666,
+          "visibleControls": 34
+        },
+        "sameProjectEntry": {
+          "displayedMs": 176.775584,
+          "liveMallocBytes": 488416,
+          "outerFrame": [
+            145,
+            204,
+            910,
+            565
+          ],
+          "readyMs": 176.764292,
+          "settledMs": 567.264167,
+          "visibleControls": 41
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "firstA": {
+      "readyMs": -11.091874999999987,
+      "displayedMs": -11.072332999999986,
+      "settledMs": -23.744957999999997,
+      "liveMallocBytes": 4416,
+      "visibleControls": 0
+    },
+    "firstCMaximized": {
+      "readyMs": -1.534624000000008,
+      "displayedMs": -1.53370799999999,
+      "settledMs": 0.484375,
+      "liveMallocBytes": 13376,
+      "visibleControls": 0
+    },
+    "firstIndependentB": {
+      "readyMs": -1.676415999999989,
+      "displayedMs": -1.674666000000002,
+      "settledMs": 0.07529099999999289,
+      "liveMallocBytes": -2400,
+      "visibleControls": 0
+    },
+    "firstSameFolderIndependent": {
+      "readyMs": -0.6828330000000165,
+      "displayedMs": -0.6805410000000052,
+      "settledMs": 19.328208000000018,
+      "liveMallocBytes": 704,
+      "visibleControls": 0
+    },
+    "firstSharedProject": {
+      "readyMs": 52.44550000000001,
+      "displayedMs": 52.44425099999998,
+      "settledMs": 58.645875000000046,
+      "liveMallocBytes": 15024,
+      "visibleControls": 0
+    },
+    "reopenA": {
+      "readyMs": -7.3065409999999815,
+      "displayedMs": -7.314041000000003,
+      "settledMs": -20.24158399999999,
+      "liveMallocBytes": -4032,
+      "visibleControls": 0
+    },
+    "reopenB": {
+      "readyMs": 11.195166999999998,
+      "displayedMs": 11.194209,
+      "settledMs": 3.547957999999994,
+      "liveMallocBytes": -4800,
+      "visibleControls": 0
+    },
+    "reopenC": {
+      "readyMs": 6.456499000000008,
+      "displayedMs": 6.456333000000001,
+      "settledMs": -4.547542000000021,
+      "liveMallocBytes": -11232,
+      "visibleControls": 0
+    },
+    "reopenSameFolderIndependent": {
+      "readyMs": 10.053416999999968,
+      "displayedMs": 10.051000000000045,
+      "settledMs": 8.991416000000072,
+      "liveMallocBytes": -22464,
+      "visibleControls": 0
+    },
+    "reopenSameFolderMain": {
+      "readyMs": 4.5216669999999795,
+      "displayedMs": 4.51849999999996,
+      "settledMs": 1.5170420000000604,
+      "liveMallocBytes": -14352,
+      "visibleControls": 0
+    },
+    "sameProjectEntry": {
+      "readyMs": -3.0991659999999968,
+      "displayedMs": -3.1007909999999868,
+      "settledMs": -1.129415999999992,
+      "liveMallocBytes": 5120,
+      "visibleControls": 0
+    }
+  }
+}

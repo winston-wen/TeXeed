@@ -1,0 +1,366 @@
+{
+  "reference": "494a94a",
+  "sourceProbe": "tests/TeXeed.Mac.Tests/workspace_native/run.py --catalogue-only",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "hardware": "Apple M6",
+  "os": "27.2.1",
+  "warmUpPairs": 1,
+  "optimized": true,
+  "windowPoints": [
+    1260,
+    767
+  ],
+  "delayBeforeHeapMs": 70,
+  "pairs": [
+    {
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.257916,
+          "netLiveHeap": 413616,
+          "visibleControls": 25
+        },
+        "enter": {
+          "layoutMilliseconds": 4.616833,
+          "netLiveHeap": 445040,
+          "visibleControls": 13
+        },
+        "expand": {
+          "layoutMilliseconds": 2.513875,
+          "netLiveHeap": 732016,
+          "visibleControls": 25
+        },
+        "initiallyExpanded": false,
+        "search": {
+          "layoutMilliseconds": 2.114875,
+          "netLiveHeap": -458800,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "empty",
+          "inside",
+          "junction",
+          "local-link",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      },
+      "before": {
+        "clear": {
+          "layoutMilliseconds": 3.248333,
+          "netLiveHeap": 264560,
+          "visibleControls": 21
+        },
+        "enter": {
+          "layoutMilliseconds": 9.285917,
+          "netLiveHeap": 4297824,
+          "visibleControls": 21
+        },
+        "expand": {
+          "layoutMilliseconds": 1.414292,
+          "netLiveHeap": -116592,
+          "visibleControls": 21
+        },
+        "initiallyExpanded": true,
+        "search": {
+          "layoutMilliseconds": 2.012958,
+          "netLiveHeap": -193952,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "inside",
+          "inside-only.tex",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      }
+    },
+    {
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "clear": {
+          "layoutMilliseconds": 3.212459,
+          "netLiveHeap": 264528,
+          "visibleControls": 21
+        },
+        "enter": {
+          "layoutMilliseconds": 5.555,
+          "netLiveHeap": 893984,
+          "visibleControls": 21
+        },
+        "expand": {
+          "layoutMilliseconds": 1.429084,
+          "netLiveHeap": -103344,
+          "visibleControls": 21
+        },
+        "initiallyExpanded": true,
+        "search": {
+          "layoutMilliseconds": 2.276875,
+          "netLiveHeap": -312416,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "inside",
+          "inside-only.tex",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.014125,
+          "netLiveHeap": 408752,
+          "visibleControls": 25
+        },
+        "enter": {
+          "layoutMilliseconds": 4.652,
+          "netLiveHeap": 452496,
+          "visibleControls": 13
+        },
+        "expand": {
+          "layoutMilliseconds": 2.573875,
+          "netLiveHeap": 732864,
+          "visibleControls": 25
+        },
+        "initiallyExpanded": false,
+        "search": {
+          "layoutMilliseconds": 1.950083,
+          "netLiveHeap": -447056,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "empty",
+          "inside",
+          "junction",
+          "local-link",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 3.473333,
+          "netLiveHeap": 416128,
+          "visibleControls": 25
+        },
+        "enter": {
+          "layoutMilliseconds": 4.998708,
+          "netLiveHeap": 447056,
+          "visibleControls": 13
+        },
+        "expand": {
+          "layoutMilliseconds": 2.6455,
+          "netLiveHeap": 711216,
+          "visibleControls": 25
+        },
+        "initiallyExpanded": false,
+        "search": {
+          "layoutMilliseconds": 2.074375,
+          "netLiveHeap": -455744,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "empty",
+          "inside",
+          "junction",
+          "local-link",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      },
+      "before": {
+        "clear": {
+          "layoutMilliseconds": 3.596125,
+          "netLiveHeap": 264912,
+          "visibleControls": 21
+        },
+        "enter": {
+          "layoutMilliseconds": 5.567458,
+          "netLiveHeap": 884240,
+          "visibleControls": 21
+        },
+        "expand": {
+          "layoutMilliseconds": 1.385125,
+          "netLiveHeap": -30800,
+          "visibleControls": 21
+        },
+        "initiallyExpanded": true,
+        "search": {
+          "layoutMilliseconds": 1.973459,
+          "netLiveHeap": -299840,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "inside",
+          "inside-only.tex",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      }
+    },
+    {
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "clear": {
+          "layoutMilliseconds": 2.538292,
+          "netLiveHeap": 264464,
+          "visibleControls": 21
+        },
+        "enter": {
+          "layoutMilliseconds": 6.728666,
+          "netLiveHeap": 853616,
+          "visibleControls": 21
+        },
+        "expand": {
+          "layoutMilliseconds": 1.4285,
+          "netLiveHeap": -43488,
+          "visibleControls": 21
+        },
+        "initiallyExpanded": true,
+        "search": {
+          "layoutMilliseconds": 1.800834,
+          "netLiveHeap": -303328,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "inside",
+          "inside-only.tex",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      },
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 4.020417,
+          "netLiveHeap": 408992,
+          "visibleControls": 25
+        },
+        "enter": {
+          "layoutMilliseconds": 5.149708,
+          "netLiveHeap": 471152,
+          "visibleControls": 13
+        },
+        "expand": {
+          "layoutMilliseconds": 2.88725,
+          "netLiveHeap": 717216,
+          "visibleControls": 25
+        },
+        "initiallyExpanded": false,
+        "search": {
+          "layoutMilliseconds": 2.016875,
+          "netLiveHeap": -484784,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "empty",
+          "inside",
+          "junction",
+          "local-link",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "clear": {
+          "layoutMilliseconds": 3.94575,
+          "netLiveHeap": 413872,
+          "visibleControls": 25
+        },
+        "enter": {
+          "layoutMilliseconds": 5.214625,
+          "netLiveHeap": 457984,
+          "visibleControls": 13
+        },
+        "expand": {
+          "layoutMilliseconds": 2.448959,
+          "netLiveHeap": 714256,
+          "visibleControls": 25
+        },
+        "initiallyExpanded": false,
+        "search": {
+          "layoutMilliseconds": 2.106375,
+          "netLiveHeap": -448864,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "empty",
+          "inside",
+          "junction",
+          "local-link",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      },
+      "before": {
+        "clear": {
+          "layoutMilliseconds": 3.29425,
+          "netLiveHeap": 269584,
+          "visibleControls": 21
+        },
+        "enter": {
+          "layoutMilliseconds": 5.509292,
+          "netLiveHeap": 841680,
+          "visibleControls": 21
+        },
+        "expand": {
+          "layoutMilliseconds": 1.390666,
+          "netLiveHeap": -12912,
+          "visibleControls": 21
+        },
+        "initiallyExpanded": true,
+        "search": {
+          "layoutMilliseconds": 2.0085,
+          "netLiveHeap": -286576,
+          "visibleControls": 14
+        },
+        "visibleRows": [
+          "sections",
+          "inside",
+          "inside-only.tex",
+          "opened.tex",
+          "readonly.tex",
+          "main.tex · 主文件"
+        ]
+      }
+    }
+  ]
+}

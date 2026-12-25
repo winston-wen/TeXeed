@@ -1,0 +1,156 @@
+[
+  {
+    "candidate": {
+      "loadedMilliseconds": 324.939416,
+      "netHeapBytes": 9736992,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.698375,
+      "settledMilliseconds": 2343.91225,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "baseline": {
+      "loadedMilliseconds": 365.907875,
+      "netHeapBytes": 9782544,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.310667,
+      "settledMilliseconds": 2326.5233749999998,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 331.631166,
+      "netHeapBytes": 9880064,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.5077059999999998,
+      "settledMilliseconds": 2298.438209,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "candidate": {
+      "loadedMilliseconds": 318.566958,
+      "netHeapBytes": 9673968,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.6393340000000007,
+      "settledMilliseconds": 2322.817959,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 328.455958,
+      "netHeapBytes": 9745952,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.539833,
+      "settledMilliseconds": 2341.503042,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "baseline": {
+      "loadedMilliseconds": 316.351292,
+      "netHeapBytes": 9916832,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.685334,
+      "settledMilliseconds": 2311.177458,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 325.821917,
+      "netHeapBytes": 9763152,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.813333,
+      "settledMilliseconds": 2322.2345,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "candidate": {
+      "loadedMilliseconds": 313.004542,
+      "netHeapBytes": 9842496,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.679459,
+      "settledMilliseconds": 2338.683042,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 318.506417,
+      "netHeapBytes": 9905840,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.4643740000000003,
+      "settledMilliseconds": 2329.0786669999998,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "baseline": {
+      "loadedMilliseconds": 326.893833,
+      "netHeapBytes": 10178384,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.582793,
+      "settledMilliseconds": 2335.98175,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 332.012541,
+      "netHeapBytes": 9892256,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.522002,
+      "settledMilliseconds": 2329.561333,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "candidate": {
+      "loadedMilliseconds": 329.043709,
+      "netHeapBytes": 10231680,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.805666,
+      "settledMilliseconds": 2331.797375,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 316.967833,
+      "netHeapBytes": 9854832,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.841249,
+      "settledMilliseconds": 2315.456792,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    },
+    "baseline": {
+      "loadedMilliseconds": 317.40075,
+      "netHeapBytes": 9913856,
+      "outerCharacters": 5666,
+      "selectionMilliseconds": 3.6070009999999995,
+      "settledMilliseconds": 2341.926625,
+      "tableCharacters": 151,
+      "visibleControls": 3,
+      "visibleViews": 13
+    }
+  }
+]

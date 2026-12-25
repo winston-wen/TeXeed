@@ -1,0 +1,134 @@
+[
+  {
+    "before": [
+      {
+        "ms": 217.67,
+        "peakRSS": 90243072,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 220.74,
+        "peakRSS": 90226688,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 219.42,
+        "peakRSS": 90587136,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 221.09,
+        "peakRSS": 90685440,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 220.88,
+        "peakRSS": 90275840,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 219.23,
+        "peakRSS": 90193920,
+        "responseBytes": 1278446
+      }
+    ],
+    "after": [
+      {
+        "ms": 209.98,
+        "peakRSS": 85032960,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 211.15,
+        "peakRSS": 85475328,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 210.86,
+        "peakRSS": 85655552,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 210.57,
+        "peakRSS": 85721088,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 209.08,
+        "peakRSS": 85508096,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 209.94,
+        "peakRSS": 85409792,
+        "responseBytes": 1278446
+      }
+    ]
+  },
+  {
+    "before": [
+      {
+        "ms": 222.32,
+        "peakRSS": 90308608,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 251.97,
+        "peakRSS": 90488832,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 241.17,
+        "peakRSS": 90292224,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 232.28,
+        "peakRSS": 90374144,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 236.87,
+        "peakRSS": 90308608,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 225.61,
+        "peakRSS": 90685440,
+        "responseBytes": 1278446
+      }
+    ],
+    "after": [
+      {
+        "ms": 227.4,
+        "peakRSS": 85278720,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 231.16,
+        "peakRSS": 85622784,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 215.6,
+        "peakRSS": 85262336,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 213.36,
+        "peakRSS": 85475328,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 215.71,
+        "peakRSS": 85458944,
+        "responseBytes": 1278446
+      },
+      {
+        "ms": 216.37,
+        "peakRSS": 85131264,
+        "responseBytes": 1278446
+      }
+    ]
+  }
+]

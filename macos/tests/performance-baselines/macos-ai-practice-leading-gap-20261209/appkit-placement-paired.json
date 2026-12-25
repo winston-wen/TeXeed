@@ -1,0 +1,626 @@
+{
+  "baseline": "081f36fa",
+  "windowsBaseline": "2235abb6",
+  "probeSHA256": "d9f5ff6a451dc6bf5c997202a7ab8c26e25aa20669ed02ca46297b9aeefa907b",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit probes, window out of viewport, three widths, dark theme, 60 ms settle"
+  },
+  "resizeOnly": false,
+  "windowOrdered": true,
+  "captures": {
+    "before": {
+      "consecutiveFields": {},
+      "focusStroke": [
+        86,
+        157,
+        229
+      ],
+      "idleStroke": [
+        64,
+        56,
+        56
+      ],
+      "metrics": {
+        "afterFocusMS": 5.534458352485672,
+        "dispatchMS": 7.664166681934148,
+        "heapAfterFocus": 498224,
+        "liveBytesChanged": 2189248,
+        "settledMS": 71.72974999411963,
+        "showDispatchMS": 17.75312499376014,
+        "showHeap": 3658704,
+        "showSettledMS": 78.32470833091065,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "narrow": {
+        "fields": {
+          "block-area": [
+            48,
+            546.875,
+            407,
+            83
+          ],
+          "block-text": [
+            48,
+            211.7,
+            407,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            240.74400000000003,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            240.74400000000003,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 240.74333333333334,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -19.897999999999996,
+          28.227000000000032
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 407,
+        "tableWidth": 420.744
+      },
+      "small": {
+        "fields": {
+          "block-area": [
+            48,
+            546.875,
+            367,
+            83
+          ],
+          "block-text": [
+            48,
+            211.7,
+            367,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            240.74400000000003,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            240.74400000000003,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 240.74333333333334,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -19.897999999999996,
+          28.227000000000032
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 367,
+        "tableWidth": 420.744
+      },
+      "visibleInputs": [
+        "block-area",
+        "block-text",
+        "inline-area",
+        "inline-text",
+        "table-alone",
+        "table-area",
+        "table-mixed"
+      ],
+      "wide": {
+        "fields": {
+          "block-area": [
+            48,
+            534.875,
+            763,
+            83
+          ],
+          "block-text": [
+            48,
+            211.7,
+            763,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            451.22040956020766,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            451.22040956020766,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 451.22,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -19.897999999999996,
+          28.227000000000032
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 763,
+        "tableWidth": 763
+      }
+    },
+    "candidate": {
+      "consecutiveFields": {
+        "after": 32.17699999999999,
+        "before": -15.948000000000008,
+        "between": 10,
+        "width": 367
+      },
+      "focusStroke": [
+        86,
+        157,
+        229
+      ],
+      "idleStroke": [
+        64,
+        56,
+        56
+      ],
+      "metrics": {
+        "afterFocusMS": 5.4499583202414215,
+        "dispatchMS": 7.642583339475095,
+        "heapAfterFocus": 451168,
+        "liveBytesChanged": 1497184,
+        "settledMS": 70.2048749953974,
+        "showDispatchMS": 21.352416661102325,
+        "showHeap": 3438384,
+        "showSettledMS": 82.20025000628084,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "narrow": {
+        "fields": {
+          "block-area": [
+            48,
+            546.875,
+            407,
+            83
+          ],
+          "block-text": [
+            48,
+            207.75,
+            407,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            240.74400000000003,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            240.74400000000003,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 240.74333333333334,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -15.948000000000008,
+          32.17700000000002
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 407,
+        "tableWidth": 420.744
+      },
+      "small": {
+        "fields": {
+          "block-area": [
+            48,
+            546.875,
+            367,
+            83
+          ],
+          "block-text": [
+            48,
+            207.75,
+            367,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            240.74400000000003,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            240.74400000000003,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 240.74333333333334,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -15.948000000000008,
+          32.17700000000002
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 367,
+        "tableWidth": 420.744
+      },
+      "visibleInputs": [
+        "block-area",
+        "block-text",
+        "inline-area",
+        "inline-text",
+        "table-alone",
+        "table-area",
+        "table-mixed"
+      ],
+      "wide": {
+        "fields": {
+          "block-area": [
+            48,
+            534.875,
+            763,
+            83
+          ],
+          "block-text": [
+            48,
+            207.75,
+            763,
+            36.5
+          ],
+          "inline-area": [
+            160.248,
+            123.125,
+            120,
+            36.5
+          ],
+          "inline-text": [
+            142.248,
+            76.625,
+            120,
+            36.5
+          ],
+          "table-alone": [
+            9,
+            54,
+            451.22040956020766,
+            36.5
+          ],
+          "table-area": [
+            9,
+            173,
+            451.22040956020766,
+            36.5
+          ],
+          "table-mixed": [
+            67.24799999999999,
+            113.5,
+            120,
+            36.5
+          ]
+        },
+        "firstColumnContentWidth": 451.22,
+        "inlinePanelX": 150.248,
+        "inlineReadingBaselineFromTop": 25,
+        "mixedReadingBaselineFromTop": 25,
+        "standaloneNeighborBaselines": [
+          -15.948000000000008,
+          32.17700000000002
+        ],
+        "tablePanelX": 56,
+        "tableViewport": 763,
+        "tableWidth": 763
+      }
+    }
+  },
+  "pairedMedianChange": {
+    "afterFocusMS": 0.3305833088234067,
+    "dispatchMS": 0.516875006724149,
+    "heapAfterFocus": 4208,
+    "liveBytesChanged": 9536,
+    "settledMS": 1.2449166388250887,
+    "showDispatchMS": 0.01670833444222808,
+    "showHeap": -10352,
+    "showSettledMS": -1.1997500259894878,
+    "showVisibleControls": 0,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "afterFocusMS": 4.8582083254586905,
+        "dispatchMS": 7.438541651936248,
+        "heapAfterFocus": 367936,
+        "liveBytesChanged": 1440192,
+        "settledMS": 69.22262499574572,
+        "showDispatchMS": 21.571749995928258,
+        "showHeap": 3426144,
+        "showSettledMS": 82.13624998461455,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 4.527625016635284,
+        "dispatchMS": 6.8634166673291475,
+        "heapAfterFocus": 362816,
+        "liveBytesChanged": 2134912,
+        "settledMS": 70.78450001426972,
+        "showDispatchMS": 20.798833313165233,
+        "showHeap": 3436496,
+        "showSettledMS": 84.84545833198354,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.608708346495405,
+        "dispatchMS": 6.809416692703962,
+        "heapAfterFocus": 362496,
+        "liveBytesChanged": 1440096,
+        "settledMS": 68.18904168903828,
+        "showDispatchMS": 20.619875023839995,
+        "showHeap": 3421072,
+        "showSettledMS": 84.72325000911951,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "afterFocusMS": 10.194166679866612,
+        "dispatchMS": 12.63787501375191,
+        "heapAfterFocus": 507760,
+        "liveBytesChanged": 1708704,
+        "settledMS": 75.21008333424106,
+        "showDispatchMS": 23.375541670247912,
+        "showHeap": 3803328,
+        "showSettledMS": 84.58033335045911,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 12.215249997097999,
+        "dispatchMS": 14.626458345446736,
+        "heapAfterFocus": 504176,
+        "liveBytesChanged": 1745360,
+        "settledMS": 75.24241667124443,
+        "showDispatchMS": 23.620916676009074,
+        "showHeap": 3526656,
+        "showSettledMS": 85.34183332812972,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 11.331374989822507,
+        "dispatchMS": 14.109583338722587,
+        "heapAfterFocus": 499968,
+        "liveBytesChanged": 266736,
+        "settledMS": 75.13133334578015,
+        "showDispatchMS": 23.604208341566846,
+        "showHeap": 4961168,
+        "showSettledMS": 86.54158335411921,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 14.057791675440967,
+        "dispatchMS": 16.6272500064224,
+        "heapAfterFocus": 500048,
+        "liveBytesChanged": 264672,
+        "settledMS": 76.97100000223145,
+        "showDispatchMS": 23.225999990245327,
+        "showHeap": 4960080,
+        "showSettledMS": 83.47025001421571,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "afterFocusMS": 11.63220833404921,
+        "dispatchMS": 14.092166646150872,
+        "heapAfterFocus": 503104,
+        "liveBytesChanged": 1713008,
+        "settledMS": 78.21591664105654,
+        "showDispatchMS": 22.437541687395424,
+        "showHeap": 3530048,
+        "showSettledMS": 83.16745833144523,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 13.938708318164572,
+        "dispatchMS": 17.079208337236196,
+        "heapAfterFocus": 508592,
+        "liveBytesChanged": 271376,
+        "settledMS": 79.5418749912642,
+        "showDispatchMS": 24.007500003790483,
+        "showHeap": 4975968,
+        "showSettledMS": 84.12124999449588,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 12.022499984595925,
+        "dispatchMS": 14.426874986384064,
+        "heapAfterFocus": 498240,
+        "liveBytesChanged": 261840,
+        "settledMS": 77.51741664833389,
+        "showDispatchMS": 23.662458319449797,
+        "showHeap": 4960720,
+        "showSettledMS": 86.97158331051469,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 13.770249992376193,
+        "dispatchMS": 16.217041644267738,
+        "heapAfterFocus": 503056,
+        "liveBytesChanged": 1725712,
+        "settledMS": 78.33870832109824,
+        "showDispatchMS": 24.05045833438635,
+        "showHeap": 3535392,
+        "showSettledMS": 84.53333334182389,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "afterFocusMS": 12.473124981625006,
+        "dispatchMS": 15.124333323910832,
+        "heapAfterFocus": 503296,
+        "liveBytesChanged": 1717264,
+        "settledMS": 76.62929166690446,
+        "showDispatchMS": 22.87708333460614,
+        "showHeap": 3521680,
+        "showSettledMS": 83.32079168758355,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 13.572374999057502,
+        "dispatchMS": 16.032999992603436,
+        "heapAfterFocus": 499856,
+        "liveBytesChanged": 254768,
+        "settledMS": 80.10404166998342,
+        "showDispatchMS": 22.27170835249126,
+        "showHeap": 4955616,
+        "showSettledMS": 83.23691666009836,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 14.308166661066934,
+        "dispatchMS": 16.771624999819323,
+        "heapAfterFocus": 507792,
+        "liveBytesChanged": 1725328,
+        "settledMS": 77.551249996759,
+        "showDispatchMS": 22.730874974513426,
+        "showHeap": 3528656,
+        "showSettledMS": 84.15824998519383,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    }
+  ]
+}

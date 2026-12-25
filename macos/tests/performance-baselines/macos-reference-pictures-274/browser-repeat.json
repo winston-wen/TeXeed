@@ -1,0 +1,474 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": [
+    900,
+    700
+  ],
+  "fixture": "populated",
+  "warmupPairs": 1,
+  "settleFrames": 2,
+  "pairs": [
+    {
+      "after": {
+        "references": {
+          "dispatchMs": 4.5,
+          "settledMs": 5.399999991059303,
+          "heapDelta": 88802,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 27096,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 14.899999991059303,
+          "heapDelta": 51180,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1,
+          "settledMs": 15.799999997019768,
+          "heapDelta": 11068,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "before": {
+        "references": {
+          "dispatchMs": 4.300000011920929,
+          "settledMs": 11,
+          "heapDelta": -4536206,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 26349,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 15,
+          "heapDelta": 52668,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 15.600000008940697,
+          "heapDelta": 11329,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "before": {
+        "references": {
+          "dispatchMs": 4.5,
+          "settledMs": 13.399999991059303,
+          "heapDelta": 89094,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.299999997019768,
+          "heapDelta": 25979,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.29999999701976776,
+          "settledMs": 15.200000002980232,
+          "heapDelta": 50700,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1,
+          "settledMs": 15.699999988079071,
+          "heapDelta": 11044,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "after": {
+        "references": {
+          "dispatchMs": 4.4000000059604645,
+          "settledMs": 6.799999997019768,
+          "heapDelta": 89023,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16,
+          "heapDelta": 27324,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 15.099999994039536,
+          "heapDelta": 51180,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 15.600000008940697,
+          "heapDelta": 11068,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "after": {
+        "references": {
+          "dispatchMs": 5,
+          "settledMs": 11.799999997019768,
+          "heapDelta": 88994,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.29999999701976776,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 27120,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 14.900000005960464,
+          "heapDelta": 51180,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 15.5,
+          "heapDelta": 11068,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "before": {
+        "references": {
+          "dispatchMs": 4.300000011920929,
+          "settledMs": 9.400000005960464,
+          "heapDelta": 88866,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.10000000894069672,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 25979,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 14.900000005960464,
+          "heapDelta": 50688,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 15.600000008940697,
+          "heapDelta": 11056,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "before": {
+        "references": {
+          "dispatchMs": 4.199999988079071,
+          "settledMs": 8,
+          "heapDelta": 89094,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.29999999701976776,
+          "settledMs": 16.69999998807907,
+          "heapDelta": 25979,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.10000000894069672,
+          "settledMs": 15,
+          "heapDelta": 50700,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 15.599999994039536,
+          "heapDelta": 11056,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "after": {
+        "references": {
+          "dispatchMs": 4.5999999940395355,
+          "settledMs": 16.299999997019768,
+          "heapDelta": 86121,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.600000008940697,
+          "heapDelta": 25182,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.10000000894069672,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 50672,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 15.5,
+          "heapDelta": 11012,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "after": {
+        "references": {
+          "dispatchMs": 4.399999991059303,
+          "settledMs": 6.700000002980232,
+          "heapDelta": 88778,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 27120,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 14.899999991059303,
+          "heapDelta": 51168,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 15.700000002980232,
+          "heapDelta": 11068,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "before": {
+        "references": {
+          "dispatchMs": 4.4000000059604645,
+          "settledMs": 10.700000002980232,
+          "heapDelta": 89094,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 25979,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 14.900000005960464,
+          "heapDelta": 50688,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 15.599999994039536,
+          "heapDelta": 11056,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "before": {
+        "references": {
+          "dispatchMs": 4.299999997019768,
+          "settledMs": 7.600000008940697,
+          "heapDelta": 88878,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 25967,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.10000000894069672,
+          "settledMs": 14.799999997019768,
+          "heapDelta": 50688,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 17.400000005960464,
+          "heapDelta": 11056,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "after": {
+        "references": {
+          "dispatchMs": 4.4000000059604645,
+          "settledMs": 7.300000011920929,
+          "heapDelta": 85953,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.5,
+          "heapDelta": 25170,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 14.899999991059303,
+          "heapDelta": 50656,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 15.600000008940697,
+          "heapDelta": 11024,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    },
+    {
+      "after": {
+        "references": {
+          "dispatchMs": 4.300000011920929,
+          "settledMs": 6.5,
+          "heapDelta": 88790,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.299999997019768,
+          "heapDelta": 27120,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 15.099999994039536,
+          "heapDelta": 51168,
+          "controls": 10,
+          "width": 226.140625,
+          "height": 139.984375
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 17.599999994039536,
+          "heapDelta": 11068,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      },
+      "before": {
+        "references": {
+          "dispatchMs": 4.200000002980232,
+          "settledMs": 8.200000002980232,
+          "heapDelta": 88890,
+          "controls": 9,
+          "width": 480,
+          "height": 266.1875
+        },
+        "expand": {
+          "dispatchMs": 0.09999999403953552,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 25967,
+          "controls": 10
+        },
+        "paste": {
+          "dispatchMs": 0.20000000298023224,
+          "settledMs": 16.799999997019768,
+          "heapDelta": 50700,
+          "controls": 10,
+          "width": 36,
+          "height": 36
+        },
+        "attachments": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 17.400000005960464,
+          "heapDelta": 11056,
+          "controls": 7,
+          "width": 480,
+          "height": 196.140625
+        }
+      }
+    }
+  ]
+}

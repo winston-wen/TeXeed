@@ -1,0 +1,256 @@
+{
+  "chromium": "159.0.8154.6",
+  "viewport": [
+    1000,
+    800
+  ],
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.6000000089406967,
+        "settledMilliseconds": 94.29999999701977,
+        "controls": 19,
+        "heapDelta": 43602,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 1.2999999970197678,
+        "settledMilliseconds": 95.59999999403954,
+        "controls": 19,
+        "heapDelta": 44234,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "empty.txt",
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.7000000029802322,
+        "settledMilliseconds": 94.5,
+        "controls": 19,
+        "heapDelta": 44174,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt",
+          "empty.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 79.09999999403954,
+        "controls": 19,
+        "heapDelta": 43690,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.09999999403953552,
+        "pendingMilliseconds": 0.3999999910593033,
+        "settledMilliseconds": 81.29999999701977,
+        "controls": 19,
+        "heapDelta": 43690,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.6000000089406967,
+        "settledMilliseconds": 81.90000000596046,
+        "controls": 19,
+        "heapDelta": 44234,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "empty.txt",
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.09999999403953552,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 80.70000000298023,
+        "controls": 19,
+        "heapDelta": 44246,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt",
+          "empty.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.30000001192092896,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 81.90000000596046,
+        "controls": 19,
+        "heapDelta": 43690,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 82.79999999701977,
+        "controls": 19,
+        "heapDelta": 43678,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.29999999701976776,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 82.29999999701977,
+        "controls": 19,
+        "heapDelta": 44234,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "empty.txt",
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 82.70000000298023,
+        "controls": 19,
+        "heapDelta": 44234,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt",
+          "empty.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.6000000089406967,
+        "settledMilliseconds": 82.5,
+        "controls": 19,
+        "heapDelta": 43678,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.09999999403953552,
+        "pendingMilliseconds": 0.5,
+        "settledMilliseconds": 80.3999999910593,
+        "controls": 19,
+        "heapDelta": 43678,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。 已跳过空文件 empty.txt。",
+        "draft": "已有草稿，继续编辑。"
+      },
+      "before": {
+        "dispatchMilliseconds": 0.20000000298023224,
+        "pendingMilliseconds": 0.6000000089406967,
+        "settledMilliseconds": 82.20000000298023,
+        "controls": 19,
+        "heapDelta": 44246,
+        "kind": "upload",
+        "data": "data:text/plain;base64,S0VFUAo=",
+        "path": "keep.txt",
+        "names": [
+          "empty.txt",
+          "keep.txt"
+        ],
+        "status": "附件已保存在此浏览器的示例会话中。",
+        "draft": "已有草稿，继续编辑。"
+      }
+    }
+  ],
+  "pairedMedians": {
+    "dispatchMilliseconds": 0,
+    "pendingMilliseconds": -0.10000000894069672,
+    "settledMilliseconds": -0.6000000089406967,
+    "controls": 0,
+    "heapDelta": -556
+  },
+  "functional": {
+    "independentRoutes": [
+      "upload",
+      "paste",
+      "all-invalid",
+      "reload"
+    ],
+    "draftAndSelectionPreserved": true
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "baseline": "d6ebdd86",
+  "chromium": "159.0.8154.6",
+  "scenario": "Same nine physical key gestures on the prototype exercise; both revisions start with the first radio focused. Two warmups, seven alternating pairs; settle waits two frames. V8 heap sampling interval 4,096 bytes.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMS": 40.79999999701977,
+        "settledMS": 66.59999999403954,
+        "cpuMS": 6.0120000000000005,
+        "sampledBytes": 34020,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "candidate": {
+        "dispatchMS": 5.799999997019768,
+        "settledMS": 33.8999999910593,
+        "cpuMS": 3.75,
+        "sampledBytes": 77008,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 26.900000005960464,
+        "settledMS": 52.099999994039536,
+        "cpuMS": 5.0660000000000025,
+        "sampledBytes": 58032,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "before": {
+        "dispatchMS": 26.599999994039536,
+        "settledMS": 59.3999999910593,
+        "cpuMS": 5.241,
+        "sampledBytes": 29316,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 17.900000005960464,
+        "settledMS": 42.5,
+        "cpuMS": 5.121000000000009,
+        "sampledBytes": 29900,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "candidate": {
+        "dispatchMS": 24.599999994039536,
+        "settledMS": 43.5,
+        "cpuMS": 4.955999999999989,
+        "sampledBytes": 42276,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 18,
+        "settledMS": 50.20000000298023,
+        "cpuMS": 4.7379999999999995,
+        "sampledBytes": 45812,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "before": {
+        "dispatchMS": 68.09999999403954,
+        "settledMS": 98.5,
+        "cpuMS": 6.598000000000013,
+        "sampledBytes": 33428,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 8.699999988079071,
+        "settledMS": 40.19999998807907,
+        "cpuMS": 3.822000000000017,
+        "sampledBytes": 29348,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "candidate": {
+        "dispatchMS": 25.100000008940697,
+        "settledMS": 53.6000000089407,
+        "cpuMS": 5.4140000000000015,
+        "sampledBytes": 25788,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 18.400000005960464,
+        "settledMS": 37.5,
+        "cpuMS": 5.108000000000004,
+        "sampledBytes": 45768,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "before": {
+        "dispatchMS": 22,
+        "settledMS": 52.099999994039536,
+        "cpuMS": 5.292000000000002,
+        "sampledBytes": 29404,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 10.400000005960464,
+        "settledMS": 37,
+        "cpuMS": 4.217999999999989,
+        "sampledBytes": 25760,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      },
+      "candidate": {
+        "dispatchMS": 29,
+        "settledMS": 49.70000000298023,
+        "cpuMS": 5.656000000000006,
+        "sampledBytes": 46352,
+        "visibleControls": 4,
+        "selected": [
+          "没有进一格",
+          "再取整"
+        ]
+      }
+    }
+  ]
+}

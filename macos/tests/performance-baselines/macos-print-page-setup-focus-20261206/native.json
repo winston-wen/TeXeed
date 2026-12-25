@@ -1,0 +1,319 @@
+{
+  "baselineRevision": "1467706",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "macOS": "27.2.1",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "scenario": "Open a native Page Setup sheet with no printer, set Custom Width to 24 mm, select the last digit, and dispatch native Return. Compare validation, text focus and correction with the next key. Net live malloc counts the sheet's validation layout and later settlement after 115 ms.",
+  "function": {
+    "baseline": {
+      "dispatchMilliseconds": 8.159042,
+      "editorRetained": false,
+      "focusedResponderAfterValidation": "TeXeedWindow",
+      "focusedResponderOnOpen": "TeXeedWindow",
+      "netLiveMallocBytes": -262720,
+      "retainedSelection": null,
+      "validationError": "纸张宽度应为 25–2000 mm。",
+      "visibleControls": [
+        19,
+        20
+      ],
+      "widthAcceptedAfterKeyWithoutRefocus": null
+    },
+    "candidate": {
+      "dispatchMilliseconds": 5.867167,
+      "editorRetained": true,
+      "focusedResponderAfterValidation": "NSTextView",
+      "focusedResponderOnOpen": "TeXeedWindow",
+      "netLiveMallocBytes": -354880,
+      "retainedSelection": [
+        1,
+        1
+      ],
+      "validationError": "纸张宽度应为 25–2000 mm。",
+      "visibleControls": [
+        19,
+        20
+      ],
+      "widthAcceptedAfterKeyWithoutRefocus": 25
+    }
+  },
+  "warmupPairs": 1,
+  "sampleOrder": [
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "baseline"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ]
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "dispatchMilliseconds": 7.36,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -360976,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      },
+      "candidate": {
+        "dispatchMilliseconds": 5.534917,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -367376,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 7.161958,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -327152,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      },
+      "baseline": {
+        "dispatchMilliseconds": 6.355791,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -361936,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 9.544958,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -243856,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      },
+      "candidate": {
+        "dispatchMilliseconds": 19.197291,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -249664,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 6.132583,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -368288,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      },
+      "baseline": {
+        "dispatchMilliseconds": 7.050583,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -341392,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 23.545834,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -259040,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      },
+      "candidate": {
+        "dispatchMilliseconds": 4.953666,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -363296,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 6.730583,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -331472,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      },
+      "baseline": {
+        "dispatchMilliseconds": 11.902542,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -334352,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 7.188708,
+        "editorRetained": false,
+        "focusedResponderAfterValidation": "TeXeedWindow",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -367536,
+        "retainedSelection": null,
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": null
+      },
+      "candidate": {
+        "dispatchMilliseconds": 4.838291,
+        "editorRetained": true,
+        "focusedResponderAfterValidation": "NSTextView",
+        "focusedResponderOnOpen": "TeXeedWindow",
+        "netLiveMallocBytes": -264176,
+        "retainedSelection": [
+          1,
+          1
+        ],
+        "validationError": "纸张宽度应为 25–2000 mm。",
+        "visibleControls": [
+          19,
+          20
+        ],
+        "widthAcceptedAfterKeyWithoutRefocus": 25
+      }
+    }
+  ],
+  "medians": {
+    "baseline": {
+      "dispatchMilliseconds": 7.36,
+      "netLiveMallocBytes": -341392
+    },
+    "candidate": {
+      "dispatchMilliseconds": 6.132583,
+      "netLiveMallocBytes": -331472
+    },
+    "pairedDelta": {
+      "dispatchMilliseconds": -1.8250830000000002,
+      "netLiveMallocBytes": -5808
+    }
+  }
+}

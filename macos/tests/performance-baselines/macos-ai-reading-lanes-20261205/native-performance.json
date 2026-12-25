@@ -1,0 +1,272 @@
+{
+  "baselineCommit": "a393dcc",
+  "geometry": [
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationWidth": 511,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    },
+    {
+      "answerWidth": 295,
+      "citationLines": [
+        4,
+        4
+      ],
+      "citationWidth": 321,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 430,
+      "tableDocumentWidth": 645,
+      "tableWidth": 295
+    },
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationWidth": 511,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    }
+  ],
+  "medians": {
+    "620/B42": {
+      "initialMilliseconds": 7.952666,
+      "settledMilliseconds": 10.284957999999989,
+      "visibleControls": 26,
+      "heapDeltaBytes": 3798896
+    },
+    "620/candidate": {
+      "initialMilliseconds": 7.673625,
+      "settledMilliseconds": 8.626000000000005,
+      "visibleControls": 26,
+      "heapDeltaBytes": 3804064
+    },
+    "430/B42": {
+      "initialMilliseconds": 2.024125,
+      "settledMilliseconds": 7.025166000000013,
+      "visibleControls": 26,
+      "heapDeltaBytes": -890192
+    },
+    "430/candidate": {
+      "initialMilliseconds": 2.129375,
+      "settledMilliseconds": 7.136291999999997,
+      "visibleControls": 26,
+      "heapDeltaBytes": -884576
+    }
+  },
+  "samples": [
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "heapDeltaBytes": 3808672,
+      "initialMilliseconds": 7.117791,
+      "paneWidth": 620,
+      "settledMilliseconds": 8.626000000000005,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "heapDeltaBytes": -884576,
+      "initialMilliseconds": 2.129375,
+      "paneWidth": 430,
+      "settledMilliseconds": 2.591667000000001,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "B42",
+      "heapDeltaBytes": 3807296,
+      "initialMilliseconds": 6.713458,
+      "paneWidth": 620,
+      "settledMilliseconds": 6.903665999999987,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "B42",
+      "heapDeltaBytes": -890192,
+      "initialMilliseconds": 2.190709,
+      "paneWidth": 430,
+      "settledMilliseconds": 9.220084000000014,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "B42",
+      "heapDeltaBytes": 3798896,
+      "initialMilliseconds": 6.818792,
+      "paneWidth": 620,
+      "settledMilliseconds": 8.174709000000007,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "B42",
+      "heapDeltaBytes": -893408,
+      "initialMilliseconds": 1.92175,
+      "paneWidth": 430,
+      "settledMilliseconds": 9.422291999999999,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "heapDeltaBytes": 3802000,
+      "initialMilliseconds": 7.691125,
+      "paneWidth": 620,
+      "settledMilliseconds": 8.217208,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "heapDeltaBytes": -879488,
+      "initialMilliseconds": 2.239334,
+      "paneWidth": 430,
+      "settledMilliseconds": 11.194625000000002,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "heapDeltaBytes": 3808208,
+      "initialMilliseconds": 6.604083,
+      "paneWidth": 620,
+      "settledMilliseconds": 8.866417000000013,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "heapDeltaBytes": -894496,
+      "initialMilliseconds": 1.933834,
+      "paneWidth": 430,
+      "settledMilliseconds": 9.887209000000013,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "B42",
+      "heapDeltaBytes": 3783312,
+      "initialMilliseconds": 9.122709,
+      "paneWidth": 620,
+      "settledMilliseconds": 13.675333999999992,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "B42",
+      "heapDeltaBytes": -881920,
+      "initialMilliseconds": 1.860708,
+      "paneWidth": 430,
+      "settledMilliseconds": 4.5680830000000014,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "B42",
+      "heapDeltaBytes": 3792416,
+      "initialMilliseconds": 10.103333,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.728375,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "B42",
+      "heapDeltaBytes": -848816,
+      "initialMilliseconds": 2.024125,
+      "paneWidth": 430,
+      "settledMilliseconds": 2.3168750000000102,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "heapDeltaBytes": 3792528,
+      "initialMilliseconds": 7.673625,
+      "paneWidth": 620,
+      "settledMilliseconds": 8.041374999999988,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "heapDeltaBytes": -862048,
+      "initialMilliseconds": 2.13875,
+      "paneWidth": 430,
+      "settledMilliseconds": 7.136291999999997,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "heapDeltaBytes": 3804064,
+      "initialMilliseconds": 11.152125,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.392500000000013,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "heapDeltaBytes": -897024,
+      "initialMilliseconds": 1.812458,
+      "paneWidth": 430,
+      "settledMilliseconds": 2.48683299999999,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "B42",
+      "heapDeltaBytes": 3818832,
+      "initialMilliseconds": 7.952666,
+      "paneWidth": 620,
+      "settledMilliseconds": 10.284957999999989,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "B42",
+      "heapDeltaBytes": -894608,
+      "initialMilliseconds": 2.152208,
+      "paneWidth": 430,
+      "settledMilliseconds": 7.025166000000013,
+      "visibleControls": 26
+    }
+  ],
+  "environment": {
+    "macOS": "27.2.1",
+    "arch": "arm64",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "compilerMode": "Swift 5, -O",
+    "candidateBaseCommit": "21f6864",
+    "method": "Hidden AppKit window; alternate build order in each pair, 620 then 430 DIP per process; discard first pair."
+  }
+}

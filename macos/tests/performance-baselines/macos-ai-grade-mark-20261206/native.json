@@ -1,0 +1,403 @@
+{
+  "beforeCommit": "1c88640",
+  "fixtureSHA256": "7c88b1ebf1dddccad7c07e9330e3d559058b45cc979e2fdcf4c26acae16c2fa7",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "CPU": "Apple M6"
+  },
+  "conditions": "Hidden AppKit window, actual AI Workspace form row, same assessment model. Optimized Swift builds. Settled waits 60 ms for layout.",
+  "pairs": [
+    {
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 2.0953749917680398,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 167696,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 66.34470833523665,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      },
+      "before": {
+        "dispatchMS": 1.239541670656763,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 111696,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 67.42587499320507,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 1.1327499960316345,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 116400,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 61.89254166383762,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      },
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 1.8653750012163073,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 191872,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 62.91583333222661,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      }
+    },
+    {
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 1.8736666534096003,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 163728,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 62.198083323892206,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      },
+      "before": {
+        "dispatchMS": 0.9615833259886131,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 116624,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 65.8934583334485,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 1.0643333371262997,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 113680,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 62.12566666363273,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      },
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 1.9432083354331553,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 170448,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 70.2364166645566,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      }
+    },
+    {
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 2.0077916706213728,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 190656,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 74.6964999998454,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      },
+      "before": {
+        "dispatchMS": 1.0579166701063514,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 111248,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 66.94883333693724,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 1.0491666616871953,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 134432,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 70.93691665795632,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      },
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 1.9415416609263048,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 207872,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 71.35666666727047,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      }
+    },
+    {
+      "candidate": {
+        "clearedGradeRestoredHelp": true,
+        "correctAndUncertainVerified": true,
+        "dispatchMS": 2.0507916633505374,
+        "fieldFrame": [
+          0,
+          0,
+          612.5,
+          24
+        ],
+        "fieldHelp": "AI 判定：错误\n请重新计算",
+        "liveBytesChanged": 170624,
+        "lockedGradeVisible": true,
+        "longCommentKeptHeight": true,
+        "markFrame": [
+          617.5,
+          2.5,
+          15.5,
+          19
+        ],
+        "markHelp": "AI 判定：错误\n请重新计算",
+        "multilineAndChoiceVerified": true,
+        "rowHeightAfter": 24,
+        "rowHeightBefore": 24,
+        "settledMS": 64.13316667021718,
+        "toolTip": "AI 判定：错误\n请重新计算",
+        "visibleControls": 27,
+        "visualText": "✕"
+      },
+      "before": {
+        "dispatchMS": 1.1360833304934204,
+        "fieldFrame": [
+          0,
+          18,
+          635,
+          24
+        ],
+        "fieldHelp": "",
+        "liveBytesChanged": 125552,
+        "markFrame": [
+          -2,
+          0,
+          639,
+          15
+        ],
+        "markHelp": "",
+        "rowHeightAfter": 42,
+        "rowHeightBefore": 24,
+        "settledMS": 69.70904166519176,
+        "toolTip": "",
+        "visibleControls": 27,
+        "visualText": "有误 · 请重新计算"
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "dispatchMS": 0.8923749992391095,
+    "settledMS": 0.41975000931415707,
+    "liveBytesChanged": 56768,
+    "visibleControls": 0
+  }
+}

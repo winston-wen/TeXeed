@@ -1,0 +1,1486 @@
+{
+  "base": {
+    "wheelDelta": 48,
+    "captures": [
+      {
+        "firstCharacter": 2435,
+        "firstLine": "回看当前小节。后面的文字提供与前文一致的上下文。\n",
+        "offset": 2875.2197,
+        "paneWidth": 970,
+        "phase": "grid-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              463.3447000000001,
+              18.000000000000057,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              191.6552999999999,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              -332.5302999999999,
+              18.000000000000057,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              987.5302999999999,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 2409,
+        "firstLine": "件，逐项比较定义、来源和推导，读到容易混淆",
+        "offset": 4670,
+        "paneWidth": 520,
+        "phase": "grid-narrow-move-8",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              345.625,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              309.375,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -872.125,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1527.125,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 2409,
+        "firstLine": "件，逐项比较定义、来源和推导，读到容易混淆",
+        "offset": 4675.2197,
+        "paneWidth": 520,
+        "phase": "grid-narrow-release",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              350.84469999999965,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              304.15530000000035,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -838.7803000000004,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1493.7803000000004,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 2409,
+        "firstLine": "件，逐项比较定义、来源和推导，读到容易混淆",
+        "offset": 4675.2197,
+        "paneWidth": 520,
+        "phase": "grid-narrow-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              350.84469999999965,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              304.15530000000035,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -813.0000583731626,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1468.0000583731626,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 2388,
+        "firstLine": "合成首轮准备段 33。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再",
+        "offset": 2842,
+        "paneWidth": 970,
+        "phase": "grid-restore-move-8",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656.0000000000001,
+              430.125,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56.000000000000114,
+              224.875,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656.0000000000001,
+              -339.9697583731627,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56.000000000000114,
+              994.9697583731627,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 2388,
+        "firstLine": "合成首轮准备段 33。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再",
+        "offset": 2847.0946999999996,
+        "paneWidth": 970,
+        "phase": "grid-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              435.21969999999965,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              219.78030000000035,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              -334.87505837316303,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              989.875058373163,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3021,
+        "firstLine": "\n",
+        "offset": 3725.539758373163,
+        "paneWidth": 970,
+        "phase": "grid-wheel-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1313.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -658.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              543.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              111.42999999999984,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3021,
+        "firstLine": "\n",
+        "offset": 5975.539758373163,
+        "paneWidth": 520,
+        "phase": "grid-wheel-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              1651.1647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -996.1647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              487.3200000000006,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              167.67999999999938,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐",
+        "offset": 6023.539758373163,
+        "paneWidth": 520,
+        "phase": "after-release-wheel",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              1699.1647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -1044.1647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              535.3200000000006,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              119.67999999999938,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "grid-wheel-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "search-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3092,
+        "firstLine": "\n",
+        "offset": 3807.539758373163,
+        "paneWidth": 970,
+        "phase": "search-open-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -740.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              29.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          621
+        ],
+        "viewportSize": [
+          970,
+          412
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "search-close-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定",
+        "offset": 4982.914758373163,
+        "paneWidth": 593.5,
+        "phase": "window-narrow-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              502.5,
+              1586.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -931.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              502.5,
+              563.4450000000006,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              91.55499999999938,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          446.5,
+          655
+        ],
+        "viewportSize": [
+          593.5,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "window-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      }
+    ]
+  },
+  "new": {
+    "wheelDelta": 48,
+    "captures": [
+      {
+        "firstCharacter": 2435,
+        "firstLine": "回看当前小节。后面的文字提供与前文一致的上下文。\n",
+        "offset": 2875.2197,
+        "paneWidth": 970,
+        "phase": "grid-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              463.3447000000001,
+              18.000000000000057,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              191.6552999999999,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              -332.5302999999999,
+              18.000000000000057,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              987.5302999999999,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 1481,
+        "firstLine": "的符号时再回看当前小节。后面的文字提供与前",
+        "offset": 2875.2197,
+        "paneWidth": 520,
+        "phase": "grid-narrow-move-8",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              -1449.1553,
+              18,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              2104.1553,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -2666.9053,
+              18,
+              28.125
+            ],
+            "viewport": [
+              55.99999999999994,
+              3321.9053,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 1481,
+        "firstLine": "的符号时再回看当前小节。后面的文字提供与前",
+        "offset": 2875.2197,
+        "paneWidth": 520,
+        "phase": "grid-narrow-release",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              -1449.1553,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              2104.1553,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -2638.7803,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              3293.7803,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 1481,
+        "firstLine": "的符号时再回看当前小节。后面的文字提供与前",
+        "offset": 2875.2197,
+        "paneWidth": 520,
+        "phase": "grid-narrow-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              -1449.1553,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              2104.1553,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -2638.7803,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              3293.7803,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 2435,
+        "firstLine": "回看当前小节。后面的文字提供与前文一致的上下文。\n",
+        "offset": 2875.2197,
+        "paneWidth": 970,
+        "phase": "grid-restore-move-8",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              463.3447000000001,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              191.6552999999999,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              -306.7500583731626,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              961.7500583731626,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 2435,
+        "firstLine": "回看当前小节。后面的文字提供与前文一致的上下文。\n",
+        "offset": 2875.2197,
+        "paneWidth": 970,
+        "phase": "grid-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              463.3447000000001,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              191.6552999999999,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              -306.7500583731626,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              961.7500583731626,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3021,
+        "firstLine": "\n",
+        "offset": 3725.539758373163,
+        "paneWidth": 970,
+        "phase": "grid-wheel-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1313.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -658.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              543.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              111.42999999999984,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 1919,
+        "firstLine": "的符号时再回看当前小节。后面的文字提供与前",
+        "offset": 3725.539758373163,
+        "paneWidth": 520,
+        "phase": "grid-wheel-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              -598.8352416268372,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1253.8352416268372,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -1762.6799999999994,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              2417.6799999999994,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 1949,
+        "firstLine": "\n",
+        "offset": 3773.539758373163,
+        "paneWidth": 520,
+        "phase": "after-release-wheel",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              1106,
+              -550.8352416268372,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1205.8352416268372,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              1106,
+              -1714.6799999999994,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              2369.6799999999994,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          1050,
+          655
+        ],
+        "viewportSize": [
+          520,
+          420
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "grid-wheel-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "search-before",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3092,
+        "firstLine": "\n",
+        "offset": 3811.539758373163,
+        "paneWidth": 970,
+        "phase": "search-open-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -744.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              25.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          617
+        ],
+        "viewportSize": [
+          970,
+          408
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "search-close-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 2415,
+        "firstLine": "定义、来源和推导，读到容易混淆的符号时再回看当前小",
+        "offset": 3773.539758373163,
+        "paneWidth": 593.5,
+        "phase": "window-narrow-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              502.5,
+              377.28975837316284,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              277.71024162683716,
+              18,
+              28.125
+            ],
+            "visible": true
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              502.5,
+              -645.9299999999994,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              1300.9299999999994,
+              18,
+              28.125
+            ],
+            "visible": false
+          }
+        ],
+        "viewportScreen": [
+          446.5,
+          655
+        ],
+        "viewportSize": [
+          593.5,
+          446
+        ]
+      },
+      {
+        "firstCharacter": 3022,
+        "firstLine": "收尾准备段 03。请核对这一段的已知条件，逐项比较定义、来源和推导，读到容易混淆的符号时再回看",
+        "offset": 3773.539758373163,
+        "paneWidth": 970,
+        "phase": "window-restore-settled",
+        "points": [
+          {
+            "name": "鹤字",
+            "screen": [
+              656,
+              1361.6647583731628,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              -706.6647583731628,
+              18,
+              28.125
+            ],
+            "visible": false
+          },
+          {
+            "name": "燕字",
+            "screen": [
+              656,
+              591.5700000000002,
+              18,
+              28.125
+            ],
+            "viewport": [
+              56,
+              63.429999999999836,
+              18,
+              28.125
+            ],
+            "visible": true
+          }
+        ],
+        "viewportScreen": [
+          600,
+          655
+        ],
+        "viewportSize": [
+          970,
+          446
+        ]
+      }
+    ],
+    "capturedWheelDeltas": [
+      0,
+      0
+    ]
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "sidebar": {
+    "start": {
+      "sidebarWidth": 294,
+      "editorWidth": 380.512821,
+      "previewWidth": 361.487179,
+      "gridWidth": 1040
+    },
+    "hitsAt": [
+      -4,
+      -3.5,
+      -3,
+      -2,
+      -1.5,
+      -1,
+      -0.5,
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      3,
+      3.5,
+      4
+    ],
+    "moveOffsets": [
+      0,
+      1,
+      5,
+      25,
+      0,
+      -25
+    ],
+    "moveSteps": [
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 380.512821,
+        "previewWidth": 361.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 295,
+        "editorWidth": 380.0,
+        "previewWidth": 361.0,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 299,
+        "editorWidth": 377.948718,
+        "previewWidth": 359.051282,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 319,
+        "editorWidth": 367.692308,
+        "previewWidth": 349.307692,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 380.512821,
+        "previewWidth": 361.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 269,
+        "editorWidth": 393.333333,
+        "previewWidth": 373.666667,
+        "gridWidth": 1040
+      }
+    ],
+    "escape": {
+      "sidebarWidth": 294,
+      "editorWidth": 380.512821,
+      "previewWidth": 361.487179,
+      "gridWidth": 1040
+    }
+  },
+  "center": {
+    "start": {
+      "sidebarWidth": 294,
+      "editorWidth": 380.512821,
+      "previewWidth": 361.487179,
+      "gridWidth": 1040
+    },
+    "hitsAt": [
+      -4,
+      -3.5,
+      -3,
+      -2,
+      -1.5,
+      -1,
+      -0.5,
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      3,
+      3.5,
+      4
+    ],
+    "moveOffsets": [
+      0,
+      1,
+      5,
+      25,
+      0,
+      -25
+    ],
+    "moveSteps": [
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 380.512821,
+        "previewWidth": 361.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 381.512821,
+        "previewWidth": 360.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 385.512821,
+        "previewWidth": 356.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 405.512821,
+        "previewWidth": 336.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 380.512821,
+        "previewWidth": 361.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 294,
+        "editorWidth": 355.512821,
+        "previewWidth": 386.487179,
+        "gridWidth": 1040
+      }
+    ],
+    "escape": {
+      "sidebarWidth": 294,
+      "editorWidth": 380.512821,
+      "previewWidth": 361.487179,
+      "gridWidth": 1040
+    }
+  },
+  "windowsCenterPickup": {
+    "motions": [
+      0,
+      1,
+      5,
+      25,
+      0,
+      -25
+    ],
+    "steps": [
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 360.512821,
+        "previewWidth": 342.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 361.512821,
+        "previewWidth": 341.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 365.512821,
+        "previewWidth": 337.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 385.512821,
+        "previewWidth": 317.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 360.512821,
+        "previewWidth": 342.487179,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 335.512821,
+        "previewWidth": 367.487179,
+        "gridWidth": 1040
+      }
+    ]
+  },
+  "sidebarClampBacktracking": {
+    "motions": [
+      -600,
+      -29,
+      -28,
+      -27,
+      -26,
+      -27
+    ],
+    "steps": [
+      {
+        "sidebarWidth": 242,
+        "editorWidth": 407.179487,
+        "previewWidth": 386.820513,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 242,
+        "editorWidth": 407.179487,
+        "previewWidth": 386.820513,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 242,
+        "editorWidth": 407.179487,
+        "previewWidth": 386.820513,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 242,
+        "editorWidth": 407.179487,
+        "previewWidth": 386.820513,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 243,
+        "editorWidth": 406.666667,
+        "previewWidth": 386.333333,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 242,
+        "editorWidth": 407.179487,
+        "previewWidth": 386.820513,
+        "gridWidth": 1040
+      }
+    ]
+  },
+  "sidebarOverrun": {
+    "motions": [
+      600,
+      790,
+      1000,
+      790,
+      600
+    ],
+    "steps": [
+      {
+        "sidebarWidth": 842,
+        "editorWidth": 240,
+        "previewWidth": 240,
+        "gridWidth": 1326
+      },
+      {
+        "sidebarWidth": 1032,
+        "editorWidth": 240,
+        "previewWidth": 240,
+        "gridWidth": 1516
+      },
+      {
+        "sidebarWidth": 1242,
+        "editorWidth": 240,
+        "previewWidth": 240,
+        "gridWidth": 1726
+      },
+      {
+        "sidebarWidth": 1032,
+        "editorWidth": 240,
+        "previewWidth": 240,
+        "gridWidth": 1516
+      },
+      {
+        "sidebarWidth": 842,
+        "editorWidth": 240,
+        "previewWidth": 240,
+        "gridWidth": 1326
+      }
+    ]
+  },
+  "centerLeftClampBacktracking": {
+    "motions": [
+      -600,
+      -98,
+      -97,
+      -96,
+      -95,
+      -96
+    ],
+    "steps": [
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 240,
+        "previewWidth": 463,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 240,
+        "previewWidth": 463,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 240,
+        "previewWidth": 463,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 240,
+        "previewWidth": 463,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 241,
+        "previewWidth": 462,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 240,
+        "previewWidth": 463,
+        "gridWidth": 1040
+      }
+    ]
+  },
+  "centerRightClampBacktracking": {
+    "motions": [
+      600,
+      225,
+      224,
+      223,
+      222,
+      223
+    ],
+    "steps": [
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 463,
+        "previewWidth": 240,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 463,
+        "previewWidth": 240,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 463,
+        "previewWidth": 240,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 463,
+        "previewWidth": 240,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 462,
+        "previewWidth": 241,
+        "gridWidth": 1040
+      },
+      {
+        "sidebarWidth": 333,
+        "editorWidth": 463,
+        "previewWidth": 240,
+        "gridWidth": 1040
+      }
+    ]
+  },
+  "collapseRestore": {
+    "closedPreview": {
+      "sidebarWidth": 333,
+      "editorWidth": 705,
+      "previewWidth": 0,
+      "gridWidth": 1040
+    },
+    "collapsed": {
+      "sidebarWidth": 333,
+      "editorWidth": 610.634424,
+      "previewWidth": 385.365576,
+      "gridWidth": 1040
+    },
+    "expanded": {
+      "sidebarWidth": 333,
+      "editorWidth": 431.0,
+      "previewWidth": 272.0,
+      "gridWidth": 1040
+    },
+    "maxWhileCollapsed": {
+      "sidebarWidth": 894,
+      "editorWidth": 510.769231,
+      "previewWidth": 485.230769,
+      "gridWidth": 1040
+    },
+    "reopened": {
+      "sidebarWidth": 333,
+      "editorWidth": 431.0,
+      "previewWidth": 272.0,
+      "gridWidth": 1040
+    },
+    "reopenedPreview": {
+      "sidebarWidth": 333,
+      "editorWidth": 431.0,
+      "previewWidth": 272.0,
+      "gridWidth": 1040
+    },
+    "sizing": {
+      "sidebarWidth": 333,
+      "editorWidth": 431.0,
+      "previewWidth": 272.0,
+      "gridWidth": 1040
+    },
+    "widenAfterExtreme": {
+      "sidebarWidth": 894,
+      "editorWidth": 240,
+      "previewWidth": 240,
+      "gridWidth": 1378
+    },
+    "widenAndReopen": {
+      "sidebarWidth": 894,
+      "editorWidth": 240,
+      "previewWidth": 240,
+      "gridWidth": 1378
+    }
+  },
+  "reload": {
+    "narrow": {
+      "sidebarWidth": 333,
+      "editorWidth": 240,
+      "previewWidth": 240,
+      "gridWidth": 817
+    },
+    "restored": {
+      "sidebarWidth": 333,
+      "editorWidth": 431.0,
+      "previewWidth": 272.0,
+      "gridWidth": 1040
+    }
+  }
+}

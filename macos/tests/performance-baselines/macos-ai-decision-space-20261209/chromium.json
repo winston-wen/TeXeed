@@ -1,0 +1,145 @@
+{
+  "engine": "151.0.7922.34",
+  "pairs": [
+    {
+      "candidate": {
+        "openMs": 3.199999988079071,
+        "visible": 4,
+        "keyMs": 3.0999999940395355,
+        "settledMs": 13.200000017881393,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 668
+      },
+      "before": {
+        "openMs": 3.4000000059604645,
+        "visible": 4,
+        "keyMs": 4.799999982118607,
+        "settledMs": 20.399999976158142,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 668
+      }
+    },
+    {
+      "before": {
+        "openMs": 3.2999999821186066,
+        "visible": 4,
+        "keyMs": 3.5,
+        "settledMs": 13.199999988079071,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 7448
+      },
+      "candidate": {
+        "openMs": 3.399999976158142,
+        "visible": 4,
+        "keyMs": 4.4000000059604645,
+        "settledMs": 18.80000001192093,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 7448
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 3.4000000059604645,
+        "visible": 4,
+        "keyMs": 4.5,
+        "settledMs": 20.600000023841858,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 276
+      },
+      "before": {
+        "openMs": 3.199999988079071,
+        "visible": 4,
+        "keyMs": 4,
+        "settledMs": 12.800000011920929,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 276
+      }
+    },
+    {
+      "before": {
+        "openMs": 3.199999988079071,
+        "visible": 4,
+        "keyMs": 4.700000017881393,
+        "settledMs": 22.700000017881393,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 38792
+      },
+      "candidate": {
+        "openMs": 3.300000011920929,
+        "visible": 4,
+        "keyMs": 3.2999999821186066,
+        "settledMs": 11.799999982118607,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 41232
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 3.300000011920929,
+        "visible": 4,
+        "keyMs": 3.5,
+        "settledMs": 12.900000005960464,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 18660
+      },
+      "before": {
+        "openMs": 3.2999999821186066,
+        "visible": 4,
+        "keyMs": 4.5999999940395355,
+        "settledMs": 21,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 17324
+      }
+    },
+    {
+      "before": {
+        "openMs": 3.0999999940395355,
+        "visible": 4,
+        "keyMs": 3.0999999940395355,
+        "settledMs": 13.400000005960464,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 652
+      },
+      "candidate": {
+        "openMs": 3.199999988079071,
+        "visible": 4,
+        "keyMs": 3.2000000178813934,
+        "settledMs": 13.300000011920929,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 640
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 3.100000023841858,
+        "visible": 4,
+        "keyMs": 3,
+        "settledMs": 13.800000011920929,
+        "activations": 1,
+        "heldPress": true,
+        "netHeapBytes": 0
+      },
+      "before": {
+        "openMs": 3.100000023841858,
+        "visible": 4,
+        "keyMs": 3,
+        "settledMs": 13.199999988079071,
+        "activations": 1,
+        "heldPress": false,
+        "netHeapBytes": 0
+      }
+    }
+  ]
+}

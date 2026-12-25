@@ -1,0 +1,1058 @@
+{
+  "version": "0.6.20",
+  "revision": "2235abb",
+  "platform": "Windows Hyper-V original WPF",
+  "fixture": "Private ResearchNote copy; TEXEED_HOME isolated",
+  "method": "Private HWND mouse events handled by the original WPF rail",
+  "reopen": "Normal window close and fresh MainWindow in the same application process",
+  "regressions": [
+    {
+      "name": "sidebar blank/outside native",
+      "exit": 0,
+      "wallSeconds": 5.47
+    },
+    {
+      "name": "original --workspace-chrome-only",
+      "exit": 0,
+      "wallSeconds": 2.86
+    }
+  ],
+  "stages": [
+    {
+      "stage": "outline-down-first",
+      "ms": 708,
+      "p": {
+        "x": 20.5,
+        "y": 21
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 18
+      },
+      "hit": "",
+      "inside": true,
+      "capture": false,
+      "nativeCapture": true,
+      "armed": "outline",
+      "order": "outline,files,search,bookmarks,labels,todos",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": false,
+        "commits": 0
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 61
+      }
+    },
+    {
+      "stage": "outline-move-third",
+      "ms": 770,
+      "p": {
+        "x": 20.5,
+        "y": 93
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 90
+      },
+      "hit": "",
+      "inside": true,
+      "capture": true,
+      "nativeCapture": true,
+      "armed": "outline",
+      "order": "files,search,outline,bookmarks,labels,todos",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": false,
+        "commits": 0
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 133
+      }
+    },
+    {
+      "stage": "outline-move-blank",
+      "ms": 834,
+      "p": {
+        "x": 20.5,
+        "y": 279
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 276
+      },
+      "hit": "WorkspaceRail",
+      "inside": true,
+      "capture": true,
+      "nativeCapture": true,
+      "armed": "outline",
+      "order": "files,search,bookmarks,labels,todos,outline",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": false,
+        "commits": 0
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 319
+      }
+    },
+    {
+      "stage": "outline-up-in-blank",
+      "ms": 916,
+      "p": {
+        "x": 20.5,
+        "y": 279
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 276
+      },
+      "hit": "WorkspaceRail",
+      "inside": true,
+      "capture": false,
+      "nativeCapture": false,
+      "armed": null,
+      "order": "files,search,bookmarks,labels,todos,outline",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 319
+      }
+    },
+    {
+      "stage": "files-move-third",
+      "ms": 1417,
+      "p": {
+        "x": 20.5,
+        "y": 93
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 90
+      },
+      "hit": "Chrome",
+      "inside": true,
+      "capture": true,
+      "nativeCapture": true,
+      "armed": "files",
+      "order": "search,bookmarks,files,labels,todos,outline",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 133
+      }
+    },
+    {
+      "stage": "files-move-blank",
+      "ms": 1480,
+      "p": {
+        "x": 20.5,
+        "y": 279
+      },
+      "barCoords": {
+        "x": 17.5,
+        "y": 276
+      },
+      "hit": "WorkspaceRail",
+      "inside": true,
+      "capture": true,
+      "nativeCapture": true,
+      "armed": "files",
+      "order": "search,bookmarks,labels,todos,outline,files",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": {
+        "x": 20.5,
+        "y": 319
+      }
+    },
+    {
+      "stage": "files-move-outside-rail",
+      "ms": 1559,
+      "p": {
+        "x": 96,
+        "y": 279
+      },
+      "barCoords": {
+        "x": 93,
+        "y": 276
+      },
+      "hit": "",
+      "inside": false,
+      "capture": true,
+      "nativeCapture": true,
+      "armed": "files",
+      "order": "search,bookmarks,labels,todos,outline,files",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": {
+        "x": 96,
+        "y": 319
+      }
+    },
+    {
+      "stage": "files-up-outside-rail",
+      "ms": 1623,
+      "p": {
+        "x": 96,
+        "y": 279
+      },
+      "barCoords": {
+        "x": 93,
+        "y": 276
+      },
+      "hit": "",
+      "inside": false,
+      "capture": false,
+      "nativeCapture": false,
+      "armed": null,
+      "order": "files,search,bookmarks,labels,todos,outline",
+      "active": "outline",
+      "expanded": true,
+      "clicks": 0,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": {
+        "x": 96,
+        "y": 319
+      }
+    },
+    {
+      "stage": "reopened",
+      "ms": 2623,
+      "p": null,
+      "barCoords": null,
+      "hit": null,
+      "inside": null,
+      "capture": null,
+      "nativeCapture": null,
+      "armed": null,
+      "order": "files,search,bookmarks,labels,todos,outline",
+      "active": "outline",
+      "expanded": true,
+      "clicks": null,
+      "disk": {
+        "exists": true,
+        "text": "[\r\n  \"files\",\r\n  \"search\",\r\n  \"bookmarks\",\r\n  \"labels\",\r\n  \"todos\",\r\n  \"outline\"\r\n]",
+        "order": [
+          "files",
+          "search",
+          "bookmarks",
+          "labels",
+          "todos",
+          "outline"
+        ],
+        "sha": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+        "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+        "length": 83,
+        "commits": 1
+      },
+      "windowPoint": null
+    }
+  ],
+  "initial": {
+    "active": "outline",
+    "expanded": true,
+    "paneVisible": true,
+    "window": {
+      "ActualWidth": 1040,
+      "ActualHeight": 675
+    },
+    "rail": {
+      "IsVisible": true,
+      "bounds": {
+        "x": 0,
+        "y": 40,
+        "width": 42,
+        "height": 635
+      }
+    },
+    "iconBar": {
+      "IsVisible": true,
+      "boundsInRail": {
+        "x": 3,
+        "y": 3,
+        "width": 35,
+        "height": 216
+      }
+    },
+    "buttons": [
+      {
+        "id": "outline",
+        "label": "大纲",
+        "inRail": {
+          "x": 4,
+          "y": 5,
+          "width": 33,
+          "height": 32
+        }
+      },
+      {
+        "id": "files",
+        "label": "文件",
+        "inRail": {
+          "x": 4,
+          "y": 41,
+          "width": 33,
+          "height": 32
+        }
+      },
+      {
+        "id": "search",
+        "label": "搜索",
+        "inRail": {
+          "x": 4,
+          "y": 77,
+          "width": 33,
+          "height": 32
+        }
+      },
+      {
+        "id": "bookmarks",
+        "label": "书签",
+        "inRail": {
+          "x": 4,
+          "y": 113,
+          "width": 33,
+          "height": 32
+        }
+      },
+      {
+        "id": "labels",
+        "label": "标签",
+        "inRail": {
+          "x": 4,
+          "y": 149,
+          "width": 33,
+          "height": 32
+        }
+      },
+      {
+        "id": "todos",
+        "label": "待办",
+        "inRail": {
+          "x": 4,
+          "y": 185,
+          "width": 33,
+          "height": 32
+        }
+      }
+    ],
+    "order": [
+      "outline",
+      "files",
+      "search",
+      "bookmarks",
+      "labels",
+      "todos"
+    ]
+  },
+  "routedEvents": [
+    {
+      "eventName": "PreviewMouseLeftButtonUp tunnel before bar",
+      "nativePhase": "outline-up-in-blank",
+      "at": {
+        "x": 20.5,
+        "y": 279
+      },
+      "captured": true,
+      "armed": "outline",
+      "order": [
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos",
+        "outline"
+      ],
+      "ms": 834.9792,
+      "windowPoint": {
+        "x": 20.5,
+        "y": 319
+      }
+    },
+    {
+      "eventName": "LostMouseCapture",
+      "nativePhase": "outline-up-in-blank",
+      "at": {
+        "x": 20.5,
+        "y": 279
+      },
+      "captured": false,
+      "armed": null,
+      "order": [
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos",
+        "outline"
+      ],
+      "ms": 835.5032,
+      "windowPoint": {
+        "x": 20.5,
+        "y": 319
+      }
+    },
+    {
+      "eventName": "PreviewMouseLeftButtonUp tunnel before bar",
+      "nativePhase": "files-up-outside-rail",
+      "at": {
+        "x": 96,
+        "y": 279
+      },
+      "captured": true,
+      "armed": "files",
+      "order": [
+        "search",
+        "bookmarks",
+        "labels",
+        "todos",
+        "outline",
+        "files"
+      ],
+      "ms": 1560.4187,
+      "windowPoint": {
+        "x": 96,
+        "y": 319
+      }
+    },
+    {
+      "eventName": "LostMouseCapture",
+      "nativePhase": "files-up-outside-rail",
+      "at": {
+        "x": 96,
+        "y": 279
+      },
+      "captured": false,
+      "armed": null,
+      "order": [
+        "search",
+        "bookmarks",
+        "labels",
+        "todos",
+        "outline",
+        "files"
+      ],
+      "ms": 1560.6078,
+      "windowPoint": {
+        "x": 96,
+        "y": 319
+      }
+    }
+  ],
+  "fileSystemEvents": [
+    {
+      "type": "Created",
+      "name": "sidebar-order.json.13b51f9e68164da7a3c8714c13213731.tmp",
+      "old": null,
+      "ms": 836.9051
+    },
+    {
+      "type": "Changed",
+      "name": "sidebar-order.json.13b51f9e68164da7a3c8714c13213731.tmp",
+      "old": null,
+      "ms": 837.4672
+    },
+    {
+      "type": "Renamed",
+      "name": "sidebar-order.json",
+      "old": "sidebar-order.json.13b51f9e68164da7a3c8714c13213731.tmp",
+      "ms": 837.583
+    }
+  ],
+  "coordinates": {
+    "units": "DIP",
+    "windowOrigin": "Top-left of the WPF MainWindow coordinate space",
+    "railOriginInWindow": {
+      "x": 0,
+      "y": 40
+    },
+    "pointConversion": "Add the measured rail origin in the window to the measured rail-relative pointer point."
+  },
+  "escapeSupplement": {
+    "inputMethod": "Private HWND WM_KEYDOWN/WM_KEYUP and WM_LBUTTONUP, original WPF Preview events.",
+    "verified": {
+      "exitCode": 0,
+      "wallSeconds": 4.31,
+      "windowDIP": [
+        1040,
+        675
+      ],
+      "railOriginInWindowDIP": [
+        0,
+        40
+      ],
+      "railSizeDIP": [
+        42,
+        635
+      ],
+      "initialAndFinalOrder": [
+        "files",
+        "search",
+        "bookmarks",
+        "labels",
+        "todos",
+        "outline"
+      ],
+      "checkpoints": [
+        {
+          "event": "down-first",
+          "rail": [
+            20.5,
+            21
+          ],
+          "window": [
+            20.5,
+            61
+          ],
+          "filesRow": 1,
+          "barCapture": false
+        },
+        {
+          "event": "move-third",
+          "rail": [
+            20.5,
+            93
+          ],
+          "window": [
+            20.5,
+            133
+          ],
+          "filesRow": 3,
+          "barCapture": true
+        },
+        {
+          "event": "move-blank",
+          "rail": [
+            20.5,
+            279
+          ],
+          "window": [
+            20.5,
+            319
+          ],
+          "filesRow": 6,
+          "barCapture": true
+        },
+        {
+          "event": "after-esc-down",
+          "rail": [
+            20.5,
+            279
+          ],
+          "window": [
+            20.5,
+            319
+          ],
+          "filesRow": 1,
+          "barCapture": false,
+          "left": "Pressed"
+        },
+        {
+          "event": "mouse-up-in-blank",
+          "rail": [
+            20.5,
+            279
+          ],
+          "window": [
+            20.5,
+            319
+          ],
+          "filesRow": 1,
+          "barCapture": false,
+          "left": "Released"
+        }
+      ],
+      "eventsMs": {
+        "WM_KEYDOWN": 914.0478,
+        "LostMouseCapture": 916.3896,
+        "handledPreviewKeyDown": 918.5645,
+        "WM_KEYUP": 980.2611,
+        "WM_LBUTTONUP": 1140.1013,
+        "PreviewMouseLeftButtonUp": 1140.5609
+      },
+      "active": "outline",
+      "expanded": true,
+      "buttonClicks": 0,
+      "additionalAtomicWrites": 0,
+      "watcherEvents": [],
+      "sha256BeforeAndAfter": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+      "lastWriteUtcBeforeAndAfter": "2026-12-05T12:31:18.9726719Z",
+      "nativeEvents": [
+        {
+          "kind": "WM_KEYDOWN",
+          "phase": "esc-down",
+          "handled": false,
+          "barCapture": true,
+          "left": "Pressed",
+          "ms": 914.0478
+        },
+        {
+          "kind": "LostMouseCapture",
+          "phase": "esc-down",
+          "rail": {
+            "x": 20.5,
+            "y": 279
+          },
+          "window": {
+            "x": 20.5,
+            "y": 319
+          },
+          "armed": null,
+          "order": [
+            "search",
+            "bookmarks",
+            "labels",
+            "todos",
+            "outline",
+            "files"
+          ],
+          "ms": 916.3896
+        },
+        {
+          "kind": "PreviewKeyDown",
+          "key": "Escape",
+          "phase": "esc-down",
+          "Handled": true,
+          "barCapture": false,
+          "left": "Pressed",
+          "ms": 918.5645
+        },
+        {
+          "kind": "WM_KEYUP",
+          "phase": "esc-up",
+          "handled": false,
+          "barCapture": false,
+          "left": "Pressed",
+          "ms": 980.2611
+        },
+        {
+          "kind": "WM_LBUTTONUP",
+          "phase": "up-in-original-blank",
+          "handled": false,
+          "barCapture": false,
+          "ms": 1140.1013
+        },
+        {
+          "kind": "PreviewMouseLeftButtonUp",
+          "phase": "up-in-original-blank",
+          "Handled": false,
+          "rail": {
+            "x": 20.5,
+            "y": 279
+          },
+          "window": {
+            "x": 20.5,
+            "y": 319
+          },
+          "barCapture": false,
+          "ms": 1140.5609
+        }
+      ]
+    },
+    "firstSuccessfulReplay": {
+      "exitCode": 0,
+      "wallSeconds": 4.27,
+      "checkpoints": [
+        {
+          "check": "initial",
+          "atMs": 643.0777,
+          "data": {
+            "windowWidth": 1040,
+            "windowHeight": 675,
+            "railOrigin": {
+              "x": 0,
+              "y": 40
+            },
+            "railSize": {
+              "w": 42,
+              "h": 635
+            },
+            "iconBar": {
+              "origin": {
+                "x": 3,
+                "y": 3
+              },
+              "w": 35,
+              "h": 216
+            },
+            "state": {
+              "order": [
+                "files",
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": false,
+              "hwndCapture": false,
+              "left": "Released",
+              "drag": null,
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "down-first",
+          "atMs": 797.6435,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 21
+            },
+            "window": {
+              "x": 20.5,
+              "y": 61
+            },
+            "state": {
+              "order": [
+                "files",
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": false,
+              "hwndCapture": true,
+              "left": "Pressed",
+              "drag": "files",
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "move-third",
+          "atMs": 866.1617,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 93
+            },
+            "window": {
+              "x": 20.5,
+              "y": 133
+            },
+            "state": {
+              "order": [
+                "search",
+                "bookmarks",
+                "files",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": true,
+              "hwndCapture": true,
+              "left": "Pressed",
+              "drag": "files",
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "move-blank",
+          "atMs": 930.0026,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 279
+            },
+            "window": {
+              "x": 20.5,
+              "y": 319
+            },
+            "state": {
+              "order": [
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline",
+                "files"
+              ],
+              "barCapture": true,
+              "hwndCapture": true,
+              "left": "Pressed",
+              "drag": "files",
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "after-esc-down",
+          "atMs": 994.6617,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 279
+            },
+            "window": {
+              "x": 20.5,
+              "y": 319
+            },
+            "state": {
+              "order": [
+                "files",
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": false,
+              "hwndCapture": false,
+              "left": "Pressed",
+              "drag": null,
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "after-esc-up",
+          "atMs": 1072.4421,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 279
+            },
+            "window": {
+              "x": 20.5,
+              "y": 319
+            },
+            "state": {
+              "order": [
+                "files",
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": false,
+              "hwndCapture": false,
+              "left": "Pressed",
+              "drag": null,
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "up-in-original-blank",
+          "atMs": 1151.7869,
+          "data": {
+            "rail": {
+              "x": 20.5,
+              "y": 279
+            },
+            "window": {
+              "x": 20.5,
+              "y": 319
+            },
+            "state": {
+              "order": [
+                "files",
+                "search",
+                "bookmarks",
+                "labels",
+                "todos",
+                "outline"
+              ],
+              "barCapture": false,
+              "hwndCapture": false,
+              "left": "Released",
+              "drag": null,
+              "active": "outline",
+              "expanded": true,
+              "hash": "02AEBD8E07E60CFBD108C6EAA9E56F3EA4D8C9B4B5F5B7F37653EC63EF40267E",
+              "lastWriteUtc": "2026-12-05T12:31:18.9726719Z",
+              "atomicWrites": 0,
+              "clicks": 0
+            }
+          }
+        },
+        {
+          "check": "events",
+          "atMs": 1597.5283,
+          "data": {
+            "events": [
+              {
+                "kind": "WM_KEYDOWN",
+                "phase": "esc-down",
+                "handled": false,
+                "barCapture": true,
+                "left": "Pressed",
+                "ms": 930.2191
+              },
+              {
+                "kind": "LostMouseCapture",
+                "phase": "esc-down",
+                "rail": {
+                  "x": 20.5,
+                  "y": 279
+                },
+                "window": {
+                  "x": 20.5,
+                  "y": 319
+                },
+                "armed": null,
+                "order": [
+                  "search",
+                  "bookmarks",
+                  "labels",
+                  "todos",
+                  "outline",
+                  "files"
+                ],
+                "ms": 932.9795
+              },
+              {
+                "kind": "PreviewKeyDown",
+                "key": "Escape",
+                "phase": "esc-down",
+                "Handled": true,
+                "barCapture": false,
+                "left": "Pressed",
+                "ms": 935.3219
+              },
+              {
+                "kind": "WM_KEYUP",
+                "phase": "esc-up",
+                "handled": false,
+                "barCapture": false,
+                "left": "Pressed",
+                "ms": 994.8788
+              }
+            ],
+            "disk": []
+          }
+        }
+      ]
+    }
+  }
+}

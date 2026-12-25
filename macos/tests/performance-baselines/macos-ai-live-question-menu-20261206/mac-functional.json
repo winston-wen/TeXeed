@@ -1,0 +1,34 @@
+[
+  {
+    "acceptedContextMenu": [
+      "为所选内容添加标签",
+      "复制",
+      "全选"
+    ],
+    "acceptedMs": 345.565083,
+    "controlsAtAcknowledgement": 26,
+    "netHeapAtAcknowledgement": 1224528,
+    "pendingContextMenu": [
+      "为所选内容添加标签",
+      "复制",
+      "全选"
+    ],
+    "session": "plain"
+  },
+  {
+    "acceptedContextMenu": [
+      "为所选内容添加标签",
+      "复制",
+      "全选"
+    ],
+    "acceptedMs": 814.033042,
+    "controlsAtAcknowledgement": 26,
+    "netHeapAtAcknowledgement": 289664,
+    "pendingContextMenu": [
+      "为所选内容添加标签",
+      "复制",
+      "全选"
+    ],
+    "session": "cited"
+  }
+]

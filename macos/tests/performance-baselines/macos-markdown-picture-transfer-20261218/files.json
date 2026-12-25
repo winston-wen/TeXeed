@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "c95280bd",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 2.183875,
+      "milliseconds": 299.998791,
+      "netLiveMallocBytes": 837568,
+      "typeBytes": 22448,
+      "typeMS": 207.014792
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.8975,
+      "milliseconds": 291.828083,
+      "netLiveMallocBytes": 615456,
+      "typeBytes": 258448,
+      "typeMS": 204.074209
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.758417,
+      "milliseconds": 295.543041,
+      "netLiveMallocBytes": 805696,
+      "typeBytes": 71584,
+      "typeMS": 200.266417
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.887,
+      "milliseconds": 196.884333,
+      "netLiveMallocBytes": 1063312,
+      "typeBytes": -200384,
+      "typeMS": 303.703041
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.995375,
+      "milliseconds": 195.844584,
+      "netLiveMallocBytes": 1067600,
+      "typeBytes": -192816,
+      "typeMS": 308.201416
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.844041,
+      "milliseconds": 304.754792,
+      "netLiveMallocBytes": 831840,
+      "typeBytes": 33952,
+      "typeMS": 193.666958
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.814958,
+      "milliseconds": 195.843708,
+      "netLiveMallocBytes": 870496,
+      "typeBytes": -198992,
+      "typeMS": 193.521625
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.944959,
+      "milliseconds": 304.95925,
+      "netLiveMallocBytes": 856288,
+      "typeBytes": 389520,
+      "typeMS": 211.415417
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.883333,
+      "milliseconds": 291.754167,
+      "netLiveMallocBytes": 834352,
+      "typeBytes": 378928,
+      "typeMS": 216.778708
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.922792,
+      "milliseconds": 304.917583,
+      "netLiveMallocBytes": 765312,
+      "typeBytes": 463840,
+      "typeMS": 212.945958
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.8785,
+      "milliseconds": 299.677292,
+      "netLiveMallocBytes": 834112,
+      "typeBytes": 395824,
+      "typeMS": 206.859208
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.884708,
+      "milliseconds": 302.136083,
+      "netLiveMallocBytes": 860560,
+      "typeBytes": 396080,
+      "typeMS": 207.952083
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 2.000333,
+      "milliseconds": 296.8915,
+      "netLiveMallocBytes": 826464,
+      "typeBytes": 213984,
+      "typeMS": 208.819541
+    },
+    {
+      "controls": 1,
+      "images": 2,
+      "immediateMS": 1.871458,
+      "milliseconds": 301.249959,
+      "netLiveMallocBytes": 837856,
+      "typeBytes": 393184,
+      "typeMS": 209.114208
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 291.828083,
+      "candidateMedian": 301.249959,
+      "pairedDeltaMedian": 9.374541999999963
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 837568,
+      "candidateMedian": 834352,
+      "pairedDeltaMedian": -32640
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 204.074209,
+      "candidateMedian": 209.114208,
+      "pairedDeltaMedian": 12.679541
+    },
+    "typeBytes": {
+      "beforeMedian": 22448,
+      "candidateMedian": 393184,
+      "pairedDeltaMedian": 392256
+    },
+    "immediateMS": {
+      "beforeMedian": 1.887,
+      "candidateMedian": 1.884708,
+      "pairedDeltaMedian": -0.008499999999999952
+    },
+    "images": {
+      "beforeMedian": 0,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 2
+    }
+  },
+  "control": "transfer"
+}

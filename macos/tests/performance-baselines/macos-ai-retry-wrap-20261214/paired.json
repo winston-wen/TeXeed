@@ -1,0 +1,128 @@
+[
+  {
+    "baseline": {
+      "elapsed": 585.197917,
+      "heap": 61472,
+      "keyHeap": -384,
+      "keyMs": 80.592083,
+      "sync": 1.7079170000000001,
+      "visible": 5
+    },
+    "candidate": {
+      "elapsed": 584.878917,
+      "heap": 56976,
+      "keyHeap": 144,
+      "keyMs": 81.341083,
+      "sync": 2.613083,
+      "visible": 5
+    }
+  },
+  {
+    "candidate": {
+      "elapsed": 585.488916,
+      "heap": 13152,
+      "keyHeap": 144,
+      "keyMs": 81.892791,
+      "sync": 2.048791,
+      "visible": 5
+    },
+    "baseline": {
+      "elapsed": 579.454792,
+      "heap": 46096,
+      "keyHeap": -384,
+      "keyMs": 85.184959,
+      "sync": 2.897834,
+      "visible": 5
+    }
+  },
+  {
+    "baseline": {
+      "elapsed": 584.424167,
+      "heap": 69712,
+      "keyHeap": 2080,
+      "keyMs": 81.570542,
+      "sync": 3.085875,
+      "visible": 5
+    },
+    "candidate": {
+      "elapsed": 579.968042,
+      "heap": 65280,
+      "keyHeap": -560,
+      "keyMs": 80.897583,
+      "sync": 2.7567899999999996,
+      "visible": 5
+    }
+  },
+  {
+    "candidate": {
+      "elapsed": 588.825459,
+      "heap": 65840,
+      "keyHeap": -560,
+      "keyMs": 85.584291,
+      "sync": 3.9973750000000003,
+      "visible": 5
+    },
+    "baseline": {
+      "elapsed": 586.372167,
+      "heap": 55104,
+      "keyHeap": -384,
+      "keyMs": 82.5535,
+      "sync": 3.079291,
+      "visible": 5
+    }
+  },
+  {
+    "baseline": {
+      "elapsed": 587.736584,
+      "heap": 42752,
+      "keyHeap": -384,
+      "keyMs": 84.458417,
+      "sync": 3.853333,
+      "visible": 5
+    },
+    "candidate": {
+      "elapsed": 592.202917,
+      "heap": 51792,
+      "keyHeap": 144,
+      "keyMs": 84.435167,
+      "sync": 3.989208,
+      "visible": 5
+    }
+  },
+  {
+    "candidate": {
+      "elapsed": 581.59725,
+      "heap": 342048,
+      "keyHeap": 928,
+      "keyMs": 80.478083,
+      "sync": 3.490334,
+      "visible": 5
+    },
+    "baseline": {
+      "elapsed": 582.202333,
+      "heap": 344144,
+      "keyHeap": 368,
+      "keyMs": 80.479542,
+      "sync": 3.5741250000000004,
+      "visible": 5
+    }
+  },
+  {
+    "baseline": {
+      "elapsed": 592.32925,
+      "heap": 341184,
+      "keyHeap": 368,
+      "keyMs": 80.871708,
+      "sync": 4.009041,
+      "visible": 5
+    },
+    "candidate": {
+      "elapsed": 586.183625,
+      "heap": 340560,
+      "keyHeap": 896,
+      "keyMs": 86.049,
+      "sync": 3.318835,
+      "visible": 5
+    }
+  }
+]

@@ -1,0 +1,138 @@
+{
+  "fonts": {
+    "before": "WindowsUI directory omitted",
+    "candidate": "284",
+    "pairs": [
+      {
+        "candidate": {
+          "entryMs": 159.450417,
+          "settledMs": 214.512084,
+          "filterMs": 146.294375,
+          "deleteMs": 273.778958,
+          "netHeapBytes": 7103488,
+          "visibleControls": 45
+        },
+        "before": {
+          "entryMs": 159.010458,
+          "settledMs": 209.15275,
+          "filterMs": 163.114417,
+          "deleteMs": 264.593041,
+          "netHeapBytes": 7318000,
+          "visibleControls": 45
+        }
+      },
+      {
+        "before": {
+          "entryMs": 153.808834,
+          "settledMs": 208.874334,
+          "filterMs": 141.805667,
+          "deleteMs": 265.449167,
+          "netHeapBytes": 7256080,
+          "visibleControls": 45
+        },
+        "candidate": {
+          "entryMs": 165.289625,
+          "settledMs": 220.344167,
+          "filterMs": 146.488,
+          "deleteMs": 268.706458,
+          "netHeapBytes": 7141152,
+          "visibleControls": 45
+        }
+      },
+      {
+        "candidate": {
+          "entryMs": 163.265459,
+          "settledMs": 218.336917,
+          "filterMs": 156.389375,
+          "deleteMs": 268.169,
+          "netHeapBytes": 7146928,
+          "visibleControls": 45
+        },
+        "before": {
+          "entryMs": 150.664625,
+          "settledMs": 205.730375,
+          "filterMs": 135.458542,
+          "deleteMs": 274.135625,
+          "netHeapBytes": 7232288,
+          "visibleControls": 45
+        }
+      }
+    ],
+    "pairedMedianDelta": {
+      "entryMs": 11.48079100000001,
+      "settledMs": 11.469832999999994,
+      "filterMs": 4.682333,
+      "deleteMs": 3.2572910000000093,
+      "netHeapBytes": -114928,
+      "visibleControls": 0
+    }
+  },
+  "pool": {
+    "before": "One editor per window, reset line height and baseline on reuse",
+    "candidate": "284",
+    "pairs": [
+      {
+        "candidate": {
+          "entryMs": 152.224416,
+          "settledMs": 199.04,
+          "filterMs": 151.585791,
+          "deleteMs": 302.941125,
+          "netHeapBytes": 7121328,
+          "visibleControls": 45
+        },
+        "before": {
+          "entryMs": 148.468125,
+          "settledMs": 202.28075,
+          "filterMs": 135.233417,
+          "deleteMs": 289.833584,
+          "netHeapBytes": 7048368,
+          "visibleControls": 45
+        }
+      },
+      {
+        "before": {
+          "entryMs": 146.001542,
+          "settledMs": 192.332458,
+          "filterMs": 131.707208,
+          "deleteMs": 302.192292,
+          "netHeapBytes": 7055872,
+          "visibleControls": 45
+        },
+        "candidate": {
+          "entryMs": 152.585125,
+          "settledMs": 205.994417,
+          "filterMs": 126.880958,
+          "deleteMs": 285.086416,
+          "netHeapBytes": 7171264,
+          "visibleControls": 45
+        }
+      },
+      {
+        "candidate": {
+          "entryMs": 145.427875,
+          "settledMs": 192.994833,
+          "filterMs": 126.836333,
+          "deleteMs": 294.951834,
+          "netHeapBytes": 7199952,
+          "visibleControls": 45
+        },
+        "before": {
+          "entryMs": 147.970375,
+          "settledMs": 195.011667,
+          "filterMs": 137.249417,
+          "deleteMs": 289.260334,
+          "netHeapBytes": 7025056,
+          "visibleControls": 45
+        }
+      }
+    ],
+    "pairedMedianDelta": {
+      "entryMs": 3.7562910000000045,
+      "settledMs": -2.0168339999999887,
+      "filterMs": -4.826250000000002,
+      "deleteMs": 5.691500000000019,
+      "netHeapBytes": 115392,
+      "visibleControls": 0
+    }
+  }
+}

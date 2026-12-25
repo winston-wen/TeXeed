@@ -1,0 +1,169 @@
+{
+  "before": "f6bc9a7d",
+  "macOS": "27.2.1",
+  "pairs": [
+    {
+      "candidate": {
+        "commonEventsMs": 37.998458,
+        "commonHeapBytes": 960960,
+        "controls": 23,
+        "eventsMs": 59.676958,
+        "heapBytes": 1586448,
+        "maxX": 355.95444,
+        "settledMs": 619.620166,
+        "views": 68
+      },
+      "baseline": {
+        "commonEventsMs": 33.336125,
+        "commonHeapBytes": 928480,
+        "controls": 23,
+        "eventsMs": 41.000332,
+        "heapBytes": 1419424,
+        "maxX": 355.95444,
+        "settledMs": 607.350542,
+        "views": 68
+      }
+    },
+    {
+      "baseline": {
+        "commonEventsMs": 31.009207999999997,
+        "commonHeapBytes": 879728,
+        "controls": 23,
+        "eventsMs": 37.05816599999999,
+        "heapBytes": 1379024,
+        "maxX": 355.95444,
+        "settledMs": 582.347084,
+        "views": 68
+      },
+      "candidate": {
+        "commonEventsMs": 37.685625,
+        "commonHeapBytes": 986304,
+        "controls": 23,
+        "eventsMs": 59.112498,
+        "heapBytes": 1592896,
+        "maxX": 355.95444,
+        "settledMs": 625.131,
+        "views": 68
+      }
+    },
+    {
+      "candidate": {
+        "commonEventsMs": 38.792291999999996,
+        "commonHeapBytes": 996816,
+        "controls": 23,
+        "eventsMs": 59.866291000000004,
+        "heapBytes": 1612944,
+        "maxX": 355.95444,
+        "settledMs": 613.370041,
+        "views": 68
+      },
+      "baseline": {
+        "commonEventsMs": 39.170790999999994,
+        "commonHeapBytes": 905216,
+        "controls": 23,
+        "eventsMs": 46.093956999999996,
+        "heapBytes": 1381824,
+        "maxX": 355.95444,
+        "settledMs": 608.576459,
+        "views": 68
+      }
+    },
+    {
+      "baseline": {
+        "commonEventsMs": 26.634583,
+        "commonHeapBytes": 899696,
+        "controls": 23,
+        "eventsMs": 42.614875,
+        "heapBytes": 1427216,
+        "maxX": 355.95444,
+        "settledMs": 601.616084,
+        "views": 68
+      },
+      "candidate": {
+        "commonEventsMs": 33.413207,
+        "commonHeapBytes": 1395760,
+        "controls": 23,
+        "eventsMs": 54.58695800000001,
+        "heapBytes": 2027088,
+        "maxX": 355.95444,
+        "settledMs": 627.180541,
+        "views": 68
+      }
+    },
+    {
+      "candidate": {
+        "commonEventsMs": 24.280457,
+        "commonHeapBytes": 999920,
+        "controls": 23,
+        "eventsMs": 52.92779200000001,
+        "heapBytes": 1610304,
+        "maxX": 355.95444,
+        "settledMs": 612.172542,
+        "views": 68
+      },
+      "baseline": {
+        "commonEventsMs": 37.98845800000001,
+        "commonHeapBytes": 877888,
+        "controls": 23,
+        "eventsMs": 48.52220800000001,
+        "heapBytes": 1361232,
+        "maxX": 355.95444,
+        "settledMs": 601.847667,
+        "views": 68
+      }
+    },
+    {
+      "baseline": {
+        "commonEventsMs": 31.217667,
+        "commonHeapBytes": 1342016,
+        "controls": 23,
+        "eventsMs": 53.415667,
+        "heapBytes": 1879200,
+        "maxX": 355.95444,
+        "settledMs": 616.176333,
+        "views": 68
+      },
+      "candidate": {
+        "commonEventsMs": 33.004541,
+        "commonHeapBytes": 979632,
+        "controls": 23,
+        "eventsMs": 60.141249,
+        "heapBytes": 1599312,
+        "maxX": 355.95444,
+        "settledMs": 623.879375,
+        "views": 68
+      }
+    },
+    {
+      "candidate": {
+        "commonEventsMs": 32.782291,
+        "commonHeapBytes": 978224,
+        "controls": 23,
+        "eventsMs": 56.96879200000001,
+        "heapBytes": 1612432,
+        "maxX": 355.95444,
+        "settledMs": 612.607042,
+        "views": 68
+      },
+      "baseline": {
+        "commonEventsMs": 28.511540000000004,
+        "commonHeapBytes": 868704,
+        "controls": 23,
+        "eventsMs": 41.420873,
+        "heapBytes": 1358816,
+        "maxX": 355.95444,
+        "settledMs": 610.644125,
+        "views": 68
+      }
+    }
+  ],
+  "deltas": {
+    "eventsMs": 13.772334000000008,
+    "settledMs": 10.32487500000002,
+    "heapBytes": 231120,
+    "commonEventsMs": 4.270750999999997,
+    "commonHeapBytes": 106576,
+    "views": 0,
+    "controls": 0
+  }
+}

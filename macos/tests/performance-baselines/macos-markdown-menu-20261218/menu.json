@@ -1,0 +1,162 @@
+{
+  "beforeRevision": "6fae81ba",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 204.93775,
+      "netLiveMallocBytes": 1744704,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1189360,
+      "typeMS": 1.690208
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 201.533375,
+      "netLiveMallocBytes": 1601744,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1187408,
+      "typeMS": 1.576542
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 204.429833,
+      "netLiveMallocBytes": 1726912,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1190112,
+      "typeMS": 1.607959
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 313.41425,
+      "netLiveMallocBytes": 1225616,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1143552,
+      "typeMS": 1.588834
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 199.191333,
+      "netLiveMallocBytes": 1598784,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1138496,
+      "typeMS": 1.652333
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 203.352791,
+      "netLiveMallocBytes": 1726720,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1190416,
+      "typeMS": 1.590583
+    },
+    {
+      "controls": 1,
+      "menuItems": 16,
+      "milliseconds": 201.089542,
+      "netLiveMallocBytes": 1501168,
+      "selected": "\u524d\u6587\r\n\r\n~~~js\r\nfunction f(){\r\nreturn 3;\r\n}\r\n~~~\r\n\r\n\u540e\u6587",
+      "typeBytes": -1143232,
+      "typeMS": 1.694458
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 203.504291,
+      "netLiveMallocBytes": 1729856,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1266864,
+      "typeMS": 1.150084
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 294.361917,
+      "netLiveMallocBytes": 1428704,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1285808,
+      "typeMS": 1.170958
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 202.990542,
+      "netLiveMallocBytes": 1532416,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1219280,
+      "typeMS": 1.160292
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 286.776667,
+      "netLiveMallocBytes": 1426752,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1285872,
+      "typeMS": 1.146875
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 197.858583,
+      "netLiveMallocBytes": 1420256,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1214512,
+      "typeMS": 1.1195
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 207.338917,
+      "netLiveMallocBytes": 1663072,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1262960,
+      "typeMS": 1.107709
+    },
+    {
+      "controls": 1,
+      "menuItems": 14,
+      "milliseconds": 203.120459,
+      "netLiveMallocBytes": 1511520,
+      "selected": "function f(){\r\nreturn 3;\r\n}",
+      "typeBytes": -1219808,
+      "typeMS": 1.191375
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 203.352791,
+      "candidateMedian": 203.504291,
+      "pairedDeltaMedian": -1.332749999999976
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1601744,
+      "candidateMedian": 1511520,
+      "pairedDeltaMedian": -63648
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 1.607959,
+      "candidateMedian": 1.150084,
+      "pairedDeltaMedian": -0.482874
+    },
+    "typeBytes": {
+      "beforeMedian": -1187408,
+      "candidateMedian": -1262960,
+      "pairedDeltaMedian": -76576
+    }
+  },
+  "control": "menu"
+}

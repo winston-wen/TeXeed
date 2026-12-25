@@ -1,0 +1,200 @@
+{
+  "baseline": "553bd8cb",
+  "scenario": "Identical full fixture and operations, without ordering the test window through WindowServer. One warmup pair, seven alternating pairs.",
+  "comparison": {
+    "afterFocusMS": 0.054458338127005845,
+    "dispatchMS": 0.787083336035721,
+    "heapAfterFocus": 512,
+    "liveBytesChanged": 13136,
+    "settledMS": -0.30087499908404425,
+    "showDispatchMS": -0.3344583310536109,
+    "showHeap": -3984,
+    "showSettledMS": -0.8098333273665048,
+    "showVisibleControls": 0,
+    "visibleControls": 1
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "afterFocusMS": 4.588458330545109,
+        "dispatchMS": 6.858624998130836,
+        "heapAfterFocus": 404160,
+        "liveBytesChanged": -289760,
+        "settledMS": 68.33845833170926,
+        "showDispatchMS": 20.29158332879888,
+        "showHeap": 4643152,
+        "showSettledMS": 82.01691666181432,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 4.724916667328216,
+        "dispatchMS": 6.895999998960178,
+        "heapAfterFocus": 405584,
+        "liveBytesChanged": -319472,
+        "settledMS": 70.16699999803677,
+        "showDispatchMS": 20.853583337157033,
+        "showHeap": 4648096,
+        "showSettledMS": 83.53079167136457,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.8927916650427505,
+        "dispatchMS": 8.167749998392537,
+        "heapAfterFocus": 400128,
+        "liveBytesChanged": -326064,
+        "settledMS": 70.38374999683583,
+        "showDispatchMS": 23.52450000034878,
+        "showHeap": 4647648,
+        "showSettledMS": 84.78045833180659,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      },
+      "candidate": {
+        "afterFocusMS": 4.911708332656417,
+        "dispatchMS": 8.954833334428258,
+        "heapAfterFocus": 400640,
+        "liveBytesChanged": -288944,
+        "settledMS": 70.08287499775179,
+        "showDispatchMS": 21.59591665986227,
+        "showHeap": 4632784,
+        "showSettledMS": 83.9375833311351,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 5.09766666800715,
+        "dispatchMS": 9.685791672382038,
+        "heapAfterFocus": 400128,
+        "liveBytesChanged": -295584,
+        "settledMS": 69.87595833925297,
+        "showDispatchMS": 22.95612500165589,
+        "showHeap": 4646768,
+        "showSettledMS": 84.027666671318,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 5.0432083298801444,
+        "dispatchMS": 7.527041663706768,
+        "heapAfterFocus": 404896,
+        "liveBytesChanged": -308720,
+        "settledMS": 68.87379166437313,
+        "showDispatchMS": 23.16166666423669,
+        "showHeap": 4650752,
+        "showSettledMS": 84.8374999986845,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.904000001261011,
+        "dispatchMS": 8.62641666753916,
+        "heapAfterFocus": 403872,
+        "liveBytesChanged": -278528,
+        "settledMS": 73.79966666485416,
+        "showDispatchMS": 23.607374998391606,
+        "showHeap": 4654320,
+        "showSettledMS": 84.4979166649864,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      },
+      "candidate": {
+        "afterFocusMS": 5.01208333298564,
+        "dispatchMS": 9.042833327839617,
+        "heapAfterFocus": 401680,
+        "liveBytesChanged": -299136,
+        "settledMS": 74.02170832938282,
+        "showDispatchMS": 23.272916667337995,
+        "showHeap": 4657232,
+        "showSettledMS": 85.79925000231015,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 5.006166669772938,
+        "dispatchMS": 7.5857500050915405,
+        "heapAfterFocus": 405088,
+        "liveBytesChanged": -298464,
+        "settledMS": 69.83966667030472,
+        "showDispatchMS": 24.767458337009884,
+        "showHeap": 4657024,
+        "showSettledMS": 86.85512500233017,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 4.958749996148981,
+        "dispatchMS": 7.330916669161525,
+        "heapAfterFocus": 399440,
+        "liveBytesChanged": -288000,
+        "settledMS": 70.96979166817619,
+        "showDispatchMS": 22.804541666118894,
+        "showHeap": 4638576,
+        "showSettledMS": 82.87812500202563,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.817541666852776,
+        "dispatchMS": 7.153291669965256,
+        "heapAfterFocus": 401200,
+        "liveBytesChanged": -315232,
+        "settledMS": 68.42520833743038,
+        "showDispatchMS": 22.60779166681459,
+        "showHeap": 4646672,
+        "showSettledMS": 84.20599999953993,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      },
+      "candidate": {
+        "afterFocusMS": 4.951958333549555,
+        "dispatchMS": 9.348499996121973,
+        "heapAfterFocus": 405152,
+        "liveBytesChanged": -290240,
+        "settledMS": 73.42729166703066,
+        "showDispatchMS": 22.81658333231462,
+        "showHeap": 4651488,
+        "showSettledMS": 83.44954167114338,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 5.220374994678423,
+        "dispatchMS": 9.32516666216543,
+        "heapAfterFocus": 405152,
+        "liveBytesChanged": -305168,
+        "settledMS": 69.85854166123318,
+        "showDispatchMS": 22.56883333029691,
+        "showHeap": 4650608,
+        "showSettledMS": 83.22549999866169,
+        "showVisibleControls": 31,
+        "visibleControls": 33
+      },
+      "before": {
+        "afterFocusMS": 5.097333334560972,
+        "dispatchMS": 7.636541668034624,
+        "heapAfterFocus": 399904,
+        "liveBytesChanged": -302160,
+        "settledMS": 75.24879166157916,
+        "showDispatchMS": 23.49099999992177,
+        "showHeap": 4656432,
+        "showSettledMS": 85.48179166973568,
+        "showVisibleControls": 31,
+        "visibleControls": 32
+      }
+    }
+  ]
+}

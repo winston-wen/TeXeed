@@ -1,0 +1,12 @@
+{
+  "appKitAdvances": {
+    "capitalWAdvance": 14.629638671875,
+    "font": "ArialMT",
+    "lowercaseIAdvance": 3.443603515625,
+    "size": 15.5
+  },
+  "checks": [
+    "native settings cancel, invalid/fractional sizes, Save, both panes, cached selection, Markdown, draft and undo",
+    "fresh process restored Menlo 24, blank family reset at 24, default theme faces reset at 15"
+  ]
+}

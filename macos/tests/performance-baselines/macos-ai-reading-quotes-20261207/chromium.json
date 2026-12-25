@@ -1,0 +1,716 @@
+{
+  "baseline": "4e2af2b4aac97af3f8c5714287caa61d6cc93cc6",
+  "candidate": "0.6.21 (156)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "entry": 2.1999999955296516,
+        "ready": 14.199999995529652,
+        "resizeSync": 2.2000000029802322,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 176536
+      },
+      "before": {
+        "entry": 2,
+        "ready": 14.100000001490116,
+        "resizeSync": 2.100000001490116,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 174704
+      }
+    },
+    {
+      "before": {
+        "entry": 2.100000001490116,
+        "ready": 14.5,
+        "resizeSync": 2,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 129208
+      },
+      "candidate": {
+        "entry": 4.200000002980232,
+        "ready": 21.700000002980232,
+        "resizeSync": 2.2000000029802322,
+        "resizeReady": 16.100000001490116,
+        "controls": 1,
+        "netHeapBytes": -1230620
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.3000000044703484,
+        "ready": 14.300000004470348,
+        "resizeSync": 2,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 200583
+      },
+      "before": {
+        "entry": 2.5,
+        "ready": 14.199999995529652,
+        "resizeSync": 2,
+        "resizeReady": 16.400000005960464,
+        "controls": 1,
+        "netHeapBytes": -1188616
+      }
+    },
+    {
+      "before": {
+        "entry": 2,
+        "ready": 14.399999998509884,
+        "resizeSync": 1.8999999985098839,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 169675
+      },
+      "candidate": {
+        "entry": 2.5,
+        "ready": 13.899999998509884,
+        "resizeSync": 2,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 160432
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.100000001490116,
+        "ready": 14.399999998509884,
+        "resizeSync": 1.9000000059604645,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 125864
+      },
+      "before": {
+        "entry": 2,
+        "ready": 14.299999997019768,
+        "resizeSync": 1.8999999985098839,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 122096
+      }
+    },
+    {
+      "before": {
+        "entry": 2,
+        "ready": 14,
+        "resizeSync": 1.8999999985098839,
+        "resizeReady": 16.899999998509884,
+        "controls": 1,
+        "netHeapBytes": 155920
+      },
+      "candidate": {
+        "entry": 2.399999998509884,
+        "ready": 13.299999997019768,
+        "resizeSync": 2.0999999940395355,
+        "resizeReady": 14.699999995529652,
+        "controls": 1,
+        "netHeapBytes": 155224
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.2000000029802322,
+        "ready": 16.200000002980232,
+        "resizeSync": 2.1999999955296516,
+        "resizeReady": 16.399999998509884,
+        "controls": 1,
+        "netHeapBytes": 162016
+      },
+      "before": {
+        "entry": 2.6999999955296516,
+        "ready": 13.5,
+        "resizeSync": 2.1999999955296516,
+        "resizeReady": 16.19999999552965,
+        "controls": 1,
+        "netHeapBytes": 153924
+      }
+    }
+  ],
+  "verification": [
+    {
+      "theme": "dark",
+      "width": 876,
+      "blocks": [
+        {
+          "frame": [
+            5,
+            38.125,
+            741,
+            42.125
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            132.375,
+            741,
+            80.25
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            264.75,
+            741,
+            136.375
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            22,
+            304.875,
+            724,
+            42.125
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        }
+      ],
+      "paragraphs": {
+        "单引": {
+          "x": 22,
+          "y": 40.125,
+          "h": 28.125,
+          "lines": 1,
+          "text": "单引 Short 12，左线与首字在窄栏内应该分别对照。",
+          "baseline": 62.296875,
+          "inkX": 23.062000036239624,
+          "pointSize": "18px"
+        },
+        "多引首段": {
+          "x": 22,
+          "y": 134.375,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引首段 Alpha 23，检查行尾还剩多少可用横向空间。",
+          "baseline": 156.546875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "多引次段": {
+          "x": 22,
+          "y": 172.5,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引次段 Beta 34。",
+          "baseline": 194.671875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "外层起句": {
+          "x": 22,
+          "y": 266.75,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层起句 Outer 45。",
+          "baseline": 288.921875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "内层长句": {
+          "x": 39,
+          "y": 306.875,
+          "h": 28.125,
+          "lines": 1,
+          "text": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+          "baseline": 329.046875,
+          "inkX": 40.74600005149841,
+          "pointSize": "18px"
+        },
+        "外层续句": {
+          "x": 22,
+          "y": 361,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层续句 Tail 67。",
+          "baseline": 383.171875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "恢复正文": {
+          "x": 5,
+          "y": 415.125,
+          "h": 28.125,
+          "lines": 1,
+          "text": "恢复正文 End 78。",
+          "baseline": 435.125,
+          "inkX": 5.612000048160553,
+          "pointSize": "18px"
+        }
+      },
+      "contextParagraph": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+      "selection": "外层起句 Outer 45。\n内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。\n外层续句 Tail 67。",
+      "errors": []
+    },
+    {
+      "theme": "dark",
+      "width": 450,
+      "blocks": [
+        {
+          "frame": [
+            5,
+            38.125,
+            315,
+            70.25
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            160.5,
+            315,
+            108.375
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            321,
+            315,
+            164.5
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            22,
+            361.125,
+            298,
+            70.25
+          ],
+          "rule": "3px",
+          "color": "rgb(249, 204, 108)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        }
+      ],
+      "paragraphs": {
+        "单引": {
+          "x": 22,
+          "y": 40.125,
+          "h": 56.25,
+          "lines": 2,
+          "text": "单引 Short 12，左线与首字在窄栏内应该分别对照。",
+          "baseline": 62.296875,
+          "inkX": 23.062000036239624,
+          "pointSize": "18px"
+        },
+        "多引首段": {
+          "x": 22,
+          "y": 162.5,
+          "h": 56.25,
+          "lines": 2,
+          "text": "多引首段 Alpha 23，检查行尾还剩多少可用横向空间。",
+          "baseline": 184.671875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "多引次段": {
+          "x": 22,
+          "y": 228.75,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引次段 Beta 34。",
+          "baseline": 250.921875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "外层起句": {
+          "x": 22,
+          "y": 323,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层起句 Outer 45。",
+          "baseline": 345.171875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "内层长句": {
+          "x": 39,
+          "y": 363.125,
+          "h": 56.25,
+          "lines": 2,
+          "text": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+          "baseline": 385.296875,
+          "inkX": 40.74600005149841,
+          "pointSize": "18px"
+        },
+        "外层续句": {
+          "x": 22,
+          "y": 445.375,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层续句 Tail 67。",
+          "baseline": 467.546875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "恢复正文": {
+          "x": 5,
+          "y": 499.5,
+          "h": 28.125,
+          "lines": 1,
+          "text": "恢复正文 End 78。",
+          "baseline": 519.5,
+          "inkX": 5.612000048160553,
+          "pointSize": "18px"
+        }
+      },
+      "contextParagraph": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+      "selection": "外层起句 Outer 45。\n内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。\n外层续句 Tail 67。",
+      "errors": []
+    },
+    {
+      "theme": "light",
+      "width": 876,
+      "blocks": [
+        {
+          "frame": [
+            5,
+            38.125,
+            741,
+            42.125
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            132.375,
+            741,
+            80.25
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            264.75,
+            741,
+            136.375
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            22,
+            304.875,
+            724,
+            42.125
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        }
+      ],
+      "paragraphs": {
+        "单引": {
+          "x": 22,
+          "y": 40.125,
+          "h": 28.125,
+          "lines": 1,
+          "text": "单引 Short 12，左线与首字在窄栏内应该分别对照。",
+          "baseline": 62.296875,
+          "inkX": 23.062000036239624,
+          "pointSize": "18px"
+        },
+        "多引首段": {
+          "x": 22,
+          "y": 134.375,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引首段 Alpha 23，检查行尾还剩多少可用横向空间。",
+          "baseline": 156.546875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "多引次段": {
+          "x": 22,
+          "y": 172.5,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引次段 Beta 34。",
+          "baseline": 194.671875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "外层起句": {
+          "x": 22,
+          "y": 266.75,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层起句 Outer 45。",
+          "baseline": 288.921875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "内层长句": {
+          "x": 39,
+          "y": 306.875,
+          "h": 28.125,
+          "lines": 1,
+          "text": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+          "baseline": 329.046875,
+          "inkX": 40.74600005149841,
+          "pointSize": "18px"
+        },
+        "外层续句": {
+          "x": 22,
+          "y": 361,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层续句 Tail 67。",
+          "baseline": 383.171875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "恢复正文": {
+          "x": 5,
+          "y": 415.125,
+          "h": 28.125,
+          "lines": 1,
+          "text": "恢复正文 End 78。",
+          "baseline": 435.125,
+          "inkX": 5.612000048160553,
+          "pointSize": "18px"
+        }
+      },
+      "contextParagraph": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+      "selection": "外层起句 Outer 45。\n内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。\n外层续句 Tail 67。",
+      "errors": []
+    },
+    {
+      "theme": "light",
+      "width": 450,
+      "blocks": [
+        {
+          "frame": [
+            5,
+            38.125,
+            315,
+            70.25
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            160.5,
+            315,
+            108.375
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            5,
+            321,
+            315,
+            164.5
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        },
+        {
+          "frame": [
+            22,
+            361.125,
+            298,
+            70.25
+          ],
+          "rule": "3px",
+          "color": "rgb(9, 105, 218)",
+          "padding": [
+            "14px",
+            "2px",
+            "0px",
+            "2px"
+          ]
+        }
+      ],
+      "paragraphs": {
+        "单引": {
+          "x": 22,
+          "y": 40.125,
+          "h": 56.25,
+          "lines": 2,
+          "text": "单引 Short 12，左线与首字在窄栏内应该分别对照。",
+          "baseline": 62.296875,
+          "inkX": 23.062000036239624,
+          "pointSize": "18px"
+        },
+        "多引首段": {
+          "x": 22,
+          "y": 162.5,
+          "h": 56.25,
+          "lines": 2,
+          "text": "多引首段 Alpha 23，检查行尾还剩多少可用横向空间。",
+          "baseline": 184.671875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "多引次段": {
+          "x": 22,
+          "y": 228.75,
+          "h": 28.125,
+          "lines": 1,
+          "text": "多引次段 Beta 34。",
+          "baseline": 250.921875,
+          "inkX": 23.54800009727478,
+          "pointSize": "18px"
+        },
+        "外层起句": {
+          "x": 22,
+          "y": 323,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层起句 Outer 45。",
+          "baseline": 345.171875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "内层长句": {
+          "x": 39,
+          "y": 363.125,
+          "h": 56.25,
+          "lines": 2,
+          "text": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+          "baseline": 385.296875,
+          "inkX": 40.74600005149841,
+          "pointSize": "18px"
+        },
+        "外层续句": {
+          "x": 22,
+          "y": 445.375,
+          "h": 28.125,
+          "lines": 1,
+          "text": "外层续句 Tail 67。",
+          "baseline": 467.546875,
+          "inkX": 22.719999969005585,
+          "pointSize": "18px"
+        },
+        "恢复正文": {
+          "x": 5,
+          "y": 499.5,
+          "h": 28.125,
+          "lines": 1,
+          "text": "恢复正文 End 78。",
+          "baseline": 519.5,
+          "inkX": 5.612000048160553,
+          "pointSize": "18px"
+        }
+      },
+      "contextParagraph": "内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。",
+      "selection": "外层起句 Outer 45。\n内层长句 Inner 56，在窄栏折行后照样保留字面符号 > 和末字。\n外层续句 Tail 67。",
+      "errors": []
+    }
+  ]
+}

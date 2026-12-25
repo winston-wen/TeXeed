@@ -1,0 +1,145 @@
+{
+  "browser": "151.0.7922.34",
+  "pairs": [
+    {
+      "before": {
+        "synchronousMs": 40.20000001788139,
+        "settledMs": 44.20000001788139,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1364024
+      },
+      "after": {
+        "synchronousMs": 40.70000001788139,
+        "settledMs": 44.80000001192093,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1324212
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 39.70000001788139,
+        "settledMs": 43.60000002384186,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1450000
+      },
+      "before": {
+        "synchronousMs": 39.69999998807907,
+        "settledMs": 43.69999998807907,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1312008
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 40.900000005960464,
+        "settledMs": 45.30000001192093,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1319452
+      },
+      "after": {
+        "synchronousMs": 42,
+        "settledMs": 46.20000001788139,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1330060
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 40.099999994039536,
+        "settledMs": 44.19999998807907,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1317308
+      },
+      "before": {
+        "synchronousMs": 40.30000001192093,
+        "settledMs": 44.400000005960464,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1298860
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 40.099999994039536,
+        "settledMs": 44.099999994039536,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1301352
+      },
+      "after": {
+        "synchronousMs": 40,
+        "settledMs": 44,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1316276
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 40.20000001788139,
+        "settledMs": 44.30000001192093,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1321500
+      },
+      "before": {
+        "synchronousMs": 40.099999994039536,
+        "settledMs": 44.099999994039536,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1263024
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 39.69999998807907,
+        "settledMs": 43.69999998807907,
+        "visibleControls": 3,
+        "available": true,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1310808
+      },
+      "after": {
+        "synchronousMs": 39.599999994039536,
+        "settledMs": 43.599999994039536,
+        "visibleControls": 3,
+        "available": false,
+        "lights": 1,
+        "offset": -158,
+        "sampledBytes": 1388364
+      }
+    }
+  ]
+}

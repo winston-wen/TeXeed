@@ -1,0 +1,47 @@
+{
+  "platform": "KUMA",
+  "product": "Windows TeXeed 0.6.23 / f00d9546",
+  "dpi": 192,
+  "workArea": [1352, 801],
+  "raw": "C:/Users/winst/Desktop/texeed/artifacts/image-preview-kuma-20261208/run-04/measurements.json",
+  "readout": "C:/Users/winst/Desktop/texeed/artifacts/image-preview-kuma-20261208/run-04/readout.json",
+  "outer": [1000, 720],
+  "client": [6.5, 29, 987, 684.5],
+  "titleBar": {
+    "system": [22.5, 1.5, 971, 27.5],
+    "minimize": [854, 0.5, 47, 28.5],
+    "maximize": [901, 0.5, 46, 28.5],
+    "close": [947, 0.5, 47, 28.5]
+  },
+  "toolbar": [356.207, 41, 287.587, 25.24],
+  "toolbarItems": [
+    ["−", 359.207, 41, 30.9, 25.24],
+    ["%", 393.107, 46, 50, 15.24],
+    ["+", 446.107, 41, 30.9, 25.24],
+    ["适应", 483.007, 41, 46, 25.24],
+    ["100%", 535.007, 41, 53.787, 25.24],
+    ["关闭", 594.793, 41, 46, 25.24]
+  ],
+  "font": {"face": "Microsoft YaHei UI", "pointSize": 12, "baselineY": 58.19},
+  "scroll": [22.5, 94.24, 955, 603.26],
+  "fit": {"clip": [22.5, 94.24, 955, 603.26], "picture": [82.458, 95.24, 835.083, 601.26], "scale": "52%"},
+  "plus": {"clip": [22.5, 94.24, 941, 591.26], "picture": [22.5, 94.24, 1043.854, 751.575], "scale": "65%"},
+  "actual": {
+    "clip": [22.5, 94.24, 941, 591.26],
+    "picture": [22.5, 94.24, 1600, 1152],
+    "scale": "100%",
+    "horizontalRail": [22.5, 685.5, 941, 12],
+    "verticalRail": [963.5, 94.24, 14, 591.26]
+  },
+  "panned100Percent": [428.35, 420.56],
+  "fitAfterPan": [0, 0],
+  "fitWindowResize": [
+    {"outer": [600, 420], "viewport": [555, 303.26], "pictureSize": [418.417, 301.26], "scale": "26%"},
+    {"outer": [1180, 820], "viewport": [1135, 703.26], "pictureSize": [973.972, 701.26], "scale": "61%"}
+  ],
+  "historyImage": {"fitPicture": [452, 355.87, 96, 80], "fitScale": "100%", "plusPictureSize": [120, 100]},
+  "initialFocus": "关闭",
+  "nextFromClose": ["−", "+", "适应", "100%", "关闭"],
+  "closeMethods": ["Escape", "SC_CLOSE"],
+  "input": "源图像的 WPF 左键释放事件，工具栏和双轴滚动由 UI Automation，Tab、Shift+Tab、Esc 和系统窗口操作由原生消息驱动"
+}

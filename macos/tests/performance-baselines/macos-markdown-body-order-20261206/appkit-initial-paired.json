@@ -1,0 +1,459 @@
+{
+  "baselineCommit": "d69fca8",
+  "macOS": "27.2.1",
+  "cpu": "Apple M6",
+  "warmupPairsPerMode": 1,
+  "sample": {
+    "overlap": {
+      "fixtureSHA256": "417d9995103ef0eb82cfbf56e8da18bb7b908cbac00420e7a38a7de296dc8329",
+      "medians": {
+        "coldFirstTableMS": {
+          "baseline": 251.04120834171772,
+          "candidate": 256.00050000846386,
+          "pairedDelta": 2.9647083431482315
+        },
+        "tableKeyMS": {
+          "baseline": 2.661791667342186,
+          "candidate": 2.638208329677582,
+          "pairedDelta": 1.0837916433811188
+        },
+        "netLiveHeapAfter300MS": {
+          "baseline": 2420784,
+          "candidate": 2861376,
+          "pairedDelta": 543264
+        },
+        "visibleControls": {
+          "baseline": 3,
+          "candidate": 3,
+          "pairedDelta": 0
+        },
+        "bodyKeyMS": {
+          "baseline": 0.7964999973773956,
+          "candidate": 0.6624166667461395,
+          "pairedDelta": -0.1340833306312561
+        },
+        "firstUndoMS": {
+          "baseline": 10.65341666340828,
+          "candidate": 8.929416671395302,
+          "pairedDelta": -1.858125001192093
+        }
+      },
+      "paired": [
+        {
+          "candidate": {
+            "coldFirstTableMS": 263.52512499690056,
+            "tableKeyMS": 2.6408750116825104,
+            "netLiveHeapAfter300MS": 2871056,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.6624166667461395,
+            "firstUndoMS": 8.035458326339722
+          },
+          "baseline": {
+            "coldFirstTableMS": 251.04120834171772,
+            "tableKeyMS": 1.2663750052452087,
+            "netLiveHeapAfter300MS": 2324096,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.7964999973773956,
+            "firstUndoMS": 11.327458336949348
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 243.33504167199135,
+            "tableKeyMS": 4.46875,
+            "netLiveHeapAfter300MS": 2420784,
+            "visibleControls": 3,
+            "bodyKeyMS": 2.9667500108480453,
+            "firstUndoMS": 10.65341666340828
+          },
+          "candidate": {
+            "coldFirstTableMS": 227.74445831775665,
+            "tableKeyMS": 2.492041662335396,
+            "netLiveHeapAfter300MS": 2846848,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.7097083479166031,
+            "firstUndoMS": 9.082416653633118
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 256.00050000846386,
+            "tableKeyMS": 2.602666661143303,
+            "netLiveHeapAfter300MS": 2861376,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.5478749871253967,
+            "firstUndoMS": 8.054041668772697
+          },
+          "baseline": {
+            "coldFirstTableMS": 256.7566250115633,
+            "tableKeyMS": 2.961958333849907,
+            "netLiveHeapAfter300MS": 2318112,
+            "visibleControls": 3,
+            "bodyKeyMS": 3.087166666984558,
+            "firstUndoMS": 9.91216666996479
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 253.19754166901112,
+            "tableKeyMS": 4.111666679382324,
+            "netLiveHeapAfter300MS": 2461024,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.7225000113248825,
+            "firstUndoMS": 11.324791669845581
+          },
+          "candidate": {
+            "coldFirstTableMS": 260.56558333337307,
+            "tableKeyMS": 5.195458322763443,
+            "netLiveHeapAfter300MS": 2857856,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.9372083395719528,
+            "firstUndoMS": 8.929416671395302
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 229.662458345294,
+            "tableKeyMS": 2.412583351135254,
+            "netLiveHeapAfter300MS": 3008496,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.9257083386182785,
+            "firstUndoMS": 7.4047083258628845
+          },
+          "baseline": {
+            "coldFirstTableMS": 244.97737500071526,
+            "tableKeyMS": 2.661791667342186,
+            "netLiveHeapAfter300MS": 2424624,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.7259583473205566,
+            "firstUndoMS": 9.801499992609024
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 244.8734166622162,
+            "tableKeyMS": 1.422791674733162,
+            "netLiveHeapAfter300MS": 2468768,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.9718333333730698,
+            "firstUndoMS": 9.582833334803581
+          },
+          "candidate": {
+            "coldFirstTableMS": 257.3176666647196,
+            "tableKeyMS": 2.638208329677582,
+            "netLiveHeapAfter300MS": 2857984,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.596124991774559,
+            "firstUndoMS": 11.607416659593582
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 255.35137501358986,
+            "tableKeyMS": 4.705291658639908,
+            "netLiveHeapAfter300MS": 2877136,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.5965000092983246,
+            "firstUndoMS": 9.60229167342186
+          },
+          "baseline": {
+            "coldFirstTableMS": 252.38666667044163,
+            "tableKeyMS": 1.2192499935626984,
+            "netLiveHeapAfter300MS": 2318528,
+            "visibleControls": 3,
+            "bodyKeyMS": 0.703000009059906,
+            "firstUndoMS": 11.096916675567627
+          }
+        }
+      ]
+    },
+    "wide-200": {
+      "fixtureSHA256": "c4918e574d519ad116fa88d1f7918e6b8141368785676748991af7d273bdc5a5",
+      "medians": {
+        "coldFirstTableMS": {
+          "baseline": 380.6114583462477,
+          "candidate": 378.0671250075102,
+          "pairedDelta": -1.2258749902248383
+        },
+        "tableKeyMS": {
+          "baseline": 1.0934166610240936,
+          "candidate": 8.956583335995674,
+          "pairedDelta": 7.7488332986831665
+        },
+        "netLiveHeapAfter300MS": {
+          "baseline": 888080,
+          "candidate": -6048464,
+          "pairedDelta": -7140288
+        },
+        "visibleControls": {
+          "baseline": 4,
+          "candidate": 4,
+          "pairedDelta": 0
+        },
+        "commitMS": {
+          "baseline": 172.16558331251144,
+          "candidate": 9.272541671991348,
+          "pairedDelta": -162.1591249704361
+        }
+      },
+      "paired": [
+        {
+          "candidate": {
+            "coldFirstTableMS": 378.0671250075102,
+            "tableKeyMS": 8.956583335995674,
+            "netLiveHeapAfter300MS": -6048464,
+            "visibleControls": 4,
+            "commitMS": 9.272541671991348
+          },
+          "baseline": {
+            "coldFirstTableMS": 342.838958337903,
+            "tableKeyMS": 1.0967500060796738,
+            "netLiveHeapAfter300MS": 880912,
+            "visibleControls": 4,
+            "commitMS": 170.1396250128746
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 383.46379166841507,
+            "tableKeyMS": 1.0057083517313004,
+            "netLiveHeapAfter300MS": 887968,
+            "visibleControls": 4,
+            "commitMS": 169.6303750127554
+          },
+          "candidate": {
+            "coldFirstTableMS": 380.3176666647196,
+            "tableKeyMS": 8.754541650414467,
+            "netLiveHeapAfter300MS": -6047776,
+            "visibleControls": 4,
+            "commitMS": 9.081541657447815
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 373.9620416611433,
+            "tableKeyMS": 9.679291680455208,
+            "netLiveHeapAfter300MS": -6254208,
+            "visibleControls": 4,
+            "commitMS": 10.006458342075348
+          },
+          "baseline": {
+            "coldFirstTableMS": 388.682416677475,
+            "tableKeyMS": 1.1235833168029785,
+            "netLiveHeapAfter300MS": 888080,
+            "visibleControls": 4,
+            "commitMS": 172.16558331251144
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 378.5780416727066,
+            "tableKeyMS": 1.491041675209999,
+            "netLiveHeapAfter300MS": 1157136,
+            "visibleControls": 4,
+            "commitMS": 170.60145834088326
+          },
+          "candidate": {
+            "coldFirstTableMS": 384.38037499785423,
+            "tableKeyMS": 9.032625004649162,
+            "netLiveHeapAfter300MS": -6034352,
+            "visibleControls": 4,
+            "commitMS": 9.363083317875862
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 351.59020833671093,
+            "tableKeyMS": 8.957666665315628,
+            "netLiveHeapAfter300MS": -6250960,
+            "visibleControls": 4,
+            "commitMS": 9.31037500500679
+          },
+          "baseline": {
+            "coldFirstTableMS": 380.6114583462477,
+            "tableKeyMS": 1.0934166610240936,
+            "netLiveHeapAfter300MS": 1210304,
+            "visibleControls": 4,
+            "commitMS": 217.98954166471958
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 381.2719166725874,
+            "tableKeyMS": 1.043583333492279,
+            "netLiveHeapAfter300MS": 887200,
+            "visibleControls": 4,
+            "commitMS": 214.76629166305065
+          },
+          "candidate": {
+            "coldFirstTableMS": 382.0290416777134,
+            "tableKeyMS": 8.756541669368744,
+            "netLiveHeapAfter300MS": -6253088,
+            "visibleControls": 4,
+            "commitMS": 9.071166664361954
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 375.59941667318344,
+            "tableKeyMS": 8.757125005126,
+            "netLiveHeapAfter300MS": -6046512,
+            "visibleControls": 4,
+            "commitMS": 9.089416667819023
+          },
+          "baseline": {
+            "coldFirstTableMS": 376.8252916634083,
+            "tableKeyMS": 1.0430833399295807,
+            "netLiveHeapAfter300MS": 940256,
+            "visibleControls": 4,
+            "commitMS": 211.65308333933353
+          }
+        }
+      ]
+    },
+    "wide-1000": {
+      "fixtureSHA256": "0f8708cbfbb0c675bf3b984b37a22a96e9f723d71776ed7659b77ba763ba2c7f",
+      "medians": {
+        "coldFirstTableMS": {
+          "baseline": 755.8444583415985,
+          "candidate": 767.7926249802113,
+          "pairedDelta": 36.67024999856949
+        },
+        "tableKeyMS": {
+          "baseline": 1.065791666507721,
+          "candidate": 30.280708327889442,
+          "pairedDelta": 29.198541656136513
+        },
+        "netLiveHeapAfter300MS": {
+          "baseline": 1026912,
+          "candidate": -33201328,
+          "pairedDelta": -35036800
+        },
+        "visibleControls": {
+          "baseline": 4,
+          "candidate": 4,
+          "pairedDelta": 0
+        },
+        "commitMS": {
+          "baseline": 621.840499997139,
+          "candidate": 31.723624989390373,
+          "pairedDelta": -592.6345000118017
+        }
+      },
+      "paired": [
+        {
+          "candidate": {
+            "coldFirstTableMS": 792.514708340168,
+            "tableKeyMS": 30.280708327889442,
+            "netLiveHeapAfter300MS": -33231552,
+            "visibleControls": 4,
+            "commitMS": 31.723624989390373
+          },
+          "baseline": {
+            "coldFirstTableMS": 755.8444583415985,
+            "tableKeyMS": 1.0821666717529297,
+            "netLiveHeapAfter300MS": 948752,
+            "visibleControls": 4,
+            "commitMS": 416.57533334195614
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 598.440000012517,
+            "tableKeyMS": 1.065791666507721,
+            "netLiveHeapAfter300MS": 1026784,
+            "visibleControls": 4,
+            "commitMS": 624.5492083281279
+          },
+          "candidate": {
+            "coldFirstTableMS": 764.7384583204985,
+            "tableKeyMS": 30.38895832002163,
+            "netLiveHeapAfter300MS": -34055040,
+            "visibleControls": 4,
+            "commitMS": 31.91470831632614
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 599.8478333353996,
+            "tableKeyMS": 15.060250014066696,
+            "netLiveHeapAfter300MS": -29866336,
+            "visibleControls": 4,
+            "commitMS": 16.561208337545395
+          },
+          "baseline": {
+            "coldFirstTableMS": 764.786333322525,
+            "tableKeyMS": 1.1289583295583725,
+            "netLiveHeapAfter300MS": 1026912,
+            "visibleControls": 4,
+            "commitMS": 621.840499997139
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 595.7709166705608,
+            "tableKeyMS": 0.9758333414793015,
+            "netLiveHeapAfter300MS": 1944304,
+            "visibleControls": 4,
+            "commitMS": 832.3093750178814
+          },
+          "candidate": {
+            "coldFirstTableMS": 794.8544583469629,
+            "tableKeyMS": 30.516624987125397,
+            "netLiveHeapAfter300MS": -33171776,
+            "visibleControls": 4,
+            "commitMS": 32.051249995827675
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 753.859208330512,
+            "tableKeyMS": 31.091458335518837,
+            "netLiveHeapAfter300MS": -33201328,
+            "visibleControls": 4,
+            "commitMS": 32.66187499463558
+          },
+          "baseline": {
+            "coldFirstTableMS": 567.6680416613817,
+            "tableKeyMS": 1.1132500022649765,
+            "netLiveHeapAfter300MS": 1953968,
+            "visibleControls": 4,
+            "commitMS": 883.9172083437443
+          }
+        },
+        {
+          "baseline": {
+            "coldFirstTableMS": 789.7986249774694,
+            "tableKeyMS": 0.9972500056028366,
+            "netLiveHeapAfter300MS": 1018000,
+            "visibleControls": 4,
+            "commitMS": 608.8711666613817
+          },
+          "candidate": {
+            "coldFirstTableMS": 767.7926249802113,
+            "tableKeyMS": 30.108125001192093,
+            "netLiveHeapAfter300MS": -33158384,
+            "visibleControls": 4,
+            "commitMS": 31.611583337187767
+          }
+        },
+        {
+          "candidate": {
+            "coldFirstTableMS": 781.0967916697264,
+            "tableKeyMS": 29.715041682124138,
+            "netLiveHeapAfter300MS": -34004080,
+            "visibleControls": 4,
+            "commitMS": 31.165666684508324
+          },
+          "baseline": {
+            "coldFirstTableMS": 782.430666655302,
+            "tableKeyMS": 1.015916645526886,
+            "netLiveHeapAfter300MS": 1032720,
+            "visibleControls": 4,
+            "commitMS": 607.0131666660309
+          }
+        }
+      ]
+    }
+  }
+}

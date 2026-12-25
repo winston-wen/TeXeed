@@ -1,0 +1,24 @@
+{
+  "host": "KUMA",
+  "version": "Windows 0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "dpi": 192,
+  "scrollDip": 457.07333333333327,
+  "routeYDip": 187.10,
+  "statusYDip": 210,
+  "readingHeightDip": 566.71,
+  "stages": [
+    {"msAfterRelease": 0.43, "focus": "确认并继续", "status": "等待你确认答案"},
+    {"msAfterRelease": 12.20, "focus": "确认并继续", "status": "等待你确认答案"},
+    {"msAfterRelease": 66.33, "focus": "原轮页脚", "status": "等待 AI 响应"},
+    {"msAfterRelease": 169.01, "focus": "主窗口", "status": "等待 AI 响应"},
+    {"msAfterRelease": 761.44, "focus": "主窗口", "status": "等待 AI 响应"}
+  ],
+  "nativeWindowFocus": "main throughout",
+  "terminalScrollDip": 457.07333333333327,
+  "retryFocus": ["重试本轮", "原轮页脚", "主窗口"],
+  "sources": [
+    "artifacts/ai-exercise-chain-0629-kuma-20261209/scrolled-chain-main-window/chain-resume.json",
+    "artifacts/ai-practice-footer-tab-0629/program-876-with-events-main-window/practice-stop-footer.json"
+  ]
+}

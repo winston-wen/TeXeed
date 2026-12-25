@@ -1,0 +1,36 @@
+{
+  "reenableLivePreview": {
+    "debounceMS": 1000,
+    "elapsedMS": 1194.340708,
+    "liveBytesChanged": 2976,
+    "otherSourceUnchanged": true,
+    "settledMS": 1194.340791,
+    "updatedPDF": false,
+    "visibleControls": 39,
+    "wroteSource": false
+  },
+  "rightContextThenOutput": {
+    "controls": [
+      "跳转到源码",
+      "AI 圈点"
+    ],
+    "elapsedMS": 13.975,
+    "entry": "A.tex",
+    "exportName": "A.pdf",
+    "exportURL": "A.pdf",
+    "liveBytesChanged": 19552,
+    "printPage": 1,
+    "printPages": 1,
+    "printURL": "A.pdf",
+    "settledMS": 13.975125,
+    "visibleControls": 52
+  },
+  "showProjectMainPreview": {
+    "elapsedMS": 5.571709,
+    "entry": "B.tex",
+    "liveBytesChanged": 362464,
+    "mainTabReopened": false,
+    "settledMS": 5.571875,
+    "visibleControls": 39
+  }
+}

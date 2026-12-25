@@ -1,0 +1,348 @@
+{
+  "baselineCommit": "3bc6224",
+  "machine": "Apple M6",
+  "macOS": "27.2.1",
+  "scenario": "TeXeed native 1200 × 720; 75 conversations",
+  "pairs": [
+    {
+      "baseline": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 231.701792,
+          "netHeapBytes": 2942208,
+          "settledMs": 270.200458,
+          "synchronousMs": 3.488167,
+          "views": 158
+        },
+        "independentTabs": 0,
+        "management": null,
+        "newAfterDraft": {
+          "controls": 49,
+          "interactiveMs": 0.612459,
+          "netHeapBytes": -46592,
+          "settledMs": 39.151959,
+          "synchronousMs": 0.528209,
+          "views": 159
+        },
+        "recentItems": [],
+        "retainedDraft": true,
+        "search": null
+      },
+      "candidate": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 550.636375,
+          "netHeapBytes": 3170304,
+          "settledMs": 587.923125,
+          "synchronousMs": 0.051334,
+          "views": 158
+        },
+        "independentTabs": 2,
+        "management": {
+          "controls": 116,
+          "interactiveMs": 110.746084,
+          "netHeapBytes": 4265744,
+          "settledMs": 148.944792,
+          "synchronousMs": 9.378375,
+          "views": 288
+        },
+        "newAfterDraft": {
+          "controls": 52,
+          "interactiveMs": 679.87675,
+          "netHeapBytes": 3570096,
+          "settledMs": 717.795083,
+          "synchronousMs": 0.4205,
+          "views": 164
+        },
+        "recentItems": [
+          "已发送 5",
+          "已发送 3",
+          "已发送 4",
+          "已发送 6",
+          "已发送 2"
+        ],
+        "retainedDraft": true,
+        "search": {
+          "controls": 64,
+          "interactiveMs": 208.856875,
+          "netHeapBytes": -2367888,
+          "settledMs": 247.429291,
+          "synchronousMs": 1.196833,
+          "views": 186
+        }
+      }
+    },
+    {
+      "candidate": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 431.278291,
+          "netHeapBytes": 3230336,
+          "settledMs": 469.716791,
+          "synchronousMs": 0.0505,
+          "views": 158
+        },
+        "independentTabs": 2,
+        "management": {
+          "controls": 116,
+          "interactiveMs": 276.69475,
+          "netHeapBytes": 4330816,
+          "settledMs": 315.255917,
+          "synchronousMs": 8.388834,
+          "views": 288
+        },
+        "newAfterDraft": {
+          "controls": 52,
+          "interactiveMs": 433.04725,
+          "netHeapBytes": 3511792,
+          "settledMs": 470.328292,
+          "synchronousMs": 0.471,
+          "views": 164
+        },
+        "recentItems": [
+          "已发送 5",
+          "已发送 3",
+          "已发送 4",
+          "已发送 6",
+          "已发送 2"
+        ],
+        "retainedDraft": true,
+        "search": {
+          "controls": 64,
+          "interactiveMs": 262.081583,
+          "netHeapBytes": -2412784,
+          "settledMs": 300.214791,
+          "synchronousMs": 0.84175,
+          "views": 186
+        }
+      },
+      "baseline": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 257.411958,
+          "netHeapBytes": 2924896,
+          "settledMs": 294.818,
+          "synchronousMs": 3.744625,
+          "views": 158
+        },
+        "independentTabs": 0,
+        "management": null,
+        "newAfterDraft": {
+          "controls": 49,
+          "interactiveMs": 0.569583,
+          "netHeapBytes": -45568,
+          "settledMs": 39.065291,
+          "synchronousMs": 0.49625,
+          "views": 159
+        },
+        "recentItems": [],
+        "retainedDraft": true,
+        "search": null
+      }
+    },
+    {
+      "baseline": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 239.108,
+          "netHeapBytes": 2943808,
+          "settledMs": 276.519917,
+          "synchronousMs": 3.444584,
+          "views": 158
+        },
+        "independentTabs": 0,
+        "management": null,
+        "newAfterDraft": {
+          "controls": 49,
+          "interactiveMs": 0.589625,
+          "netHeapBytes": -40176,
+          "settledMs": 39.10275,
+          "synchronousMs": 0.510333,
+          "views": 159
+        },
+        "recentItems": [],
+        "retainedDraft": true,
+        "search": null
+      },
+      "candidate": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 543.976542,
+          "netHeapBytes": 3293152,
+          "settledMs": 581.273667,
+          "synchronousMs": 0.056042,
+          "views": 158
+        },
+        "independentTabs": 2,
+        "management": {
+          "controls": 116,
+          "interactiveMs": 279.223375,
+          "netHeapBytes": 4327904,
+          "settledMs": 317.801334,
+          "synchronousMs": 8.56775,
+          "views": 288
+        },
+        "newAfterDraft": {
+          "controls": 52,
+          "interactiveMs": 436.88975,
+          "netHeapBytes": 3460288,
+          "settledMs": 474.209833,
+          "synchronousMs": 0.45325,
+          "views": 164
+        },
+        "recentItems": [
+          "已发送 5",
+          "已发送 3",
+          "已发送 4",
+          "已发送 6",
+          "已发送 2"
+        ],
+        "retainedDraft": true,
+        "search": {
+          "controls": 64,
+          "interactiveMs": 215.823291,
+          "netHeapBytes": -2375376,
+          "settledMs": 254.437083,
+          "synchronousMs": 0.886875,
+          "views": 186
+        }
+      }
+    },
+    {
+      "candidate": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 431.063208,
+          "netHeapBytes": 3291856,
+          "settledMs": 469.590417,
+          "synchronousMs": 0.050125,
+          "views": 158
+        },
+        "independentTabs": 2,
+        "management": {
+          "controls": 116,
+          "interactiveMs": 113.69475,
+          "netHeapBytes": 4191552,
+          "settledMs": 151.393916,
+          "synchronousMs": 9.620333,
+          "views": 288
+        },
+        "newAfterDraft": {
+          "controls": 52,
+          "interactiveMs": 671.318375,
+          "netHeapBytes": 3586528,
+          "settledMs": 709.888583,
+          "synchronousMs": 0.454708,
+          "views": 164
+        },
+        "recentItems": [
+          "已发送 5",
+          "已发送 3",
+          "已发送 4",
+          "已发送 6",
+          "已发送 2"
+        ],
+        "retainedDraft": true,
+        "search": {
+          "controls": 64,
+          "interactiveMs": 263.655792,
+          "netHeapBytes": -2371152,
+          "settledMs": 302.210834,
+          "synchronousMs": 0.921209,
+          "views": 186
+        }
+      },
+      "baseline": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 210.497792,
+          "netHeapBytes": 2941824,
+          "settledMs": 248.396917,
+          "synchronousMs": 3.46125,
+          "views": 158
+        },
+        "independentTabs": 0,
+        "management": null,
+        "newAfterDraft": {
+          "controls": 49,
+          "interactiveMs": 0.569458,
+          "netHeapBytes": -40608,
+          "settledMs": 39.055125,
+          "synchronousMs": 0.492375,
+          "views": 159
+        },
+        "recentItems": [],
+        "retainedDraft": true,
+        "search": null
+      }
+    },
+    {
+      "baseline": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 227.783917,
+          "netHeapBytes": 2900288,
+          "settledMs": 266.086,
+          "synchronousMs": 3.453292,
+          "views": 158
+        },
+        "independentTabs": 0,
+        "management": null,
+        "newAfterDraft": {
+          "controls": 49,
+          "interactiveMs": 0.628459,
+          "netHeapBytes": -34448,
+          "settledMs": 37.935125,
+          "synchronousMs": 0.536084,
+          "views": 159
+        },
+        "recentItems": [],
+        "retainedDraft": true,
+        "search": null
+      },
+      "candidate": {
+        "firstConversation": {
+          "controls": 49,
+          "interactiveMs": 543.126667,
+          "netHeapBytes": 3310816,
+          "settledMs": 580.457667,
+          "synchronousMs": 0.050958,
+          "views": 158
+        },
+        "independentTabs": 2,
+        "management": {
+          "controls": 116,
+          "interactiveMs": 109.82025,
+          "netHeapBytes": 4206448,
+          "settledMs": 148.410625,
+          "synchronousMs": 9.426,
+          "views": 288
+        },
+        "newAfterDraft": {
+          "controls": 52,
+          "interactiveMs": 678.470375,
+          "netHeapBytes": 3546688,
+          "settledMs": 715.962167,
+          "synchronousMs": 0.427167,
+          "views": 164
+        },
+        "recentItems": [
+          "已发送 5",
+          "已发送 3",
+          "已发送 4",
+          "已发送 6",
+          "已发送 2"
+        ],
+        "retainedDraft": true,
+        "search": {
+          "controls": 64,
+          "interactiveMs": 262.735792,
+          "netHeapBytes": -2374160,
+          "settledMs": 300.319792,
+          "synchronousMs": 0.962708,
+          "views": 186
+        }
+      }
+    }
+  ]
+}

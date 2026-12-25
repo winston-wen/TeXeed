@@ -1,0 +1,240 @@
+[
+  {
+    "candidate": {
+      "liveHeapBytes": 3412256,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 173.392375,
+      "syncMilliseconds": 55.005709,
+      "visibleNativeViews": 12
+    },
+    "naturalSarasa": {
+      "liveHeapBytes": 3420912,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 166.60475,
+      "syncMilliseconds": 55.006041,
+      "visibleNativeViews": 12
+    },
+    "system14": {
+      "liveHeapBytes": 3815712,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 163.140958,
+      "syncMilliseconds": 44.608208,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3273152,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 156.480666,
+      "syncMilliseconds": 37.951625,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "naturalSarasa": {
+      "liveHeapBytes": 3419264,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 168.077583,
+      "syncMilliseconds": 55.340083,
+      "visibleNativeViews": 12
+    },
+    "system14": {
+      "liveHeapBytes": 3815664,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 162.523375,
+      "syncMilliseconds": 44.902125,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3273296,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.934167,
+      "syncMilliseconds": 37.435459,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3418992,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 167.522208,
+      "syncMilliseconds": 55.001666,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "system14": {
+      "liveHeapBytes": 3823280,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 156.771709,
+      "syncMilliseconds": 44.620417,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3274128,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.945,
+      "syncMilliseconds": 37.46875,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3423520,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 173.505417,
+      "syncMilliseconds": 55.116083,
+      "visibleNativeViews": 12
+    },
+    "naturalSarasa": {
+      "liveHeapBytes": 3420528,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 173.704417,
+      "syncMilliseconds": 55.293583,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "baseline": {
+      "liveHeapBytes": 3288544,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 149.030334,
+      "syncMilliseconds": 37.761792,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3419952,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 173.567458,
+      "syncMilliseconds": 55.17925,
+      "visibleNativeViews": 12
+    },
+    "naturalSarasa": {
+      "liveHeapBytes": 3426080,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 166.825584,
+      "syncMilliseconds": 54.886125,
+      "visibleNativeViews": 12
+    },
+    "system14": {
+      "liveHeapBytes": 3814960,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 158.712584,
+      "syncMilliseconds": 44.159167,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "candidate": {
+      "liveHeapBytes": 3418656,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 173.341959,
+      "syncMilliseconds": 54.955125,
+      "visibleNativeViews": 12
+    },
+    "naturalSarasa": {
+      "liveHeapBytes": 3426848,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 171.025292,
+      "syncMilliseconds": 54.91625,
+      "visibleNativeViews": 12
+    },
+    "system14": {
+      "liveHeapBytes": 3817920,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 163.040875,
+      "syncMilliseconds": 44.525584,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3276016,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 151.50275,
+      "syncMilliseconds": 38.424459,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "naturalSarasa": {
+      "liveHeapBytes": 3420160,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 168.763292,
+      "syncMilliseconds": 55.06025,
+      "visibleNativeViews": 12
+    },
+    "system14": {
+      "liveHeapBytes": 3818368,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 163.020542,
+      "syncMilliseconds": 44.468042,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3273280,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 156.941042,
+      "syncMilliseconds": 38.413667,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3415232,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 166.686958,
+      "syncMilliseconds": 54.7915,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "system14": {
+      "liveHeapBytes": 3810416,
+      "paintedPixels": 80840,
+      "rulerWidth": 42.962890625,
+      "settledMilliseconds": 157.072042,
+      "syncMilliseconds": 44.727833,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3280176,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.907708,
+      "syncMilliseconds": 38.948542,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3414448,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 167.473125,
+      "syncMilliseconds": 54.875458,
+      "visibleNativeViews": 12
+    },
+    "naturalSarasa": {
+      "liveHeapBytes": 3417296,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 167.282292,
+      "syncMilliseconds": 54.417084,
+      "visibleNativeViews": 12
+    }
+  }
+]

@@ -1,0 +1,433 @@
+{
+  "before": "adbb3e1",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "pairs": [
+    {
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.811833,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 59856,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.071791,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.723959,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58112,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 76.912666,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.724791,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58544,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.2595,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.704583,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 60208,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.067625,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.7348750000000001,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 27488,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 77.459041,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.78225,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58304,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.989917,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.740999,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58256,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 79.206125,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.704667,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 60672,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 79.212666,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.678458,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 61552,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 77.533542,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.65175,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 59904,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 77.203084,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.679375,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58544,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 76.276125,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.716999,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 60256,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.504833,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    },
+    {
+      "candidate": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 5,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.707916,
+        "forwardedMomentum": [
+          0,
+          0,
+          1,
+          4,
+          8
+        ],
+        "forwardedPhases": [
+          4,
+          8,
+          0,
+          0,
+          0
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 60752,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.557291,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      },
+      "before": {
+        "afterHorizontalMomentumX": 159,
+        "afterVerticalMomentumX": 75,
+        "allForwardedEvents": 1,
+        "directVerticalChange": 0,
+        "dispatchMilliseconds": 0.6756260000000001,
+        "forwardedMomentum": [
+          0
+        ],
+        "forwardedPhases": [
+          4
+        ],
+        "horizontalX": 75,
+        "horizontalY": 135.875358,
+        "netLiveHeapBytes": 58464,
+        "readerWidth": 510,
+        "selectionPreserved": true,
+        "settledMilliseconds": 78.133584,
+        "shiftX": 189,
+        "startX": 0,
+        "startY": 135.875358,
+        "verticalY": 135.875358,
+        "visibleControls": 27,
+        "windowWidth": 645
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "dispatchMilliseconds": 0.026707999999999954,
+    "settledMilliseconds": 0.33045799999999304,
+    "netLiveHeapBytes": 1712,
+    "visibleControls": 0
+  }
+}

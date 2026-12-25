@@ -1,0 +1,39 @@
+{
+  "platform": "KUMA / TeXeed Windows 0.6.20 / 192 DPI",
+  "input": "Visible 原文已更新 hyperlink in the native main window; two matching segment hashes, no CapturedRevisionId",
+  "windows": {
+    "default": {"outer": [680, 400], "client": [6.5, 29, 667, 364.5]},
+    "narrow": {"outer": [352, 235], "client": [6.5, 29, 339, 199.5]}
+  },
+  "clientTree": ["MarkdownView", "ScrollViewer", "Grid", "ScrollContentPresenter", "FlowDocumentView"],
+  "clientTreePadding": [0, 0, 0, 0],
+  "readOnly": true,
+  "horizontalScrollbar": "Disabled",
+  "verticalScrollbar": "Auto",
+  "text": {
+    "fontDIP": 18,
+    "lineDIP": 28.125,
+    "firstGlyphX": 5,
+    "windowsGlyphBaselinesWide": [18.5, 46.5],
+    "windowsGlyphBaselinesNarrow": [18.5, 46.5, 74.5, 103],
+    "cjkFace": "Hiragino Sans GB W3",
+    "latinFace": "IBM Plex Sans",
+    "regular": true
+  },
+  "formulas": [
+    {"kind": "inline", "source": "x+1", "rect": [99, 5.5, 43.5, 15.5], "svg": true},
+    {"kind": "display", "source": "\\frac{a}{b}=2", "rect": [5, 0, 56, 39.5], "svg": true, "tagVisible": false}
+  ],
+  "image": {"text": "旧插图蓝方块", "imageVisible": false},
+  "observedFocus": {
+    "opening": "window",
+    "tab": "read-only document",
+    "backtab": "read-only document",
+    "esc": "no close",
+    "previousPreview": "its previously focused element",
+    "directClose": "原文已更新 hyperlink",
+    "afterOwnerInteraction": "owner composer",
+    "simultaneouslyOpen": 4,
+    "mainWindowEditableDuringPreview": true
+  }
+}

@@ -1,0 +1,1011 @@
+{
+  "ordinary": [
+    {
+      "clip": [
+        8,
+        926
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 46,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              866,
+              884
+            ],
+            [
+              867.53,
+              882.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本组样本中的"
+        },
+        {
+          "count": 28,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              542,
+              560
+            ],
+            [
+              543.35,
+              548.75
+            ]
+          ],
+          "text": "数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 835,
+      "paneWidth": 970,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        832
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 41,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              776,
+              794
+            ],
+            [
+              776.666,
+              793.298
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本"
+        },
+        {
+          "count": 33,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.882,
+              73.28
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              632,
+              650
+            ],
+            [
+              633.35,
+              638.75
+            ]
+          ],
+          "text": "组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 741,
+      "paneWidth": 876,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        816
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 40,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              758,
+              776
+            ],
+            [
+              758.81,
+              775.676
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取"
+        },
+        {
+          "count": 34,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.666,
+              73.298
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              650,
+              668
+            ],
+            [
+              651.35,
+              656.75
+            ]
+          ],
+          "text": "本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 725,
+      "paneWidth": 860,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        476
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              417.53,
+              432.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的"
+        },
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              416.882,
+              433.28
+            ]
+          ],
+          "text": "数值，并保留每次观测的有效位数。先读取本组"
+        },
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.576,
+              73.28
+            ]
+          ],
+          "fragmentY": 198.125,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              416.396,
+              433.55
+            ]
+          ],
+          "text": "样本中的数据，分别比较测量前后的数值，并保"
+        },
+        {
+          "count": 11,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              57.854,
+              72.506
+            ]
+          ],
+          "fragmentY": 226.25,
+          "last": [
+            [
+              236,
+              254
+            ],
+            [
+              237.35,
+              242.75
+            ]
+          ],
+          "text": "留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 385,
+      "paneWidth": 520,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        926
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 46,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              866,
+              884
+            ],
+            [
+              867.53,
+              882.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本组样本中的"
+        },
+        {
+          "count": 28,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              542,
+              560
+            ],
+            [
+              543.35,
+              548.75
+            ]
+          ],
+          "text": "数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 835,
+      "paneWidth": 970,
+      "pointSize": 18
+    }
+  ],
+  "revised": [
+    {
+      "clip": [
+        8,
+        926
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 46,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              866,
+              884
+            ],
+            [
+              867.53,
+              882.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本组样本中的"
+        },
+        {
+          "count": 28,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              542,
+              560
+            ],
+            [
+              543.35,
+              548.75
+            ]
+          ],
+          "text": "数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 835,
+      "paneWidth": 970,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        832
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 41,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              776,
+              794
+            ],
+            [
+              776.666,
+              793.298
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本"
+        },
+        {
+          "count": 33,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.882,
+              73.28
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              632,
+              650
+            ],
+            [
+              633.35,
+              638.75
+            ]
+          ],
+          "text": "组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 741,
+      "paneWidth": 876,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        816
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 40,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              758,
+              776
+            ],
+            [
+              758.81,
+              775.676
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取"
+        },
+        {
+          "count": 34,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.666,
+              73.298
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              650,
+              668
+            ],
+            [
+              651.35,
+              656.75
+            ]
+          ],
+          "text": "本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 725,
+      "paneWidth": 860,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        476
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              417.53,
+              432.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的"
+        },
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              416.882,
+              433.28
+            ]
+          ],
+          "text": "数值，并保留每次观测的有效位数。先读取本组"
+        },
+        {
+          "count": 21,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.576,
+              73.28
+            ]
+          ],
+          "fragmentY": 198.125,
+          "last": [
+            [
+              416,
+              434
+            ],
+            [
+              416.396,
+              433.55
+            ]
+          ],
+          "text": "样本中的数据，分别比较测量前后的数值，并保"
+        },
+        {
+          "count": 11,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              57.854,
+              72.506
+            ]
+          ],
+          "fragmentY": 226.25,
+          "last": [
+            [
+              236,
+              254
+            ],
+            [
+              237.35,
+              242.75
+            ]
+          ],
+          "text": "留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 385,
+      "paneWidth": 520,
+      "pointSize": 18
+    },
+    {
+      "clip": [
+        8,
+        926
+      ],
+      "fontName": "HiraginoSansGB-W3",
+      "lines": [
+        {
+          "count": 46,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.864,
+              73.00999999999999
+            ]
+          ],
+          "fragmentY": 141.875,
+          "last": [
+            [
+              866,
+              884
+            ],
+            [
+              867.53,
+              882.758
+            ]
+          ],
+          "text": "先读取本组样本中的数据，分别比较测量前后的数值，并保留每次观测的有效位数。先读取本组样本中的"
+        },
+        {
+          "count": 28,
+          "first": [
+            [
+              56,
+              74
+            ],
+            [
+              56.81,
+              73.712
+            ]
+          ],
+          "fragmentY": 170,
+          "last": [
+            [
+              542,
+              560
+            ],
+            [
+              543.35,
+              548.75
+            ]
+          ],
+          "text": "数据，分别比较测量前后的数值，并保留每次观测的有效位数。"
+        }
+      ],
+      "lineWidth": 835,
+      "paneWidth": 970,
+      "pointSize": 18
+    }
+  ],
+  "controls": [
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationMenus": [
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        653,
+        21,
+        17
+      ],
+      "citationWidth": 511,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 524,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "questionOrdinalInk": [
+        27,
+        23,
+        18,
+        17
+      ],
+      "readerRegions": [
+        [
+          8,
+          598
+        ],
+        [
+          8,
+          590
+        ],
+        [
+          8,
+          576
+        ],
+        [
+          584,
+          14
+        ]
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    },
+    {
+      "answerWidth": 295,
+      "citationLines": [
+        4,
+        4
+      ],
+      "citationMenus": [
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        691,
+        21,
+        17
+      ],
+      "citationWidth": 321,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 334,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 430,
+      "questionOrdinalInk": [
+        27,
+        23,
+        18,
+        17
+      ],
+      "readerRegions": [
+        [
+          8,
+          408
+        ],
+        [
+          8,
+          400
+        ],
+        [
+          8,
+          386
+        ],
+        [
+          394,
+          14
+        ]
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 295
+    },
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationMenus": [
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        653,
+        21,
+        17
+      ],
+      "citationWidth": 511,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 524,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "questionOrdinalInk": [
+        27,
+        23,
+        18,
+        17
+      ],
+      "readerRegions": [
+        [
+          8,
+          598
+        ],
+        [
+          8,
+          590
+        ],
+        [
+          8,
+          576
+        ],
+        [
+          584,
+          14
+        ]
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    }
+  ],
+  "formula": {
+    "actions": [
+      "saved full annotation",
+      "branched from number",
+      "returned to selected original formula"
+    ],
+    "gesture": {
+      "directMomentumY": 2219.5,
+      "maximumX": 1561.7229882000001,
+      "momentumY": 2249.5,
+      "outerY": 2335.5,
+      "verticalY": 2303.5
+    },
+    "wide": [
+      {
+        "afterX": 150,
+        "artworkHeight": 17.4697583731625,
+        "artworkWidth": 2268.7229882,
+        "beforeX": 0,
+        "dispatchMs": 0.032541,
+        "labelX": 839.341796875,
+        "netLiveBytes": -2592,
+        "outerY": 2335.5,
+        "paneFormulaLeft": 128,
+        "paneLabelRight": 869,
+        "rightGap": 65,
+        "sameLine": true,
+        "viewportWidth": 707,
+        "visibleControls": 28,
+        "width": 970,
+        "withWaitMs": 33.007125
+      },
+      {
+        "afterX": 300,
+        "artworkHeight": 17.4697583731625,
+        "artworkWidth": 2268.7229882,
+        "beforeX": 150,
+        "dispatchMs": 0.0125,
+        "labelX": 489.341796875,
+        "netLiveBytes": -21520,
+        "outerY": 2335.5,
+        "paneFormulaLeft": 128,
+        "paneLabelRight": 519,
+        "rightGap": 65,
+        "sameLine": true,
+        "viewportWidth": 357,
+        "visibleControls": 28,
+        "width": 620,
+        "withWaitMs": 36.71225
+      },
+      {
+        "afterX": 450,
+        "artworkHeight": 17.4697583731625,
+        "artworkWidth": 2268.7229882,
+        "beforeX": 300,
+        "dispatchMs": 0.018084,
+        "labelX": 839.341796875,
+        "netLiveBytes": -1136,
+        "outerY": 2335.5,
+        "paneFormulaLeft": 128,
+        "paneLabelRight": 869,
+        "rightGap": 65,
+        "sameLine": true,
+        "viewportWidth": 707,
+        "visibleControls": 28,
+        "width": 970,
+        "withWaitMs": 36.38775
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "baseline": "68ab991",
+  "fixtureSHA256": "98c36cbf89d23627ce3d023a95fca6b26e1c05e0d7d93c981fff31cf72c69a97",
+  "sourceSHA256": "16ddde5b34a5193e5f5bc5a2d7a826b4fef727edf02533810b56d35977b53e2b",
+  "hardware": "arm64",
+  "macOS": "27.2.1",
+  "samples": [
+    {
+      "closeHeapDelta": 9398384,
+      "closeMilliseconds": 11.530125,
+      "printControls": 49,
+      "printDispatchMilliseconds": 199.126542,
+      "printHeapDelta": 191584,
+      "printMilliseconds": 231.130083,
+      "settledHeapDelta": 1367744,
+      "settledMilliseconds": 602.752791,
+      "variant": "before",
+      "round": 1,
+      "warmup": true
+    },
+    {
+      "closeHeapDelta": -867936,
+      "closeMilliseconds": 1.88175,
+      "printControls": 49,
+      "printDispatchMilliseconds": 163.20075,
+      "printHeapDelta": 1699792,
+      "printMilliseconds": 201.596042,
+      "settledHeapDelta": -7601232,
+      "settledMilliseconds": 569.602417,
+      "variant": "candidate",
+      "round": 1,
+      "warmup": true
+    },
+    {
+      "closeHeapDelta": 8636640,
+      "closeMilliseconds": 11.198375,
+      "printControls": 49,
+      "printDispatchMilliseconds": 190.480333,
+      "printHeapDelta": 1768400,
+      "printMilliseconds": 211.725833,
+      "settledHeapDelta": 2016256,
+      "settledMilliseconds": 595.000208,
+      "variant": "candidate",
+      "round": 2,
+      "warmup": true
+    },
+    {
+      "closeHeapDelta": 2526480,
+      "closeMilliseconds": 38.800667,
+      "printControls": 49,
+      "printDispatchMilliseconds": 158.41025,
+      "printHeapDelta": -20656,
+      "printMilliseconds": 191.393875,
+      "settledHeapDelta": -6067920,
+      "settledMilliseconds": 590.419,
+      "variant": "before",
+      "round": 2,
+      "warmup": true
+    },
+    {
+      "closeHeapDelta": 172848,
+      "closeMilliseconds": 1.842583,
+      "printControls": 49,
+      "printDispatchMilliseconds": 149.626833,
+      "printHeapDelta": 402704,
+      "printMilliseconds": 181.083583,
+      "settledHeapDelta": -7948256,
+      "settledMilliseconds": 550.963833,
+      "variant": "before",
+      "round": 3,
+      "warmup": false
+    },
+    {
+      "closeHeapDelta": 8713840,
+      "closeMilliseconds": 12.889375,
+      "printControls": 49,
+      "printDispatchMilliseconds": 149.513167,
+      "printHeapDelta": 1806912,
+      "printMilliseconds": 188.5675,
+      "settledHeapDelta": 2068688,
+      "settledMilliseconds": 565.723625,
+      "variant": "candidate",
+      "round": 3,
+      "warmup": false
+    },
+    {
+      "closeHeapDelta": 10758496,
+      "closeMilliseconds": 45.335,
+      "printControls": 49,
+      "printDispatchMilliseconds": 202.292792,
+      "printHeapDelta": 597888,
+      "printMilliseconds": 236.253584,
+      "settledHeapDelta": 3052288,
+      "settledMilliseconds": 656.997458,
+      "variant": "candidate",
+      "round": 4,
+      "warmup": false
+    },
+    {
+      "closeHeapDelta": 140096,
+      "closeMilliseconds": 1.928917,
+      "printControls": 49,
+      "printDispatchMilliseconds": 164.281375,
+      "printHeapDelta": 722976,
+      "printMilliseconds": 203.361167,
+      "settledHeapDelta": -7532288,
+      "settledMilliseconds": 569.170333,
+      "variant": "before",
+      "round": 4,
+      "warmup": false
+    },
+    {
+      "closeHeapDelta": 9702528,
+      "closeMilliseconds": 10.598041,
+      "printControls": 49,
+      "printDispatchMilliseconds": 145.537125,
+      "printHeapDelta": 705984,
+      "printMilliseconds": 181.711625,
+      "settledHeapDelta": 1943952,
+      "settledMilliseconds": 574.646708,
+      "variant": "before",
+      "round": 5,
+      "warmup": false
+    },
+    {
+      "closeHeapDelta": 7560192,
+      "closeMilliseconds": 10.467125,
+      "printControls": 49,
+      "printDispatchMilliseconds": 162.608459,
+      "printHeapDelta": 1645680,
+      "printMilliseconds": 203.345208,
+      "settledHeapDelta": 802928,
+      "settledMilliseconds": 597.836958,
+      "variant": "candidate",
+      "round": 5,
+      "warmup": false
+    }
+  ],
+  "medians": {
+    "before": {
+      "closeHeapDelta": 172848,
+      "closeMilliseconds": 1.929,
+      "printControls": 49,
+      "printDispatchMilliseconds": 149.627,
+      "printHeapDelta": 705984,
+      "printMilliseconds": 181.712,
+      "settledHeapDelta": -7532288,
+      "settledMilliseconds": 569.17
+    },
+    "candidate": {
+      "closeHeapDelta": 8713840,
+      "closeMilliseconds": 12.889,
+      "printControls": 49,
+      "printDispatchMilliseconds": 162.608,
+      "printHeapDelta": 1645680,
+      "printMilliseconds": 203.345,
+      "settledHeapDelta": 2068688,
+      "settledMilliseconds": 597.837
+    }
+  },
+  "pairedMedianDelta": {
+    "closeHeapDelta": 8540992,
+    "closeMilliseconds": 11.047,
+    "printControls": 0,
+    "printDispatchMilliseconds": 17.071,
+    "printHeapDelta": 939696,
+    "printMilliseconds": 21.634,
+    "settledHeapDelta": 10016944,
+    "settledMilliseconds": 23.19
+  }
+}

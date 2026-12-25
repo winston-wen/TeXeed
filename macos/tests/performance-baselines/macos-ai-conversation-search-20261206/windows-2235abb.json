@@ -1,0 +1,46 @@
+{
+  "revision": "2235abb",
+  "source": {
+    "kind": "Windows Codex report of the original WPF native trials",
+    "root": "C:/Users/wojtek/Documents/Codex/2026-12-04/new-chat/work/ai-find-unicode-win-2235abb-1796502290956",
+    "runs": {
+      "unicode": {"events": "unicode/events.jsonl", "exitCode": 0},
+      "navigation": {"events": "navigation/events.jsonl", "exitCode": 0},
+      "revision": {"events": "revision/events.jsonl", "exitCode": 0},
+      "split": {"events": "split/events.jsonl", "exitCode": 0}
+    }
+  },
+  "queriesInOrder": [
+    {"id": "upper-ss", "query": "STRASSE", "matches": ["a2"], "status": "1/1"},
+    {"id": "sharp-s", "query": "Straße", "matches": ["a1"], "status": "1/1"},
+    {"id": "composed", "query": "CAFÉ", "matches": ["a2"], "status": "1/1"},
+    {"id": "decomposed", "query": "cafe\u0301", "matches": ["a3"], "status": "1/1"},
+    {"id": "micro-sign", "query": "µ", "matches": ["a2", "a3"], "status": "2/2"},
+    {"id": "greek-mu", "query": "μ", "matches": ["a2", "a3"], "status": "1/2"},
+    {"id": "lambda-upper", "query": "Λ", "matches": ["a2", "a3"], "status": "1/2"},
+    {"id": "lambda", "query": "λ", "matches": ["a2", "a3"], "status": "1/2"},
+    {"id": "zero-width-edges", "query": "\u200b回环词\u200b", "matches": [], "status": "0"},
+    {"id": "real-spaces", "query": "\u00a0回环词\u3000", "matches": ["a1", "a3"], "status": "1/2"}
+  ],
+  "navigation": {
+    "term": "回环词",
+    "statusSequence": ["1/2", "2/2", "1/2"],
+    "visits": ["a1", "a3", "a1"],
+    "previousRevealedThirdQuestion": true,
+    "secondTurnRemainedCollapsed": true
+  },
+  "savedRevision": {
+    "turn": "a4",
+    "oldTerm": "撤稿旧词",
+    "newTerm": "改稿新词",
+    "oldTermBeforeSave": "1/1",
+    "oldTermAfterSave": "0",
+    "originalAnswerRetainedInHistory": true
+  },
+  "independentPanes": {
+    "usedNativeTabDrag": true,
+    "independentSearch": true,
+    "escapeReturnedToOwnComposer": true,
+    "primaryDraft": "本栏保留的草稿"
+  }
+}

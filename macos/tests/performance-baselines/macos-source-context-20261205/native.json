@@ -1,0 +1,402 @@
+{
+  "baselineRevision": "3a62c99645eddf500a0cd04053ace16cd118181d",
+  "candidateSourceEditorSHA256": "9e4514eac597017c8371a3edc6b317bdfb132c63e5f8b947ce5c50f2f2355b2e",
+  "environment": {
+    "system": "macOS 27.2.1 (26B7131)",
+    "cpu": "Apple M6",
+    "swift": "6.4.2",
+    "optimization": "-O",
+    "sourceWindowSizePoints": [
+      640,
+      520
+    ]
+  },
+  "method": "Seven independent local A/B process pairs with alternating order and one preceding warmup each. For each scenario warm 25 and measure 400 selected context-menu constructions and AppKit action deliveries using NSApplication.sendAction. Repeated NSMenu.performActionForItem highlighting enforces an AppKit inter-invocation delay, which is excluded. Net native heap is malloc_zone_statistics in-use bytes between the end of 120ms warm settling and after 120ms post-operation settling. Menu rows exclude three separators; visible editor controls count AppKit NSControl children.",
+  "pairs": [
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.033917915,
+          "netNativeMallocBytes": -24608,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.045100522500000004,
+          "netNativeMallocBytes": 1792,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0199840625,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.03170573,
+          "netNativeMallocBytes": 480,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.063948125,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.05803375,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "before-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.033216562500000005,
+          "netNativeMallocBytes": -15824,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.05217646,
+          "netNativeMallocBytes": 1792,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0605527075,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0352009375,
+          "netNativeMallocBytes": -12944,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0333077075,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.04905927,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "candidate-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0281958325,
+          "netNativeMallocBytes": -9344,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0259096875,
+          "netNativeMallocBytes": 1792,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0202370825,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0231103125,
+          "netNativeMallocBytes": -12944,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.02737104,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.04019271,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "before-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0328990625,
+          "netNativeMallocBytes": 7664,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.034870415,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.046224375000000005,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.031115727500000002,
+          "netNativeMallocBytes": -13200,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0460377075,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.059952395000000006,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "candidate-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0300477075,
+          "netNativeMallocBytes": -14288,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0477178125,
+          "netNativeMallocBytes": 1792,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.046291979999999996,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.030837395,
+          "netNativeMallocBytes": 8944,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0549661475,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0626134375,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "before-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.029777395,
+          "netNativeMallocBytes": -14448,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.06332625,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0208467725,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0248980225,
+          "netNativeMallocBytes": -12976,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.049823124999999996,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0594175,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "candidate-first"
+    },
+    {
+      "before": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0238309375,
+          "netNativeMallocBytes": -13200,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.023918335000000002,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0203915625,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "candidate": {
+        "tex": {
+          "formatCallbackCount": 400,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0235909375,
+          "netNativeMallocBytes": -15904,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "markdown": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.0235075,
+          "netNativeMallocBytes": -960,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        },
+        "readOnly": {
+          "formatCallbackCount": 0,
+          "iterations": 400,
+          "millisecondsPerMenuAndAction": 0.021274272500000004,
+          "netNativeMallocBytes": -64,
+          "visibleEditorControls": 0,
+          "visibleMenuCommands": 13
+        }
+      },
+      "runOrder": "before-first"
+    }
+  ]
+}

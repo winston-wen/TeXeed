@@ -1,0 +1,810 @@
+{
+  "theme": "ristretto",
+  "permission": "ReadOnly",
+  "externalRequests": 0,
+  "filesUnchanged": true,
+  "question": "本项目有一份新的章节组织方案。请决定这次应怎样比较两组现有资料。比较结果需要标出每组资料的出处、现有缺漏和下一轮需要用户确认的问题。三种方案都只读取合成项目文本。",
+  "options": [
+    {
+      "label": "按章节分别比较两组资料并整理出处索引",
+      "description": "先对齐已有章节，再列出两组各自能支持的结论。可以保留现有编排，但跨章节的证据需要单独注明。"
+    },
+    {
+      "label": "按问题重新归组并标注对应段落与证据",
+      "description": "从三条研究问题出发，合并两组可直接对照的内容。暂时保留无关的段落编号，缺少证据的位置留白。"
+    },
+    {
+      "label": "只列两组资料的已知差异并保留现有顺序",
+      "description": "先做范围较小的核对，给出有文本依据的差异和暂未核到的条目。当前章节顺序可以继续沿用。"
+    }
+  ],
+  "loopback": 6,
+  "reference": "KUMA TeXeed 0.6.20 WPF, 192 DPI, isolated loopback",
+  "states": [
+    {
+      "case": "second-option",
+      "phase": "initial",
+      "client": [
+        0,
+        0,
+        687,
+        319
+      ],
+      "focus": "Window:需要你的决定",
+      "active": true,
+      "ownerActive": false,
+      "baselines": [
+        14.026666666666667,
+        31.31666666666667,
+        65.89666666666668,
+        83.18666666666668,
+        117.7666666666667,
+        135.0566666666667,
+        169.63666666666668,
+        186.92666666666668
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            279
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            190
+          ]
+        },
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            136,
+            224,
+            531,
+            75
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "按章节分别比较两组资料并整理出处索引",
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "按问题重新归组并标注对应段落与证据",
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ]
+          },
+          {
+            "caption": "只列两组资料的已知差异并保留现有顺序",
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      }
+    },
+    {
+      "case": "multiline-feedback",
+      "phase": "initial",
+      "client": [
+        0,
+        0,
+        687,
+        319
+      ],
+      "focus": "Window:需要你的决定",
+      "active": true,
+      "ownerActive": false,
+      "baselines": [
+        14.026666666666667,
+        31.31666666666667,
+        65.89666666666668,
+        83.18666666666668,
+        117.7666666666667,
+        135.0566666666667,
+        169.63666666666668,
+        186.92666666666668
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            279
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            190
+          ]
+        },
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            136,
+            224,
+            531,
+            75
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "按章节分别比较两组资料并整理出处索引",
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "按问题重新归组并标注对应段落与证据",
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ]
+          },
+          {
+            "caption": "只列两组资料的已知差异并保留现有顺序",
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      }
+    },
+    {
+      "case": "multiline-feedback",
+      "phase": "feedback-open",
+      "client": [
+        0,
+        0,
+        687,
+        452.5
+      ],
+      "focus": "TextBox:DecisionFeedback",
+      "active": true,
+      "ownerActive": false,
+      "baselines": [
+        14.026666666666667,
+        31.31666666666667,
+        65.89666666666668,
+        83.18666666666668,
+        117.7666666666667,
+        135.0566666666667,
+        169.63666666666668,
+        186.92666666666668
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            452
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            452
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            412
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            190
+          ]
+        },
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            136,
+            224,
+            531,
+            75
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "按章节分别比较两组资料并整理出处索引",
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "按问题重新归组并标注对应段落与证据",
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ]
+          },
+          {
+            "caption": "只列两组资料的已知差异并保留现有顺序",
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            311,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            311,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            399,
+            60,
+            33
+          ]
+        }
+      }
+    },
+    {
+      "case": "multiline-feedback",
+      "phase": "feedback-typed",
+      "client": [
+        0,
+        0,
+        687,
+        452.5
+      ],
+      "focus": "TextBox:DecisionFeedback",
+      "active": true,
+      "ownerActive": false,
+      "baselines": [
+        14.026666666666667,
+        31.31666666666667,
+        65.89666666666668,
+        83.18666666666668,
+        117.7666666666667,
+        135.0566666666667,
+        169.63666666666668,
+        186.92666666666668
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            452
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            452
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            412
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            190
+          ]
+        },
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            136,
+            224,
+            531,
+            75
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "按章节分别比较两组资料并整理出处索引",
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "按问题重新归组并标注对应段落与证据",
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ]
+          },
+          {
+            "caption": "只列两组资料的已知差异并保留现有顺序",
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            311,
+            647,
+            121
+          ]
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": [
+            20,
+            311,
+            647,
+            80
+          ]
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": [
+            607,
+            399,
+            60,
+            33
+          ]
+        }
+      }
+    },
+    {
+      "case": "close",
+      "phase": "initial",
+      "client": [
+        0,
+        0,
+        687,
+        319
+      ],
+      "focus": "Window:需要你的决定",
+      "active": true,
+      "ownerActive": false,
+      "baselines": [
+        14.026666666666667,
+        31.31666666666667,
+        65.89666666666668,
+        83.18666666666668,
+        117.7666666666667,
+        135.0566666666667,
+        169.63666666666668,
+        186.92666666666668
+      ],
+      "roles": {
+        "outerScroll": {
+          "type": "ScrollViewer",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "outerViewport": {
+          "type": "ScrollContentPresenter",
+          "name": "",
+          "box": [
+            0,
+            0,
+            687,
+            319
+          ]
+        },
+        "mainStack": {
+          "type": "StackPanel",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            279
+          ]
+        },
+        "explanation": {
+          "type": "TextBlock",
+          "name": "",
+          "box": [
+            20,
+            20,
+            647,
+            190
+          ]
+        },
+        "buttonPanel": {
+          "type": "WrapPanel",
+          "name": "",
+          "box": [
+            136,
+            224,
+            531,
+            75
+          ]
+        },
+        "buttons": [
+          {
+            "caption": "按章节分别比较两组资料并整理出处索引",
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "按问题重新归组并标注对应段落与证据",
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ]
+          },
+          {
+            "caption": "只列两组资料的已知差异并保留现有顺序",
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ]
+          },
+          {
+            "caption": "其他意见",
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ]
+          }
+        ],
+        "feedback": {
+          "type": "StackPanel",
+          "name": "",
+          "box": null
+        },
+        "input": {
+          "type": "TextBox",
+          "name": "DecisionFeedback",
+          "box": null
+        },
+        "submit": {
+          "type": "Button",
+          "name": "",
+          "box": null
+        }
+      }
+    }
+  ],
+  "keys": [
+    {
+      "case": "second-option",
+      "key": "initial-enter",
+      "focus": "Window:需要你的决定",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "initial-escape",
+      "focus": "Window:需要你的决定",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-1",
+      "focus": "Button:按章节分别比较两组资料并整理出处索引",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-2",
+      "focus": "Button:按问题重新归组并标注对应段落与证据",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-3",
+      "focus": "Button:只列两组资料的已知差异并保留现有顺序",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-4",
+      "focus": "Button:其他意见",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-5",
+      "focus": "Button:按章节分别比较两组资料并整理出处索引",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "tab-6",
+      "focus": "Button:按问题重新归组并标注对应段落与证据",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "shift-tab-1",
+      "focus": "Button:按章节分别比较两组资料并整理出处索引",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "shift-tab-2",
+      "focus": "Button:其他意见",
+      "visible": true
+    },
+    {
+      "case": "second-option",
+      "key": "shift-tab-3",
+      "focus": "Button:只列两组资料的已知差异并保留现有顺序",
+      "visible": true
+    },
+    {
+      "case": "multiline-feedback",
+      "key": "feedback-enter",
+      "focus": "TextBox:DecisionFeedback",
+      "visible": true
+    },
+    {
+      "case": "multiline-feedback",
+      "key": "feedback-ctrl-enter",
+      "focus": "Window:fixture.md — TeXeed",
+      "visible": false
+    },
+    {
+      "case": "close",
+      "key": "close-alt-f4",
+      "focus": "Window:fixture.md — TeXeed",
+      "visible": false
+    }
+  ],
+  "results": [
+    {
+      "currentCase": "second-option",
+      "tool": "ask_user",
+      "returned": "用户选择：按问题重新归组并标注对应段落与证据",
+      "sameTurn": true,
+      "turnCount": 1,
+      "dialogClosed": true,
+      "projectUnchanged": true
+    },
+    {
+      "currentCase": "multiline-feedback",
+      "tool": "ask_user",
+      "returned": "用户意见：第一行：只归组已有证据。\r\n第二行：保留待核条目的原顺序。",
+      "sameTurn": true,
+      "turnCount": 2,
+      "dialogClosed": true,
+      "projectUnchanged": true
+    },
+    {
+      "currentCase": "close",
+      "tool": "ask_user",
+      "returned": "用户关闭了询问，未作决定；不要擅自代选。",
+      "sameTurn": true,
+      "turnCount": 3,
+      "dialogClosed": true,
+      "projectUnchanged": true
+    }
+  ]
+}

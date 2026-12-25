@@ -1,0 +1,276 @@
+{
+  "baseline": "9d00eda",
+  "warmedPairs": 1,
+  "hardware": "Apple M6",
+  "os": "macOS 27.2.1",
+  "formulaLayoutRequiredBeforeSampling": true,
+  "pairs": [
+    {
+      "baseline": {
+        "initialMilliseconds": 10.963041000000004,
+        "formulaWaitMilliseconds": 39.602375,
+        "scrollMilliseconds": 6.0645000000000024,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 140544,
+        "resizeMilliseconds": 7.157499999999999,
+        "resizeImmediateNetLiveBytes": 18224,
+        "resizeNetLiveBytes": 63744,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "initialMilliseconds": 10.691333,
+        "formulaWaitMilliseconds": 73.728459,
+        "scrollMilliseconds": 6.312750000000001,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 42784,
+        "resizeMilliseconds": 7.483583000000003,
+        "resizeImmediateNetLiveBytes": 19840,
+        "resizeNetLiveBytes": 184176,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 14.887665999999996,
+        "formulaWaitMilliseconds": 57.419583,
+        "scrollMilliseconds": 2.553457999999999,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 107552,
+        "resizeMilliseconds": 8.505583000000001,
+        "resizeImmediateNetLiveBytes": 19728,
+        "resizeNetLiveBytes": 36912,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "initialMilliseconds": 10.440583000000004,
+        "formulaWaitMilliseconds": 44.823625,
+        "scrollMilliseconds": 4.326957999999998,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 136144,
+        "resizeMilliseconds": 8.586083000000002,
+        "resizeImmediateNetLiveBytes": -19952,
+        "resizeNetLiveBytes": 192688,
+        "visibleControls": 26
+      },
+      "baseline": {
+        "initialMilliseconds": 15.129125000000002,
+        "formulaWaitMilliseconds": 43.950041,
+        "scrollMilliseconds": 5.581707999999999,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 127280,
+        "resizeMilliseconds": 7.738083000000003,
+        "resizeImmediateNetLiveBytes": 22304,
+        "resizeNetLiveBytes": 171504,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 14.225042000000002,
+        "formulaWaitMilliseconds": 59.575375,
+        "scrollMilliseconds": 4.910583000000003,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 88912,
+        "resizeMilliseconds": 7.771040999999997,
+        "resizeImmediateNetLiveBytes": 36128,
+        "resizeNetLiveBytes": 38960,
+        "visibleControls": 26
+      }
+    },
+    {
+      "baseline": {
+        "initialMilliseconds": 10.725542000000004,
+        "formulaWaitMilliseconds": 58.037416,
+        "scrollMilliseconds": 3.1061669999999992,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 88800,
+        "resizeMilliseconds": 6.065125000000002,
+        "resizeImmediateNetLiveBytes": 22304,
+        "resizeNetLiveBytes": 39392,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "initialMilliseconds": 12.069249999999997,
+        "formulaWaitMilliseconds": 45.164625,
+        "scrollMilliseconds": 2.4903750000000002,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 138080,
+        "resizeMilliseconds": 8.414458000000003,
+        "resizeImmediateNetLiveBytes": -19792,
+        "resizeNetLiveBytes": 193664,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 10.819917000000004,
+        "formulaWaitMilliseconds": 67.168292,
+        "scrollMilliseconds": 3.9460419999999985,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 53520,
+        "resizeMilliseconds": 5.744,
+        "resizeImmediateNetLiveBytes": 36288,
+        "resizeNetLiveBytes": 49968,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "initialMilliseconds": 12.379000000000005,
+        "formulaWaitMilliseconds": 55.305792,
+        "scrollMilliseconds": 5.352375000000002,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 105312,
+        "resizeMilliseconds": 4.716791999999998,
+        "resizeImmediateNetLiveBytes": -13568,
+        "resizeNetLiveBytes": 154768,
+        "visibleControls": 26
+      },
+      "baseline": {
+        "initialMilliseconds": 11.013833000000005,
+        "formulaWaitMilliseconds": 62.773625,
+        "scrollMilliseconds": 5.895083,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 88976,
+        "resizeMilliseconds": 11.722959000000003,
+        "resizeImmediateNetLiveBytes": 22304,
+        "resizeNetLiveBytes": 171216,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 17.827540999999997,
+        "formulaWaitMilliseconds": 36.664458,
+        "scrollMilliseconds": 7.669499999999999,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 70544,
+        "resizeMilliseconds": 7.883082999999999,
+        "resizeImmediateNetLiveBytes": 16608,
+        "resizeNetLiveBytes": 255632,
+        "visibleControls": 26
+      }
+    },
+    {
+      "baseline": {
+        "initialMilliseconds": 8.737083999999996,
+        "formulaWaitMilliseconds": 48.436834,
+        "scrollMilliseconds": 5.456874999999997,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 141632,
+        "resizeMilliseconds": 8.822667000000003,
+        "resizeImmediateNetLiveBytes": 18176,
+        "resizeNetLiveBytes": 63136,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "initialMilliseconds": 10.147125000000003,
+        "formulaWaitMilliseconds": 46.037584,
+        "scrollMilliseconds": 3.8739169999999987,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 126032,
+        "resizeMilliseconds": 8.447291999999997,
+        "resizeImmediateNetLiveBytes": 19728,
+        "resizeNetLiveBytes": 175792,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 8.467124999999996,
+        "formulaWaitMilliseconds": 58.065458,
+        "scrollMilliseconds": 3.0214169999999996,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 119776,
+        "resizeMilliseconds": 7.419499999999999,
+        "resizeImmediateNetLiveBytes": 15648,
+        "resizeNetLiveBytes": 62432,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "initialMilliseconds": 10.019125000000003,
+        "formulaWaitMilliseconds": 78.004916,
+        "scrollMilliseconds": 3.4382090000000005,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 38688,
+        "resizeMilliseconds": 5.460625,
+        "resizeImmediateNetLiveBytes": 20016,
+        "resizeNetLiveBytes": 188192,
+        "visibleControls": 26
+      },
+      "baseline": {
+        "initialMilliseconds": 10.742958999999999,
+        "formulaWaitMilliseconds": 35.475166,
+        "scrollMilliseconds": 7.553207999999998,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 141392,
+        "resizeMilliseconds": 8.143166,
+        "resizeImmediateNetLiveBytes": 18176,
+        "resizeNetLiveBytes": 69552,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 12.628957999999997,
+        "formulaWaitMilliseconds": 62.547625,
+        "scrollMilliseconds": 3.2999170000000007,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 105520,
+        "resizeMilliseconds": 6.253166999999998,
+        "resizeImmediateNetLiveBytes": -18800,
+        "resizeNetLiveBytes": 43760,
+        "visibleControls": 26
+      }
+    },
+    {
+      "baseline": {
+        "initialMilliseconds": 14.485416,
+        "formulaWaitMilliseconds": 42.518084,
+        "scrollMilliseconds": 4.569208000000003,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 144960,
+        "resizeMilliseconds": 8.106166000000002,
+        "resizeImmediateNetLiveBytes": 18176,
+        "resizeNetLiveBytes": 63664,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "initialMilliseconds": 14.581834,
+        "formulaWaitMilliseconds": 37.644625,
+        "scrollMilliseconds": 7.608499999999999,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 138736,
+        "resizeMilliseconds": 7.961582999999997,
+        "resizeImmediateNetLiveBytes": -19952,
+        "resizeNetLiveBytes": 152544,
+        "visibleControls": 26
+      },
+      "muted": {
+        "initialMilliseconds": 9.604792000000003,
+        "formulaWaitMilliseconds": 38.284833,
+        "scrollMilliseconds": 5.470374999999997,
+        "scrollImmediateNetLiveBytes": 3824,
+        "scrollNetLiveBytes": 101680,
+        "resizeMilliseconds": 8.799374999999998,
+        "resizeImmediateNetLiveBytes": 16528,
+        "resizeNetLiveBytes": 85136,
+        "visibleControls": 26
+      }
+    }
+  ],
+  "candidateMinusBaselineMedian": {
+    "initialMilliseconds": 0.096418,
+    "formulaWaitMilliseconds": -2.39925,
+    "scrollMilliseconds": -0.615792,
+    "scrollImmediateNetLiveBytes": 0,
+    "scrollNetLiveBytes": -6224,
+    "resizeMilliseconds": -0.144583,
+    "resizeImmediateNetLiveBytes": -35872,
+    "resizeNetLiveBytes": 112656,
+    "visibleControls": 0
+  },
+  "candidateMinusMutedMedian": {
+    "initialMilliseconds": -2.609833,
+    "formulaWaitMilliseconds": -0.640208,
+    "scrollMilliseconds": 0.138292,
+    "scrollImmediateNetLiveBytes": 0,
+    "scrollNetLiveBytes": 34768,
+    "resizeMilliseconds": -0.792542,
+    "resizeImmediateNetLiveBytes": -30176,
+    "resizeNetLiveBytes": 143696,
+    "visibleControls": 0
+  }
+}

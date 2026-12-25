@@ -1,0 +1,226 @@
+{
+  "baseline": "b9530805",
+  "hardware": "Apple M6",
+  "os": "27.2.1",
+  "bridgeSHA256": "e0e3f11bdd218f7f3c950157020b9f76f8f0d29e290777b2a0f837e59f893d35",
+  "deltaMedians": {
+    "failureMs": 0.37029168009757996,
+    "netHeapBytes": 14496,
+    "openAndEditMs": -1.8582917153835297,
+    "reopenMs": 1.4569999873638153,
+    "retryMs": -18.15999999642372,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "metrics": {
+          "failureMs": 109.01908332109451,
+          "netHeapBytes": 4986464,
+          "openAndEditMs": 264.39591667056084,
+          "reopenMs": 442.9847083389759,
+          "retryMs": 330.0002500116825,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      },
+      "before": {
+        "metrics": {
+          "failureMs": 107.21108332276344,
+          "netHeapBytes": 2203264,
+          "openAndEditMs": 246.5031249821186,
+          "reopenMs": 445.33487498760223,
+          "retryMs": 329.3288750052452,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "before": {
+        "metrics": {
+          "failureMs": 107.959083288908,
+          "netHeapBytes": 2212592,
+          "openAndEditMs": 246.01804170012474,
+          "reopenMs": 442.2083333134651,
+          "retryMs": 345.9670833647251,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      },
+      "candidate": {
+        "metrics": {
+          "failureMs": 108.2958333492279,
+          "netHeapBytes": 2415968,
+          "openAndEditMs": 244.1597499847412,
+          "reopenMs": 444.75937500596046,
+          "retryMs": 326.69537499547005,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "metrics": {
+          "failureMs": 108.69874998927116,
+          "netHeapBytes": 2406272,
+          "openAndEditMs": 244.34566667675972,
+          "reopenMs": 443.7690416574478,
+          "retryMs": 327.99474999308586,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      },
+      "before": {
+        "metrics": {
+          "failureMs": 107.91079166531563,
+          "netHeapBytes": 4881040,
+          "openAndEditMs": 249.05787500739098,
+          "reopenMs": 442.312041670084,
+          "retryMs": 325.44504165649414,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "before": {
+        "metrics": {
+          "failureMs": 109.6250416636467,
+          "netHeapBytes": 2412736,
+          "openAndEditMs": 248.5017499923706,
+          "reopenMs": 442.9833333194256,
+          "retryMs": 328.3799999952316,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      },
+      "candidate": {
+        "metrics": {
+          "failureMs": 107.81783336400986,
+          "netHeapBytes": 2273776,
+          "openAndEditMs": 243.16754165291786,
+          "reopenMs": 444.84666669368744,
+          "retryMs": 326.51233330368996,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "metrics": {
+          "failureMs": 107.22899997234344,
+          "netHeapBytes": 2212720,
+          "openAndEditMs": 244.66191667318344,
+          "reopenMs": 444.72779166698456,
+          "retryMs": 328.9154583513737,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      },
+      "before": {
+        "metrics": {
+          "failureMs": 108.16141667962074,
+          "netHeapBytes": 2198224,
+          "openAndEditMs": 245.74870830774307,
+          "reopenMs": 464.2311666607857,
+          "retryMs": 348.13416665792465,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "before": {
+        "metrics": {
+          "failureMs": 105.21904167532921,
+          "netHeapBytes": 2426928,
+          "openAndEditMs": 239.8439583480358,
+          "reopenMs": 447.83708333969116,
+          "retryMs": 345.294999986887,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      },
+      "candidate": {
+        "metrics": {
+          "failureMs": 108.57616665959358,
+          "netHeapBytes": 2237280,
+          "openAndEditMs": 242.17429167032242,
+          "reopenMs": 445.70520836114883,
+          "retryMs": 326.78787499666214,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "metrics": {
+          "failureMs": 108.4387499988079,
+          "netHeapBytes": 2364432,
+          "openAndEditMs": 242.27608332037926,
+          "reopenMs": 452.9080416560173,
+          "retryMs": 330.3161666691303,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段修改保留。",
+          "第二段修改再继续。"
+        ]
+      },
+      "before": {
+        "metrics": {
+          "failureMs": 108.06845831871033,
+          "netHeapBytes": 2252224,
+          "openAndEditMs": 261.1037083566189,
+          "reopenMs": 446.999083340168,
+          "retryMs": 348.47616666555405,
+          "visibleControls": 23
+        },
+        "savedRows": [
+          "第一段原文。",
+          "第二段修改再继续。"
+        ]
+      }
+    }
+  ]
+}

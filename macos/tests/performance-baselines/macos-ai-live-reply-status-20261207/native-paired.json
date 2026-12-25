@@ -1,0 +1,86 @@
+[
+  {
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 149328,
+      "syncPhaseMs": 0.249084
+    },
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 134944,
+      "syncPhaseMs": 0.384708
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 135280,
+      "syncPhaseMs": 0.3645
+    },
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 143984,
+      "syncPhaseMs": 0.246167
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 144112,
+      "syncPhaseMs": 0.24625
+    },
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 134656,
+      "syncPhaseMs": 0.370209
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 135280,
+      "syncPhaseMs": 0.363875
+    },
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 149824,
+      "syncPhaseMs": 0.280792
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 149488,
+      "syncPhaseMs": 0.240583
+    },
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 136560,
+      "syncPhaseMs": 0.38125
+    }
+  },
+  {
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 134944,
+      "syncPhaseMs": 0.393
+    },
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 143984,
+      "syncPhaseMs": 0.249416
+    }
+  },
+  {
+    "baseline": {
+      "activeViews": 4,
+      "phaseNetHeap": 143984,
+      "syncPhaseMs": 0.245667
+    },
+    "candidate": {
+      "activeViews": 7,
+      "phaseNetHeap": 140240,
+      "syncPhaseMs": 0.399208
+    }
+  }
+]

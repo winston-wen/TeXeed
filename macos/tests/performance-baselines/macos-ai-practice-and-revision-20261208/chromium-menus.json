@@ -1,0 +1,299 @@
+{
+  "chromium": "159.0.8154.6",
+  "pairs": [
+    {
+      "before": {
+        "formula": {
+          "elapsedMs": 27.69999998807907,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.1529999999999916,
+          "sampledBytes": 43732
+        },
+        "table": {
+          "elapsedMs": 28.69999998807907,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.9780000000000086,
+          "sampledBytes": 25328
+        }
+      },
+      "after": {
+        "formula": {
+          "elapsedMs": 29.299999982118607,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.6399999999999864,
+          "sampledBytes": 26464
+        },
+        "table": {
+          "elapsedMs": 29.30000001192093,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.7420000000000186,
+          "sampledBytes": 21660
+        }
+      }
+    },
+    {
+      "after": {
+        "formula": {
+          "elapsedMs": 29.5,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.615000000000009,
+          "sampledBytes": 24888
+        },
+        "table": {
+          "elapsedMs": 29.5,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.6229999999999905,
+          "sampledBytes": 38896
+        }
+      },
+      "before": {
+        "formula": {
+          "elapsedMs": 30.700000017881393,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.061000000000007,
+          "sampledBytes": 34664
+        },
+        "table": {
+          "elapsedMs": 30.400000005960464,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 1.0009999999999764,
+          "sampledBytes": 30096
+        }
+      }
+    },
+    {
+      "before": {
+        "formula": {
+          "elapsedMs": 29.399999976158142,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.0800000000000125,
+          "sampledBytes": 26220
+        },
+        "table": {
+          "elapsedMs": 29.099999994039536,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.93100000000004,
+          "sampledBytes": 17240
+        }
+      },
+      "after": {
+        "formula": {
+          "elapsedMs": 30.099999994039536,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.415999999999997,
+          "sampledBytes": 25228
+        },
+        "table": {
+          "elapsedMs": 28.80000001192093,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.4629999999999654,
+          "sampledBytes": 34568
+        }
+      }
+    },
+    {
+      "after": {
+        "formula": {
+          "elapsedMs": 29.5,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.283999999999992,
+          "sampledBytes": 4112
+        },
+        "table": {
+          "elapsedMs": 30.399999976158142,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.136000000000024,
+          "sampledBytes": 16972
+        }
+      },
+      "before": {
+        "formula": {
+          "elapsedMs": 29.700000017881393,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 1.7420000000000186,
+          "sampledBytes": 25800
+        },
+        "table": {
+          "elapsedMs": 28.400000005960464,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.6800000000000068,
+          "sampledBytes": 25796
+        }
+      }
+    },
+    {
+      "before": {
+        "formula": {
+          "elapsedMs": 29.5,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 1.6759999999999877,
+          "sampledBytes": 13484
+        },
+        "table": {
+          "elapsedMs": 30,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.6630000000000678,
+          "sampledBytes": 4112
+        }
+      },
+      "after": {
+        "formula": {
+          "elapsedMs": 31.5,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.2520000000000095,
+          "sampledBytes": 37616
+        },
+        "table": {
+          "elapsedMs": 29.900000005960464,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.285000000000082,
+          "sampledBytes": 20800
+        }
+      }
+    },
+    {
+      "after": {
+        "formula": {
+          "elapsedMs": 29,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.3980000000000246,
+          "sampledBytes": 21688
+        },
+        "table": {
+          "elapsedMs": 29.900000005960464,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.098000000000013,
+          "sampledBytes": 13120
+        }
+      },
+      "before": {
+        "formula": {
+          "elapsedMs": 30.19999998807907,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 1.752999999999986,
+          "sampledBytes": 30428
+        },
+        "table": {
+          "elapsedMs": 30.099999994039536,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.7440000000000282,
+          "sampledBytes": 4668
+        }
+      }
+    },
+    {
+      "before": {
+        "formula": {
+          "elapsedMs": 30.099999994039536,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 1.6800000000000637,
+          "sampledBytes": 29464
+        },
+        "table": {
+          "elapsedMs": 31.599999994039536,
+          "controls": 0,
+          "enabled": 0,
+          "height": 0,
+          "draft": "保留既有草稿",
+          "cpuMs": 0.8639999999999759,
+          "sampledBytes": 16956
+        }
+      },
+      "after": {
+        "formula": {
+          "elapsedMs": 29.400000005960464,
+          "controls": 3,
+          "enabled": 1,
+          "height": 77,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.3980000000000246,
+          "sampledBytes": 25276
+        },
+        "table": {
+          "elapsedMs": 29.30000001192093,
+          "controls": 3,
+          "enabled": 1,
+          "height": 95.375,
+          "draft": "保留既有草稿",
+          "cpuMs": 2.1610000000000014,
+          "sampledBytes": 13464
+        }
+      }
+    }
+  ]
+}

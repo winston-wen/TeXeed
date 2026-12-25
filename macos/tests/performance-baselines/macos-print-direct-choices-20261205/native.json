@@ -1,0 +1,2677 @@
+{
+  "beforeRevision": "efb33bc",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. Real File menu action and native AppKit key equivalents. Measure through first raster. Net live native malloc delta and visible NSControls. Offscreen optimized AppKit. Match all visible range, parity and layout choices to their prior popup actions.",
+  "before": [
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10293488,
+          "rasterMilliseconds": 119.175875,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9838000,
+          "rasterMilliseconds": 109.431875,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 0.149958,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 538176,
+              "rasterMilliseconds": 139.045333,
+              "visibleNativeControls": 47
+            },
+            "偶数页": {
+              "actionMilliseconds": 0.173209,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 22192,
+              "rasterMilliseconds": 138.371417,
+              "visibleNativeControls": 47
+            },
+            "全部": {
+              "actionMilliseconds": 0.171833,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 304,
+              "rasterMilliseconds": 137.8495,
+              "visibleNativeControls": 47
+            },
+            "单页": {
+              "actionMilliseconds": 0.170958,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5392,
+              "rasterMilliseconds": 141.446875,
+              "visibleNativeControls": 47
+            },
+            "奇数页": {
+              "actionMilliseconds": 0.193583,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 21296,
+              "rasterMilliseconds": 141.569375,
+              "visibleNativeControls": 47
+            },
+            "小册子": {
+              "actionMilliseconds": 0.170833,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5088,
+              "rasterMilliseconds": 140.467083,
+              "visibleNativeControls": 46
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 0.953791,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3216,
+              "rasterMilliseconds": 139.746583,
+              "visibleNativeControls": 47
+            },
+            "当前页 2": {
+              "actionMilliseconds": 0.176291,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 912,
+              "rasterMilliseconds": 140.561958,
+              "visibleNativeControls": 47
+            },
+            "指定页": {
+              "actionMilliseconds": 0.183,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2912,
+              "rasterMilliseconds": 138.543292,
+              "visibleNativeControls": 47
+            },
+            "每张多页": {
+              "actionMilliseconds": 0.170542,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 1328,
+              "rasterMilliseconds": 146.100833,
+              "visibleNativeControls": 47
+            },
+            "海报": {
+              "actionMilliseconds": 0.178584,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3856,
+              "rasterMilliseconds": 138.448792,
+              "visibleNativeControls": 48
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 0,
+            "minimum": 0
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 27031792,
+          "rasterMilliseconds": 133.601208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10356784,
+          "rasterMilliseconds": 115.949042,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 376064,
+          "rasterMilliseconds": 88.100542,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 0.145208,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 537328,
+              "rasterMilliseconds": 140.471958,
+              "visibleNativeControls": 47
+            },
+            "偶数页": {
+              "actionMilliseconds": 0.180375,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 26592,
+              "rasterMilliseconds": 136.377625,
+              "visibleNativeControls": 47
+            },
+            "全部": {
+              "actionMilliseconds": 0.159583,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": -80,
+              "rasterMilliseconds": 138.953541,
+              "visibleNativeControls": 47
+            },
+            "单页": {
+              "actionMilliseconds": 0.159042,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5392,
+              "rasterMilliseconds": 137.08825,
+              "visibleNativeControls": 47
+            },
+            "奇数页": {
+              "actionMilliseconds": 0.192292,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 15168,
+              "rasterMilliseconds": 137.26925,
+              "visibleNativeControls": 47
+            },
+            "小册子": {
+              "actionMilliseconds": 0.172125,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 11312,
+              "rasterMilliseconds": 141.484625,
+              "visibleNativeControls": 46
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 0.18825,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3216,
+              "rasterMilliseconds": 143.375875,
+              "visibleNativeControls": 47
+            },
+            "当前页 2": {
+              "actionMilliseconds": 0.185167,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": -192,
+              "rasterMilliseconds": 138.32825,
+              "visibleNativeControls": 47
+            },
+            "指定页": {
+              "actionMilliseconds": 0.213625,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3536,
+              "rasterMilliseconds": 139.725625,
+              "visibleNativeControls": 47
+            },
+            "每张多页": {
+              "actionMilliseconds": 0.187166,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2656,
+              "rasterMilliseconds": 143.182416,
+              "visibleNativeControls": 47
+            },
+            "海报": {
+              "actionMilliseconds": 0.189333,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3360,
+              "rasterMilliseconds": 140.179958,
+              "visibleNativeControls": 48
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 0,
+            "minimum": 0
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17317632,
+          "rasterMilliseconds": 127.275375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 868736,
+          "rasterMilliseconds": 128.939334,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9879280,
+          "rasterMilliseconds": 114.745792,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 0.169,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 537008,
+              "rasterMilliseconds": 139.069208,
+              "visibleNativeControls": 47
+            },
+            "偶数页": {
+              "actionMilliseconds": 0.656042,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 19360,
+              "rasterMilliseconds": 141.836625,
+              "visibleNativeControls": 47
+            },
+            "全部": {
+              "actionMilliseconds": 0.159708,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": -1024,
+              "rasterMilliseconds": 139.062958,
+              "visibleNativeControls": 47
+            },
+            "单页": {
+              "actionMilliseconds": 0.1805,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5392,
+              "rasterMilliseconds": 140.450084,
+              "visibleNativeControls": 47
+            },
+            "奇数页": {
+              "actionMilliseconds": 0.17975,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 22144,
+              "rasterMilliseconds": 144.420958,
+              "visibleNativeControls": 47
+            },
+            "小册子": {
+              "actionMilliseconds": 0.178,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5936,
+              "rasterMilliseconds": 136.9065,
+              "visibleNativeControls": 46
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 0.221,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4208,
+              "rasterMilliseconds": 138.672208,
+              "visibleNativeControls": 47
+            },
+            "当前页 2": {
+              "actionMilliseconds": 0.178417,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": -288,
+              "rasterMilliseconds": 140.554583,
+              "visibleNativeControls": 47
+            },
+            "指定页": {
+              "actionMilliseconds": 0.174708,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 1376,
+              "rasterMilliseconds": 139.264375,
+              "visibleNativeControls": 47
+            },
+            "每张多页": {
+              "actionMilliseconds": 0.182958,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2480,
+              "rasterMilliseconds": 143.339583,
+              "visibleNativeControls": 47
+            },
+            "海报": {
+              "actionMilliseconds": 0.184708,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3856,
+              "rasterMilliseconds": 138.224791,
+              "visibleNativeControls": 48
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 0,
+            "minimum": 0
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 27546144,
+          "rasterMilliseconds": 134.078167,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10339296,
+          "rasterMilliseconds": 130.27075,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9901312,
+          "rasterMilliseconds": 123.2715,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 0.17075,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 538176,
+              "rasterMilliseconds": 139.326625,
+              "visibleNativeControls": 47
+            },
+            "偶数页": {
+              "actionMilliseconds": 0.171292,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 12112,
+              "rasterMilliseconds": 136.540125,
+              "visibleNativeControls": 47
+            },
+            "全部": {
+              "actionMilliseconds": 0.197833,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": -240,
+              "rasterMilliseconds": 142.491791,
+              "visibleNativeControls": 47
+            },
+            "单页": {
+              "actionMilliseconds": 0.20075,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5296,
+              "rasterMilliseconds": 136.58875,
+              "visibleNativeControls": 47
+            },
+            "奇数页": {
+              "actionMilliseconds": 0.219292,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 12096,
+              "rasterMilliseconds": 140.960167,
+              "visibleNativeControls": 47
+            },
+            "小册子": {
+              "actionMilliseconds": 0.184875,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7632,
+              "rasterMilliseconds": 137.106125,
+              "visibleNativeControls": 46
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 0.168292,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2192,
+              "rasterMilliseconds": 137.738833,
+              "visibleNativeControls": 47
+            },
+            "当前页 2": {
+              "actionMilliseconds": 0.180959,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 48,
+              "rasterMilliseconds": 139.141125,
+              "visibleNativeControls": 47
+            },
+            "指定页": {
+              "actionMilliseconds": 0.212416,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3040,
+              "rasterMilliseconds": 138.619416,
+              "visibleNativeControls": 47
+            },
+            "每张多页": {
+              "actionMilliseconds": 0.191791,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": -1184,
+              "rasterMilliseconds": 139.239416,
+              "visibleNativeControls": 47
+            },
+            "海报": {
+              "actionMilliseconds": 0.211291,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2784,
+              "rasterMilliseconds": 142.69675,
+              "visibleNativeControls": 48
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 0,
+            "minimum": 0
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17422000,
+          "rasterMilliseconds": 140.121916,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10291792,
+          "rasterMilliseconds": 119.305167,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9890880,
+          "rasterMilliseconds": 108.5055,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 0.195542,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 543232,
+              "rasterMilliseconds": 140.042625,
+              "visibleNativeControls": 47
+            },
+            "偶数页": {
+              "actionMilliseconds": 0.167417,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 10304,
+              "rasterMilliseconds": 142.8735,
+              "visibleNativeControls": 47
+            },
+            "全部": {
+              "actionMilliseconds": 0.184709,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 880,
+              "rasterMilliseconds": 139.770959,
+              "visibleNativeControls": 47
+            },
+            "单页": {
+              "actionMilliseconds": 0.174208,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5728,
+              "rasterMilliseconds": 142.550791,
+              "visibleNativeControls": 47
+            },
+            "奇数页": {
+              "actionMilliseconds": 0.214084,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 20656,
+              "rasterMilliseconds": 135.587,
+              "visibleNativeControls": 47
+            },
+            "小册子": {
+              "actionMilliseconds": 0.195709,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 6272,
+              "rasterMilliseconds": 137.872292,
+              "visibleNativeControls": 46
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 0.194625,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4176,
+              "rasterMilliseconds": 140.79725,
+              "visibleNativeControls": 47
+            },
+            "当前页 2": {
+              "actionMilliseconds": 0.179583,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": -288,
+              "rasterMilliseconds": 139.579083,
+              "visibleNativeControls": 47
+            },
+            "指定页": {
+              "actionMilliseconds": 0.202708,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5280,
+              "rasterMilliseconds": 137.899,
+              "visibleNativeControls": 47
+            },
+            "每张多页": {
+              "actionMilliseconds": 0.198,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 1184,
+              "rasterMilliseconds": 141.164917,
+              "visibleNativeControls": 47
+            },
+            "海报": {
+              "actionMilliseconds": 0.179708,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3360,
+              "rasterMilliseconds": 142.283291,
+              "visibleNativeControls": 48
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 0,
+            "minimum": 0
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17262720,
+          "rasterMilliseconds": 138.085208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 47
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    }
+  ],
+  "candidate": [
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "nearA4": [
+          210.5,
+          297.4
+        ],
+        "nearA4PaperPoints": [
+          596.6929133858268,
+          843.0236220472441
+        ],
+        "newTaskRanges": [
+          "1-3",
+          "1-2"
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "paperPresetA3": [
+          297,
+          420
+        ],
+        "physicalJobs": 0,
+        "retainedModeCounts": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 951840,
+          "rasterMilliseconds": 123.592916,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9876704,
+          "rasterMilliseconds": 114.925042,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 100.207917,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4784,
+              "rasterMilliseconds": 238.334667,
+              "visibleNativeControls": 48
+            },
+            "偶数页": {
+              "actionMilliseconds": 100.231708,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 538464,
+              "rasterMilliseconds": 239.65475,
+              "visibleNativeControls": 48
+            },
+            "全部": {
+              "actionMilliseconds": 101.164792,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 1472,
+              "rasterMilliseconds": 239.425709,
+              "visibleNativeControls": 48
+            },
+            "单页": {
+              "actionMilliseconds": 101.145041,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4928,
+              "rasterMilliseconds": 237.446041,
+              "visibleNativeControls": 48
+            },
+            "奇数页": {
+              "actionMilliseconds": 51.57075,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 19408,
+              "rasterMilliseconds": 195.678209,
+              "visibleNativeControls": 48
+            },
+            "小册子": {
+              "actionMilliseconds": 101.201292,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5504,
+              "rasterMilliseconds": 239.734042,
+              "visibleNativeControls": 47
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 101.122,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": -13008,
+              "rasterMilliseconds": 239.28725,
+              "visibleNativeControls": 48
+            },
+            "当前页 2": {
+              "actionMilliseconds": 100.332625,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3792,
+              "rasterMilliseconds": 241.032125,
+              "visibleNativeControls": 48
+            },
+            "指定页": {
+              "actionMilliseconds": 100.239333,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3472,
+              "rasterMilliseconds": 238.875333,
+              "visibleNativeControls": 48
+            },
+            "每张多页": {
+              "actionMilliseconds": 101.178541,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7152,
+              "rasterMilliseconds": 237.735291,
+              "visibleNativeControls": 48
+            },
+            "海报": {
+              "actionMilliseconds": 101.167083,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4944,
+              "rasterMilliseconds": 240.366292,
+              "visibleNativeControls": 49
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 11,
+            "minimum": 11
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 26076336,
+          "rasterMilliseconds": 138.799334,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "nearA4": [
+          210.5,
+          297.4
+        ],
+        "nearA4PaperPoints": [
+          596.6929133858268,
+          843.0236220472441
+        ],
+        "newTaskRanges": [
+          "1-3",
+          "1-2"
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "paperPresetA3": [
+          297,
+          420
+        ],
+        "physicalJobs": 0,
+        "retainedModeCounts": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10318048,
+          "rasterMilliseconds": 122.567334,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9858288,
+          "rasterMilliseconds": 109.186417,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 101.149292,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5600,
+              "rasterMilliseconds": 239.951375,
+              "visibleNativeControls": 48
+            },
+            "偶数页": {
+              "actionMilliseconds": 100.284292,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 536576,
+              "rasterMilliseconds": 238.213875,
+              "visibleNativeControls": 48
+            },
+            "全部": {
+              "actionMilliseconds": 102.767167,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 1024,
+              "rasterMilliseconds": 239.857083,
+              "visibleNativeControls": 48
+            },
+            "单页": {
+              "actionMilliseconds": 101.153458,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4288,
+              "rasterMilliseconds": 240.338583,
+              "visibleNativeControls": 48
+            },
+            "奇数页": {
+              "actionMilliseconds": 51.418875,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 25664,
+              "rasterMilliseconds": 189.896958,
+              "visibleNativeControls": 48
+            },
+            "小册子": {
+              "actionMilliseconds": 101.180291,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 8288,
+              "rasterMilliseconds": 239.147333,
+              "visibleNativeControls": 47
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 101.853,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7904,
+              "rasterMilliseconds": 240.935,
+              "visibleNativeControls": 48
+            },
+            "当前页 2": {
+              "actionMilliseconds": 101.122791,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7280,
+              "rasterMilliseconds": 240.230875,
+              "visibleNativeControls": 48
+            },
+            "指定页": {
+              "actionMilliseconds": 101.193833,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3840,
+              "rasterMilliseconds": 239.598625,
+              "visibleNativeControls": 48
+            },
+            "每张多页": {
+              "actionMilliseconds": 100.531416,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 12928,
+              "rasterMilliseconds": 239.37375,
+              "visibleNativeControls": 48
+            },
+            "海报": {
+              "actionMilliseconds": 101.152542,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3744,
+              "rasterMilliseconds": 240.28525,
+              "visibleNativeControls": 49
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 11,
+            "minimum": 11
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17930592,
+          "rasterMilliseconds": 127.414084,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "nearA4": [
+          210.5,
+          297.4
+        ],
+        "nearA4PaperPoints": [
+          596.6929133858268,
+          843.0236220472441
+        ],
+        "newTaskRanges": [
+          "1-3",
+          "1-2"
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "paperPresetA3": [
+          297,
+          420
+        ],
+        "physicalJobs": 0,
+        "retainedModeCounts": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 916672,
+          "rasterMilliseconds": 154.85675,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 434000,
+          "rasterMilliseconds": 111.355833,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 101.338375,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 12896,
+              "rasterMilliseconds": 241.554791,
+              "visibleNativeControls": 48
+            },
+            "偶数页": {
+              "actionMilliseconds": 100.258625,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 542960,
+              "rasterMilliseconds": 235.03425,
+              "visibleNativeControls": 48
+            },
+            "全部": {
+              "actionMilliseconds": 100.277917,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": -10752,
+              "rasterMilliseconds": 237.944584,
+              "visibleNativeControls": 48
+            },
+            "单页": {
+              "actionMilliseconds": 100.569542,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4928,
+              "rasterMilliseconds": 240.286,
+              "visibleNativeControls": 48
+            },
+            "奇数页": {
+              "actionMilliseconds": 47.551125,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": -5552,
+              "rasterMilliseconds": 184.152584,
+              "visibleNativeControls": 48
+            },
+            "小册子": {
+              "actionMilliseconds": 101.221459,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5296,
+              "rasterMilliseconds": 239.106959,
+              "visibleNativeControls": 47
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 101.825209,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7072,
+              "rasterMilliseconds": 241.396625,
+              "visibleNativeControls": 48
+            },
+            "当前页 2": {
+              "actionMilliseconds": 101.172667,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3840,
+              "rasterMilliseconds": 238.292959,
+              "visibleNativeControls": 48
+            },
+            "指定页": {
+              "actionMilliseconds": 101.292666,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3184,
+              "rasterMilliseconds": 238.52825,
+              "visibleNativeControls": 48
+            },
+            "每张多页": {
+              "actionMilliseconds": 100.645375,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7744,
+              "rasterMilliseconds": 237.791209,
+              "visibleNativeControls": 48
+            },
+            "海报": {
+              "actionMilliseconds": 101.223167,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4288,
+              "rasterMilliseconds": 238.964917,
+              "visibleNativeControls": 49
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 11,
+            "minimum": 11
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 27104032,
+          "rasterMilliseconds": 134.979208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "nearA4": [
+          210.5,
+          297.4
+        ],
+        "nearA4PaperPoints": [
+          596.6929133858268,
+          843.0236220472441
+        ],
+        "newTaskRanges": [
+          "1-3",
+          "1-2"
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "paperPresetA3": [
+          297,
+          420
+        ],
+        "physicalJobs": 0,
+        "retainedModeCounts": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 10311072,
+          "rasterMilliseconds": 128.663125,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9898784,
+          "rasterMilliseconds": 115.696375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 100.312708,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 7488,
+              "rasterMilliseconds": 240.024208,
+              "visibleNativeControls": 48
+            },
+            "偶数页": {
+              "actionMilliseconds": 100.2475,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 537152,
+              "rasterMilliseconds": 242.775041,
+              "visibleNativeControls": 48
+            },
+            "全部": {
+              "actionMilliseconds": 101.166167,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 816,
+              "rasterMilliseconds": 240.054875,
+              "visibleNativeControls": 48
+            },
+            "单页": {
+              "actionMilliseconds": 101.235041,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4928,
+              "rasterMilliseconds": 240.549625,
+              "visibleNativeControls": 48
+            },
+            "奇数页": {
+              "actionMilliseconds": 64.333834,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": -33568,
+              "rasterMilliseconds": 203.201584,
+              "visibleNativeControls": 48
+            },
+            "小册子": {
+              "actionMilliseconds": 101.2435,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 10608,
+              "rasterMilliseconds": 240.32625,
+              "visibleNativeControls": 47
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 101.246834,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 8128,
+              "rasterMilliseconds": 243.45975,
+              "visibleNativeControls": 48
+            },
+            "当前页 2": {
+              "actionMilliseconds": 104.097583,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4000,
+              "rasterMilliseconds": 250.852875,
+              "visibleNativeControls": 48
+            },
+            "指定页": {
+              "actionMilliseconds": 101.196458,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3136,
+              "rasterMilliseconds": 239.521041,
+              "visibleNativeControls": 48
+            },
+            "每张多页": {
+              "actionMilliseconds": 101.27075,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 13648,
+              "rasterMilliseconds": 243.950417,
+              "visibleNativeControls": 48
+            },
+            "海报": {
+              "actionMilliseconds": 101.239709,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4416,
+              "rasterMilliseconds": 240.543959,
+              "visibleNativeControls": 49
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 11,
+            "minimum": 11
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17904816,
+          "rasterMilliseconds": 139.374459,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {
+        "advancedColor": "monochrome",
+        "advancedDPI": 600,
+        "childFace": 3,
+        "collated": [
+          3,
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "customScale": 150,
+        "descendingRange": [
+          3,
+          2,
+          1
+        ],
+        "invalidPageReset": 3,
+        "marginMaximum": 500,
+        "mixedRange": [
+          3,
+          1,
+          2
+        ],
+        "nearA4": [
+          210.5,
+          297.4
+        ],
+        "nearA4PaperPoints": [
+          596.6929133858268,
+          843.0236220472441
+        ],
+        "newTaskRanges": [
+          "1-3",
+          "1-2"
+        ],
+        "pageDownPoints": 558,
+        "paperMinimum": 25,
+        "paperPresetA3": [
+          297,
+          420
+        ],
+        "physicalJobs": 0,
+        "retainedModeCounts": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "uncollated": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "validBlurFace": 1,
+        "wheel": [
+          151,
+          151.1
+        ],
+        "wheelPoints": [
+          36,
+          36
+        ]
+      },
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 965504,
+          "rasterMilliseconds": 132.755584,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9853248,
+          "rasterMilliseconds": 110.365708,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        },
+        "directChoices": {
+          "actions": {
+            "不分奇偶": {
+              "actionMilliseconds": 101.170042,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 6736,
+              "rasterMilliseconds": 239.756834,
+              "visibleNativeControls": 48
+            },
+            "偶数页": {
+              "actionMilliseconds": 100.852917,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 543920,
+              "rasterMilliseconds": 238.93075,
+              "visibleNativeControls": 48
+            },
+            "全部": {
+              "actionMilliseconds": 100.439583,
+              "faces": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              "netLiveMallocBytes": 1248,
+              "rasterMilliseconds": 237.674375,
+              "visibleNativeControls": 48
+            },
+            "单页": {
+              "actionMilliseconds": 101.218041,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4928,
+              "rasterMilliseconds": 240.45975,
+              "visibleNativeControls": 48
+            },
+            "奇数页": {
+              "actionMilliseconds": 69.235917,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ]
+              ],
+              "netLiveMallocBytes": 23920,
+              "rasterMilliseconds": 207.512584,
+              "visibleNativeControls": 48
+            },
+            "小册子": {
+              "actionMilliseconds": 101.20475,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 5104,
+              "rasterMilliseconds": 238.384208,
+              "visibleNativeControls": 47
+            },
+            "当前视图区域": {
+              "actionMilliseconds": 101.857625,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 8256,
+              "rasterMilliseconds": 241.246833,
+              "visibleNativeControls": 48
+            },
+            "当前页 2": {
+              "actionMilliseconds": 101.142542,
+              "faces": [
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 3792,
+              "rasterMilliseconds": 237.878792,
+              "visibleNativeControls": 48
+            },
+            "指定页": {
+              "actionMilliseconds": 100.738917,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 2976,
+              "rasterMilliseconds": 240.127875,
+              "visibleNativeControls": 48
+            },
+            "每张多页": {
+              "actionMilliseconds": 101.216417,
+              "faces": [
+                [
+                  3,
+                  1,
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 8224,
+              "rasterMilliseconds": 240.89575,
+              "visibleNativeControls": 48
+            },
+            "海报": {
+              "actionMilliseconds": 101.237459,
+              "faces": [
+                [
+                  3
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "netLiveMallocBytes": 4416,
+              "rasterMilliseconds": 239.662042,
+              "visibleNativeControls": 49
+            }
+          },
+          "exportedFaces": 1,
+          "exposedChoices": {
+            "default": 11,
+            "minimum": 11
+          },
+          "physicalJobs": 0
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 17832976,
+          "rasterMilliseconds": 144.000583,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 48
+        }
+      },
+      "viewCrop": [
+        263.50000000000256,
+        128.7777777776289,
+        265.00000000000006,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    }
+  ],
+  "warmupPairs": 1,
+  "secondFixtureSHA256": "8b6f497ce47ac999ff993d8bad6c9fdae08351587d159982e42e71fe26eefb49"
+}

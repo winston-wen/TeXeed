@@ -1,0 +1,706 @@
+[
+  {
+    "pair": 0,
+    "warmup": true,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 479216,
+        "immediateMs": 0.171542,
+        "phase": "fullscreen_install",
+        "settledMs": 38.066917,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -202624,
+        "immediateMs": 0.272,
+        "phase": "end_from_first",
+        "settledMs": 37.818792,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -82896,
+        "immediateMs": 0.235208,
+        "phase": "equivalent_last",
+        "settledMs": 40.532125,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -69120,
+        "immediateMs": 0.24025,
+        "phase": "home_from_last",
+        "settledMs": 39.2305,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -63568,
+        "immediateMs": 0.29125,
+        "phase": "equivalent_first",
+        "settledMs": 41.3705,
+        "visibleControls": 71
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 530448,
+        "immediateMs": 0.161916,
+        "phase": "fullscreen_install",
+        "settledMs": 36.345125,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -246624,
+        "immediateMs": 0.206,
+        "phase": "end_from_first",
+        "settledMs": 37.241042,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -132560,
+        "immediateMs": 0.090292,
+        "phase": "equivalent_last",
+        "settledMs": 38.761708,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 6432,
+        "immediateMs": 0.368458,
+        "phase": "home_from_last",
+        "settledMs": 36.551208,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66912,
+        "immediateMs": 0.10375,
+        "phase": "equivalent_first",
+        "settledMs": 41.205875,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 1,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 534304,
+        "immediateMs": 0.147958,
+        "phase": "fullscreen_install",
+        "settledMs": 38.634083,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -244400,
+        "immediateMs": 0.198417,
+        "phase": "end_from_first",
+        "settledMs": 37.967875,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -122560,
+        "immediateMs": 0.089208,
+        "phase": "equivalent_last",
+        "settledMs": 37.4705,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 6240,
+        "immediateMs": 0.146917,
+        "phase": "home_from_last",
+        "settledMs": 40.620917,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66912,
+        "immediateMs": 0.12575,
+        "phase": "equivalent_first",
+        "settledMs": 40.600917,
+        "visibleControls": 71
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 521232,
+        "immediateMs": 0.137125,
+        "phase": "fullscreen_install",
+        "settledMs": 36.352333,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -218064,
+        "immediateMs": 0.270375,
+        "phase": "end_from_first",
+        "settledMs": 38.644833,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -91952,
+        "immediateMs": 0.221709,
+        "phase": "equivalent_last",
+        "settledMs": 36.872834,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67680,
+        "immediateMs": 0.195375,
+        "phase": "home_from_last",
+        "settledMs": 41.2725,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65568,
+        "immediateMs": 0.23925,
+        "phase": "equivalent_first",
+        "settledMs": 39.673875,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 2,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 526128,
+        "immediateMs": 0.1485,
+        "phase": "fullscreen_install",
+        "settledMs": 36.433709,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -223760,
+        "immediateMs": 0.259958,
+        "phase": "end_from_first",
+        "settledMs": 41.336375,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -91936,
+        "immediateMs": 0.228959,
+        "phase": "equivalent_last",
+        "settledMs": 39.116375,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67472,
+        "immediateMs": 0.201208,
+        "phase": "home_from_last",
+        "settledMs": 41.281042,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65328,
+        "immediateMs": 0.228292,
+        "phase": "equivalent_first",
+        "settledMs": 40.139334,
+        "visibleControls": 71
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 528368,
+        "immediateMs": 0.120875,
+        "phase": "fullscreen_install",
+        "settledMs": 39.446917,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -247712,
+        "immediateMs": 0.194292,
+        "phase": "end_from_first",
+        "settledMs": 41.311375,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -133472,
+        "immediateMs": 0.09175,
+        "phase": "equivalent_last",
+        "settledMs": 41.120875,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 11792,
+        "immediateMs": 0.173084,
+        "phase": "home_from_last",
+        "settledMs": 40.69675,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66640,
+        "immediateMs": 0.125958,
+        "phase": "equivalent_first",
+        "settledMs": 40.276625,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 3,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 526192,
+        "immediateMs": 0.167167,
+        "phase": "fullscreen_install",
+        "settledMs": 38.48075,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -246640,
+        "immediateMs": 0.189916,
+        "phase": "end_from_first",
+        "settledMs": 36.700875,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -123344,
+        "immediateMs": 0.08375,
+        "phase": "equivalent_last",
+        "settledMs": 36.354208,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -4368,
+        "immediateMs": 0.139375,
+        "phase": "home_from_last",
+        "settledMs": 41.22375,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66640,
+        "immediateMs": 0.132458,
+        "phase": "equivalent_first",
+        "settledMs": 41.211417,
+        "visibleControls": 71
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 522896,
+        "immediateMs": 0.142125,
+        "phase": "fullscreen_install",
+        "settledMs": 39.64175,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -219600,
+        "immediateMs": 0.279833,
+        "phase": "end_from_first",
+        "settledMs": 41.401416,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -97648,
+        "immediateMs": 0.243125,
+        "phase": "equivalent_last",
+        "settledMs": 39.462916,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67472,
+        "immediateMs": 0.241167,
+        "phase": "home_from_last",
+        "settledMs": 40.7535,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65328,
+        "immediateMs": 0.293667,
+        "phase": "equivalent_first",
+        "settledMs": 40.836125,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 4,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 534704,
+        "immediateMs": 0.137,
+        "phase": "fullscreen_install",
+        "settledMs": 38.211583,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -218192,
+        "immediateMs": 0.311667,
+        "phase": "end_from_first",
+        "settledMs": 41.443792,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -92208,
+        "immediateMs": 0.19575,
+        "phase": "equivalent_last",
+        "settledMs": 41.2815,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67472,
+        "immediateMs": 0.325458,
+        "phase": "home_from_last",
+        "settledMs": 41.440333,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65568,
+        "immediateMs": 0.325792,
+        "phase": "equivalent_first",
+        "settledMs": 40.636167,
+        "visibleControls": 71
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 523584,
+        "immediateMs": 0.14875,
+        "phase": "fullscreen_install",
+        "settledMs": 38.523875,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -248176,
+        "immediateMs": 0.208916,
+        "phase": "end_from_first",
+        "settledMs": 37.960708,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -118080,
+        "immediateMs": 0.090875,
+        "phase": "equivalent_last",
+        "settledMs": 36.258166,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 1424,
+        "immediateMs": 0.150708,
+        "phase": "home_from_last",
+        "settledMs": 38.640042,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66912,
+        "immediateMs": 0.121958,
+        "phase": "equivalent_first",
+        "settledMs": 41.202167,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 5,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 496752,
+        "immediateMs": 0.1455,
+        "phase": "fullscreen_install",
+        "settledMs": 37.361458,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -248512,
+        "immediateMs": 0.239916,
+        "phase": "end_from_first",
+        "settledMs": 37.151291,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -128400,
+        "immediateMs": 0.089875,
+        "phase": "equivalent_last",
+        "settledMs": 37.508041,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 6448,
+        "immediateMs": 0.276834,
+        "phase": "home_from_last",
+        "settledMs": 38.581584,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66912,
+        "immediateMs": 0.113792,
+        "phase": "equivalent_first",
+        "settledMs": 40.446083,
+        "visibleControls": 71
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 525536,
+        "immediateMs": 0.1515,
+        "phase": "fullscreen_install",
+        "settledMs": 38.303083,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -215904,
+        "immediateMs": 0.25875,
+        "phase": "end_from_first",
+        "settledMs": 38.385292,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -91680,
+        "immediateMs": 0.262667,
+        "phase": "equivalent_last",
+        "settledMs": 38.203709,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67680,
+        "immediateMs": 0.204208,
+        "phase": "home_from_last",
+        "settledMs": 41.290958,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65584,
+        "immediateMs": 0.253125,
+        "phase": "equivalent_first",
+        "settledMs": 38.23925,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 6,
+    "warmup": false,
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 501200,
+        "immediateMs": 0.14875,
+        "phase": "fullscreen_install",
+        "settledMs": 37.222334,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -223760,
+        "immediateMs": 0.244417,
+        "phase": "end_from_first",
+        "settledMs": 41.323875,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -91936,
+        "immediateMs": 0.236375,
+        "phase": "equivalent_last",
+        "settledMs": 39.509084,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67472,
+        "immediateMs": 0.222125,
+        "phase": "home_from_last",
+        "settledMs": 41.314833,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65328,
+        "immediateMs": 0.284083,
+        "phase": "equivalent_first",
+        "settledMs": 41.036042,
+        "visibleControls": 71
+      }
+    ],
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 527136,
+        "immediateMs": 0.129834,
+        "phase": "fullscreen_install",
+        "settledMs": 39.323,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -243344,
+        "immediateMs": 0.191375,
+        "phase": "end_from_first",
+        "settledMs": 38.339125,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -131856,
+        "immediateMs": 0.086834,
+        "phase": "equivalent_last",
+        "settledMs": 39.856417,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 6416,
+        "immediateMs": 0.179375,
+        "phase": "home_from_last",
+        "settledMs": 40.699833,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -66640,
+        "immediateMs": 0.121833,
+        "phase": "equivalent_first",
+        "settledMs": 40.409875,
+        "visibleControls": 71
+      }
+    ]
+  },
+  {
+    "pair": 7,
+    "warmup": false,
+    "candidate": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 528560,
+        "immediateMs": 0.1375,
+        "phase": "fullscreen_install",
+        "settledMs": 37.499042,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -249424,
+        "immediateMs": 0.200458,
+        "phase": "end_from_first",
+        "settledMs": 38.340333,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -133712,
+        "immediateMs": 0.093167,
+        "phase": "equivalent_last",
+        "settledMs": 40.698458,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": 6656,
+        "immediateMs": 0.179458,
+        "phase": "home_from_last",
+        "settledMs": 37.261958,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -62816,
+        "immediateMs": 0.126792,
+        "phase": "equivalent_first",
+        "settledMs": 37.094167,
+        "visibleControls": 71
+      }
+    ],
+    "baseline": [
+      {
+        "fullscreenMenus": 0,
+        "heapDelta": 526016,
+        "immediateMs": 0.140041,
+        "phase": "fullscreen_install",
+        "settledMs": 37.290958,
+        "visibleControls": 0
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -230144,
+        "immediateMs": 0.293542,
+        "phase": "end_from_first",
+        "settledMs": 37.803625,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -97664,
+        "immediateMs": 0.226167,
+        "phase": "equivalent_last",
+        "settledMs": 36.463167,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -67680,
+        "immediateMs": 0.189875,
+        "phase": "home_from_last",
+        "settledMs": 40.2115,
+        "visibleControls": 71
+      },
+      {
+        "fullscreenMenus": 1,
+        "heapDelta": -65776,
+        "immediateMs": 0.235625,
+        "phase": "equivalent_first",
+        "settledMs": 39.947459,
+        "visibleControls": 71
+      }
+    ]
+  }
+]

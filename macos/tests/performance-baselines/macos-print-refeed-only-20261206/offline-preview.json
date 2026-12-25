@@ -1,0 +1,79 @@
+{
+  "conditions": {
+    "scenario": "No configured printers. Same three colored PDF pages, A4 automatic, all pages and default fit. Open window, select manual long edge, manual short edge, and return to single. Actual preview raster.",
+    "elapsed": "Continuous monotonic time through a fresh raster after production debounce. Polling at 4 ms.",
+    "allocation": "Signed net live native malloc bytes from malloc_zone_statistics before and after each milestone; not total allocation traffic. The previous image is retained across a selection sample.",
+    "controls": "AppKit NSControls with nonempty visibleRect and no hidden ancestor. Native popup items are separate.",
+    "physicalJobs": 0
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "machine": "arm64",
+    "cpu": "Apple M6",
+    "swift": "Target: arm64-apple-macosx27.2.0"
+  },
+  "fixture": {
+    "sha256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+    "pageSizesPoints": [
+      [
+        612,
+        792
+      ],
+      [
+        792,
+        612
+      ],
+      [
+        288,
+        432
+      ]
+    ]
+  },
+  "cupsLoopbackModes": {
+    "Fixture-Long": [
+      1
+    ],
+    "Fixture-Single": [],
+    "Fixture-Short": [
+      2
+    ],
+    "Fixture-Unreported": [],
+    "Fixture-Both": [
+      1,
+      2
+    ]
+  },
+  "candidate": [
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 19013792,
+        "rasterMilliseconds": 160.940625,
+        "visibleNativeControls": 49
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 8400,
+        "rasterMilliseconds": 136.912333,
+        "visibleNativeControls": 49
+      },
+      "open": {
+        "netLiveMallocBytes": 16007872,
+        "rasterMilliseconds": 247.089084,
+        "visibleNativeControls": 49
+      },
+      "samePreviewPixels": true,
+      "single": {
+        "netLiveMallocBytes": 9395552,
+        "rasterMilliseconds": 138.008417,
+        "visibleNativeControls": 49
+      }
+    }
+  ],
+  "before": []
+}

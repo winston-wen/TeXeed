@@ -1,0 +1,1067 @@
+{
+  "baselineRevision": "8540e1e9cdc0f116d35298154c524c98148655c1",
+  "candidateSourceSHA256": {
+    "WorkspaceTabStrip.swift": "3363bc19d793119992dcfac4fc721ac0ece901bb27751c407b3f83c30da111d5",
+    "AdditionalPDFDocks.swift": "41a1bc52afa113ba7c5d5160c6ea5eec01d333add48ba61fdc385946d67b99d8",
+    "WorkspaceView.swift": "cc280c4e5c59d89c952698a91302ad28a139d1cf436c453ba290f39b3f9ce932"
+  },
+  "environment": {
+    "system": "macOS 27.2.1 (26B7131)",
+    "cpu": "Apple M6",
+    "compiler": "Apple Swift 6.4.2 -O",
+    "windowPoints": [
+      1367,
+      710
+    ],
+    "sourceStripWidthPoints": 330,
+    "fixture": "A-principal-review-notes, B-research-companion-preview, C-appendix-separate-entry"
+  },
+  "method": "Five alternating process pairs after one warmup per binary. Both builds receive the same AppKit drag destination calls. A private Synthesized NSDraggingInfo holds the coordinate 14 points from the scroll viewport edge without pointer moves for approximately 320ms. Delayed samples include run-loop and timer work. Net malloc bytes are in-use delta from before operation to final sample, including native AppKit caches. Arrow attempts and wheel include a fixed 45ms settle. Visible controls are NSControl instances intersecting the live clip region, arrow count excludes hidden navigation.",
+  "samples": [
+    {
+      "order": "before-first",
+      "before": {
+        "additionalGroup": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.03675,
+          "final": 0,
+          "netMallocBytes": 3232,
+          "order": [
+            "docked-A-principal-review-notes.tex",
+            "docked-B-research-companion-preview.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 82.032792,
+              "x": 0
+            },
+            {
+              "ms": 167.410417,
+              "x": 0
+            },
+            {
+              "ms": 338.239,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "arrow": 0,
+        "arrowBack": 0,
+        "arrowMs": 46.246375,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.257041,
+          "final": 272,
+          "netMallocBytes": 21264,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.54375,
+              "x": 272
+            },
+            {
+              "ms": 163.9175,
+              "x": 272
+            },
+            {
+              "ms": 333.133083,
+              "x": 272
+            }
+          ],
+          "start": 272,
+          "visibleControls": 6
+        },
+        "opened": {
+          "arrowCount": 0,
+          "netMallocBytes": 1268816,
+          "revealedOffset": 0,
+          "settledMs": 54.001584,
+          "visibleControls": 6
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.073291,
+          "final": 0,
+          "netMallocBytes": 94160,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 83.906208,
+              "x": 0
+            },
+            {
+              "ms": 164.242708,
+              "x": 0
+            },
+            {
+              "ms": 335.059666,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "viewport": 330,
+        "wheel": 0,
+        "wheelMs": 48.410625
+      },
+      "candidate": {
+        "additionalGroup": {
+          "arrival": 24,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.069208,
+          "final": 168,
+          "netMallocBytes": -1760,
+          "order": [
+            "docked-B-research-companion-preview.tex",
+            "docked-A-principal-review-notes.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 85.512458,
+              "x": 48
+            },
+            {
+              "ms": 170.919125,
+              "x": 96
+            },
+            {
+              "ms": 337.2115,
+              "x": 168
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "arrow": 214.5,
+        "arrowBack": 0,
+        "arrowMs": 150.098459,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.351208,
+          "final": 128,
+          "netMallocBytes": -16,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 85.795291,
+              "x": 248
+            },
+            {
+              "ms": 168.52325,
+              "x": 200
+            },
+            {
+              "ms": 329.348166,
+              "x": 128
+            }
+          ],
+          "start": 272,
+          "visibleControls": 8
+        },
+        "opened": {
+          "arrowCount": 1,
+          "netMallocBytes": 1535456,
+          "revealedOffset": 509,
+          "settledMs": 55.637375,
+          "visibleControls": 7
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.073625,
+          "final": 144,
+          "netMallocBytes": 111104,
+          "order": [
+            "B-research-companion-preview.tex",
+            "A-principal-review-notes.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 82.862958,
+              "x": 24
+            },
+            {
+              "ms": 164.692958,
+              "x": 72
+            },
+            {
+              "ms": 329.892625,
+              "x": 144
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "viewport": 330,
+        "wheel": 120,
+        "wheelMs": 47.969375
+      }
+    },
+    {
+      "order": "candidate-first",
+      "before": {
+        "additionalGroup": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.03925,
+          "final": 0,
+          "netMallocBytes": -816,
+          "order": [
+            "docked-A-principal-review-notes.tex",
+            "docked-B-research-companion-preview.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 80.190167,
+              "x": 0
+            },
+            {
+              "ms": 165.579917,
+              "x": 0
+            },
+            {
+              "ms": 330.283125,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "arrow": 0,
+        "arrowBack": 0,
+        "arrowMs": 48.166459,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.308292,
+          "final": 272,
+          "netMallocBytes": 29216,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.942959,
+              "x": 272
+            },
+            {
+              "ms": 167.378209,
+              "x": 272
+            },
+            {
+              "ms": 330.748167,
+              "x": 272
+            }
+          ],
+          "start": 272,
+          "visibleControls": 6
+        },
+        "opened": {
+          "arrowCount": 0,
+          "netMallocBytes": 1279536,
+          "revealedOffset": 0,
+          "settledMs": 54.994334,
+          "visibleControls": 6
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.075834,
+          "final": 0,
+          "netMallocBytes": 99936,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 84.833917,
+              "x": 0
+            },
+            {
+              "ms": 165.653459,
+              "x": 0
+            },
+            {
+              "ms": 330.451875,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "viewport": 330,
+        "wheel": 0,
+        "wheelMs": 48.3295
+      },
+      "candidate": {
+        "additionalGroup": {
+          "arrival": 24,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.063459,
+          "final": 168,
+          "netMallocBytes": 2384,
+          "order": [
+            "docked-B-research-companion-preview.tex",
+            "docked-A-principal-review-notes.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 80.172625,
+              "x": 48
+            },
+            {
+              "ms": 165.608125,
+              "x": 96
+            },
+            {
+              "ms": 327.327084,
+              "x": 168
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "arrow": 214.5,
+        "arrowBack": 0,
+        "arrowMs": 149.711459,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.249708,
+          "final": 128,
+          "netMallocBytes": -16,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 85.746625,
+              "x": 248
+            },
+            {
+              "ms": 171.230291,
+              "x": 200
+            },
+            {
+              "ms": 336.213291,
+              "x": 128
+            }
+          ],
+          "start": 272,
+          "visibleControls": 8
+        },
+        "opened": {
+          "arrowCount": 1,
+          "netMallocBytes": 1550992,
+          "revealedOffset": 509,
+          "settledMs": 55.728917,
+          "visibleControls": 7
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.07475,
+          "final": 144,
+          "netMallocBytes": 120656,
+          "order": [
+            "B-research-companion-preview.tex",
+            "A-principal-review-notes.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 84.123708,
+              "x": 24
+            },
+            {
+              "ms": 167.974625,
+              "x": 72
+            },
+            {
+              "ms": 328.11775,
+              "x": 144
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "viewport": 330,
+        "wheel": 120,
+        "wheelMs": 48.627833
+      }
+    },
+    {
+      "order": "before-first",
+      "before": {
+        "additionalGroup": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.039084,
+          "final": 0,
+          "netMallocBytes": -864,
+          "order": [
+            "docked-A-principal-review-notes.tex",
+            "docked-B-research-companion-preview.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.617959,
+              "x": 0
+            },
+            {
+              "ms": 166.556334,
+              "x": 0
+            },
+            {
+              "ms": 334.4645,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "arrow": 0,
+        "arrowBack": 0,
+        "arrowMs": 48.218083,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.353125,
+          "final": 272,
+          "netMallocBytes": 21328,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 80.852583,
+              "x": 272
+            },
+            {
+              "ms": 166.331,
+              "x": 272
+            },
+            {
+              "ms": 335.744541,
+              "x": 272
+            }
+          ],
+          "start": 272,
+          "visibleControls": 6
+        },
+        "opened": {
+          "arrowCount": 0,
+          "netMallocBytes": 1285472,
+          "revealedOffset": 0,
+          "settledMs": 53.752459,
+          "visibleControls": 6
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.075541,
+          "final": 0,
+          "netMallocBytes": 90208,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.571583,
+              "x": 0
+            },
+            {
+              "ms": 167.012166,
+              "x": 0
+            },
+            {
+              "ms": 330.189333,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "viewport": 330,
+        "wheel": 0,
+        "wheelMs": 47.013125
+      },
+      "candidate": {
+        "additionalGroup": {
+          "arrival": 24,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.072,
+          "final": 168,
+          "netMallocBytes": 2336,
+          "order": [
+            "docked-B-research-companion-preview.tex",
+            "docked-A-principal-review-notes.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 82.913084,
+              "x": 48
+            },
+            {
+              "ms": 168.377292,
+              "x": 96
+            },
+            {
+              "ms": 331.869125,
+              "x": 168
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "arrow": 214.5,
+        "arrowBack": 0,
+        "arrowMs": 149.3215,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.3135,
+          "final": 128,
+          "netMallocBytes": 368,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 83.202667,
+              "x": 248
+            },
+            {
+              "ms": 168.678292,
+              "x": 200
+            },
+            {
+              "ms": 332.854375,
+              "x": 128
+            }
+          ],
+          "start": 272,
+          "visibleControls": 8
+        },
+        "opened": {
+          "arrowCount": 1,
+          "netMallocBytes": 1543264,
+          "revealedOffset": 509,
+          "settledMs": 55.634042,
+          "visibleControls": 7
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.068417,
+          "final": 144,
+          "netMallocBytes": 114352,
+          "order": [
+            "B-research-companion-preview.tex",
+            "A-principal-review-notes.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 84.887208,
+              "x": 24
+            },
+            {
+              "ms": 167.266875,
+              "x": 72
+            },
+            {
+              "ms": 337.693625,
+              "x": 144
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "viewport": 330,
+        "wheel": 120,
+        "wheelMs": 48.455917
+      }
+    },
+    {
+      "order": "candidate-first",
+      "before": {
+        "additionalGroup": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.040792,
+          "final": 0,
+          "netMallocBytes": 3232,
+          "order": [
+            "docked-A-principal-review-notes.tex",
+            "docked-B-research-companion-preview.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.582125,
+              "x": 0
+            },
+            {
+              "ms": 163.719625,
+              "x": 0
+            },
+            {
+              "ms": 331.424375,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "arrow": 0,
+        "arrowBack": 0,
+        "arrowMs": 48.202792,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.224458,
+          "final": 272,
+          "netMallocBytes": 26480,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 85.673292,
+              "x": 272
+            },
+            {
+              "ms": 168.572917,
+              "x": 272
+            },
+            {
+              "ms": 334.804792,
+              "x": 272
+            }
+          ],
+          "start": 272,
+          "visibleControls": 6
+        },
+        "opened": {
+          "arrowCount": 0,
+          "netMallocBytes": 1259520,
+          "revealedOffset": 0,
+          "settledMs": 54.658709,
+          "visibleControls": 6
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.075667,
+          "final": 0,
+          "netMallocBytes": 95504,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.139292,
+              "x": 0
+            },
+            {
+              "ms": 163.218209,
+              "x": 0
+            },
+            {
+              "ms": 323.702834,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "viewport": 330,
+        "wheel": 0,
+        "wheelMs": 45.523041
+      },
+      "candidate": {
+        "additionalGroup": {
+          "arrival": 24,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.067459,
+          "final": 168,
+          "netMallocBytes": -1760,
+          "order": [
+            "docked-B-research-companion-preview.tex",
+            "docked-A-principal-review-notes.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 84.089625,
+              "x": 48
+            },
+            {
+              "ms": 166.587667,
+              "x": 96
+            },
+            {
+              "ms": 330.055709,
+              "x": 168
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "arrow": 214.5,
+        "arrowBack": 0,
+        "arrowMs": 148.289042,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.264334,
+          "final": 128,
+          "netMallocBytes": 4064,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 84.612292,
+              "x": 248
+            },
+            {
+              "ms": 169.900584,
+              "x": 200
+            },
+            {
+              "ms": 330.192042,
+              "x": 128
+            }
+          ],
+          "start": 272,
+          "visibleControls": 8
+        },
+        "opened": {
+          "arrowCount": 1,
+          "netMallocBytes": 1522784,
+          "revealedOffset": 509,
+          "settledMs": 53.027917,
+          "visibleControls": 7
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.0665,
+          "final": 144,
+          "netMallocBytes": 115600,
+          "order": [
+            "B-research-companion-preview.tex",
+            "A-principal-review-notes.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 80.991542,
+              "x": 24
+            },
+            {
+              "ms": 165.58025,
+              "x": 72
+            },
+            {
+              "ms": 333.329125,
+              "x": 144
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "viewport": 330,
+        "wheel": 120,
+        "wheelMs": 46.574292
+      }
+    },
+    {
+      "order": "before-first",
+      "before": {
+        "additionalGroup": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.038042,
+          "final": 0,
+          "netMallocBytes": 3232,
+          "order": [
+            "docked-A-principal-review-notes.tex",
+            "docked-B-research-companion-preview.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.342292,
+              "x": 0
+            },
+            {
+              "ms": 163.386,
+              "x": 0
+            },
+            {
+              "ms": 334.211292,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "arrow": 0,
+        "arrowBack": 0,
+        "arrowMs": 45.347,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.191,
+          "final": 272,
+          "netMallocBytes": 24896,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 85.641375,
+              "x": 272
+            },
+            {
+              "ms": 166.251959,
+              "x": 272
+            },
+            {
+              "ms": 327.002959,
+              "x": 272
+            }
+          ],
+          "start": 272,
+          "visibleControls": 6
+        },
+        "opened": {
+          "arrowCount": 0,
+          "netMallocBytes": 1274528,
+          "revealedOffset": 0,
+          "settledMs": 53.725417,
+          "visibleControls": 6
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 0,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.075916,
+          "final": 0,
+          "netMallocBytes": 89792,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 83.21775,
+              "x": 0
+            },
+            {
+              "ms": 168.276458,
+              "x": 0
+            },
+            {
+              "ms": 333.487833,
+              "x": 0
+            }
+          ],
+          "start": 0,
+          "visibleControls": 6
+        },
+        "viewport": 330,
+        "wheel": 0,
+        "wheelMs": 47.243667
+      },
+      "candidate": {
+        "additionalGroup": {
+          "arrival": 24,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.dock(id: \"overflow-probe\", index: Optional(1)))",
+          "dispatchMs": 0.07675,
+          "final": 168,
+          "netMallocBytes": 7712,
+          "order": [
+            "docked-B-research-companion-preview.tex",
+            "docked-A-principal-review-notes.tex",
+            "docked-C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 81.112458,
+              "x": 48
+            },
+            {
+              "ms": 165.021708,
+              "x": 96
+            },
+            {
+              "ms": 327.443875,
+              "x": 168
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "arrow": 214.5,
+        "arrowBack": 0,
+        "arrowMs": 150.0825,
+        "horizontalLimit": 509,
+        "left": {
+          "arrival": 272,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.top))",
+          "dispatchMs": 0.205625,
+          "final": 128,
+          "netMallocBytes": 976,
+          "order": [
+            "A-principal-review-notes.tex",
+            "B-research-companion-preview.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 83.665,
+              "x": 248
+            },
+            {
+              "ms": 164.497125,
+              "x": 200
+            },
+            {
+              "ms": 330.758875,
+              "x": 128
+            }
+          ],
+          "start": 272,
+          "visibleControls": 8
+        },
+        "opened": {
+          "arrowCount": 1,
+          "netMallocBytes": 1525552,
+          "revealedOffset": 509,
+          "settledMs": 55.306625,
+          "visibleControls": 7
+        },
+        "right": {
+          "arrival": 0,
+          "arrowCount": 2,
+          "destination": "Optional(TeXeedTabDragProbe.AdditionalPDFDocks.Destination.edge(TeXeedTabDragProbe.AdditionalPDFDocks.Edge.right))",
+          "dispatchMs": 0.07075,
+          "final": 144,
+          "netMallocBytes": 116512,
+          "order": [
+            "B-research-companion-preview.tex",
+            "A-principal-review-notes.tex",
+            "C-appendix-separate-entry.tex"
+          ],
+          "samples": [
+            {
+              "ms": 82.601167,
+              "x": 24
+            },
+            {
+              "ms": 168.05225,
+              "x": 72
+            },
+            {
+              "ms": 335.316292,
+              "x": 144
+            }
+          ],
+          "start": 0,
+          "visibleControls": 8
+        },
+        "viewport": 330,
+        "wheel": 120,
+        "wheelMs": 45.958625
+      }
+    }
+  ]
+}

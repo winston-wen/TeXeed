@@ -1,0 +1,106 @@
+{
+  "pairs": 7,
+  "fixtureSha256": "f736208f393343c086f5c89d4ed5581f55e2d722e0459ee63098eecbc4d5673e",
+  "coordinates": "840x740 pt; 3 AppKit dispatch/layout passes; no active window",
+  "cold": {
+    "dispatchMs": {
+      "b105": 0.172542,
+      "b106": 0.188625,
+      "pairedMedianDelta": 0.005583000000000005
+    },
+    "transcriptMs": {
+      "b105": 268.066417,
+      "b106": 270.729208,
+      "pairedMedianDelta": 4.215666999999996
+    },
+    "settledMs": {
+      "b105": 268.204167,
+      "b106": 271.541083,
+      "pairedMedianDelta": 4.217375000000004
+    },
+    "liveBytes": {
+      "b105": 4620672,
+      "b106": 5098128,
+      "pairedMedianDelta": 483120
+    },
+    "liveBlocks": {
+      "b105": 4832,
+      "b106": 5227,
+      "pairedMedianDelta": 427
+    },
+    "visibleBefore": {
+      "b105": 66,
+      "b106": 66,
+      "pairedMedianDelta": 0
+    },
+    "visibleAfter": {
+      "b105": 70,
+      "b106": 70,
+      "pairedMedianDelta": 0
+    }
+  },
+  "open": {
+    "dispatchMs": {
+      "b105": 5.31475,
+      "b106": 5.23925,
+      "pairedMedianDelta": -0.10779199999999989
+    },
+    "settledMs": {
+      "b105": 8.758167,
+      "b106": 8.497333,
+      "pairedMedianDelta": -0.3900009999999998
+    },
+    "liveBytes": {
+      "b105": 48560,
+      "b106": 48432,
+      "pairedMedianDelta": -128
+    },
+    "liveBlocks": {
+      "b105": 536,
+      "b106": 539,
+      "pairedMedianDelta": 0
+    },
+    "visibleBefore": {
+      "b105": 70,
+      "b106": 70,
+      "pairedMedianDelta": 0
+    },
+    "visibleAfter": {
+      "b105": 75,
+      "b106": 75,
+      "pairedMedianDelta": 0
+    }
+  },
+  "close": {
+    "dispatchMs": {
+      "b105": 5.143709,
+      "b106": 5.140708,
+      "pairedMedianDelta": -0.024957999999999814
+    },
+    "settledMs": {
+      "b105": 8.503292,
+      "b106": 8.229834,
+      "pairedMedianDelta": -0.2809159999999995
+    },
+    "liveBytes": {
+      "b105": -47632,
+      "b106": -47504,
+      "pairedMedianDelta": 32
+    },
+    "liveBlocks": {
+      "b105": -523,
+      "b106": -523,
+      "pairedMedianDelta": 0
+    },
+    "visibleBefore": {
+      "b105": 75,
+      "b106": 75,
+      "pairedMedianDelta": 0
+    },
+    "visibleAfter": {
+      "b105": 70,
+      "b106": 70,
+      "pairedMedianDelta": 0
+    }
+  }
+}

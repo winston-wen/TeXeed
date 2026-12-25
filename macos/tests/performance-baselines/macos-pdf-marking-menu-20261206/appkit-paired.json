@@ -1,0 +1,190 @@
+{
+  "machine": "Apple M6, arm64, macOS 27.2.1 (26B7131)",
+  "method": "One warm-up pair, seven alternating pairs in hidden optimized AppKit windows with the same signed B74 bridge. One ordinary native menu precedes the armed native menu. Record wall time from right-button release to NSMenu.didBeginTracking. Measure net in-process live malloc bytes 70 ms after tracking completes and count visible controls.",
+  "summary": {
+    "doubleClickIntervalMilliseconds": {
+      "baselineMedian": 500,
+      "candidateMedian": 500,
+      "pairedMedianDelta": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    },
+    "netLiveHeapBytes": {
+      "baselineMedian": 2144288,
+      "candidateMedian": 1436144,
+      "pairedMedianDelta": -731504,
+      "pairedRange": [
+        -796848,
+        -639792
+      ]
+    },
+    "ordinaryMenuMilliseconds": {
+      "baselineMedian": 11.874959,
+      "candidateMedian": 10.908834,
+      "pairedMedianDelta": -1.749998999999999,
+      "pairedRange": [
+        -7.007916,
+        0.17104199999999992
+      ]
+    },
+    "releaseToTrackingMilliseconds": {
+      "baselineMedian": 530.351917,
+      "candidateMedian": 4.015542,
+      "pairedMedianDelta": -526.192749,
+      "pairedRange": [
+        -531.295457,
+        -514.950626
+      ]
+    },
+    "visibleControls": {
+      "baselineMedian": 22,
+      "candidateMedian": 22,
+      "pairedMedianDelta": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    },
+    "visibleMenuCommands": {
+      "baselineMedian": 3,
+      "candidateMedian": 3,
+      "pairedMedianDelta": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    }
+  },
+  "baselineRevision": "973acd7",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2171632,
+        "ordinaryMenuMilliseconds": 7.993417,
+        "releaseToTrackingMilliseconds": 537.049791,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1436144,
+        "ordinaryMenuMilliseconds": 7.419125,
+        "releaseToTrackingMilliseconds": 5.754334,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1405680,
+        "ordinaryMenuMilliseconds": 11.190541,
+        "releaseToTrackingMilliseconds": 14.710625,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2137184,
+        "ordinaryMenuMilliseconds": 13.433208,
+        "releaseToTrackingMilliseconds": 534.79375,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2152608,
+        "ordinaryMenuMilliseconds": 12.658833,
+        "releaseToTrackingMilliseconds": 530.351917,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1443984,
+        "ordinaryMenuMilliseconds": 10.908834,
+        "releaseToTrackingMilliseconds": 3.467333,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1344912,
+        "ordinaryMenuMilliseconds": 11.518875,
+        "releaseToTrackingMilliseconds": 4.015542,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2141760,
+        "ordinaryMenuMilliseconds": 11.41525,
+        "releaseToTrackingMilliseconds": 530.208291,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2162288,
+        "ordinaryMenuMilliseconds": 16.015625,
+        "releaseToTrackingMilliseconds": 525.188709,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1440144,
+        "ordinaryMenuMilliseconds": 9.007709,
+        "releaseToTrackingMilliseconds": 10.238083,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1377264,
+        "ordinaryMenuMilliseconds": 11.469042,
+        "releaseToTrackingMilliseconds": 0.684958,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2144288,
+        "ordinaryMenuMilliseconds": 11.298,
+        "releaseToTrackingMilliseconds": 531.661167,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    },
+    {
+      "baseline": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2088560,
+        "ordinaryMenuMilliseconds": 11.874959,
+        "releaseToTrackingMilliseconds": 527.205959,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "candidate": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1448768,
+        "ordinaryMenuMilliseconds": 7.475541,
+        "releaseToTrackingMilliseconds": 3.232875,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      }
+    }
+  ]
+}

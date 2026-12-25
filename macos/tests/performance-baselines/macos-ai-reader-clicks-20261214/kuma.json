@@ -1,0 +1,10 @@
+{
+ "double-1":[1,2],"double-3":[3,5],"double-4":[3,5],"double-7":[5,11],
+ "double-13":[11,15],"double-15":[15,16],"double-16":[16,18],"double-18":[18,20],
+ "double-21":[20,26],"double-23":[20,26],"double-26":[26,27],"double-27":[27,28],"double-28":[28,29],
+ "gamma":[35,40],"paragraph":[0,29],"next":[31,40],"question":[1,2],"wholeQuestion":[0,4],
+ "forward-1":[5,35],"reverse-1":[35,5],"forward-2":[5,40],"reverse-2":[40,5],
+ "forward-3":[0,29],"reverse-3":[31,40],"right-1":[2,3],"right-3":[3,5],
+ "drag-7-9":[7,9],"drag-7-13":[5,15],"drag-7-14":[5,15],"drag-7-37":[5,37],
+ "drag-13-7":[15,5],"drag-13-5":[15,5],"drag-37-7":[40,5],"drag-7-35":[5,35],"drag-35-7":[35,7]
+}

@@ -1,0 +1,216 @@
+{
+  "pairs": [
+    {
+      "previous": {
+        "closeHeapChange": 331968,
+        "closeMs": 29.93875,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 52.90625,
+        "heapChange": 8674384,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 439.576458
+      },
+      "candidate": {
+        "closeHeapChange": 511760,
+        "closeMs": 42.193,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 54.573791,
+        "heapChange": 5619152,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 460.254541
+      }
+    },
+    {
+      "candidate": {
+        "closeHeapChange": 332880,
+        "closeMs": 29.025125,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 58.178833,
+        "heapChange": 6498640,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 443.444458
+      },
+      "previous": {
+        "closeHeapChange": 330640,
+        "closeMs": 30.03975,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 73.477917,
+        "heapChange": 4532128,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 461.11825
+      }
+    },
+    {
+      "previous": {
+        "closeHeapChange": 337504,
+        "closeMs": 36.40025,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 64.363416,
+        "heapChange": 4711232,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 452.858291
+      },
+      "candidate": {
+        "closeHeapChange": 338048,
+        "closeMs": 35.930041,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 58.38125,
+        "heapChange": 4240736,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 458.00125
+      }
+    },
+    {
+      "candidate": {
+        "closeHeapChange": 657040,
+        "closeMs": 37.701625,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 81.171125,
+        "heapChange": 4541440,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 481.565667
+      },
+      "previous": {
+        "closeHeapChange": 328944,
+        "closeMs": 45.192375,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 72.896333,
+        "heapChange": 6471888,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 478.418875
+      }
+    },
+    {
+      "previous": {
+        "closeHeapChange": 330096,
+        "closeMs": 33.622,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 67.040541,
+        "heapChange": 8450080,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 452.686708
+      },
+      "candidate": {
+        "closeHeapChange": 320976,
+        "closeMs": 22.604792,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 63.712625,
+        "heapChange": 13646144,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 446.823
+      }
+    },
+    {
+      "candidate": {
+        "closeHeapChange": 306256,
+        "closeMs": 32.589541,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 51.4795,
+        "heapChange": 4597280,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 438.700959
+      },
+      "previous": {
+        "closeHeapChange": 335904,
+        "closeMs": 30.494875,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 42.738125,
+        "heapChange": 8636112,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 448.307834
+      }
+    },
+    {
+      "previous": {
+        "closeHeapChange": 335136,
+        "closeMs": 30.338125,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 50.089792,
+        "heapChange": 6432368,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 430.45025
+      },
+      "candidate": {
+        "closeHeapChange": 324800,
+        "closeMs": 30.49175,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 53.930375,
+        "heapChange": 7200960,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 440.6205
+      }
+    }
+  ],
+  "medians": {
+    "dropMs": {
+      "previous": 64.363416,
+      "candidate": 58.178833
+    },
+    "settledMs": {
+      "previous": 452.686708,
+      "candidate": 446.823
+    },
+    "heapChange": {
+      "previous": 6471888,
+      "candidate": 5619152
+    },
+    "controls": {
+      "previous": 41,
+      "candidate": 41
+    },
+    "closeMs": {
+      "previous": 30.494875,
+      "candidate": 32.589541
+    },
+    "closeHeapChange": {
+      "previous": 331968,
+      "candidate": 332880
+    },
+    "controlsAfterClose": {
+      "previous": 29,
+      "candidate": 29
+    }
+  },
+  "previousCommit": "5444fd27b63de0d7b21646881a5063133a8d44d0",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "swiftOptimization": "-O",
+    "warmupsDiscarded": 1,
+    "pairsRetained": 7,
+    "tabsAtStart": "Source, PDF, AI settings wizard. None previously docked.",
+    "asyncObservationMilliseconds": 380
+  }
+}

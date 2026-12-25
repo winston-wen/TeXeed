@@ -1,0 +1,115 @@
+{
+  "baseline": "2a092ed",
+  "method": "Native local Responses, same fixture, cold per-process formula cache. 75ms observation polling. Net default malloc zone only.",
+  "samples": {
+    "old": [
+      {
+        "firstTextMs": 549.997625,
+        "completedMs": 550.130541,
+        "liveHeapDeltaBytes": 3291760,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 621.4025,
+        "completedMs": 621.486542,
+        "liveHeapDeltaBytes": 3296976,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 559.17125,
+        "completedMs": 559.283458,
+        "liveHeapDeltaBytes": 3493296,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 554.112291,
+        "completedMs": 554.223833,
+        "liveHeapDeltaBytes": 3275696,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 559.928083,
+        "completedMs": 560.0395,
+        "liveHeapDeltaBytes": 3522864,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 557.668875,
+        "completedMs": 557.781584,
+        "liveHeapDeltaBytes": 3253328,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 560.416459,
+        "completedMs": 560.541417,
+        "liveHeapDeltaBytes": 3514016,
+        "visibleControls": 16
+      }
+    ],
+    "new": [
+      {
+        "firstTextMs": 556.101875,
+        "completedMs": 1029.622125,
+        "liveHeapDeltaBytes": 4326768,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 547.720625,
+        "completedMs": 1026.288375,
+        "liveHeapDeltaBytes": 4325712,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 555.348875,
+        "completedMs": 1018.704542,
+        "liveHeapDeltaBytes": 4572096,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 710.214791,
+        "completedMs": 1180.873875,
+        "liveHeapDeltaBytes": 4423104,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 548.954583,
+        "completedMs": 1015.568,
+        "liveHeapDeltaBytes": 4326672,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 552.311875,
+        "completedMs": 1023.982708,
+        "liveHeapDeltaBytes": 4346144,
+        "visibleControls": 16
+      },
+      {
+        "firstTextMs": 554.2915,
+        "completedMs": 1022.262208,
+        "liveHeapDeltaBytes": 4322912,
+        "visibleControls": 16
+      }
+    ]
+  },
+  "medians": {
+    "old": {
+      "firstTextMs": 559.17125,
+      "completedMs": 559.283458,
+      "liveHeapDeltaBytes": 3296976,
+      "visibleControls": 16
+    },
+    "new": {
+      "firstTextMs": 554.2915,
+      "completedMs": 1023.982708,
+      "liveHeapDeltaBytes": 4326768,
+      "visibleControls": 16
+    }
+  },
+  "environment": {
+    "os": "27.2.1",
+    "architecture": "arm64",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "candidateBuild": "native Swift harness with release Mac bridge, measured before exercise, OAuth and file-write UI additions",
+    "trackedHeap": "Default malloc zone, live bytes before send and after settling; excludes cumulative allocations and bridge/TeX subprocesses."
+  }
+}

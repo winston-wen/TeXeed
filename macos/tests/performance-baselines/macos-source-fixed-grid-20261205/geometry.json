@@ -1,0 +1,159 @@
+[
+  {
+    "family": "Arial",
+    "font": "ArialMT",
+    "pointSize": 20,
+    "x": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      60,
+      80,
+      100,
+      110,
+      120,
+      130,
+      150,
+      160,
+      180,
+      200,
+      220
+    ]
+  },
+  {
+    "family": "Arial",
+    "font": "ArialMT",
+    "pointSize": 30,
+    "x": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      90,
+      120,
+      150,
+      165,
+      180,
+      195,
+      225,
+      240,
+      270,
+      300,
+      330
+    ]
+  },
+  {
+    "family": "Times New Roman",
+    "font": "TimesNewRomanPSMT",
+    "pointSize": 20,
+    "x": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      60,
+      80,
+      100,
+      110,
+      120,
+      130,
+      150,
+      160,
+      180,
+      200,
+      220
+    ]
+  },
+  {
+    "family": "Times New Roman",
+    "font": "TimesNewRomanPSMT",
+    "pointSize": 30,
+    "x": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      90,
+      120,
+      150,
+      165,
+      180,
+      195,
+      225,
+      240,
+      270,
+      300,
+      330
+    ]
+  },
+  {
+    "case": "painted-Arial-Wi",
+    "firstInk": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5,
+      5,
+      5.5,
+      6,
+      6.5,
+      7,
+      7.5,
+      8,
+      8.5,
+      9,
+      9.5
+    ],
+    "secondInk": [
+      14,
+      14.5,
+      15
+    ]
+  },
+  {
+    "case": "tabs",
+    "pointSize": 15.5,
+    "x": [
+      0,
+      7.75,
+      15.5,
+      31,
+      46.5,
+      54.25
+    ]
+  },
+  {
+    "case": "continuation-tab",
+    "emojiWidth": 15.5,
+    "family": "Arial",
+    "softStart": 21,
+    "width": 7.75
+  },
+  {
+    "case": "continuation-tab",
+    "emojiWidth": 15,
+    "family": "Sarasa Mono SC, Cascadia Code, Consolas, Microsoft YaHei",
+    "softStart": 21,
+    "width": 7.5
+  },
+  {
+    "case": "native-marked-text",
+    "x": [
+      0,
+      7.75,
+      23.25,
+      31
+    ]
+  }
+]

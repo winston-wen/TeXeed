@@ -1,0 +1,291 @@
+{
+  "baseline": "bc841e1c",
+  "windowsBaseline": "2235abb6",
+  "probeSHA256": "5c5c04bbba2837b5249e7e3bbbbd15ef86ac478036f37056ba309eece8b77074",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit probes, window out of viewport, both grids and themes, 60 ms settle"
+  },
+  "captures": {
+    "before": {
+      "afterGrowthEditor": [
+        6,
+        17
+      ],
+      "darkEditor": [
+        6,
+        16.812472641468048
+      ],
+      "darkFont": ".AppleSystemUIFont",
+      "initialFull": [
+        56,
+        256.6875547170639,
+        741,
+        24
+      ],
+      "initialInline": [
+        164,
+        131.68752735853195,
+        165,
+        24
+      ],
+      "lightEditor": [
+        6,
+        17
+      ],
+      "lightFont": ".AppleSystemUIFont",
+      "marked": [
+        243,
+        134.18752735853195,
+        17.5,
+        19
+      ],
+      "metrics": {
+        "dispatchMS": 25.740750003024004,
+        "liveBytesChanged": 2062752,
+        "settledMS": 87.56516667199321,
+        "visibleControls": 26
+      },
+      "narrowFull": [
+        56,
+        256.6875547170639,
+        485,
+        24
+      ],
+      "narrowInline": [
+        164,
+        131.68752735853195,
+        74,
+        24
+      ],
+      "paintedInk": {
+        "darkDisplay": [
+          9,
+          7,
+          66,
+          10
+        ],
+        "darkFocus": [
+          9,
+          7,
+          66,
+          10
+        ],
+        "lightDisplay": [
+          9,
+          7.5,
+          56,
+          9.5
+        ]
+      },
+      "resizedEditorApertures": [
+        [
+          4,
+          3.812445282936096,
+          477,
+          16
+        ],
+        [
+          4,
+          3.812445282936096,
+          733,
+          16.5
+        ]
+      ]
+    },
+    "candidate": {
+      "afterGrowthEditor": [
+        10,
+        24.36993408203125
+      ],
+      "darkEditor": [
+        10,
+        24.244906723499298
+      ],
+      "darkFont": "Sarasa-Mono-SC-Light",
+      "initialFull": [
+        56,
+        263.0000547170639,
+        741,
+        36.5
+      ],
+      "initialInline": [
+        164,
+        129.62502735853195,
+        120,
+        36.5
+      ],
+      "lightEditor": [
+        10,
+        24.36993408203125
+      ],
+      "lightFont": "Sarasa-Mono-SC-Regular",
+      "marked": [
+        289,
+        138.12502735853195,
+        17.5,
+        19
+      ],
+      "metrics": {
+        "dispatchMS": 29.34737499890616,
+        "liveBytesChanged": 3295792,
+        "settledMS": 92.55370833852794,
+        "visibleControls": 26
+      },
+      "narrowFull": [
+        56,
+        263.0000547170639,
+        485,
+        36.5
+      ],
+      "narrowInline": [
+        164,
+        129.62502735853195,
+        120,
+        36.5
+      ],
+      "paintedInk": {
+        "darkDisplay": [
+          11,
+          11,
+          97.25,
+          17.5
+        ],
+        "darkFocus": [
+          11,
+          11,
+          97.25,
+          17.5
+        ],
+        "lightDisplay": [
+          10.75,
+          11,
+          79.25,
+          13.75
+        ]
+      },
+      "resizedEditorApertures": [
+        [
+          9,
+          6.999945282936096,
+          467,
+          22.5
+        ],
+        [
+          9,
+          6.999945282936096,
+          723,
+          22.5
+        ]
+      ]
+    }
+  },
+  "pairedMedianChange": {
+    "dispatchMS": -1.0799166702781804,
+    "liveBytesChanged": -42384,
+    "settledMS": -1.6233749993261881,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMS": 12.697250000201166,
+        "liveBytesChanged": 3149744,
+        "settledMS": 75.12529166706372,
+        "visibleControls": 26
+      },
+      "before": {
+        "dispatchMS": 13.610458336188458,
+        "liveBytesChanged": 3282640,
+        "settledMS": 74.11033333482919,
+        "visibleControls": 26
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 13.8533749995986,
+        "liveBytesChanged": 3266144,
+        "settledMS": 75.84645833412651,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "dispatchMS": 13.408833328867331,
+        "liveBytesChanged": 3239712,
+        "settledMS": 73.72224999562604,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 12.300083333684597,
+        "liveBytesChanged": 3134256,
+        "settledMS": 75.38412499707192,
+        "visibleControls": 26
+      },
+      "before": {
+        "dispatchMS": 13.49737500277115,
+        "liveBytesChanged": 3157728,
+        "settledMS": 75.45379167277133,
+        "visibleControls": 26
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 13.659291667863727,
+        "liveBytesChanged": 3274000,
+        "settledMS": 76.95854166377103,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "dispatchMS": 12.334750004811212,
+        "liveBytesChanged": 3231616,
+        "settledMS": 72.45262500509853,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 12.184041661384981,
+        "liveBytesChanged": 3217920,
+        "settledMS": 74.96729166450677,
+        "visibleControls": 26
+      },
+      "before": {
+        "dispatchMS": 15.957999996317085,
+        "liveBytesChanged": 3275648,
+        "settledMS": 76.59066666383296,
+        "visibleControls": 26
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 13.506833332940005,
+        "liveBytesChanged": 3282720,
+        "settledMS": 74.42995833116584,
+        "visibleControls": 26
+      },
+      "candidate": {
+        "dispatchMS": 13.665624996065162,
+        "liveBytesChanged": 3130976,
+        "settledMS": 74.51225000113482,
+        "visibleControls": 26
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 12.779791664797813,
+        "liveBytesChanged": 3224368,
+        "settledMS": 74.13970833295025,
+        "visibleControls": 26
+      },
+      "before": {
+        "dispatchMS": 13.859708335075993,
+        "liveBytesChanged": 3155744,
+        "settledMS": 75.95037500141189,
+        "visibleControls": 26
+      }
+    }
+  ]
+}

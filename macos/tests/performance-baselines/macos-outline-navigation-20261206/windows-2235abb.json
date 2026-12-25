@@ -1,0 +1,37 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "result": "PASS",
+  "exitCode": 0,
+  "elapsedSeconds": 7.59,
+  "fixture": "ResearchNote with preview closed and automatic compile disabled",
+  "initialSource": {
+    "file": "main.tex",
+    "line": 10
+  },
+  "heading": "Method",
+  "singleClick": {
+    "collapsed": true,
+    "activeSource": "main.tex"
+  },
+  "doubleClick": {
+    "nativeClickCounts": [1, 2],
+    "intervalsMs": [177, 125],
+    "systemDoubleClickIntervalMs": 500,
+    "bothInitialExpansionStatesPreserved": true,
+    "targetFile": "sections/method.tex",
+    "targetLine": 1,
+    "focus": "source editor"
+  },
+  "keyboard": {
+    "outlineFocusBy": "Tab from toolbar",
+    "left": "collapsed and kept outline focus",
+    "right": "expanded and kept outline focus",
+    "return": "opened sections/method.tex at line 1 and kept expansion"
+  },
+  "sourceReturn": {
+    "inserted": "CRLF",
+    "resultLine": 2,
+    "undone": true
+  },
+  "rawEvents": "pdf-outline-directory-win-2235abb-1796498308602/outline-native-3/events.jsonl"
+}

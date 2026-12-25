@@ -1,0 +1,46 @@
+[
+  {
+    "keyboardWriteGate": true,
+    "mode": "keyboard-space",
+    "unlockRequests": true
+  },
+  {
+    "keyboardWriteGate": true,
+    "mode": "keyboard-enter",
+    "unlockRequests": true
+  },
+  {
+    "lockedDuringWait": true,
+    "mode": "cancel",
+    "sameFormWaitRetained": true,
+    "unlockRequests": false
+  },
+  {
+    "lockedDuringWait": true,
+    "mode": "fail",
+    "unlockRequests": false
+  },
+  {
+    "fieldYAfterRelease": [
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213,
+      130.0000182390213
+    ],
+    "fieldYBeforeRelease": 129.87453085184097,
+    "lockedDuringWait": true,
+    "mode": "success",
+    "unlockRequests": true
+  }
+]

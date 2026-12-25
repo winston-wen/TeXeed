@@ -1,0 +1,277 @@
+{
+  "baseline": "6858627ffdc5342bb6747d1bd8619e84454ac517",
+  "candidate": "0.6.21 (152)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "engine": "Chromium 151 headless (Playwright)",
+  "pairs": [
+    {
+      "candidate": {
+        "renderSyncMs": 3.100000001490116,
+        "renderSettledMs": 13.700000002980232,
+        "resizeSyncMs": 2.3000000044703484,
+        "resizeSettledMs": 16.600000001490116,
+        "visibleControls": 3,
+        "netHeapBytes": 271948
+      },
+      "before": {
+        "renderSyncMs": 2.899999998509884,
+        "renderSettledMs": 12.099999994039536,
+        "resizeSyncMs": 2.2999999970197678,
+        "resizeSettledMs": 17.19999999552965,
+        "visibleControls": 3,
+        "netHeapBytes": -1111496
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 2.5,
+        "renderSettledMs": 14.100000001490116,
+        "resizeSyncMs": 2.2000000029802322,
+        "resizeSettledMs": 16.200000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": 223455
+      },
+      "candidate": {
+        "renderSyncMs": 3.0999999940395355,
+        "renderSettledMs": 13.099999994039536,
+        "resizeSyncMs": 2.8000000044703484,
+        "resizeSettledMs": 15.700000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": -1282372
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 2.6999999955296516,
+        "renderSettledMs": 14.199999995529652,
+        "resizeSyncMs": 2.399999998509884,
+        "resizeSettledMs": 16.299999997019768,
+        "visibleControls": 3,
+        "netHeapBytes": 266435
+      },
+      "before": {
+        "renderSyncMs": 2.600000001490116,
+        "renderSettledMs": 14,
+        "resizeSyncMs": 2.3000000044703484,
+        "resizeSettledMs": 16.399999998509884,
+        "visibleControls": 3,
+        "netHeapBytes": 246140
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 2.2000000029802322,
+        "renderSettledMs": 14.399999998509884,
+        "resizeSyncMs": 2.3000000044703484,
+        "resizeSettledMs": 16.30000000447035,
+        "visibleControls": 3,
+        "netHeapBytes": 245448
+      },
+      "candidate": {
+        "renderSyncMs": 3.3000000044703484,
+        "renderSettledMs": 13.400000005960464,
+        "resizeSyncMs": 2.2999999970197678,
+        "resizeSettledMs": 16.399999998509884,
+        "visibleControls": 3,
+        "netHeapBytes": 259648
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 2.7000000029802322,
+        "renderSettledMs": 14.100000001490116,
+        "resizeSyncMs": 2.2000000029802322,
+        "resizeSettledMs": 16.30000000447035,
+        "visibleControls": 3,
+        "netHeapBytes": 228812
+      },
+      "before": {
+        "renderSyncMs": 2.399999998509884,
+        "renderSettledMs": 14.199999995529652,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 16.399999998509884,
+        "visibleControls": 3,
+        "netHeapBytes": 212784
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 2.1999999955296516,
+        "renderSettledMs": 14.600000001490116,
+        "resizeSyncMs": 2,
+        "resizeSettledMs": 16.299999997019768,
+        "visibleControls": 3,
+        "netHeapBytes": 236516
+      },
+      "candidate": {
+        "renderSyncMs": 3,
+        "renderSettledMs": 13.399999998509884,
+        "resizeSyncMs": 2.399999998509884,
+        "resizeSettledMs": 16.399999998509884,
+        "visibleControls": 3,
+        "netHeapBytes": 245312
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 2.6999999955296516,
+        "renderSettledMs": 14.299999997019768,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 16.30000000447035,
+        "visibleControls": 3,
+        "netHeapBytes": 246584
+      },
+      "before": {
+        "renderSyncMs": 2.5,
+        "renderSettledMs": 12.399999998509884,
+        "resizeSyncMs": 2.2999999970197678,
+        "resizeSettledMs": 17.19999999552965,
+        "visibleControls": 3,
+        "netHeapBytes": 225944
+      }
+    }
+  ],
+  "postCollectionPairs": [
+    {
+      "candidate": {
+        "renderSyncMs": 3.7999999970197678,
+        "renderSettledMs": 14.299999997019768,
+        "resizeSyncMs": 2.5,
+        "resizeSettledMs": 16.100000001490116,
+        "visibleControls": 3,
+        "netHeapBytes": 280876,
+        "retainedHeapBytes": 26172
+      },
+      "before": {
+        "renderSyncMs": 2.600000001490116,
+        "renderSettledMs": 13.900000005960464,
+        "resizeSyncMs": 2.399999998509884,
+        "resizeSettledMs": 16.19999999552965,
+        "visibleControls": 3,
+        "netHeapBytes": 264316,
+        "retainedHeapBytes": 32792
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 4.200000002980232,
+        "renderSettledMs": 16.899999998509884,
+        "resizeSyncMs": 3.2000000029802322,
+        "resizeSettledMs": 16.30000000447035,
+        "visibleControls": 3,
+        "netHeapBytes": 261588,
+        "retainedHeapBytes": 30316
+      },
+      "candidate": {
+        "renderSyncMs": 3,
+        "renderSettledMs": 14.5,
+        "resizeSyncMs": 2.2999999970197678,
+        "resizeSettledMs": 16.099999994039536,
+        "visibleControls": 3,
+        "netHeapBytes": 266817,
+        "retainedHeapBytes": 23632
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 3.100000001490116,
+        "renderSettledMs": 14.700000002980232,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 16.299999997019768,
+        "visibleControls": 3,
+        "netHeapBytes": 301764,
+        "retainedHeapBytes": 53712
+      },
+      "before": {
+        "renderSyncMs": 2.4000000059604645,
+        "renderSettledMs": 14.5,
+        "resizeSyncMs": 2.3000000044703484,
+        "resizeSettledMs": 16.200000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": 281252,
+        "retainedHeapBytes": 56116
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 3.1999999955296516,
+        "renderSettledMs": 17.899999998509884,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 15.300000004470348,
+        "visibleControls": 3,
+        "netHeapBytes": 278632,
+        "retainedHeapBytes": 49048
+      },
+      "candidate": {
+        "renderSyncMs": 3.1999999955296516,
+        "renderSettledMs": 15.100000001490116,
+        "resizeSyncMs": 2.8000000044703484,
+        "resizeSettledMs": 16.100000001490116,
+        "visibleControls": 3,
+        "netHeapBytes": 287269,
+        "retainedHeapBytes": 44832
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 4,
+        "renderSettledMs": 14.099999994039536,
+        "resizeSyncMs": 2.5,
+        "resizeSettledMs": 16.200000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": 243464,
+        "retainedHeapBytes": 2688
+      },
+      "before": {
+        "renderSyncMs": 2.600000001490116,
+        "renderSettledMs": 15.600000001490116,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 16.30000000447035,
+        "visibleControls": 3,
+        "netHeapBytes": 227476,
+        "retainedHeapBytes": 8956
+      }
+    },
+    {
+      "before": {
+        "renderSyncMs": 3.2000000029802322,
+        "renderSettledMs": 17.30000000447035,
+        "resizeSyncMs": 2.100000001490116,
+        "resizeSettledMs": 16.399999998509884,
+        "visibleControls": 3,
+        "netHeapBytes": 250056,
+        "retainedHeapBytes": 30032
+      },
+      "candidate": {
+        "renderSyncMs": 4.100000001490116,
+        "renderSettledMs": 14,
+        "resizeSyncMs": 2.600000001490116,
+        "resizeSettledMs": 16.200000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": 265093,
+        "retainedHeapBytes": 32624
+      }
+    },
+    {
+      "candidate": {
+        "renderSyncMs": 3.7000000029802322,
+        "renderSettledMs": 15.5,
+        "resizeSyncMs": 2.7000000029802322,
+        "resizeSettledMs": 16.200000002980232,
+        "visibleControls": 3,
+        "netHeapBytes": 274620,
+        "retainedHeapBytes": 42508
+      },
+      "before": {
+        "renderSyncMs": 3.100000001490116,
+        "renderSettledMs": 14.800000004470348,
+        "resizeSyncMs": 2.7999999970197678,
+        "resizeSettledMs": 16.19999999552965,
+        "visibleControls": 3,
+        "netHeapBytes": 258528,
+        "retainedHeapBytes": 42968
+      }
+    }
+  ]
+}

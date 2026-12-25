@@ -1,0 +1,673 @@
+{
+  "baseline": {
+    "build": 228,
+    "commit": "b3b5a38471bc7299cbe7519e73db6277aac046d5"
+  },
+  "candidate": {
+    "build": 229
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "machine": "Apple M6",
+    "windowPoints": [
+      970,
+      710
+    ],
+    "warmupPairs": 2,
+    "measuredPairs": 7,
+    "externalModelRequests": 0
+  },
+  "previewComparison": {
+    "pairs": [
+      {
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 41.921542,
+          "netHeap": 10304336,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 206.850917,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 39.087708,
+          "netHeap": 9743408,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 206.828625,
+          "visibleControls": 26
+        }
+      },
+      {
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 39.188334,
+          "netHeap": 9735632,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 200.823542,
+          "visibleControls": 26
+        },
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 41.420958,
+          "netHeap": 10305728,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 205.870125,
+          "visibleControls": 25
+        }
+      },
+      {
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 40.73125,
+          "netHeap": 10324928,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 201.002375,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 37.059292,
+          "netHeap": 939888,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 203.539709,
+          "visibleControls": 26
+        }
+      },
+      {
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 38.317209,
+          "netHeap": 9737408,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 201.212584,
+          "visibleControls": 26
+        },
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 41.844125,
+          "netHeap": 10307376,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 205.239916,
+          "visibleControls": 25
+        }
+      },
+      {
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 40.631083,
+          "netHeap": 1487312,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 201.413041,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 37.002875,
+          "netHeap": 10392000,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 198.535334,
+          "visibleControls": 26
+        }
+      },
+      {
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 39.266791,
+          "netHeap": 9735104,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 203.391708,
+          "visibleControls": 26
+        },
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 41.965583,
+          "netHeap": 10306272,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 202.454417,
+          "visibleControls": 25
+        }
+      },
+      {
+        "baseline": {
+          "closeFocus": "project-window",
+          "escapeClosed": false,
+          "geometry": {
+            "close": [
+              918,
+              319.70166666666665,
+              18,
+              18
+            ],
+            "header": [
+              48,
+              310.70166666666665,
+              896,
+              38
+            ],
+            "label": [
+              46,
+              321.20166666666665,
+              46,
+              15
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 41.954,
+          "netHeap": 10291424,
+          "openFocus": "reader",
+          "receiptShift": 38,
+          "settledMs": 202.407959,
+          "visibleControls": 25
+        },
+        "candidate": {
+          "closeFocus": "project-window",
+          "escapeClosed": true,
+          "geometry": {
+            "close": [
+              915.2,
+              318.70166666666665,
+              17.799999999999955,
+              18.899999999999977
+            ],
+            "header": [
+              48,
+              318.70166666666665,
+              888,
+              18.899999999999977
+            ],
+            "label": [
+              48,
+              318.70166666666665,
+              864.2,
+              18.899999999999977
+            ]
+          },
+          "lastLinkShift": 0,
+          "mountMs": 37.100792,
+          "netHeap": 9742080,
+          "openFocus": "TeXeed.AI.SentAttachmentLink",
+          "receiptShift": 36.89999999999998,
+          "settledMs": 202.181167,
+          "visibleControls": 26
+        }
+      }
+    ],
+    "medians": {
+      "mountMs": {
+        "baseline": 41.844125,
+        "candidate": 38.317209,
+        "delta": -3.526916
+      },
+      "settledMs": {
+        "baseline": 202.454417,
+        "candidate": 202.181167,
+        "delta": -0.22679200000001742
+      },
+      "netHeap": {
+        "baseline": 10305728,
+        "candidate": 9737408,
+        "delta": -569968
+      },
+      "visibleControls": {
+        "baseline": 25,
+        "candidate": 26,
+        "delta": 1
+      },
+      "receiptShift": {
+        "baseline": 38,
+        "candidate": 36.89999999999998,
+        "delta": -1.1000000000000227
+      },
+      "lastLinkShift": {
+        "baseline": 0,
+        "candidate": 0,
+        "delta": 0
+      }
+    }
+  },
+  "viewportBaseline": [
+    {
+      "afterY": 274.70000000000005,
+      "beforeY": 274.70000000000005,
+      "readingFocus": true,
+      "selectionPreserved": true,
+      "shift": 0,
+      "stage": "primary"
+    },
+    {
+      "afterY": 274.7000000000003,
+      "beforeY": 274.70000000000005,
+      "readingFocus": true,
+      "selectionPreserved": true,
+      "shift": 2.2737367544323206e-13,
+      "stage": "related"
+    },
+    {
+      "afterY": 274.7000000000003,
+      "beforeY": 274.70000000000005,
+      "readingFocus": true,
+      "selectionPreserved": true,
+      "shift": 2.2737367544323206e-13,
+      "stage": "finished"
+    }
+  ],
+  "verification": {
+    "files": {
+      "requests": 3,
+      "sentEntries": 2,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": true,
+      "draftPreserved": true,
+      "elapsedMs": 849.786958,
+      "sentLinks": 2,
+      "settledNetHeap": 23444352,
+      "viewport": [],
+      "visibleControls": 23,
+      "waitingControls": 23,
+      "waitingMs": 628.81275,
+      "waitingNetHeap": 19949152,
+      "attachment": {
+        "closeFocus": "project-window",
+        "escapeClosed": true,
+        "geometry": {
+          "close": [
+            915.2,
+            318.70166666666665,
+            17.799999999999955,
+            18.899999999999977
+          ],
+          "header": [
+            48,
+            318.70166666666665,
+            888,
+            18.899999999999977
+          ],
+          "label": [
+            48,
+            318.70166666666665,
+            864.2,
+            18.899999999999977
+          ]
+        },
+        "lastLinkShift": 0,
+        "mountMs": 37.06675,
+        "netHeap": 9729152,
+        "openFocus": "TeXeed.AI.SentAttachmentLink",
+        "receiptShift": 36.89999999999998,
+        "settledMs": 198.50475,
+        "visibleControls": 26
+      },
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 2
+    },
+    "mixed": {
+      "requests": 3,
+      "sentEntries": 4,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": true,
+      "draftPreserved": true,
+      "elapsedMs": 815.896834,
+      "sentLinks": 4,
+      "settledNetHeap": 32551408,
+      "viewport": [],
+      "visibleControls": 22,
+      "waitingControls": 23,
+      "waitingMs": 593.611625,
+      "waitingNetHeap": 21132416,
+      "attachment": {
+        "closeFocus": "project-window",
+        "escapeClosed": true,
+        "geometry": {
+          "close": [
+            915.2,
+            398.3516666666667,
+            17.799999999999955,
+            18.899999999999977
+          ],
+          "header": [
+            48,
+            398.3516666666667,
+            888,
+            18.899999999999977
+          ],
+          "label": [
+            48,
+            398.3516666666667,
+            864.2,
+            18.899999999999977
+          ]
+        },
+        "lastLinkShift": 0,
+        "mountMs": 39.545916,
+        "netHeap": 11035856,
+        "openFocus": "TeXeed.AI.SentAttachmentLink",
+        "receiptShift": 36.89999999999998,
+        "settledMs": 210.358666,
+        "visibleControls": 26
+      },
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 4
+    },
+    "viewport": {
+      "requests": 5,
+      "sentEntries": 0,
+      "oneReceipt": true,
+      "externalModelRequests": 0,
+      "attachmentsVisible": false,
+      "draftPreserved": true,
+      "elapsedMs": 1498.297541,
+      "sentLinks": 0,
+      "settledNetHeap": 38170400,
+      "viewport": [
+        {
+          "afterY": 274.70000000000005,
+          "beforeY": 274.70000000000005,
+          "readingFocus": true,
+          "selectionPreserved": true,
+          "shift": 0,
+          "stage": "primary"
+        },
+        {
+          "afterY": 274.7000000000003,
+          "beforeY": 274.70000000000005,
+          "readingFocus": true,
+          "selectionPreserved": true,
+          "shift": 2.2737367544323206e-13,
+          "stage": "related"
+        },
+        {
+          "afterY": 274.7000000000003,
+          "beforeY": 274.70000000000005,
+          "readingFocus": true,
+          "selectionPreserved": true,
+          "shift": 2.2737367544323206e-13,
+          "stage": "finished"
+        }
+      ],
+      "visibleControls": 21,
+      "waitingControls": 21,
+      "waitingMs": 519.920625,
+      "waitingNetHeap": 2855984,
+      "reopenDraftPreserved": true,
+      "reopenedLinks": 0
+    }
+  }
+}

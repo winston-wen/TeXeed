@@ -1,0 +1,3763 @@
+{
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 876
+        },
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 320,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 450
+        },
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 72,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 1072.358042,
+      "netHeapBytes": 17200752,
+      "resizeMs": 471.98470899999995,
+      "visibleControls": 21
+    },
+    "light": {
+      "captures": [
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 876
+        },
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 320,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 450
+        },
+        {
+          "code": {
+            "baseline": 893.576,
+            "face": "CascadiaMono-Regular",
+            "link": "texeed-project-source:fixture.md:3",
+            "size": 14
+          },
+          "events": {
+            "continuations": "甲无尾空格 LA0\n甲 lazy 续行 LA1。\n乙双尾空格 LB0\n乙 lazy 续行 LB1。\n丙无尾空格 LC0\n丙缩进续行 LC1。\n丁双尾空格 LD0\n丁缩进续行 LD1。",
+            "link-and-inline-tex": "参照 fixture.md:3 和 $x+1$ ，继续读。",
+            "list-containing-quote": "列中母项 L0。\n列中引用 L1。\n列中引用次段 L2。\n恢复同级 L3。",
+            "parent-second-and-child": "母项第一段 P1。\n母项第二段 P2。\n子项 C1。\n子项 C2。\n下一母项 S。",
+            "quote-containing-list": "引用开头 Q0。\n引中项 Q1。\n引中项 Q2。\n引用尾段 Q3。"
+          },
+          "formula": {
+            "baseline": 893.5759999999999,
+            "bounds": [
+              43.287356,
+              15.487989176000001,
+              -2.4999940000000005
+            ],
+            "image": true,
+            "resolved": true,
+            "source": "x+1"
+          },
+          "paragraphs": {
+            "丁双尾空格": {
+              "baseline": 229.05200000000002,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  206.875,
+                  28.125
+                ]
+              ],
+              "text": "丁双尾空格 LD0\n",
+              "x": 32,
+              "y": 206.875
+            },
+            "丁缩进续行": {
+              "baseline": 257.177,
+              "firstInkX": 33.116,
+              "lines": [
+                [
+                  32,
+                  235,
+                  28.125
+                ]
+              ],
+              "text": "丁缩进续行 LD1。\n",
+              "x": 32,
+              "y": 235
+            },
+            "下一母项": {
+              "baseline": 465.927,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  443.75,
+                  28.125
+                ]
+              ],
+              "text": "下一母项 S。\n",
+              "x": 32,
+              "y": 443.75
+            },
+            "丙无尾空格": {
+              "baseline": 172.802,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  150.625,
+                  28.125
+                ]
+              ],
+              "text": "丙无尾空格 LC0\n",
+              "x": 32,
+              "y": 150.625
+            },
+            "丙缩进续行": {
+              "baseline": 200.92700000000002,
+              "firstInkX": 33.062,
+              "lines": [
+                [
+                  32,
+                  178.75,
+                  28.125
+                ]
+              ],
+              "text": "丙缩进续行 LC1。\n",
+              "x": 32,
+              "y": 178.75
+            },
+            "两类嵌套之间": {
+              "baseline": 702.677,
+              "firstInkX": 6.098,
+              "lines": [
+                [
+                  5,
+                  680.5,
+                  28.125
+                ]
+              ],
+              "text": "两类嵌套之间。\n",
+              "x": 5,
+              "y": 680.5
+            },
+            "乙 lazy": {
+              "baseline": 144.677,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  122.5,
+                  28.125
+                ]
+              ],
+              "text": "乙 lazy 续行 LB1。\n",
+              "x": 32,
+              "y": 122.5
+            },
+            "乙双尾空格": {
+              "baseline": 116.55199999999999,
+              "firstInkX": 34.304,
+              "lines": [
+                [
+                  32,
+                  94.375,
+                  28.125
+                ]
+              ],
+              "text": "乙双尾空格 LB0\n",
+              "x": 32,
+              "y": 94.375
+            },
+            "列中引用 L1": {
+              "baseline": 780.927,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  756.75,
+                  30.125
+                ]
+              ],
+              "text": "列中引用 L1。\n",
+              "x": 49,
+              "y": 758.75
+            },
+            "列中引用次段": {
+              "baseline": 819.052,
+              "firstInkX": 49.738,
+              "lines": [
+                [
+                  49,
+                  796.875,
+                  40.125
+                ]
+              ],
+              "text": "列中引用次段 L2。\n",
+              "x": 49,
+              "y": 796.875
+            },
+            "列中母项": {
+              "baseline": 740.802,
+              "firstInkX": 32.738,
+              "lines": [
+                [
+                  32,
+                  718.625,
+                  28.125
+                ]
+              ],
+              "text": "列中母项 L0。\n",
+              "x": 32,
+              "y": 718.625
+            },
+            "参照": {
+              "baseline": 893.576,
+              "firstInkX": 5.756,
+              "lines": [
+                [
+                  5,
+                  875.126,
+                  28.125
+                ]
+              ],
+              "text": "参照  fixture.md:3  和 ￼，继续读。\n",
+              "x": 5,
+              "y": 875.126
+            },
+            "子项 C1": {
+              "baseline": 409.677,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  387.5,
+                  28.125
+                ]
+              ],
+              "text": "子项 C1。\n",
+              "x": 59,
+              "y": 387.5
+            },
+            "子项 C2": {
+              "baseline": 437.802,
+              "firstInkX": 59.99,
+              "lines": [
+                [
+                  59,
+                  415.625,
+                  28.125
+                ]
+              ],
+              "text": "子项 C2。\n",
+              "x": 59,
+              "y": 415.625
+            },
+            "引中项 Q1": {
+              "baseline": 582.302,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  560.125,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q1。\n",
+              "x": 49,
+              "y": 560.125
+            },
+            "引中项 Q2": {
+              "baseline": 610.427,
+              "firstInkX": 50.872,
+              "lines": [
+                [
+                  49,
+                  588.25,
+                  28.125
+                ]
+              ],
+              "text": "引中项 Q2。\n",
+              "x": 49,
+              "y": 588.25
+            },
+            "引用尾段": {
+              "baseline": 648.552,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  626.375,
+                  40.125
+                ]
+              ],
+              "text": "引用尾段 Q3。\n",
+              "x": 22,
+              "y": 626.375
+            },
+            "引用开头": {
+              "baseline": 544.177,
+              "firstInkX": 23.872,
+              "lines": [
+                [
+                  22,
+                  520,
+                  30.125
+                ]
+              ],
+              "text": "引用开头 Q0。\n",
+              "x": 22,
+              "y": 522
+            },
+            "恢复同级": {
+              "baseline": 859.178,
+              "firstInkX": 32.612,
+              "lines": [
+                [
+                  32,
+                  837.001,
+                  28.125
+                ]
+              ],
+              "text": "恢复同级 L3。\n",
+              "x": 32,
+              "y": 837.001
+            },
+            "母项第一段": {
+              "baseline": 333.427,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  311.25,
+                  28.125
+                ]
+              ],
+              "text": "母项第一段 P1。\n",
+              "x": 32,
+              "y": 311.25
+            },
+            "母项第二段": {
+              "baseline": 371.552,
+              "firstInkX": 32.702,
+              "lines": [
+                [
+                  32,
+                  349.375,
+                  28.125
+                ]
+              ],
+              "text": "母项第二段 P2。\n",
+              "x": 32,
+              "y": 349.375
+            },
+            "甲 lazy": {
+              "baseline": 88.42699999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  66.25,
+                  28.125
+                ]
+              ],
+              "text": "甲 lazy 续行 LA1。\n",
+              "x": 32,
+              "y": 66.25
+            },
+            "甲无尾空格": {
+              "baseline": 60.30199999999999,
+              "firstInkX": 34.178,
+              "lines": [
+                [
+                  32,
+                  38.125,
+                  28.125
+                ]
+              ],
+              "text": "甲无尾空格 LA0\n",
+              "x": 32,
+              "y": 38.125
+            },
+            "续行前正文": {
+              "baseline": 22.176999999999992,
+              "firstInkX": 5.828,
+              "lines": [
+                [
+                  5,
+                  0,
+                  28.125
+                ]
+              ],
+              "text": "续行前正文。\n",
+              "x": 5,
+              "y": 0
+            },
+            "过渡到引用": {
+              "baseline": 504.052,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  481.875,
+                  28.125
+                ]
+              ],
+              "text": "过渡到引用嵌套。\n",
+              "x": 5,
+              "y": 481.875
+            },
+            "过渡到母项": {
+              "baseline": 295.302,
+              "firstInkX": 5.648,
+              "lines": [
+                [
+                  5,
+                  273.125,
+                  28.125
+                ]
+              ],
+              "text": "过渡到母项段落。\n",
+              "x": 5,
+              "y": 273.125
+            }
+          },
+          "quotes": [
+            {
+              "frame": [
+                5,
+                520,
+                3,
+                146.5
+              ]
+            },
+            {
+              "frame": [
+                32,
+                756.75,
+                3,
+                80.25
+              ]
+            }
+          ],
+          "right": 746,
+          "rules": [
+            {
+              "baseline": 60.30199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 116.55199999999999,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 172.802,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 229.05200000000002,
+              "group": 8,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 333.427,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 409.677,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 437.802,
+              "group": 155,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 54,
+              "level": 2,
+              "number": 0,
+              "x": 59
+            },
+            {
+              "baseline": 465.927,
+              "group": 127,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 582.302,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 610.427,
+              "group": 211,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 49
+            },
+            {
+              "baseline": 740.802,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            },
+            {
+              "baseline": 859.178,
+              "group": 256,
+              "ink": {
+                "count": 70,
+                "height": 5,
+                "left": -20.5,
+                "right": -16,
+                "top": -9,
+                "width": 4.5
+              },
+              "leading": 27,
+              "level": 1,
+              "number": 0,
+              "x": 32
+            }
+          ],
+          "width": 876
+        }
+      ],
+      "loadedMs": 1083.082916,
+      "netHeapBytes": 17201376,
+      "resizeMs": 464.19870899999995,
+      "visibleControls": 21
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMs": 1096.129042,
+        "resizeMs": 470.75579200000004,
+        "netHeapBytes": 7457616,
+        "visibleControls": 21
+      },
+      "before": {
+        "loadedMs": 1089.196917,
+        "resizeMs": 469.678209,
+        "netHeapBytes": 7316880,
+        "visibleControls": 21
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 1059.061666,
+        "resizeMs": 466.20125,
+        "netHeapBytes": 7312816,
+        "visibleControls": 21
+      },
+      "candidate": {
+        "loadedMs": 1103.843667,
+        "resizeMs": 474.009583,
+        "netHeapBytes": 7451600,
+        "visibleControls": 21
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 1097.725208,
+        "resizeMs": 484.51946,
+        "netHeapBytes": 7459392,
+        "visibleControls": 21
+      },
+      "before": {
+        "loadedMs": 1077.628,
+        "resizeMs": 471.48062500000003,
+        "netHeapBytes": 7298928,
+        "visibleControls": 21
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 1099.810166,
+        "resizeMs": 473.70062500000006,
+        "netHeapBytes": 7317920,
+        "visibleControls": 21
+      },
+      "candidate": {
+        "loadedMs": 1092.112625,
+        "resizeMs": 480.897875,
+        "netHeapBytes": 7073408,
+        "visibleControls": 21
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 1089.24,
+        "resizeMs": 484.972,
+        "netHeapBytes": 7322480,
+        "visibleControls": 21
+      },
+      "before": {
+        "loadedMs": 1071.484291,
+        "resizeMs": 481.646666,
+        "netHeapBytes": 7458768,
+        "visibleControls": 21
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 1068.204084,
+        "resizeMs": 485.35533399999997,
+        "netHeapBytes": 7080448,
+        "visibleControls": 21
+      },
+      "candidate": {
+        "loadedMs": 1078.722083,
+        "resizeMs": 478.007875,
+        "netHeapBytes": 7469600,
+        "visibleControls": 21
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 1100.638708,
+        "resizeMs": 473.43520800000005,
+        "netHeapBytes": 7306560,
+        "visibleControls": 21
+      },
+      "before": {
+        "loadedMs": 1089.14075,
+        "resizeMs": 480.459418,
+        "netHeapBytes": 7317568,
+        "visibleControls": 21
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": 11.497957999999926,
+    "resizeMs": 3.325333999999998,
+    "netHeapBytes": 138784,
+    "visibleControls": 0
+  },
+  "baseline": "b8922994"
+}

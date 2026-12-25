@@ -1,0 +1,581 @@
+{
+  "bridgeRequestArrivalAfterReleaseMS": [
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 103.676
+      },
+      "candidate": {
+        "middle-seen": 111.307,
+        "third-seen": 205.875
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 111.949
+      },
+      "candidate": {
+        "middle-seen": 105.801,
+        "third-seen": 206.528
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 115.719
+      },
+      "candidate": {
+        "middle-seen": 103.664,
+        "third-seen": 203.771
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 114.173
+      },
+      "candidate": {
+        "middle-seen": 102.691,
+        "third-seen": 200.981
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 106.606
+      },
+      "candidate": {
+        "middle-seen": 111.486,
+        "third-seen": 207.806
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 110.288
+      },
+      "candidate": {
+        "middle-seen": 104.583,
+        "third-seen": 200.158
+      }
+    },
+    {
+      "baseline": {
+        "middle-seen": null,
+        "third-seen": 111.765
+      },
+      "candidate": {
+        "middle-seen": 105.233,
+        "third-seen": 201.176
+      }
+    }
+  ],
+  "environment": {
+    "baselineVersion": "adbb3e1",
+    "bridgeBuild": 86,
+    "bridgeSHA256": "7419aa3d2e7a79b41201d2016b79e733b7ad8441844f7465d805fb52773cf03f",
+    "macOS": "27.2.1 26B7131",
+    "machine": "Apple M6, Mac18,1",
+    "measurementOrder": "one warm pair, seven alternating baseline/candidate order pairs",
+    "swiftFlags": "-O -j 6 -swift-version 5",
+    "window": "AppKit activation prohibited, 1200 × 760, offscreen"
+  },
+  "medians": {
+    "undo-cell-rapid": {
+      "milliseconds": {
+        "baseline": 242.723417,
+        "candidate": 247.285416,
+        "pairedDelta": 3.924999000000014
+      },
+      "netLiveHeap": {
+        "baseline": 208704,
+        "candidate": 201968,
+        "pairedDelta": -5248
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": 210464,
+        "candidate": 205008,
+        "pairedDelta": -4720
+      },
+      "visibleControls": {
+        "baseline": 19,
+        "candidate": 19,
+        "pairedDelta": 0
+      }
+    },
+    "undo-cell-rapid/cellWrites": {
+      "milliseconds": {
+        "baseline": 190.5675,
+        "candidate": 282.905083,
+        "pairedDelta": 90.736875
+      },
+      "netLiveHeap": {
+        "baseline": 236224,
+        "candidate": 515248,
+        "pairedDelta": 267360
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": 756528,
+        "candidate": 763712,
+        "pairedDelta": -3616
+      },
+      "visibleControls": {
+        "baseline": 19,
+        "candidate": 19,
+        "pairedDelta": 0
+      }
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 181.876,
+            "netLiveHeap": -154656,
+            "netLiveHeapAt520ms": 385216,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 242.723417,
+            "netLiveHeap": 202496,
+            "netLiveHeapAt520ms": 204336,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 282.905083,
+            "netLiveHeap": 112704,
+            "netLiveHeapAt520ms": 381600,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 258.374417,
+            "netLiveHeap": 192800,
+            "netLiveHeapAt520ms": 199616,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 190.5675,
+            "netLiveHeap": 736208,
+            "netLiveHeapAt520ms": 1242992,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 268.428417,
+            "netLiveHeap": 213872,
+            "netLiveHeapAt520ms": 214912,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 289.99575,
+            "netLiveHeap": 500464,
+            "netLiveHeapAt520ms": 759184,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 222.957584,
+            "netLiveHeap": 208624,
+            "netLiveHeapAt520ms": 210016,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 197.138583,
+            "netLiveHeap": 236224,
+            "netLiveHeapAt520ms": 756528,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 231.56325,
+            "netLiveHeap": 201616,
+            "netLiveHeapAt520ms": 203376,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 286.05475,
+            "netLiveHeap": 1005232,
+            "netLiveHeapAt520ms": 1266192,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 249.009875,
+            "netLiveHeap": 201232,
+            "netLiveHeapAt520ms": 202592,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 191.653625,
+            "netLiveHeap": 218816,
+            "netLiveHeapAt520ms": 743072,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 240.746042,
+            "netLiveHeap": 192928,
+            "netLiveHeapAt520ms": 199840,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 281.369166,
+            "netLiveHeap": 982384,
+            "netLiveHeapAt520ms": 1222368,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 244.671041,
+            "netLiveHeap": 208528,
+            "netLiveHeapAt520ms": 210320,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 184.120125,
+            "netLiveHeap": 708672,
+            "netLiveHeapAt520ms": 1214656,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 252.536042,
+            "netLiveHeap": 212912,
+            "netLiveHeapAt520ms": 214272,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 288.667292,
+            "netLiveHeap": 117616,
+            "netLiveHeapAt520ms": 359904,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 259.996917,
+            "netLiveHeap": 208928,
+            "netLiveHeapAt520ms": 209888,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 193.153042,
+            "netLiveHeap": 730816,
+            "netLiveHeapAt520ms": 1242016,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 244.504959,
+            "netLiveHeap": 214160,
+            "netLiveHeapAt520ms": 215552,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 278.913125,
+            "netLiveHeap": 515248,
+            "netLiveHeapAt520ms": 763712,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 247.285416,
+            "netLiveHeap": 201968,
+            "netLiveHeapAt520ms": 205008,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 190.281,
+            "netLiveHeap": 235296,
+            "netLiveHeapAt520ms": 741536,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 240.73725,
+            "netLiveHeap": 208704,
+            "netLiveHeapAt520ms": 210464,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": false,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测完"
+          ],
+          "undoValues": [
+            "已",
+            "原样"
+          ]
+        }
+      },
+      "candidate": {
+        "undo-cell-rapid": {
+          "adjacentTabAndBack": true,
+          "cellWrites": {
+            "milliseconds": 281.017875,
+            "netLiveHeap": 974432,
+            "netLiveHeapAt520ms": 1226784,
+            "visibleControls": 19
+          },
+          "firstUndo": {
+            "milliseconds": 238.048084,
+            "netLiveHeap": 196192,
+            "netLiveHeapAt520ms": 203312,
+            "visibleControls": 19
+          },
+          "foregroundUnchanged": true,
+          "markdownDiskUnchanged": true,
+          "middleRequestReached": true,
+          "phase": "undo-cell-rapid",
+          "preservedDraftFocusSelectionAndDisk": true,
+          "redoValues": [
+            "已",
+            "已测",
+            "已测完"
+          ],
+          "undoValues": [
+            "已测",
+            "已",
+            "原样"
+          ]
+        }
+      }
+    }
+  ],
+  "thirdRequestArrivalPairedDeltaMS": 89.87
+}

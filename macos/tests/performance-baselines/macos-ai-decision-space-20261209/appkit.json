@@ -1,0 +1,1029 @@
+{
+  "baseline": "0.6.29 (224), fbd9f9e3",
+  "candidate": "0.6.29 (225)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "foreground": {
+    "option": {
+      "initial": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          319
+        ],
+        "interactive": 4,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              319
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              279
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          }
+        ]
+      },
+      "feedback": null,
+      "desktopTransitionChecked": true,
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "maximizedAndRestored": true,
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "sameTurn": true,
+      "answer": "继续结果：用户选择：按问题重新归组并标注对应段落与证据"
+    },
+    "feedback": {
+      "initial": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          319
+        ],
+        "interactive": 4,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              319
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              279
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          }
+        ]
+      },
+      "feedback": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          452
+        ],
+        "interactive": 6,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              452
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              412
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          },
+          {
+            "box": [
+              20,
+              311,
+              647,
+              121
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Opinion"
+          },
+          {
+            "box": [
+              21,
+              312,
+              645,
+              78
+            ],
+            "label": "TeXeed.AI.ProjectDecision.OpinionScroll"
+          },
+          {
+            "box": [
+              21,
+              312,
+              645,
+              78
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Feedback"
+          },
+          {
+            "box": [
+              607,
+              399,
+              60,
+              33
+            ],
+            "label": "提交"
+          }
+        ]
+      },
+      "desktopTransitionChecked": true,
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ],
+        "minimizedWithOpinion": true,
+        "spaceCancelledByWindowChange": true
+      },
+      "sameTurn": true,
+      "answer": "继续结果：用户意见：第一行：只归组已有证据。\n第二行：保留待核条目的原顺序。"
+    },
+    "close": {
+      "initial": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          319
+        ],
+        "interactive": 4,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              319
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              279
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          }
+        ]
+      },
+      "feedback": null,
+      "desktopTransitionChecked": true,
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ],
+        "minimizedAndRestored": true
+      },
+      "sameTurn": true,
+      "answer": "继续结果：用户关闭了询问，未作决定；不要擅自代选。"
+    },
+    "icon-close": {
+      "initial": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          319
+        ],
+        "interactive": 4,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              319
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              279
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          }
+        ]
+      },
+      "feedback": null,
+      "desktopTransitionChecked": true,
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "sameTurn": true,
+      "answer": "继续结果：用户关闭了询问，未作决定；不要擅自代选。"
+    },
+    "stop": {
+      "initial": {
+        "baselines": [
+          14.026666666666667,
+          31.316666666666666,
+          65.89666666666666,
+          83.18666666666667,
+          117.76666666666667,
+          135.05666666666667,
+          169.63666666666666,
+          186.92666666666665
+        ],
+        "client": [
+          687,
+          319
+        ],
+        "interactive": 4,
+        "roles": [
+          {
+            "box": [
+              0,
+              0,
+              687,
+              319
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Scroll"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              279
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Stack"
+          },
+          {
+            "box": [
+              20,
+              20,
+              647,
+              190
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Question"
+          },
+          {
+            "box": [
+              136,
+              224,
+              531,
+              75
+            ],
+            "label": "TeXeed.AI.ProjectDecision.Choices"
+          },
+          {
+            "box": [
+              136,
+              228,
+              264,
+              33.5
+            ],
+            "label": "按章节分别比较两组资料并整理出处索引"
+          },
+          {
+            "box": [
+              408,
+              228,
+              251,
+              33.5
+            ],
+            "label": "按问题重新归组并标注对应段落与证据"
+          },
+          {
+            "box": [
+              136,
+              265.5,
+              264,
+              33.5
+            ],
+            "label": "只列两组资料的已知差异并保留现有顺序"
+          },
+          {
+            "box": [
+              408,
+              265.5,
+              82,
+              33.5
+            ],
+            "label": "其他意见"
+          }
+        ]
+      },
+      "feedback": null,
+      "desktopTransitionChecked": true,
+      "caption": {
+        "buttons": [
+          [
+            588,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            623.5,
+            6.5,
+            34.5,
+            22
+          ],
+          [
+            658,
+            6.5,
+            35.5,
+            22
+          ]
+        ],
+        "caption": [
+          0,
+          0,
+          700,
+          29
+        ],
+        "client": [
+          6.5,
+          29,
+          687,
+          319
+        ],
+        "frame": [
+          700,
+          355
+        ],
+        "menu": [
+          6.5,
+          6.5,
+          17.5,
+          22
+        ]
+      },
+      "sameTurn": true,
+      "answer": ""
+    }
+  },
+  "discardedWarmupPairs": 1,
+  "decisionPairs": [
+    {
+      "after": {
+        "initialMs": 498.025625,
+        "elapsedMs": 1015.834167,
+        "netHeap": 6838464,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 503.144083,
+        "elapsedMs": 933.67575,
+        "netHeap": 6851296,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 495.227083,
+        "elapsedMs": 1011.629833,
+        "netHeap": 6846976,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 492.242166,
+        "elapsedMs": 920.750166,
+        "netHeap": 6847136,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 489.126916,
+        "elapsedMs": 921.908083,
+        "netHeap": 6849808,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 499.494292,
+        "elapsedMs": 1010.526125,
+        "netHeap": 6850048,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 491.08325,
+        "elapsedMs": 1003.93425,
+        "netHeap": 6839984,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 498.574666,
+        "elapsedMs": 931.511291,
+        "netHeap": 6867488,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 485.014875,
+        "elapsedMs": 991.440708,
+        "netHeap": 6833888,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 490.480625,
+        "elapsedMs": 1006.0245,
+        "netHeap": 6836320,
+        "visibleControls": 4
+      }
+    },
+    {
+      "before": {
+        "initialMs": 486.696708,
+        "elapsedMs": 1000.775208,
+        "netHeap": 6837632,
+        "visibleControls": 4
+      },
+      "after": {
+        "initialMs": 502.02,
+        "elapsedMs": 1011.68575,
+        "netHeap": 6856736,
+        "visibleControls": 4
+      }
+    },
+    {
+      "after": {
+        "initialMs": 487.058584,
+        "elapsedMs": 1003.58675,
+        "netHeap": 6835536,
+        "visibleControls": 4
+      },
+      "before": {
+        "initialMs": 485.418042,
+        "elapsedMs": 998.445167,
+        "netHeap": 6811936,
+        "visibleControls": 4
+      }
+    }
+  ],
+  "ordinaryReplyPairs": [
+    {
+      "after": {
+        "elapsedMs": 855.048166,
+        "netHeap": 2724336,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 922.644792,
+        "netHeap": 2689088,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 935.773792,
+        "netHeap": 2704000,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 931.62225,
+        "netHeap": 2673376,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 1017.472458,
+        "netHeap": 2665040,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 926.254833,
+        "netHeap": 2672048,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 1034.6655,
+        "netHeap": 2673872,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 916.291333,
+        "netHeap": 2674000,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 1018.219792,
+        "netHeap": 2716752,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 933.603542,
+        "netHeap": 2694096,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "elapsedMs": 927.342625,
+        "netHeap": 2674896,
+        "visibleControls": 0
+      },
+      "after": {
+        "elapsedMs": 1005.66325,
+        "netHeap": 2700880,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "elapsedMs": 919.029,
+        "netHeap": 2667840,
+        "visibleControls": 0
+      },
+      "before": {
+        "elapsedMs": 1013.347334,
+        "netHeap": 2691472,
+        "visibleControls": 0
+      }
+    }
+  ]
+}

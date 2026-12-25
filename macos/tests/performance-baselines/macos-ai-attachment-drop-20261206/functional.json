@@ -1,0 +1,19 @@
+{
+  "escapingSymlinkRejected": true,
+  "independentGroupSelection": true,
+  "inputAndSelectionPreserved": true,
+  "removedOnlySecond": true,
+  "sameNamePasteRowsDistinct": true,
+  "shiftFinderOrderedRows": [
+    "parts/notes.txt",
+    "empty/",
+    "notes.txt"
+  ],
+  "sidebarStates": [
+    "upload",
+    "reference"
+  ],
+  "loopbackRequests": 1,
+  "immutableUploads": true,
+  "currentProjectFile": true
+}

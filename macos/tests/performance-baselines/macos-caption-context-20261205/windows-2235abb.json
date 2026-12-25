@@ -1,0 +1,2953 @@
+{
+  "schema": 1,
+  "revision": "2235abb",
+  "scope": "Original WPF .NET Release with isolated private HWND/UI thread and synthetic fixture profile. No app source or personal settings changes.",
+  "measurements": {
+    "dpi": 192,
+    "physicalPixelsPerDIP": 2,
+    "screenWorkAreaPhysical": {
+      "l": 0,
+      "t": 0,
+      "r": 2704,
+      "b": 1374
+    },
+    "coordinates": "Screen-native points/frames and menu item rects use physical pixels. windowLocalDIP is relative to the WPF window. Project panes record window-local DIP except splitter box y from workspace origin."
+  },
+  "official": {
+    "flag": "--caption-only --offscreen",
+    "exit": 1,
+    "wallSeconds": 4.19,
+    "details": "First maximized right-click and app menu-strip exclusion passed. Normal right-edge test asserted popup origin (2394,100), but real popup left was (2356,100). Native popup width 348 fitting to work-area right x2704 independently reproduced from a maximized caption y40. The stock placement assertion does not model edge fitting.",
+    "log": "windows-2235abb-titlebar-system-menu-official.txt"
+  },
+  "native": {
+    "flag": "--parity-caption-system-menu-only --offscreen",
+    "exit": 0,
+    "wallSeconds": 9.21,
+    "menuSnapshots": [
+      {
+        "state": "normal",
+        "menuClass": "#32768",
+        "sameHmenuAsSystem": true,
+        "rectangle": {
+          "l": 1480,
+          "t": 169,
+          "r": 1828,
+          "b": 452,
+          "w": 348,
+          "h": 283
+        },
+        "dpi": 192,
+        "popupDpi": 192,
+        "defaultId": null,
+        "defaultIndex": null,
+        "items": [
+          {
+            "Index": 0,
+            "id": "0xF120",
+            "Text": "还原(&R)",
+            "Type": "0x0000",
+            "State": "0x0003",
+            "Separator": false,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 172,
+              "r": 1825,
+              "b": 216,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 1,
+            "id": "0xF010",
+            "Text": "移动(&M)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 216,
+              "r": 1825,
+              "b": 260,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 2,
+            "id": "0xF000",
+            "Text": "大小(&S)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 260,
+              "r": 1825,
+              "b": 304,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 3,
+            "id": "0xF020",
+            "Text": "最小化(&N)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 304,
+              "r": 1825,
+              "b": 348,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 4,
+            "id": "0xF030",
+            "Text": "最大化(&X)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 348,
+              "r": 1825,
+              "b": 392,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 5,
+            "id": "0x0000",
+            "Text": "",
+            "Type": "0x0800",
+            "State": "0x0003",
+            "Separator": true,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 392,
+              "r": 1825,
+              "b": 405,
+              "w": 342,
+              "h": 13
+            }
+          },
+          {
+            "Index": 6,
+            "id": "0xF060",
+            "Text": "关闭(&C)\tAlt+F4",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1483,
+              "t": 405,
+              "r": 1825,
+              "b": 449,
+              "w": 342,
+              "h": 44
+            }
+          }
+        ]
+      },
+      {
+        "state": "maximized",
+        "menuClass": "#32768",
+        "sameHmenuAsSystem": true,
+        "rectangle": {
+          "l": 1632,
+          "t": 39,
+          "r": 1980,
+          "b": 322,
+          "w": 348,
+          "h": 283
+        },
+        "dpi": 192,
+        "popupDpi": 192,
+        "defaultId": null,
+        "defaultIndex": null,
+        "items": [
+          {
+            "Index": 0,
+            "id": "0xF120",
+            "Text": "还原(&R)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 42,
+              "r": 1977,
+              "b": 86,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 1,
+            "id": "0xF010",
+            "Text": "移动(&M)",
+            "Type": "0x0000",
+            "State": "0x0003",
+            "Separator": false,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 86,
+              "r": 1977,
+              "b": 130,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 2,
+            "id": "0xF000",
+            "Text": "大小(&S)",
+            "Type": "0x0000",
+            "State": "0x0003",
+            "Separator": false,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 130,
+              "r": 1977,
+              "b": 174,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 3,
+            "id": "0xF020",
+            "Text": "最小化(&N)",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 174,
+              "r": 1977,
+              "b": 218,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 4,
+            "id": "0xF030",
+            "Text": "最大化(&X)",
+            "Type": "0x0000",
+            "State": "0x0003",
+            "Separator": false,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 218,
+              "r": 1977,
+              "b": 262,
+              "w": 342,
+              "h": 44
+            }
+          },
+          {
+            "Index": 5,
+            "id": "0x0000",
+            "Text": "",
+            "Type": "0x0800",
+            "State": "0x0003",
+            "Separator": true,
+            "Enabled": false,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 262,
+              "r": 1977,
+              "b": 275,
+              "w": 342,
+              "h": 13
+            }
+          },
+          {
+            "Index": 6,
+            "id": "0xF060",
+            "Text": "关闭(&C)\tAlt+F4",
+            "Type": "0x0000",
+            "State": "0x0000",
+            "Separator": false,
+            "Enabled": true,
+            "Default": false,
+            "Highlighted": false,
+            "rectangle": {
+              "l": 1635,
+              "t": 275,
+              "r": 1977,
+              "b": 319,
+              "w": 342,
+              "h": 44
+            }
+          }
+        ]
+      }
+    ],
+    "hitZones": [
+      {
+        "name": "normal-title-text",
+        "physicalPointer": {
+          "x": 1480,
+          "y": 169
+        },
+        "windowLocalDIP": {
+          "x": 640,
+          "y": 19.5
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1480,
+          "t": 169,
+          "r": 1828,
+          "b": 452,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-product-artwork",
+        "physicalPointer": {
+          "x": 238,
+          "y": 169
+        },
+        "windowLocalDIP": {
+          "x": 19,
+          "y": 19.5
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 238,
+          "t": 169,
+          "r": 586,
+          "b": 452,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-maximize-button",
+        "physicalPointer": {
+          "x": 2050,
+          "y": 169
+        },
+        "windowLocalDIP": {
+          "x": 925,
+          "y": 19.5
+        },
+        "hit": "HTCLIENT",
+        "popup": {
+          "l": 2050,
+          "t": 169,
+          "r": 2398,
+          "b": 452,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-main-menu-file",
+        "physicalPointer": {
+          "x": 345,
+          "y": 169
+        },
+        "windowLocalDIP": {
+          "x": 72.5,
+          "y": 19.5
+        },
+        "hit": "HTCLIENT",
+        "popup": null,
+        "belongsToNativeSystemMenu": null,
+        "defaultCommand": null,
+        "closeRawState": null,
+        "customTitlebarAllows": null,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-under-title-chrome-overlap",
+        "physicalPointer": {
+          "x": 1300,
+          "y": 216
+        },
+        "windowLocalDIP": {
+          "y": 43
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1300,
+          "t": 216,
+          "r": 1648,
+          "b": 499,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": false,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-under-title-client",
+        "physicalPointer": {
+          "x": 1300,
+          "y": 232
+        },
+        "windowLocalDIP": {
+          "y": 51
+        },
+        "hit": "HTCLIENT",
+        "popup": null,
+        "belongsToNativeSystemMenu": null,
+        "defaultCommand": null,
+        "closeRawState": null,
+        "customTitlebarAllows": null,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-title-text",
+        "physicalPointer": {
+          "x": 1632,
+          "y": 39
+        },
+        "windowLocalDIP": {
+          "x": 816,
+          "y": 19.5
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1632,
+          "t": 39,
+          "r": 1980,
+          "b": 322,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-product-artwork",
+        "physicalPointer": {
+          "x": 38,
+          "y": 39
+        },
+        "windowLocalDIP": {
+          "x": 19,
+          "y": 19.5
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 38,
+          "t": 39,
+          "r": 386,
+          "b": 322,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-maximize-button",
+        "physicalPointer": {
+          "x": 2554,
+          "y": 39
+        },
+        "windowLocalDIP": {
+          "x": 1277,
+          "y": 19.5
+        },
+        "hit": "HTCLIENT",
+        "popup": {
+          "l": 2356,
+          "t": 39,
+          "r": 2704,
+          "b": 322,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-main-menu-file",
+        "physicalPointer": {
+          "x": 145,
+          "y": 39
+        },
+        "windowLocalDIP": {
+          "x": 72.5,
+          "y": 19.5
+        },
+        "hit": "HTCLIENT",
+        "popup": null,
+        "belongsToNativeSystemMenu": null,
+        "defaultCommand": null,
+        "closeRawState": null,
+        "customTitlebarAllows": null,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-under-title-chrome-overlap",
+        "physicalPointer": {
+          "x": 1487,
+          "y": 86
+        },
+        "windowLocalDIP": {
+          "y": 43
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1487,
+          "t": 86,
+          "r": 1835,
+          "b": 369,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": false,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-under-title-client",
+        "physicalPointer": {
+          "x": 1487,
+          "y": 102
+        },
+        "windowLocalDIP": {
+          "y": 51
+        },
+        "hit": "HTCLIENT",
+        "popup": null,
+        "belongsToNativeSystemMenu": null,
+        "defaultCommand": null,
+        "closeRawState": null,
+        "customTitlebarAllows": null,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "maximized-right-drag-gap",
+        "physicalPointer": {
+          "x": 2394,
+          "y": 40
+        },
+        "windowLocalDIP": {
+          "x": 1197,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 2356,
+          "t": 40,
+          "r": 2704,
+          "b": 323,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-minimum-compact-menu",
+        "physicalPointer": {
+          "x": 316,
+          "y": 169
+        },
+        "windowLocalDIP": {
+          "x": 58,
+          "y": 19.5
+        },
+        "hit": "HTCLIENT",
+        "popup": null,
+        "belongsToNativeSystemMenu": null,
+        "defaultCommand": null,
+        "closeRawState": null,
+        "customTitlebarAllows": null,
+        "visibleWpfMenus": {
+          "wide": false,
+          "compact": true,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "normal-minimum-safe-caption",
+        "physicalPointer": {
+          "x": 402,
+          "y": 170
+        },
+        "windowLocalDIP": {
+          "x": 101,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 402,
+          "t": 170,
+          "r": 750,
+          "b": 453,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": false,
+          "compact": true,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "menu-restore",
+        "physicalPointer": {
+          "x": 1487,
+          "y": 40
+        },
+        "windowLocalDIP": {
+          "x": 743.5,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1487,
+          "t": 40,
+          "r": 1835,
+          "b": 323,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "menu-move-right-escape",
+        "physicalPointer": {
+          "x": 1291,
+          "y": 200
+        },
+        "windowLocalDIP": {
+          "x": 500.5,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1291,
+          "t": 200,
+          "r": 1639,
+          "b": 483,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "menu-size-right-escape",
+        "physicalPointer": {
+          "x": 1291,
+          "y": 200
+        },
+        "windowLocalDIP": {
+          "x": 500.5,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1291,
+          "t": 200,
+          "r": 1639,
+          "b": 483,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": null,
+        "closeRawState": "0x0000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": true,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      },
+      {
+        "name": "menu-close-isolated",
+        "physicalPointer": {
+          "x": 1291,
+          "y": 200
+        },
+        "windowLocalDIP": {
+          "x": 500.5,
+          "y": 20
+        },
+        "hit": "HTCAPTION",
+        "popup": {
+          "l": 1291,
+          "t": 200,
+          "r": 1639,
+          "b": 483,
+          "w": 348,
+          "h": 283
+        },
+        "belongsToNativeSystemMenu": true,
+        "defaultCommand": "0xF060",
+        "closeRawState": "0x1000",
+        "customTitlebarAllows": true,
+        "visibleWpfMenus": {
+          "wide": false,
+          "compact": false,
+          "submenuOpen": false,
+          "compactPopupOpen": false
+        }
+      }
+    ],
+    "commands": [
+      {
+        "name": "menu-restore",
+        "oldState": "Maximized",
+        "newState": "Normal",
+        "actualMenuDelivered": true,
+        "fallback": false,
+        "closed": false,
+        "initialFrame": {
+          "l": 0,
+          "t": 0,
+          "r": 2704,
+          "b": 1374,
+          "w": 2704,
+          "h": 1374
+        },
+        "middle": null,
+        "end": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "entered": false,
+        "exited": false,
+        "loops": [],
+        "selectionMethod": "WM_CHAR mnemonic to the actual modal owner",
+        "selectionMnemonic": "r"
+      },
+      {
+        "name": "menu-move-right-escape",
+        "oldState": "Normal",
+        "newState": "Normal",
+        "actualMenuDelivered": true,
+        "fallback": false,
+        "closed": false,
+        "initialFrame": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "middle": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "end": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "entered": true,
+        "exited": true,
+        "loops": [
+          {
+            "stage": "menu-move-right-escape",
+            "message": "0x0231",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": null,
+            "ms": 4828.43
+          },
+          {
+            "stage": "menu-move-right-escape",
+            "message": "0x0216",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": {
+              "l": 312,
+              "t": 160,
+              "r": 2132,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "ms": 4875.44
+          },
+          {
+            "stage": "menu-move-right-escape",
+            "message": "0x0232",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": null,
+            "ms": 4924.15
+          }
+        ],
+        "selectionMethod": "WM_CHAR mnemonic to the actual modal owner",
+        "selectionMnemonic": "m"
+      },
+      {
+        "name": "menu-size-right-escape",
+        "oldState": "Normal",
+        "newState": "Normal",
+        "actualMenuDelivered": true,
+        "fallback": false,
+        "closed": false,
+        "initialFrame": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "middle": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "end": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "entered": true,
+        "exited": true,
+        "loops": [
+          {
+            "stage": "menu-size-right-escape",
+            "message": "0x0231",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": null,
+            "ms": 5144.7
+          },
+          {
+            "stage": "menu-size-right-escape",
+            "message": "0x0214",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "ms": 5191.47
+          },
+          {
+            "stage": "menu-size-right-escape",
+            "message": "0x0232",
+            "frame": {
+              "l": 290,
+              "t": 160,
+              "r": 2110,
+              "b": 1290,
+              "w": 1820,
+              "h": 1130
+            },
+            "proposed": null,
+            "ms": 5240.52
+          }
+        ],
+        "selectionMethod": "WM_CHAR mnemonic to the actual modal owner",
+        "selectionMnemonic": "s"
+      },
+      {
+        "name": "menu-close-isolated",
+        "oldState": "Normal",
+        "newState": "Normal",
+        "actualMenuDelivered": true,
+        "fallback": false,
+        "closed": true,
+        "initialFrame": {
+          "l": 290,
+          "t": 160,
+          "r": 2110,
+          "b": 1290,
+          "w": 1820,
+          "h": 1130
+        },
+        "middle": null,
+        "end": null,
+        "entered": false,
+        "exited": false,
+        "loops": [],
+        "selectionMethod": "WM_CHAR mnemonic to the actual modal owner",
+        "selectionMnemonic": "c"
+      }
+    ],
+    "commandNote": "Actual #32768 popup and Win32 mnemonic activation for each command. Move +11 DIP position proposal before Escape. First Size Right chooses the right edge; this first key proposes unchanged frame. Fresh close-command-only scratch window marks Close default; persistent workspace/window samples have no default.",
+    "sizingSteps": {
+      "flag": "--parity-caption-sizing-steps-only --offscreen",
+      "method": "Select Size through the actual popup by WM_CHAR s. Post separate WM_KEYDOWN/WM_KEYUP to the same private modal owner HWND, wait until each corresponding WM_SIZING or WM_EXITSIZEMOVE. GetWindowRect plus native RECT proposal sampled per command. WMSZ_LEFT=1, WMSZ_RIGHT=2.",
+      "cases": [
+        {
+          "keys": "right-right-left-escape",
+          "exitCode": 0,
+          "wallSeconds": 5.12,
+          "dpi": 192,
+          "originalFrameMatches": true,
+          "initial": {
+            "l": 290,
+            "t": 160,
+            "r": 2110,
+            "b": 1290,
+            "w": 1820,
+            "h": 1130
+          },
+          "actualMenuDelivered": true,
+          "enter": true,
+          "settled": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 509.19
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 699.62
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Left",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 890.38
+            },
+            {
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 927.57
+            }
+          ],
+          "exit": true,
+          "cancelledForCleanup": false,
+          "final": {
+            "l": 290,
+            "t": 160,
+            "r": 2110,
+            "b": 1290,
+            "w": 1820,
+            "h": 1130
+          },
+          "sameFrame": true,
+          "queued": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "ms": 302.85,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0027",
+                "lParam": "0x14D0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0027",
+                "lParam": "0xC14D0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "ms": 509.34,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0027",
+                "lParam": "0x14D0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0027",
+                "lParam": "0xC14D0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Left",
+              "ms": 699.63,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0025",
+                "lParam": "0x14B0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0025",
+                "lParam": "0xC14B0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "ms": 890.39,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x001B",
+                "lParam": "0x10001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x001B",
+                "lParam": "0xC0010001",
+                "queued": true
+              }
+            }
+          ],
+          "nativeTimeline": [
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 0,
+              "inputKey": null,
+              "message": "0x0231",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 289.94
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 303.43
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 509.53
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 541.55
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 3,
+              "inputKey": "Left",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 699.79
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 3,
+              "inputKey": "Left",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 794.88
+            },
+            {
+              "stage": "sizing-right-right-left-escape",
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "message": "0x0232",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 891.11
+            }
+          ],
+          "inputMessages": [
+            {
+              "message": "0x00A4",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 103.4
+            },
+            {
+              "message": "0x00A5",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 103.79
+            },
+            {
+              "message": "0x0211",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 104.59
+            },
+            {
+              "message": "0x0117",
+              "wParam": "0x19102E1",
+              "lParam": "0x0000",
+              "ms": 104.69
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x83F120",
+              "lParam": "0x19102E1",
+              "ms": 149.49
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x80F000",
+              "lParam": "0x19102E1",
+              "ms": 288.45
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0xFFFF0000",
+              "lParam": "0x0000",
+              "ms": 289.18
+            },
+            {
+              "message": "0x0212",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 289.19
+            },
+            {
+              "message": "0x0112",
+              "wParam": "0xF000",
+              "lParam": "0x0000",
+              "ms": 289.46
+            },
+            {
+              "message": "0x0231",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 289.93
+            },
+            {
+              "message": "0x0232",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 891.11
+            }
+          ]
+        },
+        {
+          "keys": "left-left-right-escape",
+          "exitCode": 0,
+          "wallSeconds": 3.09,
+          "dpi": 192,
+          "variant": "left",
+          "originalFrameMatches": true,
+          "initial": {
+            "l": 290,
+            "t": 160,
+            "r": 2110,
+            "b": 1290,
+            "w": 1820,
+            "h": 1130
+          },
+          "actualMenuDelivered": true,
+          "enter": true,
+          "settled": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Left",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 492.16
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Left",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 690.11
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Right",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 886.44
+            },
+            {
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 918.51
+            }
+          ],
+          "exit": true,
+          "cancelledForCleanup": false,
+          "final": {
+            "l": 290,
+            "t": 160,
+            "r": 2110,
+            "b": 1290,
+            "w": 1820,
+            "h": 1130
+          },
+          "sameFrame": true,
+          "queued": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Left",
+              "ms": 281.65,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0025",
+                "lParam": "0x14B0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0025",
+                "lParam": "0xC14B0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Left",
+              "ms": 492.3,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0025",
+                "lParam": "0x14B0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0025",
+                "lParam": "0xC14B0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Right",
+              "ms": 690.12,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0027",
+                "lParam": "0x14D0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0027",
+                "lParam": "0xC14D0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "ms": 886.45,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x001B",
+                "lParam": "0x10001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x001B",
+                "lParam": "0xC0010001",
+                "queued": true
+              }
+            }
+          ],
+          "nativeTimeline": [
+            {
+              "stage": "sizing-left",
+              "inputNumber": 0,
+              "inputKey": null,
+              "message": "0x0231",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 268.12
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 1,
+              "inputKey": "Left",
+              "message": "0x0214",
+              "wParam": 1,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 282.11
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 2,
+              "inputKey": "Left",
+              "message": "0x0214",
+              "wParam": 1,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 268,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 492.55
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 2,
+              "inputKey": "Left",
+              "message": "0x0214",
+              "wParam": 1,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 268,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 524
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 3,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 1,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 690.27
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 3,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 1,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 773.91
+            },
+            {
+              "stage": "sizing-left",
+              "inputNumber": 4,
+              "inputKey": "Escape",
+              "message": "0x0232",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 887.21
+            }
+          ],
+          "inputMessages": [
+            {
+              "message": "0x00A4",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 87.7
+            },
+            {
+              "message": "0x00A5",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 88.06
+            },
+            {
+              "message": "0x0211",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 88.85
+            },
+            {
+              "message": "0x0117",
+              "wParam": "0x2906C1",
+              "lParam": "0x0000",
+              "ms": 88.92
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x83F120",
+              "lParam": "0x2906C1",
+              "ms": 133.18
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x80F000",
+              "lParam": "0x2906C1",
+              "ms": 266.78
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0xFFFF0000",
+              "lParam": "0x0000",
+              "ms": 267.4
+            },
+            {
+              "message": "0x0212",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 267.4
+            },
+            {
+              "message": "0x0112",
+              "wParam": "0xF000",
+              "lParam": "0x0000",
+              "ms": 267.64
+            },
+            {
+              "message": "0x0231",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 268.11
+            },
+            {
+              "message": "0x0232",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 887.2
+            }
+          ]
+        },
+        {
+          "keys": "right-right-return",
+          "exitCode": 0,
+          "wallSeconds": 2.97,
+          "dpi": 192,
+          "variant": "return",
+          "originalFrameMatches": true,
+          "initial": {
+            "l": 290,
+            "t": 160,
+            "r": 2110,
+            "b": 1290,
+            "w": 1820,
+            "h": 1130
+          },
+          "actualMenuDelivered": true,
+          "enter": true,
+          "settled": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 511.62
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 703.46
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Return",
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 735.48
+            }
+          ],
+          "exit": true,
+          "cancelledForCleanup": false,
+          "final": {
+            "l": 290,
+            "t": 160,
+            "r": 2132,
+            "b": 1290,
+            "w": 1842,
+            "h": 1130
+          },
+          "sameFrame": false,
+          "queued": [
+            {
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "ms": 302.17,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0027",
+                "lParam": "0x14D0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0027",
+                "lParam": "0xC14D0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "ms": 511.77,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x0027",
+                "lParam": "0x14D0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x0027",
+                "lParam": "0xC14D0001",
+                "queued": true
+              }
+            },
+            {
+              "inputNumber": 3,
+              "inputKey": "Return",
+              "ms": 703.47,
+              "physicalDpi": 192,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "down": {
+                "msg": "0x0100",
+                "vk": "0x000D",
+                "lParam": "0x1C0001",
+                "queued": true
+              },
+              "up": {
+                "msg": "0x0101",
+                "vk": "0x000D",
+                "lParam": "0xC01C0001",
+                "queued": true
+              }
+            }
+          ],
+          "nativeTimeline": [
+            {
+              "stage": "sizing-return",
+              "inputNumber": 0,
+              "inputKey": null,
+              "message": "0x0231",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 289.53
+            },
+            {
+              "stage": "sizing-return",
+              "inputNumber": 1,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "ms": 302.82
+            },
+            {
+              "stage": "sizing-return",
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 511.97
+            },
+            {
+              "stage": "sizing-return",
+              "inputNumber": 2,
+              "inputKey": "Right",
+              "message": "0x0214",
+              "wParam": 2,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2110,
+                "b": 1290,
+                "w": 1820,
+                "h": 1130
+              },
+              "proposed": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "ms": 544.28
+            },
+            {
+              "stage": "sizing-return",
+              "inputNumber": 3,
+              "inputKey": "Return",
+              "message": "0x0232",
+              "wParam": 0,
+              "frame": {
+                "l": 290,
+                "t": 160,
+                "r": 2132,
+                "b": 1290,
+                "w": 1842,
+                "h": 1130
+              },
+              "proposed": null,
+              "ms": 711.52
+            }
+          ],
+          "inputMessages": [
+            {
+              "message": "0x00A4",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 102.89
+            },
+            {
+              "message": "0x00A5",
+              "wParam": "0x0002",
+              "lParam": "0xC8050B",
+              "ms": 103.26
+            },
+            {
+              "message": "0x0211",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 104.12
+            },
+            {
+              "message": "0x0117",
+              "wParam": "0x1606CB",
+              "lParam": "0x0000",
+              "ms": 104.19
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x83F120",
+              "lParam": "0x1606CB",
+              "ms": 147.98
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0x80F000",
+              "lParam": "0x1606CB",
+              "ms": 288.03
+            },
+            {
+              "message": "0x011F",
+              "wParam": "0xFFFF0000",
+              "lParam": "0x0000",
+              "ms": 288.75
+            },
+            {
+              "message": "0x0212",
+              "wParam": "0x0001",
+              "lParam": "0x0000",
+              "ms": 288.76
+            },
+            {
+              "message": "0x0112",
+              "wParam": "0xF000",
+              "lParam": "0x0000",
+              "ms": 289.02
+            },
+            {
+              "message": "0x0231",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 289.53
+            },
+            {
+              "message": "0x0232",
+              "wParam": "0x0000",
+              "lParam": "0x0000",
+              "ms": 711.52
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "outerMinimum": {
+    "requested": {
+      "w": 105,
+      "h": 115
+    },
+    "dpi": 192,
+    "wpf": {
+      "MinWidth": 280,
+      "MinHeight": 320,
+      "ActualWidth": 280,
+      "ActualHeight": 320
+    },
+    "message": "WM_GETMINMAXINFO",
+    "minTrackPhysical": {
+      "x": 560,
+      "y": 640
+    },
+    "maxTrackPhysical": {
+      "x": 0,
+      "y": 0
+    },
+    "maxSizePhysical": {
+      "x": 2704,
+      "y": 1374
+    },
+    "maxPositionPhysical": {
+      "x": 0,
+      "y": 0
+    },
+    "outer": {
+      "l": 200,
+      "t": 130,
+      "r": 760,
+      "b": 770,
+      "w": 560,
+      "h": 640
+    },
+    "dwm": {
+      "l": 200,
+      "t": 130,
+      "r": 760,
+      "b": 770,
+      "w": 560,
+      "h": 640
+    },
+    "entries": [
+      {
+        "name": "WelcomeOpenButton",
+        "ui": "打开文档",
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 12,
+          "y": 50,
+          "w": 62,
+          "h": 33.29
+        }
+      },
+      {
+        "name": "WelcomeNewButton",
+        "ui": "新建文档",
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 78,
+          "y": 50,
+          "w": 62,
+          "h": 33.29
+        }
+      },
+      {
+        "name": "WelcomeAiSettingsButton",
+        "ui": "AI 设置",
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 144,
+          "y": 50,
+          "w": 51.41,
+          "h": 33.29
+        }
+      },
+      {
+        "name": "WelcomePreviousButton",
+        "ui": "← 最近打开",
+        "IsVisible": true,
+        "IsEnabled": false,
+        "insideRoot": true,
+        "rect": {
+          "x": 14,
+          "y": 274.71,
+          "w": 88.78,
+          "h": 35.29
+        }
+      },
+      {
+        "name": "WelcomeNextButton",
+        "ui": "LaTeX 教程 →",
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 166.92,
+          "y": 274.71,
+          "w": 99.08,
+          "h": 35.29
+        }
+      },
+      {
+        "name": "WelcomePager",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 0,
+          "y": 263.71,
+          "w": 280,
+          "h": 56.29
+        }
+      },
+      {
+        "name": "WelcomeTutorial",
+        "ui": null,
+        "IsVisible": false,
+        "IsEnabled": true,
+        "insideRoot": false,
+        "rect": null
+      },
+      {
+        "name": "WelcomeProjects",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 12,
+          "y": 50,
+          "w": 256,
+          "h": 205.71
+        }
+      },
+      {
+        "name": "ProductIcon",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 6,
+          "y": 6.5,
+          "w": 26,
+          "h": 26
+        }
+      },
+      {
+        "name": "CompactMenuButton",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 40,
+          "y": 0,
+          "w": 36,
+          "h": 39
+        }
+      },
+      {
+        "name": "MinimizeButton",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 136,
+          "y": 0,
+          "w": 46,
+          "h": 39
+        }
+      },
+      {
+        "name": "MaximizeButton",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 182,
+          "y": 0,
+          "w": 46,
+          "h": 39
+        }
+      },
+      {
+        "name": "CloseButton",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 228,
+          "y": 0,
+          "w": 46,
+          "h": 39
+        }
+      },
+      {
+        "name": "MainMenu",
+        "ui": null,
+        "IsVisible": false,
+        "IsEnabled": true,
+        "insideRoot": false,
+        "rect": null
+      },
+      {
+        "name": "RecentHeading",
+        "ui": null,
+        "IsVisible": true,
+        "IsEnabled": true,
+        "insideRoot": true,
+        "rect": {
+          "x": 12,
+          "y": 117.58,
+          "w": 256,
+          "h": 23.94
+        }
+      },
+      {
+        "name": "RecentRemovalHint",
+        "ui": null,
+        "IsVisible": false,
+        "IsEnabled": true,
+        "insideRoot": false,
+        "rect": null
+      }
+    ]
+  },
+  "workspaceGeometry": {
+    "fixture": "fixture/ResearchNote/main.tex",
+    "pdfSha256": "191082E1F9DB68CB2B58EDD01E51990CBAE471147B1EE443CEB9372BAF5B66B1",
+    "samePdf": true,
+    "layout": [
+      {
+        "requestedOuterDip": 700,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 1460,
+          "b": 1290,
+          "w": 1400,
+          "h": 1230
+        },
+        "dip": 700,
+        "expanded": true,
+        "sidebar": true,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 296,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 296,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            }
+          },
+          "right": {
+            "layout": {
+              "x": 538,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 538,
+              "y": 40,
+              "w": 162,
+              "h": 575
+            }
+          }
+        },
+        "columns": [
+          294,
+          2,
+          240,
+          2,
+          240
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": true,
+            "box": {
+              "x": 291,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 17,
+            "visibleLineDip": 2
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 533,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 17,
+            "visibleLineDip": 2
+          }
+        ]
+      },
+      {
+        "requestedOuterDip": 700,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 1460,
+          "b": 1290,
+          "w": 1400,
+          "h": 1230
+        },
+        "dip": 700,
+        "expanded": false,
+        "sidebar": false,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 42,
+              "y": 40,
+              "w": 336.41,
+              "h": 575
+            },
+            "clipped": {
+              "x": 42,
+              "y": 40,
+              "w": 336.41,
+              "h": 575
+            }
+          },
+          "right": {
+            "layout": {
+              "x": 380.41,
+              "y": 40,
+              "w": 319.59,
+              "h": 575
+            },
+            "clipped": {
+              "x": 380.41,
+              "y": 40,
+              "w": 319.59,
+              "h": 575
+            }
+          }
+        },
+        "columns": [
+          42,
+          0,
+          336.41,
+          2,
+          319.59
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": false,
+            "box": null,
+            "nativePixelsHit": 0,
+            "visibleLineDip": 0
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 375.41,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 16,
+            "visibleLineDip": 2
+          }
+        ]
+      },
+      {
+        "requestedOuterDip": 350,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 760,
+          "b": 1290,
+          "w": 700,
+          "h": 1230
+        },
+        "dip": 350,
+        "expanded": true,
+        "sidebar": true,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 296,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 296,
+              "y": 40,
+              "w": 54,
+              "h": 575
+            }
+          },
+          "right": {
+            "layout": {
+              "x": 538,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": null
+          }
+        },
+        "columns": [
+          294,
+          2,
+          240,
+          2,
+          240
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": true,
+            "box": {
+              "x": 291,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 17,
+            "visibleLineDip": 2
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 533,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 0,
+            "visibleLineDip": 2
+          }
+        ]
+      },
+      {
+        "requestedOuterDip": 350,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 760,
+          "b": 1290,
+          "w": 700,
+          "h": 1230
+        },
+        "dip": 350,
+        "expanded": false,
+        "sidebar": false,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 42,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 42,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            }
+          },
+          "right": {
+            "layout": {
+              "x": 284,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 284,
+              "y": 40,
+              "w": 66,
+              "h": 575
+            }
+          }
+        },
+        "columns": [
+          42,
+          0,
+          240,
+          2,
+          240
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": false,
+            "box": null,
+            "nativePixelsHit": 0,
+            "visibleLineDip": 0
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 279,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 17,
+            "visibleLineDip": 2
+          }
+        ]
+      },
+      {
+        "requestedOuterDip": 280,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 620,
+          "b": 1290,
+          "w": 560,
+          "h": 1230
+        },
+        "dip": 280,
+        "expanded": true,
+        "sidebar": true,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 296,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": null
+          },
+          "right": {
+            "layout": {
+              "x": 538,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": null
+          }
+        },
+        "columns": [
+          294,
+          2,
+          240,
+          2,
+          240
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": true,
+            "box": {
+              "x": 291,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 0,
+            "visibleLineDip": 2
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 533,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 0,
+            "visibleLineDip": 2
+          }
+        ]
+      },
+      {
+        "requestedOuterDip": 280,
+        "outer": {
+          "l": 60,
+          "t": 60,
+          "r": 620,
+          "b": 1290,
+          "w": 560,
+          "h": 1230
+        },
+        "dip": 280,
+        "expanded": false,
+        "sidebar": false,
+        "left": true,
+        "right": true,
+        "preview": true,
+        "PageCount": 2,
+        "panes": {
+          "left": {
+            "layout": {
+              "x": 42,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": {
+              "x": 42,
+              "y": 40,
+              "w": 238,
+              "h": 575
+            }
+          },
+          "right": {
+            "layout": {
+              "x": 284,
+              "y": 40,
+              "w": 240,
+              "h": 575
+            },
+            "clipped": null
+          }
+        },
+        "columns": [
+          42,
+          0,
+          240,
+          2,
+          240
+        ],
+        "splitters": [
+          {
+            "Name": "SidebarSplitter",
+            "visible": false,
+            "box": null,
+            "nativePixelsHit": 0,
+            "visibleLineDip": 0
+          },
+          {
+            "Name": "PreviewSplitter",
+            "visible": true,
+            "box": {
+              "x": 279,
+              "y": 0,
+              "w": 8,
+              "h": 575
+            },
+            "nativePixelsHit": 2,
+            "visibleLineDip": 2
+          }
+        ]
+      }
+    ]
+  }
+}

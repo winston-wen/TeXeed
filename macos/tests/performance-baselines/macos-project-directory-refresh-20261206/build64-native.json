@@ -1,0 +1,362 @@
+{
+  "before": "10a4983",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a",
+  "pairs": [
+    {
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 725.71775,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 629.756292,
+          "liveHeapBytes": 760960
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 7.655375,
+          "laneMS": 4.077792,
+          "liveHeapBytes": 1021424
+        },
+        "visibleFileAfterMS": 343.618084,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 706.036209,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 628.659083,
+          "liveHeapBytes": 667984
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 6.913,
+          "laneMS": 4.435417,
+          "liveHeapBytes": 651376
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 706.475292,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 635.368084,
+          "liveHeapBytes": 669136
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 6.320292,
+          "laneMS": 4.144,
+          "liveHeapBytes": 650400
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 704.123167,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 634.057667,
+          "liveHeapBytes": 761088
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 8.766541,
+          "laneMS": 5.219958,
+          "liveHeapBytes": 1005328
+        },
+        "visibleFileAfterMS": 338.395625,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 705.580167,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 633.494459,
+          "liveHeapBytes": 759600
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 12.876042,
+          "laneMS": 9.862958,
+          "liveHeapBytes": 1712032
+        },
+        "visibleFileAfterMS": 341.46775,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 711.315584,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 635.071084,
+          "liveHeapBytes": 652624
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 10.3495,
+          "laneMS": 8.425417,
+          "liveHeapBytes": 1378288
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 715.99775,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 632.170584,
+          "liveHeapBytes": 667360
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 5.850834,
+          "laneMS": 4.03275,
+          "liveHeapBytes": 654816
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 740.708208,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 627.832125,
+          "liveHeapBytes": 743680
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 8.7065,
+          "laneMS": 5.645791,
+          "liveHeapBytes": 999424
+        },
+        "visibleFileAfterMS": 348.065875,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 738.191459,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 628.353958,
+          "liveHeapBytes": 733104
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 8.679292,
+          "laneMS": 5.478583,
+          "liveHeapBytes": 999776
+        },
+        "visibleFileAfterMS": 341.118166,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 720.907833,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 625.237042,
+          "liveHeapBytes": 669008
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 6.013667,
+          "laneMS": 4.133667,
+          "liveHeapBytes": 646000
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 734.726292,
+          "liveHeapBytes": 1712
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 633.640625,
+          "liveHeapBytes": 652880
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 5.048959,
+          "laneMS": 3.001125,
+          "liveHeapBytes": 753504
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 703.73975,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 635.071584,
+          "liveHeapBytes": 776224
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 13.547,
+          "laneMS": 11.556583,
+          "liveHeapBytes": 1712000
+        },
+        "visibleFileAfterMS": 343.063792,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    },
+    {
+      "candidate": {
+        "contentOnly": {
+          "controls": 23,
+          "elapsedMS": 715.290833,
+          "liveHeapBytes": 1680
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 23,
+          "elapsedMS": 627.815417,
+          "liveHeapBytes": 760864
+        },
+        "hiddenRootRows": true,
+        "open": {
+          "controls": 21,
+          "expandedMS": 12.751833,
+          "laneMS": 9.952292,
+          "liveHeapBytes": 1711472
+        },
+        "visibleFileAfterMS": 337.83675,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      },
+      "before": {
+        "contentOnly": {
+          "controls": 17,
+          "elapsedMS": 737.708583,
+          "liveHeapBytes": 2992
+        },
+        "contentWriteKeptCache": true,
+        "externalCreate": {
+          "controls": 17,
+          "elapsedMS": 634.150167,
+          "liveHeapBytes": 668880
+        },
+        "hiddenRootRows": false,
+        "open": {
+          "controls": 17,
+          "expandedMS": 5.14125,
+          "laneMS": 3.814542,
+          "liveHeapBytes": 657632
+        },
+        "visibleFileAfterMS": null,
+        "originalBytesAndMtimePreserved": true,
+        "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+      }
+    }
+  ],
+  "pairedMedians": {
+    "open": {
+      "controls": 4,
+      "expandedMS": 2.6656250000000004,
+      "laneMS": 1.4375410000000013,
+      "liveHeapBytes": 354928
+    },
+    "externalCreate": {
+      "controls": 6,
+      "elapsedMS": -1.3104169999999158,
+      "liveHeapBytes": 91984
+    },
+    "contentOnly": {
+      "controls": 6,
+      "elapsedMS": -2.352125000000001,
+      "liveHeapBytes": -32
+    }
+  }
+}

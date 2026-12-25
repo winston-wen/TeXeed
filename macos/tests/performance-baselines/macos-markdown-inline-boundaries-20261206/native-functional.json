@@ -1,0 +1,28 @@
+{
+  "escapedCell": {
+    "draftKeptByEscape": true,
+    "input": "\\*星号",
+    "reading": "*星号",
+    "undoRedoRestoredRawSource": true
+  },
+  "quotedDivider": {
+    "caretSequence": [
+      15,
+      0,
+      16
+    ],
+    "readingDividerWidth": 128,
+    "sourceAtStart": "> ---"
+  },
+  "richCell": {
+    "display": [
+      "[方括号]",
+      "A_B",
+      "x|y",
+      "a|b"
+    ],
+    "formulaAttachments": 2
+  },
+  "unchangedFileBytes": true,
+  "visibleWindow": false
+}

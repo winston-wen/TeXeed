@@ -1,0 +1,110 @@
+{
+  "capturedQuotePictureVerified": false,
+  "foregroundChanged": false,
+  "netLiveHeapBytes": 6689472,
+  "openedMilliseconds": 332.864708,
+  "rapidSelectionVerified": false,
+  "settledMilliseconds": 1708.605125,
+  "stages": [
+    {
+      "controls": 2,
+      "decodedColor": "1E88E5",
+      "decodedPixels": [
+        96,
+        80
+      ],
+      "imageFrame": [
+        14,
+        77.2500182390213,
+        96,
+        80
+      ],
+      "markerY": [
+        14,
+        185.3750182390213
+      ],
+      "scrollTop": 0,
+      "selectedIndex": 0,
+      "settledMilliseconds": 137.568,
+      "textMilliseconds": 0.028125,
+      "version": "ai",
+      "viewportHeight": 462,
+      "views": 11
+    },
+    {
+      "controls": 2,
+      "decodedColor": "43A047",
+      "decodedPixels": [
+        96,
+        64
+      ],
+      "imageFrame": [
+        14,
+        79.2500182390213,
+        96,
+        64
+      ],
+      "markerY": [
+        14,
+        171.3750182390213
+      ],
+      "scrollTop": 0,
+      "selectedIndex": 1,
+      "settledMilliseconds": 427.929333,
+      "textMilliseconds": 299.249833,
+      "version": "user",
+      "viewportHeight": 462,
+      "views": 11
+    },
+    {
+      "controls": 2,
+      "decodedColor": "E53935",
+      "decodedPixels": [
+        96,
+        48
+      ],
+      "imageFrame": [
+        14,
+        79.2500182390213,
+        96,
+        48
+      ],
+      "markerY": [
+        14,
+        155.3750182390213
+      ],
+      "scrollTop": 0,
+      "selectedIndex": 2,
+      "settledMilliseconds": 415.801084,
+      "textMilliseconds": 289.391084,
+      "version": "original",
+      "viewportHeight": 462,
+      "views": 11
+    },
+    {
+      "controls": 2,
+      "decodedColor": "1E88E5",
+      "decodedPixels": [
+        96,
+        80
+      ],
+      "imageFrame": [
+        14,
+        77.2500182390213,
+        96,
+        80
+      ],
+      "markerY": [
+        14,
+        185.3750182390213
+      ],
+      "scrollTop": 0,
+      "selectedIndex": 0,
+      "settledMilliseconds": 393.342958,
+      "textMilliseconds": 303.148333,
+      "version": "ai",
+      "viewportHeight": 462,
+      "views": 11
+    }
+  ]
+}

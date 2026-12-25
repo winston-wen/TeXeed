@@ -1,0 +1,179 @@
+{
+  "baseline": "1b41906",
+  "environment": {
+    "processor": "Apple M6",
+    "operatingSystem": "macOS 27.2.1",
+    "swift": "Apple Swift 6.4.2, AppKit harness without -O",
+    "bridge": ".NET 10.0.404 Release for both versions",
+    "windowContentSizePoints": [
+      780,
+      700
+    ]
+  },
+  "workflow": {
+    "warmupPairs": 1,
+    "measuredPairs": 7,
+    "order": "Alternating fresh processes",
+    "fixture": "Long first answer with three tables and late folded turns, same sources and working caches",
+    "selectionMetric": "Time to locate and select four ordinary cell labels",
+    "settledMetric": "Scroll to tables 2, 1, 3 and 2, select cells and show then clear the status notice, sampling settled TextKit coordinates",
+    "heapMetric": "Net live process malloc bytes between before conversation load and stable status close",
+    "scope": "Existing controls and operations shared across the versions. Build 13 does not offer in-conversation search or parsed Markdown hyperlinks in this view."
+  },
+  "samples": [
+    {
+      "candidate": {
+        "loadedMilliseconds": 294.814583,
+        "netHeapBytes": 8037632,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.931667,
+        "settledMilliseconds": 2285.266458,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "baseline": {
+        "loadedMilliseconds": 297.784625,
+        "netHeapBytes": 8295824,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.388167,
+        "settledMilliseconds": 2294.711416,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 329.581041,
+        "netHeapBytes": 8348000,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 4.113458,
+        "settledMilliseconds": 2264.312792,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "candidate": {
+        "loadedMilliseconds": 310.025542,
+        "netHeapBytes": 7895056,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 2.876918,
+        "settledMilliseconds": 2306.368083,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 306.546709,
+        "netHeapBytes": 7963328,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 2.9077509999999998,
+        "settledMilliseconds": 2303.201084,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "baseline": {
+        "loadedMilliseconds": 297.550125,
+        "netHeapBytes": 8306192,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.560292,
+        "settledMilliseconds": 2312.57425,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 300.913792,
+        "netHeapBytes": 8313648,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.683792,
+        "settledMilliseconds": 2300.529916,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "candidate": {
+        "loadedMilliseconds": 293.096083,
+        "netHeapBytes": 8052304,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 4.224959,
+        "settledMilliseconds": 2295.5705,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 303.15475,
+        "netHeapBytes": 8039856,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 4.063665,
+        "settledMilliseconds": 2295.991959,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "baseline": {
+        "loadedMilliseconds": 296.616334,
+        "netHeapBytes": 8296768,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.8790420000000005,
+        "settledMilliseconds": 2317.709958,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 296.086167,
+        "netHeapBytes": 8299472,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 4.008373,
+        "settledMilliseconds": 2327.636333,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "candidate": {
+        "loadedMilliseconds": 295.696375,
+        "netHeapBytes": 8033648,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.832249,
+        "settledMilliseconds": 2313.515208,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 296.075583,
+        "netHeapBytes": 8043664,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.8262090000000004,
+        "settledMilliseconds": 2308.786708,
+        "tableCharacters": 151,
+        "visibleControls": 3,
+        "visibleViews": 13
+      },
+      "baseline": {
+        "loadedMilliseconds": 291.69625,
+        "netHeapBytes": 8301040,
+        "outerCharacters": 5655,
+        "selectionMilliseconds": 3.8583750000000006,
+        "settledMilliseconds": 2297.998709,
+        "tableCharacters": 174,
+        "visibleControls": 3,
+        "visibleViews": 13
+      }
+    }
+  ]
+}

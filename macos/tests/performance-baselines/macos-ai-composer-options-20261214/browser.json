@@ -1,0 +1,132 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": [
+    700,
+    544
+  ],
+  "warmupPairs": 1,
+  "warmMenu": false,
+  "settleAnimationFrames": 2,
+  "stats": {
+    "syncMs": {
+      "before": 1.1000000014901161,
+      "after": 1.1999999955296516,
+      "delta": 0.09999999403953552
+    },
+    "settledMs": {
+      "before": 10.700000002980232,
+      "after": 11.800000004470348,
+      "delta": 7.450580596923828e-9
+    },
+    "bytes": {
+      "before": 62129,
+      "after": 62141,
+      "delta": 0
+    },
+    "controls": {
+      "before": 8,
+      "after": 8,
+      "delta": 0
+    }
+  },
+  "pairs": [
+    {
+      "after": {
+        "syncMs": 1.1000000014901161,
+        "settledMs": 14.900000005960464,
+        "bytes": 62141,
+        "controls": 8
+      },
+      "before": {
+        "syncMs": 1.2000000029802322,
+        "settledMs": 14.899999998509884,
+        "bytes": 62129,
+        "controls": 8
+      }
+    },
+    {
+      "before": {
+        "syncMs": 1.2999999970197678,
+        "settledMs": 9.100000001490116,
+        "bytes": 62129,
+        "controls": 8
+      },
+      "after": {
+        "syncMs": 1.2999999970197678,
+        "settledMs": 8.799999997019768,
+        "bytes": 62141,
+        "controls": 8
+      }
+    },
+    {
+      "after": {
+        "syncMs": 1.1999999955296516,
+        "settledMs": 11.199999995529652,
+        "bytes": 62141,
+        "controls": 8
+      },
+      "before": {
+        "syncMs": 1.1000000014901161,
+        "settledMs": 10.700000002980232,
+        "bytes": 62141,
+        "controls": 8
+      }
+    },
+    {
+      "before": {
+        "syncMs": 1.1000000014901161,
+        "settledMs": 9.5,
+        "bytes": 62141,
+        "controls": 8
+      },
+      "after": {
+        "syncMs": 1.1999999955296516,
+        "settledMs": 17.100000001490116,
+        "bytes": 62141,
+        "controls": 8
+      }
+    },
+    {
+      "after": {
+        "syncMs": 1.2999999970197678,
+        "settledMs": 10.399999998509884,
+        "bytes": 62129,
+        "controls": 8
+      },
+      "before": {
+        "syncMs": 1.1000000014901161,
+        "settledMs": 10.899999998509884,
+        "bytes": 62141,
+        "controls": 8
+      }
+    },
+    {
+      "before": {
+        "syncMs": 1.2999999970197678,
+        "settledMs": 17.19999999552965,
+        "bytes": 62129,
+        "controls": 8
+      },
+      "after": {
+        "syncMs": 1.1999999955296516,
+        "settledMs": 17.100000001490116,
+        "bytes": 62117,
+        "controls": 8
+      }
+    },
+    {
+      "after": {
+        "syncMs": 1.2000000029802322,
+        "settledMs": 11.800000004470348,
+        "bytes": 62141,
+        "controls": 8
+      },
+      "before": {
+        "syncMs": 1.1000000014901161,
+        "settledMs": 9.5,
+        "bytes": 62117,
+        "controls": 8
+      }
+    }
+  ]
+}

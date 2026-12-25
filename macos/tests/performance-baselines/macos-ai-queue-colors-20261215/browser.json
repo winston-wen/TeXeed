@@ -1,0 +1,383 @@
+{
+  "browser": "151.0.7922.34",
+  "pairs": [
+    {
+      "before": {
+        "show": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 15.700000002980232,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5999999940395355,
+          "settledMs": 17.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.2999999970197678,
+          "settledMs": 16.799999997019768,
+          "heapDelta": 11659,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 12.5,
+          "heapDelta": 21271,
+          "controls": 27
+        }
+      },
+      "after": {
+        "show": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 13.200000002980232,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 2150,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.0999999940395355,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 11659,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 13.5,
+          "heapDelta": 21303,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "after": {
+        "show": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 9.400000005960464,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.3999999910593033,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.0999999940395355,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 11647,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 0.9000000059604645,
+          "settledMs": 13.800000011920929,
+          "heapDelta": 21283,
+          "controls": 27
+        }
+      },
+      "before": {
+        "show": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 14.600000008940697,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.2999999970197678,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 549563,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 13.700000002980232,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "show": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 12.400000005960464,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.1000000089406967,
+          "settledMs": 16.600000008940697,
+          "heapDelta": 11635,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 13.599999994039536,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      },
+      "after": {
+        "show": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 15.099999994039536,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5999999940395355,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2150,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.4000000059604645,
+          "settledMs": 17.700000002980232,
+          "heapDelta": 584291,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.3999999910593033,
+          "settledMs": 12.200000002980232,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "after": {
+        "show": {
+          "dispatchMs": 1,
+          "settledMs": 10.400000005960464,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5999999940395355,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.2999999970197678,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 11647,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 13.799999997019768,
+          "heapDelta": 21283,
+          "controls": 27
+        }
+      },
+      "before": {
+        "show": {
+          "dispatchMs": 1.2999999970197678,
+          "settledMs": 15,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.4000000059604645,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 11647,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 13.5,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "show": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 16.400000005960464,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.4000000059604645,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 413207,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.1000000089406967,
+          "settledMs": 14.800000011920929,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      },
+      "after": {
+        "show": {
+          "dispatchMs": 1.199999988079071,
+          "settledMs": 13.599999994039536,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.600000008940697,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.0999999940395355,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 11659,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1,
+          "settledMs": 13.299999997019768,
+          "heapDelta": 21283,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "after": {
+        "show": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 16.19999998807907,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.4000000059604645,
+          "settledMs": 16.600000008940697,
+          "heapDelta": 2150,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.0999999940395355,
+          "settledMs": 16.5,
+          "heapDelta": 11647,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.0999999940395355,
+          "settledMs": 13.799999997019768,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      },
+      "before": {
+        "show": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 8.100000008940697,
+          "heapDelta": 80224,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.1000000089406967,
+          "settledMs": 17.700000002980232,
+          "heapDelta": 466623,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1,
+          "settledMs": 13.699999988079071,
+          "heapDelta": 21295,
+          "controls": 27
+        }
+      }
+    },
+    {
+      "before": {
+        "show": {
+          "dispatchMs": 1,
+          "settledMs": 8,
+          "heapDelta": 80236,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.5,
+          "settledMs": 16.69999998807907,
+          "heapDelta": 2162,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.1000000089406967,
+          "settledMs": 16.5,
+          "heapDelta": 11659,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1,
+          "settledMs": 13.5,
+          "heapDelta": 21283,
+          "controls": 27
+        }
+      },
+      "after": {
+        "show": {
+          "dispatchMs": 1,
+          "settledMs": 16,
+          "heapDelta": 79688,
+          "controls": 11
+        },
+        "light": {
+          "dispatchMs": 1.3999999910593033,
+          "settledMs": 16.599999994039536,
+          "heapDelta": 2606,
+          "controls": 11
+        },
+        "edit": {
+          "dispatchMs": 2.2999999970197678,
+          "settledMs": 16.700000002980232,
+          "heapDelta": 11659,
+          "controls": 9
+        },
+        "overflow": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 13.700000002980232,
+          "heapDelta": 21283,
+          "controls": 27
+        }
+      }
+    }
+  ]
+}

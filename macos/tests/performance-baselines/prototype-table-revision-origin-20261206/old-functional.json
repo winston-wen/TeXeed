@@ -1,0 +1,19 @@
+{
+  "legacy": false,
+  "returned": {
+    "localX": 0,
+    "readerX": 0,
+    "viewport": [
+      56,
+      661
+    ],
+    "endpoint": [
+      1880.921875,
+      262.640625
+    ],
+    "owner": false,
+    "offset": 0,
+    "visibleColumn": false,
+    "visibleRow": true
+  }
+}

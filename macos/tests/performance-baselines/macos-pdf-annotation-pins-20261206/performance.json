@@ -1,0 +1,113 @@
+{
+  "baselineRevision": "1c88640",
+  "warmupPairs": 1,
+  "hardware": "Apple M6",
+  "system": "macOS 27.2.1",
+  "sampleCount": 7,
+  "pairs": [
+    {
+      "baseline": {
+        "reopenMilliseconds": 222.553708,
+        "saveAndSettleMilliseconds": 302.112917,
+        "netLiveHeapBytes": 4001984,
+        "previewControls": 20
+      },
+      "candidate": {
+        "reopenMilliseconds": 121.620375,
+        "saveAndSettleMilliseconds": 254.448083,
+        "netLiveHeapBytes": 1762448,
+        "previewControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "reopenMilliseconds": 101.652541,
+        "saveAndSettleMilliseconds": 272.95,
+        "netLiveHeapBytes": 1238208,
+        "previewControls": 24
+      },
+      "baseline": {
+        "reopenMilliseconds": 231.74225,
+        "saveAndSettleMilliseconds": 283.573458,
+        "netLiveHeapBytes": 3939264,
+        "previewControls": 20
+      }
+    },
+    {
+      "baseline": {
+        "reopenMilliseconds": 212.942042,
+        "saveAndSettleMilliseconds": 269.065583,
+        "netLiveHeapBytes": 3939104,
+        "previewControls": 20
+      },
+      "candidate": {
+        "reopenMilliseconds": 121.782375,
+        "saveAndSettleMilliseconds": 297.1725,
+        "netLiveHeapBytes": 1775360,
+        "previewControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "reopenMilliseconds": 102.02725,
+        "saveAndSettleMilliseconds": 289.021583,
+        "netLiveHeapBytes": 1783504,
+        "previewControls": 24
+      },
+      "baseline": {
+        "reopenMilliseconds": 346.739958,
+        "saveAndSettleMilliseconds": 494.23566700000003,
+        "netLiveHeapBytes": 3259616,
+        "previewControls": 20
+      }
+    },
+    {
+      "baseline": {
+        "reopenMilliseconds": 258.536334,
+        "saveAndSettleMilliseconds": 402.072458,
+        "netLiveHeapBytes": 3278224,
+        "previewControls": 20
+      },
+      "candidate": {
+        "reopenMilliseconds": 136.020708,
+        "saveAndSettleMilliseconds": 331.977375,
+        "netLiveHeapBytes": 1767616,
+        "previewControls": 24
+      }
+    },
+    {
+      "candidate": {
+        "reopenMilliseconds": 147.851792,
+        "saveAndSettleMilliseconds": 353.318958,
+        "netLiveHeapBytes": 1756992,
+        "previewControls": 24
+      },
+      "baseline": {
+        "reopenMilliseconds": 217.018625,
+        "saveAndSettleMilliseconds": 309.988542,
+        "netLiveHeapBytes": 3978288,
+        "previewControls": 20
+      }
+    },
+    {
+      "baseline": {
+        "reopenMilliseconds": 233.856334,
+        "saveAndSettleMilliseconds": 327.618125,
+        "netLiveHeapBytes": 3361104,
+        "previewControls": 20
+      },
+      "candidate": {
+        "reopenMilliseconds": 132.44675,
+        "saveAndSettleMilliseconds": 318.640792,
+        "netLiveHeapBytes": 1756080,
+        "previewControls": 24
+      }
+    }
+  ],
+  "differenceMedian": {
+    "reopenMilliseconds": -101.409584,
+    "saveAndSettleMilliseconds": -10.623458,
+    "netLiveHeapBytes": -2163744,
+    "previewControls": 4
+  }
+}

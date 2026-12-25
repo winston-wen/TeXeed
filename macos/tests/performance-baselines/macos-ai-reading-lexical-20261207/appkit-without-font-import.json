@@ -1,0 +1,52 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "loadedMs": 2412.501833,
+        "resizeMs": 477.960626,
+        "netHeapBytes": 7152736,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 2387.982292,
+        "resizeMs": 463.23741600000005,
+        "netHeapBytes": 7192048,
+        "visibleControls": 22
+      }
+    },
+    {
+      "before": {
+        "loadedMs": 2363.629125,
+        "resizeMs": 465.1117489999999,
+        "netHeapBytes": 7355232,
+        "visibleControls": 22
+      },
+      "candidate": {
+        "loadedMs": 2384.637875,
+        "resizeMs": 480.896833,
+        "netHeapBytes": 7260912,
+        "visibleControls": 22
+      }
+    },
+    {
+      "candidate": {
+        "loadedMs": 2357.622125,
+        "resizeMs": 469.38079200000004,
+        "netHeapBytes": 7165680,
+        "visibleControls": 22
+      },
+      "before": {
+        "loadedMs": 2367.18325,
+        "resizeMs": 469.736542,
+        "netHeapBytes": 7164576,
+        "visibleControls": 22
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadedMs": 21.008749999999964,
+    "resizeMs": 14.723209999999938,
+    "netHeapBytes": -39312,
+    "visibleControls": 0
+  }
+}

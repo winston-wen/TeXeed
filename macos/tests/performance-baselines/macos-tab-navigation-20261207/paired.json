@@ -1,0 +1,653 @@
+{
+  "baseline": "b9ad0b68",
+  "pairs": [
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.677709,
+          "heapDelta": -11056,
+          "settledMs": 33.200959
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.546583,
+          "heapDelta": 6016,
+          "settledMs": 38.074
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.752667,
+          "heapDelta": 29712,
+          "settledMs": 38.257083
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 3.620375,
+          "heapDelta": 7552,
+          "settledMs": 41.369375
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.093083,
+          "heapDelta": -8256,
+          "settledMs": 34.5665
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.96075,
+          "heapDelta": 22576,
+          "settledMs": 35.970458
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.193584,
+          "heapDelta": 22864,
+          "settledMs": 36.256125
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.951375,
+          "heapDelta": 25760,
+          "settledMs": 36.733375
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000417,
+          "heapDelta": -64,
+          "settledMs": 35.140125
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.096167,
+          "heapDelta": -2976,
+          "settledMs": 35.1555
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.187375,
+          "heapDelta": 8384,
+          "settledMs": 36.650833
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.113083,
+          "heapDelta": 22992,
+          "settledMs": 32.623542
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.23775,
+          "heapDelta": 21664,
+          "settledMs": 34.667916
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000292,
+          "heapDelta": -256,
+          "settledMs": 35.098375
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.097833,
+          "heapDelta": -10752,
+          "settledMs": 32.666708
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.940083,
+          "heapDelta": 36016,
+          "settledMs": 36.416208
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.489,
+          "heapDelta": 6016,
+          "settledMs": 37.991375
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.238459,
+          "heapDelta": 21808,
+          "settledMs": 34.010042
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 3.652583,
+          "heapDelta": 7552,
+          "settledMs": 37.418666
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.112708,
+          "heapDelta": 6384,
+          "settledMs": 35.176041
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.6575,
+          "heapDelta": 25024,
+          "settledMs": 35.29775
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.686667,
+          "heapDelta": 2336,
+          "settledMs": 38.15825
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.19325,
+          "heapDelta": 37296,
+          "settledMs": 36.078667
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 5.666459,
+          "heapDelta": 3536,
+          "settledMs": 44.877209
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.092667,
+          "heapDelta": -3312,
+          "settledMs": 35.163375
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.276541,
+          "heapDelta": -12336,
+          "settledMs": 36.183958
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.076916,
+          "heapDelta": 22928,
+          "settledMs": 35.939666
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.96775,
+          "heapDelta": 27520,
+          "settledMs": 38.854875
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000125,
+          "heapDelta": -256,
+          "settledMs": 35.085458
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.147083,
+          "heapDelta": -10384,
+          "settledMs": 35.247666
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.948334,
+          "heapDelta": -8176,
+          "settledMs": 35.701
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.390084,
+          "heapDelta": 22928,
+          "settledMs": 36.487709
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.426709,
+          "heapDelta": 27312,
+          "settledMs": 35.848375
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000375,
+          "heapDelta": -320,
+          "settledMs": 31.76325
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.116959,
+          "heapDelta": -8336,
+          "settledMs": 35.215625
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.871958,
+          "heapDelta": -1840,
+          "settledMs": 34.441958
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.949333,
+          "heapDelta": 2000,
+          "settledMs": 38.978458
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.586375,
+          "heapDelta": 26096,
+          "settledMs": 35.669375
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 5.753916,
+          "heapDelta": 7552,
+          "settledMs": 43.228791
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.101042,
+          "heapDelta": -8336,
+          "settledMs": 35.167084
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.187,
+          "heapDelta": -15008,
+          "settledMs": 34.899125
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 2.214541,
+          "heapDelta": -1488,
+          "settledMs": 39.383708
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.982834,
+          "heapDelta": 17552,
+          "settledMs": 36.792
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 4.367,
+          "heapDelta": 6240,
+          "settledMs": 38.034542
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.1085,
+          "heapDelta": -2368,
+          "settledMs": 35.192083
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.931542,
+          "heapDelta": 8640,
+          "settledMs": 36.770709
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.19675,
+          "heapDelta": 22992,
+          "settledMs": 36.2775
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.662708,
+          "heapDelta": 32112,
+          "settledMs": 37.132416
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000166,
+          "heapDelta": -256,
+          "settledMs": 35.089583
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.083083,
+          "heapDelta": -2480,
+          "settledMs": 35.225625
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.949166,
+          "heapDelta": 75776,
+          "settledMs": 35.537958
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 2.250125,
+          "heapDelta": 22928,
+          "settledMs": 32.489542
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.422,
+          "heapDelta": 25712,
+          "settledMs": 39.200666
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0.000125,
+          "heapDelta": -64,
+          "settledMs": 32.01075
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.098792,
+          "heapDelta": -2576,
+          "settledMs": 35.168917
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.527209,
+          "heapDelta": -9904,
+          "settledMs": 36.518125
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 2.015167,
+          "heapDelta": -1488,
+          "settledMs": 39.1125
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 2.593667,
+          "heapDelta": 18000,
+          "settledMs": 37.288958
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 3.784833,
+          "heapDelta": 4128,
+          "settledMs": 38.0165
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.089792,
+          "heapDelta": -2368,
+          "settledMs": 31.828
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.897375,
+          "heapDelta": 21168,
+          "settledMs": 37.571792
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.499792,
+          "heapDelta": 2192,
+          "settledMs": 37.988167
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.585708,
+          "heapDelta": 21216,
+          "settledMs": 38.432
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 3.459791,
+          "heapDelta": 11232,
+          "settledMs": 41.239958
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.07125,
+          "heapDelta": -3312,
+          "settledMs": 33.24075
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      },
+      "before": {
+        "clickNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.693333,
+          "heapDelta": 3920,
+          "settledMs": 35.842666
+        },
+        "keyboardNeighbor": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 1.121292,
+          "heapDelta": 22928,
+          "settledMs": 36.182959
+        },
+        "previous": false,
+        "swipeNeighbor": {
+          "controlsAfter": 63,
+          "controlsBefore": 63,
+          "dispatchMs": 1.956083,
+          "heapDelta": 14432,
+          "settledMs": 34.887708
+        },
+        "threeContacts": {
+          "controlsAfter": 60,
+          "controlsBefore": 60,
+          "dispatchMs": 0,
+          "heapDelta": -256,
+          "settledMs": 31.855208
+        },
+        "verticalOffset": 49,
+        "verticalOverflow": {
+          "controlsAfter": 60,
+          "controlsBefore": 59,
+          "dispatchMs": 0.120042,
+          "heapDelta": -2368,
+          "settledMs": 35.2065
+        },
+        "viewport": [
+          1040,
+          720
+        ]
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "clickNeighbor": {
+      "dispatchMs": -0.076376,
+      "settledMs": -0.8862079999999963,
+      "heapDelta": 6336,
+      "controlsAfter": 0
+    },
+    "swipeNeighbor": {
+      "dispatchMs": 0.15966600000000009,
+      "settledMs": -0.3404159999999976,
+      "heapDelta": 144,
+      "controlsAfter": 0
+    },
+    "verticalOverflow": {
+      "dispatchMs": -0.009000000000000008,
+      "settledMs": -0.08429100000000034,
+      "heapDelta": 112,
+      "controlsAfter": 0
+    },
+    "keyboardNeighbor": {
+      "dispatchMs": 0.37850000000000006,
+      "settledMs": 2.490749000000001,
+      "heapDelta": -20736,
+      "controlsAfter": 0
+    },
+    "threeContacts": {
+      "dispatchMs": 3.7847079999999997,
+      "settledMs": 6.22925,
+      "heapDelta": 7616,
+      "controlsAfter": 0
+    }
+  }
+}

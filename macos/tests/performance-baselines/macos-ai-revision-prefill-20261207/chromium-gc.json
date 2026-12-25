@@ -1,0 +1,116 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 0.5,
+        "settledMs": 28.600000001490116,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 665
+      },
+      "before": {
+        "dispatchMs": 0.7999999970197678,
+        "settledMs": 28.299999997019768,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1740
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.8000000044703484,
+        "settledMs": 27.600000001490116,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1480
+      },
+      "candidate": {
+        "dispatchMs": 0.7000000029802322,
+        "settledMs": 28.100000001490116,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 765
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.6000000014901161,
+        "settledMs": 28.200000002980232,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 421
+      },
+      "before": {
+        "dispatchMs": 0.7999999970197678,
+        "settledMs": 28.299999997019768,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1436
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.7000000029802322,
+        "settledMs": 28.5,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1016
+      },
+      "candidate": {
+        "dispatchMs": 0.7000000029802322,
+        "settledMs": 28.600000001490116,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": -91
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.5,
+        "settledMs": 28,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 37
+      },
+      "before": {
+        "dispatchMs": 0.8000000044703484,
+        "settledMs": 28.200000002980232,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1052
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.8000000044703484,
+        "settledMs": 27.899999998509884,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1052
+      },
+      "candidate": {
+        "dispatchMs": 0.7000000029802322,
+        "settledMs": 28.200000002980232,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 37
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 0.7000000029802322,
+        "settledMs": 28.799999997019768,
+        "sheet": false,
+        "visibleControls": 21,
+        "heapBytes": 37
+      },
+      "before": {
+        "dispatchMs": 0.8999999985098839,
+        "settledMs": 28,
+        "sheet": true,
+        "visibleControls": 24,
+        "heapBytes": 1148
+      }
+    }
+  ]
+}

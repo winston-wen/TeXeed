@@ -1,0 +1,298 @@
+{
+  "baseline": "26ea3d5687627879296f69ae6a5b810175a763e8",
+  "fixtureSHA256": "19d48edc8bdf65b5e6e85655f0c62c2906c2977e44e3c38211ca73f5e69e6ea2",
+  "bridgeSHA256": "a1da1fe16152972f68bdcde4de5f660bfe4caa6df827fd39a0c2e593a0bd3eb1",
+  "probeSHA256": "c8cb38230b4434dbe90a31fa8ed79dd5d9f18b68e4a0ea308556301a1df118f4",
+  "environment": {
+    "os": "27.2.1",
+    "machine": "arm64",
+    "build": "26B7131",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit/PDFKit and a real three-page TeX/SyncTeX fixture in an isolated hidden window. Native pointer, keyboard and phase-less mouse-wheel handlers; the isolated window stays in the background and the NSMenu popup is recorded. Baseline has no mode 3; its waits observe the no-op control, not an equivalent SyncTeX result."
+  },
+  "warmup": {
+    "baseline": {
+      "twoWay": {
+        "caret": 3,
+        "dispatchMS": 0.172584,
+        "followSettledMS": 217.528667,
+        "menuLiveBytes": 551904,
+        "menuReadyMS": 12.563125,
+        "mouseWheelVerified": false,
+        "sameGridVerified": false,
+        "settledLiveBytes": 555616,
+        "settledMS": 1290.706917,
+        "viewport": 1,
+        "viewportReadyMS": 854.623375,
+        "visibleControls": 29
+      }
+    },
+    "candidate": {
+      "twoWay": {
+        "caret": 40,
+        "dispatchMS": 0.270584,
+        "followSettledMS": 362.372542,
+        "menuLiveBytes": 631632,
+        "menuReadyMS": 12.508209,
+        "mouseWheelVerified": true,
+        "sameGridVerified": true,
+        "settledLiveBytes": 629664,
+        "settledMS": 1675.885583,
+        "viewport": 117,
+        "viewportReadyMS": 1248.679875,
+        "visibleControls": 29
+      }
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.208459,
+          "followSettledMS": 221.043792,
+          "menuLiveBytes": 266112,
+          "menuReadyMS": 12.595542,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 266560,
+          "settledMS": 1311.285667,
+          "viewport": 1,
+          "viewportReadyMS": 874.033708,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.231,
+          "followSettledMS": 361.673791,
+          "menuLiveBytes": 749248,
+          "menuReadyMS": 10.257708,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 503840,
+          "settledMS": 1903.802041,
+          "viewport": 117,
+          "viewportReadyMS": 1473.856583,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.176833,
+          "followSettledMS": 269.681541,
+          "menuLiveBytes": 459184,
+          "menuReadyMS": 13.208583,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 457216,
+          "settledMS": 1562.581791,
+          "viewport": 117,
+          "viewportReadyMS": 1126.9615,
+          "visibleControls": 29
+        }
+      },
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.175834,
+          "followSettledMS": 212.994542,
+          "menuLiveBytes": 412720,
+          "menuReadyMS": 12.682834,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 416976,
+          "settledMS": 1297.103792,
+          "viewport": 1,
+          "viewportReadyMS": 860.933167,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.180959,
+          "followSettledMS": 222.015167,
+          "menuLiveBytes": 428144,
+          "menuReadyMS": 10.403584,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 431392,
+          "settledMS": 1297.052292,
+          "viewport": 1,
+          "viewportReadyMS": 877.261875,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.193333,
+          "followSettledMS": 263.110417,
+          "menuLiveBytes": 498624,
+          "menuReadyMS": 12.663,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 497056,
+          "settledMS": 1514.707333,
+          "viewport": 117,
+          "viewportReadyMS": 1090.289,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.185958,
+          "followSettledMS": 220.728667,
+          "menuLiveBytes": 497616,
+          "menuReadyMS": 12.950584,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 502016,
+          "settledMS": 1470.2975,
+          "viewport": 117,
+          "viewportReadyMS": 1054.247292,
+          "visibleControls": 29
+        }
+      },
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.186875,
+          "followSettledMS": 218.888708,
+          "menuLiveBytes": 272464,
+          "menuReadyMS": 12.996167,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 272912,
+          "settledMS": 1294.282083,
+          "viewport": 1,
+          "viewportReadyMS": 870.311458,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.17675,
+          "followSettledMS": 214.159208,
+          "menuLiveBytes": 415040,
+          "menuReadyMS": 12.079667,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 415488,
+          "settledMS": 1263.298083,
+          "viewport": 1,
+          "viewportReadyMS": 844.726041,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.192875,
+          "followSettledMS": 219.300167,
+          "menuLiveBytes": 684848,
+          "menuReadyMS": 12.585,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 685920,
+          "settledMS": 1391.595917,
+          "viewport": 117,
+          "viewportReadyMS": 953.952625,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.186791,
+          "followSettledMS": 275.685084,
+          "menuLiveBytes": 485392,
+          "menuReadyMS": 12.595208,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 483392,
+          "settledMS": 1560.485459,
+          "viewport": 117,
+          "viewportReadyMS": 1133.280209,
+          "visibleControls": 29
+        }
+      },
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.178917,
+          "followSettledMS": 223.618334,
+          "menuLiveBytes": 432672,
+          "menuReadyMS": 12.649625,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 433120,
+          "settledMS": 1296.012584,
+          "viewport": 1,
+          "viewportReadyMS": 884.563042,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 3,
+          "dispatchMS": 0.149209,
+          "followSettledMS": 212.172,
+          "menuLiveBytes": 246096,
+          "menuReadyMS": 12.564708,
+          "mouseWheelVerified": false,
+          "sameGridVerified": false,
+          "settledLiveBytes": 246544,
+          "settledMS": 1300.40475,
+          "viewport": 1,
+          "viewportReadyMS": 863.41125,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "dispatchMS": 0.181083,
+          "followSettledMS": 270.940667,
+          "menuLiveBytes": 634976,
+          "menuReadyMS": 12.620875,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 634688,
+          "settledMS": 1510.6595,
+          "viewport": 117,
+          "viewportReadyMS": 1100.070292,
+          "visibleControls": 29
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "twoWay": {
+      "dispatchMS": 0.012373999999999996,
+      "followSettledMS": 52.06675000000001,
+      "menuReadyMS": 0.0561670000000003,
+      "settledMS": 217.65504099999998,
+      "menuLiveBytes": 225152,
+      "settledLiveBytes": 229104,
+      "visibleControls": 0
+    }
+  }
+}

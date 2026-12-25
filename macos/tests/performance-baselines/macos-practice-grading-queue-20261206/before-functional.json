@@ -1,0 +1,219 @@
+{
+  "build": 52,
+  "revision": "eba860b",
+  "bridgeSHA256": "5967a53bf1a43c0875cff4dc4f361412d3b64baa92919a749b39e58e55cb6a58",
+  "conditions": "Original installed Mac bridge, private notebook and loopback Responses handler. Apply the ordinary follow-up dispatch gate from AIWorkspaceController after the successful grade.",
+  "scenarios": {
+    "direct-then-queued": {
+      "inFlight": {
+        "locked": true,
+        "grade": null,
+        "feedback": null,
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "68149e8cc1634577a61f9807960b3a47",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterGrade": {
+        "locked": false,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "68149e8cc1634577a61f9807960b3a47",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterReload": {
+        "locked": false,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "68149e8cc1634577a61f9807960b3a47",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterFollowingSwiftGate": {
+        "locked": true,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": false,
+          "items": [],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "排队第二条，只说明下一步",
+        "tailEndReason": null,
+        "requestCount": 2
+      },
+      "followUpSubmission": [
+        {
+          "TurnId": "source",
+          "Values": {
+            "text:answer": "9"
+          },
+          "Attachments": null,
+          "AmbiguousLegacy": null
+        }
+      ],
+      "persistedDraft": "保留暂不发送的主草稿",
+      "actualRequestCount": 2
+    },
+    "two-queued": {
+      "inFlight": {
+        "locked": true,
+        "grade": null,
+        "feedback": null,
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "7bd35d14caf642d49c92066faa1a01c9",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterGrade": {
+        "locked": false,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "7bd35d14caf642d49c92066faa1a01c9",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterReload": {
+        "locked": false,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": true,
+          "items": [
+            {
+              "id": "7bd35d14caf642d49c92066faa1a01c9",
+              "kind": "queue",
+              "prompt": "排队第二条，只说明下一步",
+              "state": "pending",
+              "entryCount": 0,
+              "error": null
+            }
+          ],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "请批改这次练习",
+        "tailEndReason": null,
+        "requestCount": 1
+      },
+      "afterFollowingSwiftGate": {
+        "locked": true,
+        "grade": "incorrect",
+        "feedback": "请重新计算",
+        "followUps": {
+          "paused": false,
+          "pauseReason": null,
+          "canDispatch": false,
+          "items": [],
+          "error": null
+        },
+        "draft": "保留暂不发送的主草稿",
+        "tailPrompt": "排队第二条，只说明下一步",
+        "tailEndReason": null,
+        "requestCount": 2
+      },
+      "followUpSubmission": [
+        {
+          "TurnId": "source",
+          "Values": {
+            "text:answer": "9"
+          },
+          "Attachments": null,
+          "AmbiguousLegacy": null
+        }
+      ],
+      "persistedDraft": "保留暂不发送的主草稿",
+      "actualRequestCount": 2
+    }
+  },
+  "realModelRequests": 0
+}

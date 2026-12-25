@@ -1,0 +1,47 @@
+{
+  "ActiveConversationId": "conversation-a",
+  "Conversations": [
+    {
+      "Id": "conversation-a",
+      "Title": "左栏会话",
+      "Draft": "左栏原稿",
+      "Permission": 2,
+      "Turns": [
+        {
+          "Id": "turn-a",
+          "Question": "问题 a",
+          "Answer": "回答 a",
+          "SentAt": "2026-12-06T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "Id": "conversation-b",
+      "Title": "右栏会话",
+      "Draft": "右栏原稿",
+      "Permission": 2,
+      "Turns": [
+        {
+          "Id": "turn-b",
+          "Question": "问题 b",
+          "Answer": "回答 b",
+          "SentAt": "2026-12-06T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "Id": "conversation-c",
+      "Title": "第三会话",
+      "Draft": "ab",
+      "Permission": 2,
+      "Turns": [
+        {
+          "Id": "turn-c",
+          "Question": "问题 c",
+          "Answer": "回答 c",
+          "SentAt": "2026-12-06T01:00:00Z"
+        }
+      ]
+    }
+  ]
+}

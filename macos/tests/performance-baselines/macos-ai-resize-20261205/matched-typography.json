@@ -1,0 +1,762 @@
+{
+  "baselineCommit": "0efe802",
+  "fixtureSha256": "09c90fbb3ebfb7f75b5deb1e946b3f5d27f1efe7378cbef6a7d9cb8192db7ffb",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "model": "Mac18,1",
+    "chip": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "appearance": "dark"
+  },
+  "method": {
+    "probe": "AppKit window, fresh process and isolated project per sample, local Responses mock. The probe compiles TeXeed Swift sources; the app bundle supplies the bridge and packaged fonts.",
+    "widths": "Fixed actual text layout widths 922, 510, 282, and 922 points; outer windows account for per-build text insets.",
+    "open": "ContinuousClock from opening the workspace through first complete formula/table layout; 35 ms predicate polling",
+    "resize": "ContinuousClock before setContentSize through forced layout and two 18 ms delay/layout cycles; synchronousMilliseconds ends after initial forced layout",
+    "netHeapBytes": "After-minus-before native process malloc_zone_statistics(NULL).size_in_use. Bridge child processes and individual allocation traffic are excluded.",
+    "visibleViews": "NSViews with nonempty visibleRect and without hidden ancestors, including NSControls.",
+    "sampleOrder": "Independent process pairs, alternating baseline/candidate and candidate/baseline after one warm-up of each."
+  },
+  "probeSha256": "7c8941247c8aae79a24cc3cdffd5564ff377ffe45b3ba72f71caebbd2e516b73",
+  "builds": {
+    "baseline": {
+      "version": "0.6.20",
+      "build": "4",
+      "appSha256": "6e6c71e06fa85befd6ecf2d2a1373bab1e34b0b90139e33f69e0115e1708251b",
+      "bridgeSha256": "b84e3952b22e8ff944aa3aba7813c192cc462a03c58eedccbd774e488b6b3d2b",
+      "compiledSwiftSourcesSha256": "dfe67de86076b5c38ec7829847552fa8efbdb0ae9e39a0acda628edbcc850095"
+    },
+    "candidate": {
+      "version": "0.6.20",
+      "build": "5",
+      "appSha256": "bd9ac8cd93627ac1cf0bf7bae31632a974643edca0ab402a46f01a39bb3d6419",
+      "bridgeSha256": "0b31b913d2114d2ddaf9bea93d23f6aecaddaf04ea4f9e2677176ef6a63279b2",
+      "compiledSwiftSourcesSha256": "1e74bbc23014c5c3aa76cb4f7786636feb8c79931371e0c25a1ff2fb00cc29af"
+    }
+  },
+  "operationOrder": [
+    "open",
+    "line-end",
+    "narrow",
+    "wide-again"
+  ],
+  "windowGeometry": {
+    "baseline": [
+      {
+        "controls": 16,
+        "operation": "open",
+        "readerWidth": 922,
+        "ringLanes": [
+          [
+            416.5840479121597,
+            84.375,
+            175.9501031133251
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            130.61517631682904,
+            168.75,
+            401.8298122042342
+          ]
+        ],
+        "sumLines": 1,
+        "visibleViews": 44,
+        "windowWidth": 960
+      },
+      {
+        "controls": 16,
+        "operation": "line-end",
+        "readerWidth": 510,
+        "ringLanes": [
+          [
+            19,
+            112.5,
+            175.95010311332504
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            19,
+            225,
+            401.8298122042342
+          ]
+        ],
+        "sumLines": 1,
+        "visibleViews": 44,
+        "windowWidth": 548
+      },
+      {
+        "controls": 16,
+        "operation": "narrow",
+        "readerWidth": 282,
+        "ringLanes": [
+          [
+            19,
+            140.625,
+            175.95010311332504
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            19,
+            281.25,
+            282
+          ]
+        ],
+        "sumLines": 1,
+        "visibleViews": 44,
+        "windowWidth": 320
+      },
+      {
+        "controls": 16,
+        "operation": "wide-again",
+        "readerWidth": 922,
+        "ringLanes": [
+          [
+            416.5840479121597,
+            84.375,
+            175.9501031133251
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            130.61517631682904,
+            168.75,
+            401.8298122042342
+          ]
+        ],
+        "sumLines": 1,
+        "visibleViews": 44,
+        "windowWidth": 960
+      }
+    ],
+    "candidate": [
+      {
+        "controls": 17,
+        "operation": "open",
+        "readerWidth": 922,
+        "ringLanes": [
+          [
+            414.248,
+            84.375,
+            41.98735351562499
+          ],
+          [
+            456.235353515625,
+            84.375,
+            60.645162963867165
+          ],
+          [
+            516.8805164794921,
+            84.375,
+            75.97739952050779
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            126.248,
+            168.75,
+            29.162463378906253
+          ],
+          [
+            155.41046337890626,
+            168.75,
+            44.57488403320312
+          ],
+          [
+            199.98534741210938,
+            168.75,
+            43.57490844726564
+          ],
+          [
+            243.56025585937502,
+            168.75,
+            43.57490844726564
+          ],
+          [
+            287.13516430664066,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            330.7100727539063,
+            168.75,
+            43.57490844726567
+          ],
+          [
+            374.28498120117195,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            417.85988964843756,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            461.4347980957032,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            505.0097065429688,
+            168.75,
+            26.574967457031278
+          ]
+        ],
+        "sumLines": 1,
+        "tableContent": 1305,
+        "tableOffset": 0,
+        "tableViewport": 921,
+        "visibleViews": 48,
+        "windowWidth": 950
+      },
+      {
+        "controls": 17,
+        "operation": "line-end",
+        "readerWidth": 510,
+        "ringLanes": [
+          [
+            414.248,
+            84.375,
+            41.98735351562499
+          ],
+          [
+            456.235353515625,
+            84.375,
+            60.645162963867165
+          ],
+          [
+            14,
+            112.5,
+            75.9773995205078
+          ]
+        ],
+        "ringLines": 2,
+        "sumLanes": [
+          [
+            126.248,
+            196.875,
+            29.162463378906253
+          ],
+          [
+            155.41046337890626,
+            196.875,
+            44.57488403320312
+          ],
+          [
+            199.98534741210938,
+            196.875,
+            43.57490844726564
+          ],
+          [
+            243.56025585937502,
+            196.875,
+            43.57490844726564
+          ],
+          [
+            287.13516430664066,
+            196.875,
+            43.574908447265614
+          ],
+          [
+            330.7100727539063,
+            196.875,
+            43.57490844726567
+          ],
+          [
+            374.28498120117195,
+            196.875,
+            43.574908447265614
+          ],
+          [
+            417.85988964843756,
+            196.875,
+            43.574908447265614
+          ],
+          [
+            461.4347980957032,
+            196.875,
+            43.574908447265614
+          ],
+          [
+            14,
+            225,
+            26.57496745703126
+          ]
+        ],
+        "sumLines": 2,
+        "tableContent": 1305,
+        "tableOffset": 0,
+        "tableViewport": 509,
+        "visibleViews": 48,
+        "windowWidth": 538
+      },
+      {
+        "controls": 17,
+        "operation": "narrow",
+        "readerWidth": 282,
+        "ringLanes": [
+          [
+            144.248,
+            112.5,
+            41.98735351562499
+          ],
+          [
+            186.23535351562498,
+            112.5,
+            60.64516296386719
+          ],
+          [
+            14,
+            140.625,
+            75.9773995205078
+          ]
+        ],
+        "ringLines": 2,
+        "sumLanes": [
+          [
+            126.248,
+            253.125,
+            29.162463378906253
+          ],
+          [
+            155.41046337890626,
+            253.125,
+            44.57488403320312
+          ],
+          [
+            199.98534741210938,
+            253.125,
+            43.57490844726564
+          ],
+          [
+            243.56025585937502,
+            253.125,
+            43.57490844726564
+          ],
+          [
+            14,
+            281.25,
+            43.57490844726562
+          ],
+          [
+            57.57490844726562,
+            281.25,
+            43.57490844726565
+          ],
+          [
+            101.14981689453127,
+            281.25,
+            43.57490844726563
+          ],
+          [
+            144.7247253417969,
+            281.25,
+            43.574908447265614
+          ],
+          [
+            188.2996337890625,
+            281.25,
+            43.574908447265614
+          ],
+          [
+            231.87454223632812,
+            281.25,
+            26.57496745703125
+          ]
+        ],
+        "sumLines": 2,
+        "tableContent": 1305,
+        "tableOffset": 0,
+        "tableViewport": 281,
+        "visibleViews": 48,
+        "windowWidth": 310
+      },
+      {
+        "controls": 17,
+        "operation": "wide-again",
+        "readerWidth": 922,
+        "ringLanes": [
+          [
+            414.248,
+            84.375,
+            41.98735351562499
+          ],
+          [
+            456.235353515625,
+            84.375,
+            60.645162963867165
+          ],
+          [
+            516.8805164794921,
+            84.375,
+            75.97739952050779
+          ]
+        ],
+        "ringLines": 1,
+        "sumLanes": [
+          [
+            126.248,
+            168.75,
+            29.162463378906253
+          ],
+          [
+            155.41046337890626,
+            168.75,
+            44.57488403320312
+          ],
+          [
+            199.98534741210938,
+            168.75,
+            43.57490844726564
+          ],
+          [
+            243.56025585937502,
+            168.75,
+            43.57490844726564
+          ],
+          [
+            287.13516430664066,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            330.7100727539063,
+            168.75,
+            43.57490844726567
+          ],
+          [
+            374.28498120117195,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            417.85988964843756,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            461.4347980957032,
+            168.75,
+            43.574908447265614
+          ],
+          [
+            505.0097065429688,
+            168.75,
+            26.574967457031278
+          ]
+        ],
+        "sumLines": 1,
+        "tableContent": 1305,
+        "tableOffset": 0,
+        "tableViewport": 921,
+        "visibleViews": 48,
+        "windowWidth": 950
+      }
+    ]
+  },
+  "samples": {
+    "baseline": [
+      [
+        {
+          "controls": 16,
+          "milliseconds": 1269.533083,
+          "netHeapBytes": 5624880,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.906834,
+          "netHeapBytes": -49600,
+          "synchronousMilliseconds": 2.536792,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.817167,
+          "netHeapBytes": 1040,
+          "synchronousMilliseconds": 3.564584,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.206792,
+          "netHeapBytes": -17776,
+          "synchronousMilliseconds": 2.349209,
+          "visibleViews": 44
+        }
+      ],
+      [
+        {
+          "controls": 16,
+          "milliseconds": 1230.926166,
+          "netHeapBytes": 5725664,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.597917,
+          "netHeapBytes": -56512,
+          "synchronousMilliseconds": 2.520958,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.541291,
+          "netHeapBytes": -3184,
+          "synchronousMilliseconds": 3.683375,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.925125,
+          "netHeapBytes": -17776,
+          "synchronousMilliseconds": 2.747833,
+          "visibleViews": 44
+        }
+      ],
+      [
+        {
+          "controls": 16,
+          "milliseconds": 1219.180875,
+          "netHeapBytes": 6008928,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.737666,
+          "netHeapBytes": -51040,
+          "synchronousMilliseconds": 2.576333,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.451917,
+          "netHeapBytes": 2320,
+          "synchronousMilliseconds": 3.311708,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.393834,
+          "netHeapBytes": -18384,
+          "synchronousMilliseconds": 2.231167,
+          "visibleViews": 44
+        }
+      ],
+      [
+        {
+          "controls": 16,
+          "milliseconds": 1120.580875,
+          "netHeapBytes": 5374560,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.012417,
+          "netHeapBytes": -51440,
+          "synchronousMilliseconds": 2.61375,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.645959,
+          "netHeapBytes": 704,
+          "synchronousMilliseconds": 3.626584,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.440875,
+          "netHeapBytes": -18064,
+          "synchronousMilliseconds": 2.475,
+          "visibleViews": 44
+        }
+      ],
+      [
+        {
+          "controls": 16,
+          "milliseconds": 1120.816792,
+          "netHeapBytes": 5739152,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.823042,
+          "netHeapBytes": -51440,
+          "synchronousMilliseconds": 2.627,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 42.571583,
+          "netHeapBytes": -3520,
+          "synchronousMilliseconds": 3.675917,
+          "visibleViews": 44
+        },
+        {
+          "controls": 16,
+          "milliseconds": 41.010458,
+          "netHeapBytes": -17776,
+          "synchronousMilliseconds": 2.632333,
+          "visibleViews": 44
+        }
+      ]
+    ],
+    "candidate": [
+      [
+        {
+          "controls": 17,
+          "milliseconds": 1492.49675,
+          "netHeapBytes": 5884640,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 40.800375,
+          "netHeapBytes": -69328,
+          "synchronousMilliseconds": 1.477708,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 39.981208,
+          "netHeapBytes": 151328,
+          "synchronousMilliseconds": 1.431792,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 40.544458,
+          "netHeapBytes": 288784,
+          "synchronousMilliseconds": 1.375125,
+          "visibleViews": 48
+        }
+      ],
+      [
+        {
+          "controls": 17,
+          "milliseconds": 1159.364292,
+          "netHeapBytes": 5492256,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 40.863458,
+          "netHeapBytes": -45616,
+          "synchronousMilliseconds": 1.5165,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.031292,
+          "netHeapBytes": 147104,
+          "synchronousMilliseconds": 1.497625,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.2185,
+          "netHeapBytes": 288832,
+          "synchronousMilliseconds": 1.324792,
+          "visibleViews": 48
+        }
+      ],
+      [
+        {
+          "controls": 17,
+          "milliseconds": 1376.688917,
+          "netHeapBytes": 5880256,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.248625,
+          "netHeapBytes": -73424,
+          "synchronousMilliseconds": 1.417459,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 39.842,
+          "netHeapBytes": 151328,
+          "synchronousMilliseconds": 1.330292,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.62175,
+          "netHeapBytes": 288784,
+          "synchronousMilliseconds": 1.4685,
+          "visibleViews": 48
+        }
+      ],
+      [
+        {
+          "controls": 17,
+          "milliseconds": 1124.045292,
+          "netHeapBytes": 5475344,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 40.69,
+          "netHeapBytes": -44544,
+          "synchronousMilliseconds": 1.36925,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 39.29175,
+          "netHeapBytes": 147104,
+          "synchronousMilliseconds": 1.467625,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 39.66275,
+          "netHeapBytes": 288784,
+          "synchronousMilliseconds": 1.382417,
+          "visibleViews": 48
+        }
+      ],
+      [
+        {
+          "controls": 17,
+          "milliseconds": 1119.363917,
+          "netHeapBytes": 5499184,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 39.94425,
+          "netHeapBytes": -40576,
+          "synchronousMilliseconds": 1.396208,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.597834,
+          "netHeapBytes": 146816,
+          "synchronousMilliseconds": 1.429834,
+          "visibleViews": 48
+        },
+        {
+          "controls": 17,
+          "milliseconds": 41.502375,
+          "netHeapBytes": 289408,
+          "synchronousMilliseconds": 1.3335,
+          "visibleViews": 48
+        }
+      ]
+    ]
+  }
+}

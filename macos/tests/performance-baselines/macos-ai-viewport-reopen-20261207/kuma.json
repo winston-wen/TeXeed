@@ -1,0 +1,35 @@
+{
+  "platform": "KUMA Windows 11",
+  "release": "0.6.20+2235abb6",
+  "dpi": 192,
+  "coordinates": "DIP, relative turn y measured at the clipped reader's top",
+  "expandedTurn": [
+    {"panelWidth": 876, "savedInset": 0, "initialY": 0, "settledY": 4.97667, "stableInset": 0, "stableAbsolute": 588.72833},
+    {"panelWidth": 876, "savedInset": 4, "initialY": -4, "settledY": 0.97667, "stableInset": 0, "stableAbsolute": 592.72833},
+    {"panelWidth": 876, "savedInset": 16, "initialY": -16, "settledY": -11.02333, "stableInset": 11.02333, "stableAbsolute": 604.72833},
+    {"panelWidth": 520, "savedInset": 16, "initialY": -16, "settledY": -11.02333, "stableInset": 11.02333, "stableAbsolute": 632.85500},
+    {"panelWidth": 876, "savedInset": 34, "initialY": -34, "settledY": -29.02333, "stableInset": 29.02333, "stableAbsolute": 622.72833},
+    {"panelWidth": 876, "savedInset": 496, "initialY": -496, "settledY": -491.02333, "stableInset": 491.02333, "stableAbsolute": 1084.72833},
+    {"panelWidth": 520, "savedInset": 496, "initialY": -496, "settledY": -491.02333, "stableInset": 491.02333, "stableAbsolute": 1112.85500},
+    {"panelWidth": 876, "savedInset": 11.02333, "initialY": -11.02333, "settledY": -6.04667, "stableInset": 6.04667, "stableAbsolute": 599.75167}
+  ],
+  "legacyGroupMember": {
+    "group": "[2 ~ 4]", "savedTurn": 3, "savedInset": 496, "savedAbsolute": 1089.705,
+    "restoredRepresentative": 2, "actualRepresentativeY": 0,
+    "stableTurn": 2, "stableInset": 0, "stableAbsolute": 178.527, "groupUnchanged": true
+  },
+  "asyncCompensation": {
+    "source": "z=a+b", "formula": "numbered display",
+    "observedOwnerOrigin": 593.705, "anchorGlyphBefore": 262.2, "anchorGlyphAfterBeforeCorrection": 257.22333,
+    "viewHeightBefore": 1794.91333, "viewHeightAfter": 1789.93667,
+    "fallbackText": "⋯", "fallbackRequestedFace": "Consolas", "fontSize": 18,
+    "fallbackTextWidthHeightBaseline": [17.06, 21.07667, 16.56],
+    "pendingFormulaWidthHeightBaseline": [19.06, 23.07667, 17.56],
+    "resolvedFormulaWidthHeightBaseline": [85.262024, 18.0999839, 15.3749908],
+    "pendingRowHeight": 35.07667, "resolvedRowHeight": 30.09998,
+    "precedingProseBaselineBeforeAfter": [136.54667, 136.54667],
+    "nextProseBaselineBeforeAfter": [219.75, 214.77333],
+    "inlineFormulaResolutionChangedHeight": false
+  },
+  "scope": "Isolated WPF fixture; native mouse wheel and cold reopen with the genuine app. The later 4.97667 DIP change is a real TeX layout delta, not a fixed restore inset."
+}

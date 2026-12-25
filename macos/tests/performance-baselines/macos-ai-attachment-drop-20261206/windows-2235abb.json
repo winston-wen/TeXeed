@@ -1,0 +1,34 @@
+{
+  "reference": "2235abb",
+  "rawJob": "shift-drop-project-filter-win-2235abb-1796497751618",
+  "rawEvents": "drop-native-1/events.jsonl",
+  "nativeSeconds": 8.40,
+  "nativeExitCode": 0,
+  "existingRegression": {
+    "arguments": ["--ai-mentions-only", "--offscreen"],
+    "seconds": 3.95,
+    "exitCode": 0
+  },
+  "drag": {
+    "inProjectSidebarOrdinary": "upload",
+    "inProjectSidebarShift": "reference",
+    "mixedShiftListedInOrder": [
+      {"name": "parts/notes.txt", "kind": "file"},
+      {"name": "empty/", "kind": "directory"},
+      {"name": "notes.txt", "kind": "upload"}
+    ],
+    "outsideFileShift": {"effect": "Copy", "kind": "upload"},
+    "distinctSameNameHandles": 5,
+    "preservedDraft": "已有草稿，继续编辑。",
+    "preservedSelection": {"utf16Start": 2, "utf16Length": 4, "text": "草稿，继"}
+  },
+  "payloadIncluded": ["DROP-PROJECT-A1", "DROP-OUTSIDE-B1", "DROP-PROJECT-A2"],
+  "payloadExcluded": ["DROP-OUTSIDE-B2"],
+  "outsideEmptyDirectoryControl": {
+    "path": "outside/empty-dir/",
+    "shiftDropEffect": "Copy",
+    "referenceKind": "directory",
+    "returnedChildren": 0,
+    "listingComplete": true
+  }
+}

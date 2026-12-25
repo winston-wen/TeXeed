@@ -1,0 +1,222 @@
+{
+  "baseline": "ca1e5bd",
+  "environment": {
+    "processor": "Apple M6",
+    "operatingSystem": "macOS 27.2.1",
+    "swift": "Apple Swift 6.4.2, AppKit harness without -O",
+    "bridge": "Same .NET 10.0.404 Release bridge for both, isolates AppKit projection changes",
+    "viewportSizePoints": [
+      860,
+      566
+    ],
+    "textWidthPoints": 832
+  },
+  "workflow": {
+    "warmupPairs": 1,
+    "measuredPairs": 7,
+    "order": "Alternating fresh processes",
+    "fixture": "Windows AiColdWheelTests source, cached formula and turns 2–5 and 7 folded",
+    "pulse": "72 native AppKit upward events of 48 points",
+    "loadedMetric": "From notebook binding until final text can first scroll into view",
+    "settledMetric": "From first scroll through all pulses, glyph observation, TeX resolution, and 360 ms after release",
+    "heapMetric": "Net live process malloc bytes between first scroll and settled"
+  },
+  "samples": [
+    {
+      "candidate": {
+        "loadedMilliseconds": 335.01725,
+        "netHeapBytes": 1108656,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 664.6065,
+        "syncWheelMilliseconds": 3.5846260000000005,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      },
+      "baseline": {
+        "loadedMilliseconds": 284.401167,
+        "netHeapBytes": 999376,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 692.768166,
+        "syncWheelMilliseconds": 4.673869999999999,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 286.387125,
+        "netHeapBytes": 1242432,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 701.674584,
+        "syncWheelMilliseconds": 5.456291,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      },
+      "candidate": {
+        "loadedMilliseconds": 286.912125,
+        "netHeapBytes": 1182864,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 692.822666,
+        "syncWheelMilliseconds": 5.093162999999999,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 292.652709,
+        "netHeapBytes": 1267312,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 670.984584,
+        "syncWheelMilliseconds": 4.735161,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      },
+      "baseline": {
+        "loadedMilliseconds": 283.182375,
+        "netHeapBytes": 1059216,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 665.773292,
+        "syncWheelMilliseconds": 4.297502000000001,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 284.06025,
+        "netHeapBytes": 1100032,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 700.122083,
+        "syncWheelMilliseconds": 5.421462999999999,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      },
+      "candidate": {
+        "loadedMilliseconds": 287.551167,
+        "netHeapBytes": 1569424,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 678.271792,
+        "syncWheelMilliseconds": 5.0466239999999996,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 291.148459,
+        "netHeapBytes": 1239104,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 705.244917,
+        "syncWheelMilliseconds": 4.789168,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      },
+      "baseline": {
+        "loadedMilliseconds": 283.803375,
+        "netHeapBytes": 1104896,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 682.043916,
+        "syncWheelMilliseconds": 5.390757000000002,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      }
+    },
+    {
+      "baseline": {
+        "loadedMilliseconds": 280.674958,
+        "netHeapBytes": 1148432,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 688.20375,
+        "syncWheelMilliseconds": 4.935540000000001,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      },
+      "candidate": {
+        "loadedMilliseconds": 288.5905,
+        "netHeapBytes": 1196144,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 695.21525,
+        "syncWheelMilliseconds": 4.634282999999999,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 289.117208,
+        "netHeapBytes": 1248096,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 698.619583,
+        "syncWheelMilliseconds": 4.694789000000001,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 4
+      },
+      "baseline": {
+        "loadedMilliseconds": 280.7905,
+        "netHeapBytes": 1105408,
+        "postReleaseDriftPoints": 0,
+        "pulses": 72,
+        "settledWheelMilliseconds": 706.849541,
+        "syncWheelMilliseconds": 5.299078000000003,
+        "textWidth": 832,
+        "viewportHeight": 566,
+        "viewportWidth": 860,
+        "visibleReaderControls": 1,
+        "visibleReaderViews": 8
+      }
+    }
+  ]
+}

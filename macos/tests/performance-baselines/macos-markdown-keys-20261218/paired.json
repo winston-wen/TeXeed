@@ -1,0 +1,296 @@
+{
+  "beforeRevision": "6e93684d",
+  "sourceSHA256": "bc5577dc14b63b187ea2cb6c898ac1b54968be6dcac3f31aa782eeb6267c89dc",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 207.217583,
+      "netLiveMallocBytes": 168720,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 212.03325,
+      "netLiveMallocBytes": 243104,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 208.345875,
+      "netLiveMallocBytes": 168784,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 208.230792,
+      "netLiveMallocBytes": 204800,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 204.245875,
+      "netLiveMallocBytes": 204816,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 202.6125,
+      "netLiveMallocBytes": 155920,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 207.637708,
+      "netLiveMallocBytes": 174464,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 205.924708,
+      "netLiveMallocBytes": 232544,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": true,
+      "caretAfter": 16,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  ",
+      "millisecondsThroughTextAndLayout": 208.742417,
+      "netLiveMallocBytes": 230880,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 196.994292,
+      "netLiveMallocBytes": 200832,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 201.947584,
+      "netLiveMallocBytes": 198832,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 205.65625,
+      "netLiveMallocBytes": 204224,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 208.242917,
+      "netLiveMallocBytes": 251280,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 209.419375,
+      "netLiveMallocBytes": 208960,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 242.210083,
+      "netLiveMallocBytes": 238032,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 216.180542,
+      "netLiveMallocBytes": 168272,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 215.02925,
+      "netLiveMallocBytes": 218736,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    },
+    {
+      "baseline": false,
+      "caretAfter": 18,
+      "caretBefore": 12,
+      "inPlaceNewline": "\r\n  - ",
+      "millisecondsThroughTextAndLayout": 208.399834,
+      "netLiveMallocBytes": 174160,
+      "otherEditors": {
+        "compositionResult": "  稿\n",
+        "compositionRetainedMark": false,
+        "texMultiple": true,
+        "texSingle": true
+      },
+      "visibleSourceControls": 0
+    }
+  ],
+  "measures": {
+    "millisecondsThroughTextAndLayout": {
+      "beforeMedian": 207.637708,
+      "candidateMedian": 208.399834,
+      "pairedDeltaMedian": 0.012124999999997499
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 204800,
+      "candidateMedian": 204224,
+      "pairedDeltaMedian": 4144
+    },
+    "visibleSourceControls": {
+      "beforeMedian": 0,
+      "candidateMedian": 0,
+      "pairedDeltaMedian": 0
+    }
+  }
+}

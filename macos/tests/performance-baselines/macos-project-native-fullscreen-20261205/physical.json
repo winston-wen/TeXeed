@@ -1,0 +1,145 @@
+{
+  "seed": {
+    "stages": [
+      {
+        "didEnter": 0,
+        "didExit": 0,
+        "fullscreen": false,
+        "ordinary": [
+          145,
+          204,
+          910,
+          565
+        ],
+        "outer": [
+          145,
+          204,
+          910,
+          565
+        ],
+        "step": "A ordinary",
+        "wasMaximized": false
+      },
+      {
+        "didEnter": 1,
+        "didExit": 0,
+        "fullscreen": true,
+        "ordinary": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "outer": [
+          0,
+          0,
+          1352,
+          849
+        ],
+        "step": "D entered fullscreen",
+        "wasMaximized": false
+      }
+    ],
+    "windowServer": "actual foreground AppKit window and native Spaces callbacks"
+  },
+  "cold": {
+    "stages": [
+      {
+        "didEnter": 1,
+        "didExit": 0,
+        "fullscreen": true,
+        "ordinary": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "outer": [
+          0,
+          0,
+          1352,
+          849
+        ],
+        "step": "Cold launch D entered fullscreen",
+        "wasMaximized": false
+      },
+      {
+        "didEnter": 1,
+        "didExit": 0,
+        "fullscreen": true,
+        "ordinary": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "outer": [
+          0,
+          0,
+          1352,
+          849
+        ],
+        "step": "Typesetting menu opened settings while fullscreen",
+        "wasMaximized": false
+      },
+      {
+        "didEnter": 1,
+        "didExit": 0,
+        "fullscreen": true,
+        "ordinary": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "outer": [
+          0,
+          0,
+          1352,
+          849
+        ],
+        "step": "Cancel closed settings without leaving fullscreen",
+        "wasMaximized": false
+      },
+      {
+        "didEnter": 1,
+        "didExit": 1,
+        "fullscreen": false,
+        "ordinary": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "outer": [
+          182,
+          269,
+          760,
+          470
+        ],
+        "step": "Manual exit to D ordinary frame",
+        "wasMaximized": false
+      },
+      {
+        "didEnter": 2,
+        "didExit": 2,
+        "fullscreen": false,
+        "ordinary": [
+          145,
+          204,
+          910,
+          565
+        ],
+        "outer": [
+          145,
+          204,
+          910,
+          565
+        ],
+        "step": "Opening ordinary A exited fullscreen",
+        "wasMaximized": false
+      }
+    ],
+    "windowServer": "actual foreground AppKit window and native Spaces callbacks"
+  }
+}

@@ -1,0 +1,1 @@
+"甲 \\*星号\\* \\[方括号\\] \\+号 \\\\反斜线 &amp; &#42; &madeup;。\n\n乙普通行 甲\n下一行 乙  \n硬折行 丙\\\n反斜线折行 丁。\n\n丙 [有效引用][fixture-link]、[相对目标](local.md)、[未知协议](ftp://example.invalid/a)、<a@example.invalid>、裸链 https://example.invalid/a。\n\n[fixture-link]: https://example.invalid/ref \\\"样本提示\\\"\n\n丁 定义后正文 [未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。"

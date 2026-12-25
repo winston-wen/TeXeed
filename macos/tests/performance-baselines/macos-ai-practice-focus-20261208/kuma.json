@@ -1,0 +1,17 @@
+{
+  "machine": "KUMA",
+  "build": "0.6.23",
+  "pane": [780, 700],
+  "tableViewport": 645,
+  "readerViewport": 571,
+  "forward": ["table-text", "attachment", "far", "甲", "乙", "post", "reply"],
+  "backward": ["乙", "甲", "far", "attachment", "table-text", "pre"],
+  "arrows": ["乙", "甲", "table-text", "table-text", "far"],
+  "caret": [2, 1, 2],
+  "farOffset": 477.56,
+  "rightReveal": 26,
+  "bottomReveal": 15.5,
+  "topReveal": -16.5,
+  "distantTableReaderOffset": 939.2033333333334,
+  "artifact": "artifacts/ai-keyboard-traversal-0623-kuma-20261208/keyboard-readout.json"
+}

@@ -1,0 +1,89 @@
+{
+  "build": "0.6.20",
+  "commit": "2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "machine": "Win11HyperV",
+  "remoteChatId": "01a2410e-81fd-7a40-96e8-36089f1293b0",
+  "remoteTurnId": "01a24734-0ea2-7c01-ba68-9167258f547f",
+  "windowsWorkDirectory": "work/three-native-parity-win-2235abb-1796491464508",
+  "eventLog": "formal-queue/events.json",
+  "resultIndex": "verified-runs.json",
+  "probe": "probe-sources/ParityThreeQueue.cs",
+  "runtimeVerification": "formal-runtime-hashes.json",
+  "command": "dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --parity-three-queue-only --offscreen --output <formal-queue>",
+  "exitCode": 0,
+  "wallSeconds": 5.29,
+  "passLine": "PASS unlocked real form pauses FIFO across reopen; native refill plus Continue submitted two isolated Responses requests.",
+  "fixture": {
+    "inlineFormula": "$z^2$",
+    "originalAnswer": "保留答案",
+    "composer": "保留原稿",
+    "pending": [
+      {
+        "prompt": "排队第一条",
+        "quote": "前文 24：继续阅读。"
+      },
+      {
+        "prompt": "排队第二条",
+        "attachment": "fixture-note.txt",
+        "attachmentText": "isolated attachment fixture"
+      }
+    ]
+  },
+  "reportedInFinal": {
+    "inlineFormulaPaintedBeforeFirstClick": true,
+    "unlockedStatus": "题目已解锁，排队已暂停；填写后可继续。",
+    "pendingMessagesAfterUnlock": 2,
+    "pendingMessagesAfterReopen": 2,
+    "keptPauseAfterReopen": true,
+    "loopbackRequestsBeforeContinue": 0,
+    "sentAttachmentText": "isolated attachment fixture",
+    "refilledByNativeInput": true
+  },
+  "printedEvents": [
+    {
+      "step": "user-unlock",
+      "utc": "2026-12-05T17:34:17.2884906+00:00",
+      "details": {
+        "fieldMethod": "private HWND WM_LBUTTONDOWN/UP",
+        "unlockMethod": "WPF ButtonAutomationPeer.Invoke after private click did not activate popup control",
+        "label": "解锁本轮题目",
+        "field": "保留答案",
+        "IsReadOnly": false
+      }
+    },
+    {
+      "step": "continued-and-saved",
+      "utc": "2026-12-05T17:34:18.7342715+00:00",
+      "details": {
+        "continuation": "private HWND WM_LBUTTONDOWN/UP",
+        "requests": 2,
+        "queueRemaining": 0,
+        "turns": [
+          {
+            "Id": "2ad5ab3feef9460f8b6c151a87380710",
+            "Prompt": "排队第一条",
+            "form": "确认后再发送",
+            "quote": "前文 24：继续阅读。",
+            "attachments": []
+          },
+          {
+            "Id": "2911dae0a47f4a019194e9bc4a82ec58",
+            "Prompt": "排队第二条",
+            "form": "",
+            "quote": null,
+            "attachments": [
+              "fixture-note.txt"
+            ]
+          }
+        ],
+        "historicalForm": "保留答案",
+        "composer": "保留原稿",
+        "currentComposer": "保留原稿"
+      }
+    }
+  ],
+  "sourceOnly": {
+    "source": "src/TeXeed.App/Controls/AiPanel.FormUnlock.cs",
+    "keepsPreviouslyPausedReason": true
+  }
+}

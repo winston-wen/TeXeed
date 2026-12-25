@@ -1,0 +1,101 @@
+{
+  "fixture": "ResearchNote, with live compile disabled and no generated PDF",
+  "baselineVersion": "0.6.20 build 59 (c8121da)",
+  "method": "Hit-tested AppKit table mouse events and key events through the window first responder, in an unshown process",
+  "baseline": {
+    "singleSource": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "collapsedDoubleExpanded": true,
+    "doubleSource": {
+      "caret": [
+        1,
+        1
+      ],
+      "editorFocus": true,
+      "file": "method.tex"
+    },
+    "expandedDoubleExpanded": false,
+    "leftExpanded": true,
+    "rightExpanded": true,
+    "afterLeft": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "afterRight": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "keyboardExpanded": false,
+    "keyboardSource": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "textReturnStayedLocal": true
+  },
+  "candidate": {
+    "singleSource": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "collapsedDoubleExpanded": false,
+    "doubleSource": {
+      "caret": [
+        1,
+        1
+      ],
+      "editorFocus": true,
+      "file": "method.tex"
+    },
+    "expandedDoubleExpanded": true,
+    "leftExpanded": false,
+    "rightExpanded": true,
+    "afterLeft": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "afterRight": {
+      "caret": [
+        10,
+        1
+      ],
+      "editorFocus": false,
+      "file": "main.tex"
+    },
+    "keyboardExpanded": true,
+    "keyboardSource": {
+      "caret": [
+        1,
+        1
+      ],
+      "editorFocus": true,
+      "file": "method.tex"
+    },
+    "textReturnStayedLocal": true
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.39+300c159f",
+  "theme": "dark",
+  "height": 727,
+  "layouts": [
+    {
+      "width": 876,
+      "markdownWidth": 807,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          403.5,
+          77.303
+        ],
+        [
+          403.5,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": false,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 652,
+      "markdownWidth": 583,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          291.5,
+          77.303
+        ],
+        [
+          291.5,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 651,
+      "markdownWidth": 582,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          291.0,
+          77.303
+        ],
+        [
+          291.0,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 650,
+      "markdownWidth": 581,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          290.5,
+          77.303
+        ],
+        [
+          290.5,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 630,
+      "markdownWidth": 561,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          280.5,
+          77.303
+        ],
+        [
+          280.5,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 629,
+      "markdownWidth": 560,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          280.0,
+          77.303
+        ],
+        [
+          280.0,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 628,
+      "markdownWidth": 559,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          5,
+          60.303
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.557
+        ],
+        [
+          5,
+          174.683
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "selectionKept": false,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 560,
+      "markdownWidth": 491,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          5,
+          60.303
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.557
+        ],
+        [
+          5,
+          174.683
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 450,
+      "markdownWidth": 381,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          5,
+          60.303
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.557
+        ],
+        [
+          5,
+          174.683
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "selectionKept": true,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    },
+    {
+      "width": 876,
+      "markdownWidth": 807,
+      "words": [
+        [
+          5,
+          22.177
+        ],
+        [
+          22,
+          77.303
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          403.5,
+          77.303
+        ],
+        [
+          403.5,
+          115.43
+        ],
+        [
+          5,
+          182.557
+        ]
+      ],
+      "selectionKept": false,
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "build": "0.6.20",
+  "commit": "2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "machine": "Win11HyperV",
+  "remoteChatId": "01a2410e-81fd-7a40-96e8-36089f1293b0",
+  "remoteTurnId": "01a24746-cd0d-7d93-b419-a3306b99d01c",
+  "remoteRunCommandItem": "exec-41b7821d-5ac5-4a5f-aaee-1dbe71e5a7d4",
+  "remotePrintedEventItem": "exec-474fbc74-b10a-4fce-9568-ea472a566e3d",
+  "windowsWorkDirectory": "work/md-active-cell-ai-save-win-2235abb-1796492161934",
+  "probe": "probe-sources/ParitySaveActiveMarkdownCell.cs",
+  "runner": "run-with-formal-binary.ps1",
+  "archive": {
+    "events": "native-5/events.jsonl",
+    "receiptRequest": "native-5/responses-request-2.json",
+    "command": "native-5/command.txt",
+    "result": "native-5/result.txt",
+    "savedFixture": "native-5/saved-notes.md"
+  },
+  "command": "dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --parity-save-active-markdown-cell-only --offscreen --output <native-5>",
+  "exitCode": 0,
+  "wallSeconds": 4.12,
+  "passLine": "PASS original save_project wrote the exact bytes before its tool receipt, kept A11 focused, and one private Ctrl+Z restored only the draft.",
+  "fixture": {
+    "file": "notes.md",
+    "initialBytes": 115,
+    "encoding": "UTF-8 BOM",
+    "lineEndings": "CRLF",
+    "newlineCount": 8,
+    "trailingNewlineCount": 1,
+    "textInput": "-保存",
+    "textInputMethod": "WPF text input in one event"
+  },
+  "expectedSaved": {
+    "fileBytes": 122,
+    "sha256": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182",
+    "remainingCellsAndTailUnchanged": true,
+    "encodingUnchanged": true,
+    "lineEndingsUnchanged": true
+  },
+  "printedEvents": [
+    {
+      "phase": "fixture",
+      "sha": "b47d34fcc512e9545e3099d1009b03cb652b6357752f94c46aac7797696cd68e"
+    },
+    {
+      "phase": "first-response-request-parked",
+      "sha": "b47d34fcc512e9545e3099d1009b03cb652b6357752f94c46aac7797696cd68e"
+    },
+    {
+      "phase": "sent-turn-awaiting-model"
+    },
+    {
+      "phase": "native-click-target"
+    },
+    {
+      "phase": "native-click-observed",
+      "caret": 1,
+      "value": "A11"
+    },
+    {
+      "phase": "native-click-last-visible-line",
+      "caret": 2,
+      "focused": true
+    },
+    {
+      "phase": "native-end-in-input",
+      "caret": 3,
+      "focused": true
+    },
+    {
+      "phase": "native-left-click-opened-cell",
+      "caret": 3,
+      "value": "A11",
+      "focused": true,
+      "lost": 0
+    },
+    {
+      "phase": "wpf-text-input-while-reply-parked",
+      "caret": 6,
+      "value": "A11-保存",
+      "focused": true,
+      "lost": 0,
+      "sha": "b47d34fcc512e9545e3099d1009b03cb652b6357752f94c46aac7797696cd68e"
+    },
+    {
+      "phase": "released-synthetic-save-project",
+      "caret": 6,
+      "value": "A11-保存",
+      "focused": true,
+      "lost": 0
+    },
+    {
+      "phase": "tool-receipt-on-wire",
+      "sha": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182",
+      "receipt": "已保存项目修改。"
+    },
+    {
+      "phase": "after-save-before-undo",
+      "caret": 6,
+      "value": "A11-保存",
+      "focused": true,
+      "lost": 0,
+      "sha": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182"
+    },
+    {
+      "phase": "after-one-native-ctrl-z",
+      "caret": 3,
+      "value": "A11",
+      "focused": true,
+      "lost": 0,
+      "sha": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182",
+      "keys": [
+        {
+          "key": "Z",
+          "modifiers": "Control",
+          "target": true
+        }
+      ]
+    },
+    {
+      "phase": "teardown-discarded-unsaved-undo",
+      "sha": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182"
+    }
+  ],
+  "earlierTrials": [
+    {
+      "events": "native-2/events.jsonl",
+      "exitCode": 1,
+      "reached": "native-click-observed",
+      "caretUTF16": 1,
+      "error": "Caret was not at the end of A11",
+      "correction": "Native click on the final visible line followed by End."
+    },
+    {
+      "events": "native-4/events.jsonl",
+      "exitCode": 1,
+      "reached": "tool-receipt-on-wire",
+      "receipt": "已保存项目修改。",
+      "savedSHA256": "b4b38c154196f7ccdec18c70c69723d5f33ab7c693c6511c34f2ec40e0c96182",
+      "error": "Conflicting disk and Disk properties in the probe's evidence serializer",
+      "correction": "Rename one probe evidence field before the full save-and-undo run."
+    }
+  ]
+}

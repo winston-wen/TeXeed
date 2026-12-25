@@ -1,0 +1,69 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "target": "Win11HyperV WPF Release",
+  "sourceTurn": "01a24791-d717-7381-9bad-d7346dc1c91f",
+  "rawEvents": "C:\\Users\\wojtek\\Documents\\Codex\\2026-12-04\\new-chat\\work\\ai-live-question-label-win-2235abb-1796497079386\\native-4-final\\events.jsonl",
+  "exitCode": 0,
+  "elapsedSeconds": 8.07,
+  "requests": {
+    "host": "127.0.0.1",
+    "responses": 2,
+    "models": 1
+  },
+  "menu": [
+    "为所选内容添加标签",
+    "复制",
+    "全选"
+  ],
+  "scenarios": [
+    {
+      "prompt": "请核对实时提问中的选中文字。",
+      "beforeCheckpoint": {
+        "enabled": false,
+        "toolTip": "提问正在保存，请稍后添加标签。"
+      },
+      "replyPending": {
+        "enabled": true,
+        "toolTip": null
+      },
+      "saved": {
+        "incomplete": true,
+        "label": "实时提问标签",
+        "quote": "选中文字",
+        "turnId": "36adec58ecd84813b8b8fa5a3bff99d0",
+        "segmentId": "@question:0",
+        "textOffset": 9,
+        "textLength": 4
+      },
+      "jump": {
+        "keys": [
+          "Ctrl+G",
+          "↓",
+          "Enter"
+        ],
+        "beforeDip": 0,
+        "afterDip": 965.74
+      },
+      "afterReopen": {
+        "bookmarkCount": 1,
+        "draft": "这个草稿保留不发送。"
+      }
+    },
+    {
+      "prompt": "请结合引文核对带引用的提问。",
+      "source": "材料来源。",
+      "comment": "参照这一句",
+      "replyPending": {
+        "enabled": false,
+        "toolTip": "带圈点的实时提问请在本轮结束后添加标签。",
+        "selectedPrompt": true,
+        "selectedCitation": "1. 参照这一句"
+      },
+      "replyComplete": {
+        "enabled": true,
+        "toolTip": null
+      }
+    }
+  ]
+}

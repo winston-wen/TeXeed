@@ -1,0 +1,22 @@
+{
+  "wheelThenOutput": {
+    "A": [
+      -60.12929292928945,
+      -552.6860950173296
+    ],
+    "BAfter": [
+      -27.54237288135445,
+      1029.6610169490948
+    ],
+    "BBefore": [
+      -27.54237288135445,
+      994.0677966101156
+    ],
+    "elapsedMS": 66.102125,
+    "liveBytesChanged": 147152,
+    "printPages": 1,
+    "printURL": "A.pdf",
+    "settledMS": 355.619791,
+    "visibleControls": 53
+  }
+}

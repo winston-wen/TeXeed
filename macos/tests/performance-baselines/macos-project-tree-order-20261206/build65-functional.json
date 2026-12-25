@@ -1,0 +1,99 @@
+{
+  "macBuild": 65,
+  "order": {
+    "chapter": [
+      "dir10",
+      "  chapter10.tex",
+      "dir2",
+      "  chapter2.tex",
+      "chapter10.tex",
+      "chapter2.tex"
+    ],
+    "cleared": [
+      "dir10",
+      "dir2",
+      "  chapter2.tex",
+      "chapter10.tex",
+      "chapter2.tex",
+      "main.tex · 主文件",
+      "Λ-order.tex",
+      "µ-order.tex",
+      "-plane.tex",
+      "𐐀-plane.tex"
+    ],
+    "order": [
+      "Λ-order.tex",
+      "µ-order.tex"
+    ],
+    "ordinary": [
+      "dir10",
+      "dir2",
+      "chapter10.tex",
+      "chapter2.tex",
+      "main.tex · 主文件",
+      "Λ-order.tex",
+      "µ-order.tex",
+      "-plane.tex",
+      "𐐀-plane.tex"
+    ],
+    "plane": [
+      "-plane.tex",
+      "𐐀-plane.tex"
+    ]
+  },
+  "directoryRefresh": {
+    "additionalChecks": {
+      "collapsedDirectoryDeferredRefresh": true,
+      "contentWriteKeptCache": true,
+      "filteredDirectoryDeferredRefresh": true,
+      "linkedDirectoryIsALeaf": true,
+      "newProjectObservationActive": true,
+      "oldProjectObservationCancelled": true,
+      "twoCreatedFilesAppearedTogether": true
+    },
+    "createAutomaticMS": 291.138792,
+    "createObservedMS": 291.13925,
+    "expandedDirectoryPreserved": true,
+    "hiddenChild": true,
+    "hiddenDirectory": true,
+    "hiddenFile": true,
+    "initialRows": [
+      ".notes",
+      "watched",
+      ".note.txt",
+      "main.tex · 主文件"
+    ],
+    "removeAutomaticMS": 270.992083,
+    "removeObservedMS": 270.992541,
+    "rowsAfterCreate": [
+      ".notes",
+      "inside.txt",
+      "watched",
+      "added-second.txt",
+      "added.txt",
+      "keep.txt",
+      ".note.txt",
+      "main.tex · 主文件"
+    ],
+    "rowsAfterExplicitExpand": [
+      ".notes",
+      "inside.txt",
+      "watched",
+      "keep.txt",
+      ".note.txt",
+      "main.tex · 主文件"
+    ],
+    "rowsAfterRemove": [
+      ".notes",
+      "inside.txt",
+      "watched",
+      "keep.txt",
+      ".note.txt",
+      "main.tex · 主文件"
+    ],
+    "sourceCaretPreservedUTF16": 48,
+    "windowStayedHidden": true,
+    "originalBytesAndMtimePreserved": true,
+    "fixtureSHA256": "789018c62fef5f0a3601f0d5961d4a9abe9db4fa7abd78abf6d7f93cc5c4696a"
+  }
+}

@@ -1,0 +1,1760 @@
+{
+  "functional": {
+    "cold": {
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 282.537708,
+          "netHeapBytes": 2164912
+        }
+      },
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 289.475417,
+          "netHeapBytes": 1303776
+        }
+      }
+    }
+  },
+  "paired": [
+    {
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 289.155333,
+          "netHeapBytes": 1865344
+        }
+      },
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 286.816042,
+          "netHeapBytes": 1322848
+        }
+      }
+    },
+    {
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 291.281209,
+          "netHeapBytes": 1543200
+        }
+      },
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 289.0015,
+          "netHeapBytes": 1352208
+        }
+      }
+    },
+    {
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 302.463875,
+          "netHeapBytes": -643920
+        }
+      },
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 290.83925,
+          "netHeapBytes": -403456
+        }
+      }
+    },
+    {
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 301.047333,
+          "netHeapBytes": -623424
+        }
+      },
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 286.181959,
+          "netHeapBytes": 1295264
+        }
+      }
+    },
+    {
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 288.130917,
+          "netHeapBytes": 1893712
+        }
+      },
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 297.397583,
+          "netHeapBytes": -1527088
+        }
+      }
+    },
+    {
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 275.002666,
+          "netHeapBytes": -1159760
+        }
+      },
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 265.975042,
+          "netHeapBytes": -1240112
+        }
+      }
+    },
+    {
+      "base": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": true,
+            "sourceRestored": false,
+            "split": 0.5128205128205129,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 289.772791,
+          "netHeapBytes": 1403024
+        }
+      },
+      "candidate": {
+        "requests": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "project": "A",
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "sameForeground": true,
+        "stages": [
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 29,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-gate-held",
+            "project": "A",
+            "requestCount": 0,
+            "rightTabs": [
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          },
+          {
+            "content": [
+              0,
+              0,
+              1147,
+              732
+            ],
+            "controls": 32,
+            "fullscreen": true,
+            "ordinary": [
+              205,
+              85,
+              1147,
+              764
+            ],
+            "pdfPages": 3,
+            "phase": "A-restored",
+            "project": "A",
+            "requestCount": 1,
+            "rightTabs": [
+              "extra.tex",
+              "main.tex"
+            ],
+            "scale": 2,
+            "sidebar": false,
+            "sourceRestored": true,
+            "split": 0.67,
+            "window": [
+              205,
+              85,
+              1147,
+              764
+            ]
+          }
+        ],
+        "timing": {
+          "afterGateMS": 302.56775,
+          "netHeapBytes": 1033600
+        }
+      }
+    }
+  ],
+  "bridgeSHA256": "fa4e2db8a4e47bfe634ab3e3b6ddfc5925a580ce5633456283f496c0b6dee413",
+  "pdfSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f"
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "old": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 800672,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.16825,
+        "settledMilliseconds": 28.539375,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 159872,
+        "openedSheet": true,
+        "returnedMilliseconds": 3.596458,
+        "settledMilliseconds": 9.31625,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    },
+    "new": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 1225904,
+        "openedSheet": true,
+        "returnedMilliseconds": 8.499458,
+        "settledMilliseconds": 26.844291,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 160560,
+        "openedSheet": true,
+        "returnedMilliseconds": 4.015333,
+        "settledMilliseconds": 10.350791,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    }
+  },
+  {
+    "new": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 1268400,
+        "openedSheet": true,
+        "returnedMilliseconds": 8.29625,
+        "settledMilliseconds": 24.978583,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 167296,
+        "openedSheet": true,
+        "returnedMilliseconds": 3.963209,
+        "settledMilliseconds": 9.38975,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    },
+    "old": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 840256,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.256583,
+        "settledMilliseconds": 23.735083,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 194848,
+        "openedSheet": true,
+        "returnedMilliseconds": 3.548792,
+        "settledMilliseconds": 9.309459,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    }
+  },
+  {
+    "old": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 826768,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.2465,
+        "settledMilliseconds": 24.2365,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 185200,
+        "openedSheet": true,
+        "returnedMilliseconds": 3.85425,
+        "settledMilliseconds": 9.80925,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    },
+    "new": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 1214000,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.286166,
+        "settledMilliseconds": 22.870125,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 181008,
+        "openedSheet": true,
+        "returnedMilliseconds": 3.800875,
+        "settledMilliseconds": 9.9295,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    }
+  },
+  {
+    "new": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 1263360,
+        "openedSheet": true,
+        "returnedMilliseconds": 6.20975,
+        "settledMilliseconds": 22.994875,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 98144,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.453542,
+        "settledMilliseconds": 12.777334,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    },
+    "old": {
+      "padding": {
+        "dialogControls": 6,
+        "netHeapBytes": 857760,
+        "openedSheet": true,
+        "returnedMilliseconds": 5.222083,
+        "settledMilliseconds": 25.053333,
+        "workspaceControls": 70
+      },
+      "title": {
+        "dialogControls": 6,
+        "netHeapBytes": 215904,
+        "openedSheet": true,
+        "returnedMilliseconds": 7.568208,
+        "settledMilliseconds": 13.558208,
+        "workspaceControls": 70
+      },
+      "reopen": {
+        "coldReopen": true,
+        "other": "Original synthetic title",
+        "target": "Renamed synthetic title"
+      }
+    }
+  }
+]

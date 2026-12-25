@@ -1,0 +1,258 @@
+{
+  "beforeCommit": "a5824acb",
+  "warmupPairs": 1,
+  "viewport": [
+    780,
+    700
+  ],
+  "stepSettleMilliseconds": 60,
+  "metrics": {
+    "dispatchMilliseconds": {
+      "pairedMedian": 2.3843330000000122,
+      "range": [
+        -6.706457999999984,
+        6.726245999999975
+      ]
+    },
+    "netHeapBytes": {
+      "pairedMedian": 84160,
+      "range": [
+        52320,
+        189008
+      ]
+    },
+    "settledMilliseconds": {
+      "pairedMedian": -2.5720000000001164,
+      "range": [
+        -32.10041600000022,
+        13.395207999999911
+      ]
+    },
+    "visibleControls": {
+      "pairedMedian": 0,
+      "range": [
+        0,
+        0
+      ]
+    },
+    "visibleViews": {
+      "pairedMedian": 0,
+      "range": [
+        0,
+        0
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "dispatchMilliseconds": 79.619794,
+        "netHeapBytes": 1292656,
+        "settledMilliseconds": 2172.681541,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 81.73679200000001,
+        "netHeapBytes": 1354272,
+        "settledMilliseconds": 2165.594834,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 78.48266600000001,
+        "netHeapBytes": 1270400,
+        "settledMilliseconds": 2163.345792,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 84.38587499999997,
+        "netHeapBytes": 1356160,
+        "settledMilliseconds": 2176.741,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 76.060959,
+        "netHeapBytes": 1416624,
+        "settledMilliseconds": 2162.690084,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 82.78720499999997,
+        "netHeapBytes": 1500784,
+        "settledMilliseconds": 2163.035917,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 74.61920699999997,
+        "netHeapBytes": 1310960,
+        "settledMilliseconds": 2169.989416,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 80.701918,
+        "netHeapBytes": 1499968,
+        "settledMilliseconds": 2153.956584,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 74.51199900000002,
+        "netHeapBytes": 1316864,
+        "settledMilliseconds": 2172.902625,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 76.89633200000003,
+        "netHeapBytes": 1496496,
+        "settledMilliseconds": 2140.802209,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 81.19729199999998,
+        "netHeapBytes": 1443168,
+        "settledMilliseconds": 2158.067708,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 74.49083399999999,
+        "netHeapBytes": 1508384,
+        "settledMilliseconds": 2169.438,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 81.00650200000001,
+        "netHeapBytes": 1303728,
+        "settledMilliseconds": 2179.243708,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader"
+        ]
+      },
+      "after": {
+        "dispatchMilliseconds": 77.438293,
+        "netHeapBytes": 1356048,
+        "settledMilliseconds": 2176.671708,
+        "visibleControls": 9,
+        "visibleViews": 37,
+        "focuses": [
+          "reader",
+          "2026-12-05 (+0) 02:00:00 发送",
+          "reader",
+          "reply",
+          "AI 对话输入"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "before": "e6baada",
+  "macOS": "27.2.1",
+  "arch": "arm64",
+  "fixtureSHA256": "0b180603a9b4c90740f2bfb1d38a583d97f649d56d824bf3270422e5b5c5d14b",
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.222333,
+        "netLiveHeapBytes": -7760,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 163.950416,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMilliseconds": 0.159084,
+        "netLiveHeapBytes": 49168,
+        "referencePath": "",
+        "settledMilliseconds": 163.866334,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.199875,
+        "netLiveHeapBytes": 17712,
+        "referencePath": "",
+        "settledMilliseconds": 170.222083,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.204125,
+        "netLiveHeapBytes": 25488,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 145.472416,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.287125,
+        "netLiveHeapBytes": 2960,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 162.004458,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMilliseconds": 0.204583,
+        "netLiveHeapBytes": 24912,
+        "referencePath": "",
+        "settledMilliseconds": 173.056791,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.140541,
+        "netLiveHeapBytes": 20416,
+        "referencePath": "",
+        "settledMilliseconds": 167.64825,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.185917,
+        "netLiveHeapBytes": 23808,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 167.233292,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.211209,
+        "netLiveHeapBytes": 23920,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 164.606292,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMilliseconds": 0.155417,
+        "netLiveHeapBytes": 15296,
+        "referencePath": "",
+        "settledMilliseconds": 156.375292,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 0.158333,
+        "netLiveHeapBytes": 25104,
+        "referencePath": "",
+        "settledMilliseconds": 164.399083,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.190417,
+        "netLiveHeapBytes": 6352,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 155.053667,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.227542,
+        "netLiveHeapBytes": 15280,
+        "referencePath": "parts/notes.txt",
+        "settledMilliseconds": 158.716083,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMilliseconds": 0.194209,
+        "netLiveHeapBytes": 20896,
+        "referencePath": "",
+        "settledMilliseconds": 163.395042,
+        "visibleControls": 29
+      }
+    }
+  ],
+  "pairedMedians": {
+    "dispatchMilliseconds": 0.045376,
+    "settledMilliseconds": -4.678958999999992,
+    "netLiveHeapBytes": -5616,
+    "visibleControls": 0
+  }
+}

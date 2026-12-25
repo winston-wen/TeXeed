@@ -1,0 +1,110 @@
+{
+  "before": "5139cea48d943913912b3342b01b90d3a909fc2a",
+  "browser": "159.0.8154.6",
+  "viewport": "849x932",
+  "scenario": "Start simulated reauthorization in an existing editor and click Save for a new profile name. Measure two animation frames before the 650 ms simulated authorization completes. Two warmups and seven measured iterations per build.",
+  "samples": {
+    "before": [
+      {
+        "clickMs": 0.10000000149011612,
+        "elapsedMs": 31,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 38972
+      },
+      {
+        "clickMs": 0,
+        "elapsedMs": 29.900000005960464,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 43576
+      },
+      {
+        "clickMs": 0,
+        "elapsedMs": 29.600000001490116,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 55352
+      },
+      {
+        "clickMs": 0,
+        "elapsedMs": 28.700000002980232,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 43872
+      },
+      {
+        "clickMs": 0.10000000149011612,
+        "elapsedMs": 29.299999997019768,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 21988
+      },
+      {
+        "clickMs": 0.09999999403953552,
+        "elapsedMs": 29.299999997019768,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 48720
+      },
+      {
+        "clickMs": 0.19999999552965164,
+        "elapsedMs": 26.599999994039536,
+        "savedLatest": false,
+        "visibleControls": 10,
+        "sampledBytes": 39012
+      }
+    ],
+    "after": [
+      {
+        "clickMs": 0.6000000014901161,
+        "elapsedMs": 29.19999999552965,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 41908
+      },
+      {
+        "clickMs": 0.6000000014901161,
+        "elapsedMs": 27.700000002980232,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 60460
+      },
+      {
+        "clickMs": 0.7000000029802322,
+        "elapsedMs": 29.399999998509884,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 56676
+      },
+      {
+        "clickMs": 0.6999999955296516,
+        "elapsedMs": 29.19999999552965,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 60240
+      },
+      {
+        "clickMs": 0.5,
+        "elapsedMs": 27.799999997019768,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 21908
+      },
+      {
+        "clickMs": 0.6000000014901161,
+        "elapsedMs": 29.399999998509884,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 39552
+      },
+      {
+        "clickMs": 0.6000000014901161,
+        "elapsedMs": 29,
+        "savedLatest": true,
+        "visibleControls": 10,
+        "sampledBytes": 29964
+      }
+    ]
+  }
+}

@@ -1,0 +1,1026 @@
+{
+  "geometry": [
+    {
+      "add": [
+        32,
+        475,
+        24,
+        24
+      ],
+      "attachments": [
+        86,
+        363,
+        53,
+        24
+      ],
+      "editor": [
+        21,
+        390,
+        814,
+        81
+      ],
+      "footer": [
+        21,
+        471,
+        814,
+        39
+      ],
+      "guide": [
+        800,
+        398,
+        24,
+        24
+      ],
+      "inFooter": false,
+      "model": [
+        645,
+        475,
+        94,
+        24
+      ],
+      "queue": [
+        800,
+        429,
+        24,
+        24
+      ],
+      "references": [
+        27,
+        363,
+        53,
+        24
+      ],
+      "ruler": [
+        21,
+        390,
+        33,
+        81
+      ],
+      "send": [
+        800,
+        475,
+        24,
+        24
+      ],
+      "width": 850
+    },
+    {
+      "add": [
+        32,
+        475,
+        24,
+        24
+      ],
+      "attachments": [
+        86,
+        363,
+        53,
+        24
+      ],
+      "editor": [
+        21,
+        390,
+        504,
+        81
+      ],
+      "footer": [
+        21,
+        471,
+        504,
+        39
+      ],
+      "guide": [
+        490,
+        398,
+        24,
+        24
+      ],
+      "inFooter": false,
+      "model": [
+        335,
+        475,
+        94,
+        24
+      ],
+      "queue": [
+        490,
+        429,
+        24,
+        24
+      ],
+      "references": [
+        27,
+        363,
+        53,
+        24
+      ],
+      "ruler": [
+        21,
+        390,
+        33,
+        81
+      ],
+      "send": [
+        490,
+        475,
+        24,
+        24
+      ],
+      "width": 540
+    },
+    {
+      "add": [
+        32,
+        449,
+        24,
+        24
+      ],
+      "attachments": [
+        86,
+        337,
+        53,
+        24
+      ],
+      "editor": [
+        21,
+        364,
+        344,
+        81
+      ],
+      "footer": [
+        21,
+        445,
+        344,
+        65
+      ],
+      "guide": [
+        330,
+        372,
+        24,
+        24
+      ],
+      "inFooter": false,
+      "model": [
+        175,
+        475,
+        94,
+        24
+      ],
+      "queue": [
+        330,
+        403,
+        24,
+        24
+      ],
+      "references": [
+        27,
+        337,
+        53,
+        24
+      ],
+      "ruler": [
+        21,
+        364,
+        33,
+        81
+      ],
+      "send": [
+        330,
+        475,
+        24,
+        24
+      ],
+      "width": 380
+    },
+    {
+      "add": [
+        32,
+        449,
+        24,
+        24
+      ],
+      "attachments": [
+        86,
+        337,
+        53,
+        24
+      ],
+      "editor": [
+        21,
+        364,
+        224,
+        81
+      ],
+      "footer": [
+        21,
+        445,
+        224,
+        65
+      ],
+      "guide": [
+        210,
+        372,
+        24,
+        24
+      ],
+      "inFooter": false,
+      "model": [
+        75,
+        475,
+        89,
+        24
+      ],
+      "queue": [
+        210,
+        403,
+        24,
+        24
+      ],
+      "references": [
+        27,
+        337,
+        53,
+        24
+      ],
+      "ruler": [
+        21,
+        364,
+        33,
+        81
+      ],
+      "send": [
+        210,
+        475,
+        24,
+        24
+      ],
+      "width": 260
+    }
+  ],
+  "titleWidths": [
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.5,
+          "textWidth": 42.9482421875,
+          "title": "引用 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.25,
+          "textWidth": 42.9482421875,
+          "title": "附件 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 0,
+      "stage": "cold-572",
+      "width": 572
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.5,
+          "textWidth": 42.9482421875,
+          "title": "引用 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.25,
+          "textWidth": 42.9482421875,
+          "title": "附件 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 0,
+      "stage": "one-row-pressure-490",
+      "width": 490
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.5,
+          "textWidth": 42.9482421875,
+          "title": "引用 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.25,
+          "textWidth": 42.9482421875,
+          "title": "附件 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 26,
+      "stage": "shrink-380",
+      "width": 380
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.5,
+          "textWidth": 42.9482421875,
+          "title": "引用 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 41.75,
+          "inkWidth": 41.25,
+          "textWidth": 42.9482421875,
+          "title": "附件 · 0",
+          "visibleWidth": 53,
+          "width": 53
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 0,
+      "stage": "grow-572",
+      "width": 572
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.75,
+          "textWidth": 56.9638671875,
+          "title": "引用 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.5,
+          "textWidth": 56.9638671875,
+          "title": "附件 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 0,
+      "stage": "same-width-128",
+      "width": 572
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.75,
+          "textWidth": 56.9638671875,
+          "title": "引用 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.5,
+          "textWidth": 56.9638671875,
+          "title": "附件 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 0,
+      "stage": "one-row-pressure-520",
+      "width": 520
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.75,
+          "textWidth": 56.9638671875,
+          "title": "引用 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.5,
+          "textWidth": 56.9638671875,
+          "title": "附件 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 12,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 48,
+          "width": 48
+        }
+      ],
+      "rowOffset": 26,
+      "stage": "shrink-128",
+      "width": 380
+    },
+    {
+      "controls": [
+        {
+          "fullInkWidth": 50.5,
+          "inkWidth": 50.5,
+          "textWidth": 52,
+          "title": "完全访问",
+          "visibleWidth": 68,
+          "width": 68
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.75,
+          "textWidth": 56.9638671875,
+          "title": "引用 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 55.75,
+          "inkWidth": 55.5,
+          "textWidth": 56.9638671875,
+          "title": "附件 · 128",
+          "visibleWidth": 67,
+          "width": 67
+        },
+        {
+          "fullInkWidth": 78.5,
+          "inkWidth": 78.25,
+          "textWidth": 79.68212890625,
+          "title": "GPT-6.2-Astra",
+          "visibleWidth": 96,
+          "width": 96
+        },
+        {
+          "fullInkWidth": 12,
+          "inkWidth": 8,
+          "textWidth": 13,
+          "title": "高",
+          "visibleWidth": 26,
+          "width": 26
+        }
+      ],
+      "rowOffset": 26,
+      "stage": "minimum-grid-260",
+      "width": 260
+    }
+  ],
+  "toolbar": [
+    {
+      "dark": true,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "hover": [
+        75,
+        66,
+        66
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        50.5,
+        12.5
+      ],
+      "name": "会话权限",
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "disabled": 0.4,
+      "frame": [
+        27,
+        580,
+        53,
+        24
+      ],
+      "hits": [
+        0,
+        0,
+        1,
+        2,
+        3
+      ],
+      "hover": [
+        75,
+        66,
+        66
+      ],
+      "ink": [
+        5.75,
+        6.25,
+        41.75,
+        12.25
+      ],
+      "name": "引用 · 0",
+      "pressed": 0.7019607843137254,
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "disabled": 0.4,
+      "frame": [
+        86,
+        580,
+        53,
+        24
+      ],
+      "hits": [
+        0,
+        0,
+        1,
+        2,
+        3
+      ],
+      "hover": [
+        75,
+        66,
+        66
+      ],
+      "ink": [
+        5.75,
+        6,
+        41.75,
+        12.5
+      ],
+      "name": "附件 · 0",
+      "pressed": 0.7019607843137254,
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "frame": [
+        549,
+        696.5,
+        23,
+        15
+      ],
+      "ink": [
+        0.5,
+        4,
+        22.25,
+        8.25
+      ],
+      "name": "上下文使用百分比",
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "frame": [
+        579,
+        695.5,
+        52,
+        17
+      ],
+      "ink": [
+        0.25,
+        2.75,
+        50.25,
+        12.5
+      ],
+      "name": "当前工作区",
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        638,
+        692,
+        94,
+        24
+      ],
+      "hover": [
+        75,
+        66,
+        66
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        51,
+        12.5
+      ],
+      "name": "AI 对话模型",
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": true,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        737,
+        692,
+        81,
+        24
+      ],
+      "hover": [
+        75,
+        66,
+        66
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        64.25,
+        12.5
+      ],
+      "name": "AI 推理强度",
+      "rgb": [
+        195,
+        183,
+        184
+      ]
+    },
+    {
+      "dark": false,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "hover": [
+        221,
+        244,
+        255
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        50.5,
+        12.5
+      ],
+      "name": "会话权限",
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "disabled": 0.4,
+      "frame": [
+        27,
+        580,
+        53,
+        24
+      ],
+      "hits": [
+        0,
+        0,
+        1,
+        2,
+        3
+      ],
+      "hover": [
+        221,
+        244,
+        255
+      ],
+      "ink": [
+        5.75,
+        6.25,
+        41.75,
+        12.25
+      ],
+      "name": "引用 · 0",
+      "pressed": 0.7019607843137254,
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "disabled": 0.4,
+      "frame": [
+        86,
+        580,
+        53,
+        24
+      ],
+      "hits": [
+        0,
+        0,
+        1,
+        2,
+        3
+      ],
+      "hover": [
+        221,
+        244,
+        255
+      ],
+      "ink": [
+        5.75,
+        6,
+        41.75,
+        12.5
+      ],
+      "name": "附件 · 0",
+      "pressed": 0.7019607843137254,
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "frame": [
+        549,
+        696.5,
+        23,
+        15
+      ],
+      "ink": [
+        0.5,
+        4,
+        22.25,
+        8.25
+      ],
+      "name": "上下文使用百分比",
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "frame": [
+        579,
+        695.5,
+        52,
+        17
+      ],
+      "ink": [
+        0.25,
+        2.75,
+        50.25,
+        12.5
+      ],
+      "name": "当前工作区",
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        638,
+        692,
+        94,
+        24
+      ],
+      "hover": [
+        221,
+        244,
+        255
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        51,
+        12.5
+      ],
+      "name": "AI 对话模型",
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    },
+    {
+      "dark": false,
+      "disabled": 0.45098039215686275,
+      "frame": [
+        737,
+        692,
+        81,
+        24
+      ],
+      "hover": [
+        221,
+        244,
+        255
+      ],
+      "ink": [
+        8.5,
+        6.25,
+        64.25,
+        12.5
+      ],
+      "name": "AI 推理强度",
+      "rgb": [
+        101,
+        109,
+        118
+      ]
+    }
+  ]
+}

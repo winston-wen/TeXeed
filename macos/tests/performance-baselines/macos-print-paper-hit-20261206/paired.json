@@ -1,0 +1,739 @@
+{
+  "beforeRevision": "adbb3e1",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Offscreen AppKit, normal Command-P on the three-page PDF. Measure a double-click inside the paper and then one outside after mouse dispatch and a 50 ms layout allowance. Retain rendered output face and preview focus.",
+  "before": [
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 284.287125,
+        "netLiveMallocBytes": 11375584,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 336.386958,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 274.801833,
+        "netLiveMallocBytes": 608800,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 334.998625,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 288.335333,
+        "netLiveMallocBytes": 11317248,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 342.934792,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 277.823083,
+        "netLiveMallocBytes": 609552,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 338.054333,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 283.221666,
+        "netLiveMallocBytes": 11744016,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 342.034833,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 281.437917,
+        "netLiveMallocBytes": 620160,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 333.068125,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 283.913875,
+        "netLiveMallocBytes": 11344608,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 334.508042,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 285.367667,
+        "netLiveMallocBytes": 629920,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 345.703042,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 287.196166,
+        "netLiveMallocBytes": 11711168,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 347.527166,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 285.919417,
+        "netLiveMallocBytes": 629200,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 346.21,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 288.981291,
+        "netLiveMallocBytes": 11312016,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 339.452375,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 280.793833,
+        "netLiveMallocBytes": 600496,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 341.118875,
+        "visibleNativeControls": 10
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 284.925583,
+        "netLiveMallocBytes": 11335232,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 335.941292,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 287.004167,
+        "netLiveMallocBytes": 634000,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 339.082333,
+        "visibleNativeControls": 10
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 284.942042,
+        "netLiveMallocBytes": 11344128,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 335.2185,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.02225,
+        "netLiveMallocBytes": -883664,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 60.2085,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 291.522875,
+        "netLiveMallocBytes": 11298384,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 342.311333,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.018625,
+        "netLiveMallocBytes": -889968,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 59.7905,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 285.0085,
+        "netLiveMallocBytes": 11291296,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 343.732959,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.021167,
+        "netLiveMallocBytes": -883104,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 60.200459,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 303.649334,
+        "netLiveMallocBytes": 11353648,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 359.28425,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.018542,
+        "netLiveMallocBytes": -883472,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 53.044542,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 290.490666,
+        "netLiveMallocBytes": 11551232,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 342.669875,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.027917,
+        "netLiveMallocBytes": -884480,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 50.200292,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 284.822959,
+        "netLiveMallocBytes": 11362272,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 336.242459,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.021792,
+        "netLiveMallocBytes": -893184,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 60.14275,
+        "visibleNativeControls": 49
+      }
+    },
+    {
+      "paper": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 283.597541,
+        "netLiveMallocBytes": 11680112,
+        "openedDetail": true,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          342.5,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 343.781416,
+        "visibleNativeControls": 10
+      },
+      "side": {
+        "clipRect": [
+          0,
+          0,
+          685,
+          573
+        ],
+        "dispatchMilliseconds": 0.02025,
+        "netLiveMallocBytes": -882720,
+        "openedDetail": false,
+        "outputFace": 2,
+        "paperRect": [
+          16,
+          39.64141414141412,
+          653,
+          461.71717171717177
+        ],
+        "point": [
+          8,
+          270.5
+        ],
+        "previewFocused": true,
+        "settledMilliseconds": 52.117416,
+        "visibleNativeControls": 49
+      }
+    }
+  ],
+  "warmupPairs": 1
+}

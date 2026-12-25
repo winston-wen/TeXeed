@@ -1,0 +1,63 @@
+{
+  "original": "0.6.20 Windows 2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "chatId": "01a2410e-81fd-7a40-96e8-36089f1293b0",
+  "turnId": "01a24768-50e4-7061-bdd6-20b388f15f0d",
+  "evidence": "work/ai-bookmark-native-win-2235abb-1796494359665/native-3-final/events.jsonl",
+  "status": "Reported in the completed original-version test",
+  "exitCode": 0,
+  "wallSeconds": 11.78,
+  "events": 52,
+  "widths": [
+    {
+      "widthDIP": 820,
+      "questionFlags": 2,
+      "answerFlags": 4
+    },
+    {
+      "widthDIP": 620,
+      "questionFlags": 2,
+      "answerFlags": 4
+    }
+  ],
+  "actions": {
+    "textBookmarksAddedByNativeDrag": 7,
+    "formulaBookmarkAddedByNativeContextMenuAndAutomation": 1,
+    "savedFormulaQuote": "$$a+b\\tag{1}$$",
+    "closedHeadingAnswerFlags": 1,
+    "unfoldedHeadingAnswerFlags": 4,
+    "deletingAlphaKeepsGammaAndSharedFlag": true,
+    "firstQuestionHasTurnOrdinal": "[1]",
+    "markerEvidence": "WPF layout. Both screenshot routes returned a single color."
+  },
+  "positionsFromSource": {
+    "lineMergeWithinDIP": 8,
+    "strokeWidthDIP": 1.25,
+    "ordinaryOffsetFromMarkdownViewDIP": [
+      -16,
+      2
+    ],
+    "firstQuestionLineOffsetFromMarkdownViewDIP": [
+      -32,
+      16
+    ]
+  },
+  "relativeGeometryReport": {
+    "turnId": "01a24773-c4f1-7213-84b6-ead0e66248a0",
+    "source": "work/ai-bookmark-native-win-2235abb-1796494359665/native-3-final/events.jsonl",
+    "markdownViewTextInsetDIP": 5,
+    "firstQuestionOriginFromAnchoredTextTopLeftDIP": [
+      -37,
+      16
+    ],
+    "answerOriginFromAnchoredTextTopLeftDIP": [
+      -21,
+      2
+    ],
+    "bodyTypography": {
+      "sizeDIP": 18,
+      "latin": "IBM Plex Sans Regular",
+      "cjk": "Microsoft YaHei",
+      "uiCulture": "zh-CN"
+    }
+  }
+}

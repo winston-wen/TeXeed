@@ -1,0 +1,1019 @@
+{
+  "beforeRevision": "2447388",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. Real File menu action and native AppKit key equivalents. Measure through first raster. Net live native malloc delta and visible NSControls. Measure native File menu layout, actual visible rows and both Quartz key equivalents using the same three-page PDF. Confirm unavailable routes while no PDF is open.",
+  "before": [
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 387.366875,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1260192,
+          "rasterMilliseconds": 415.343541,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 378.224167,
+          "initialFace": 2,
+          "netLiveMallocBytes": -2048,
+          "rasterMilliseconds": 403.587792,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 370.596333,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16615040,
+          "rasterMilliseconds": 394.120958,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.397959,
+          "layoutNetLiveMallocBytes": 229200,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 357.633834,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1206944,
+          "rasterMilliseconds": 379.905042,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 379.432084,
+          "initialFace": 2,
+          "netLiveMallocBytes": -18064,
+          "rasterMilliseconds": 408.188834,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 374.834375,
+          "initialFace": 2,
+          "netLiveMallocBytes": 18494672,
+          "rasterMilliseconds": 405.549458,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.087625,
+          "layoutNetLiveMallocBytes": -607952,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 388.5425,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1421040,
+          "rasterMilliseconds": 416.242375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 393.607625,
+          "initialFace": 2,
+          "netLiveMallocBytes": -73456,
+          "rasterMilliseconds": 417.771375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 370.637959,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16286576,
+          "rasterMilliseconds": 395.189709,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.355208,
+          "layoutNetLiveMallocBytes": 220112,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 391.614292,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1568960,
+          "rasterMilliseconds": 418.061667,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 381.691625,
+          "initialFace": 2,
+          "netLiveMallocBytes": 21392,
+          "rasterMilliseconds": 406.3525,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 374.817667,
+          "initialFace": 2,
+          "netLiveMallocBytes": 17820912,
+          "rasterMilliseconds": 402.350208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.434209,
+          "layoutNetLiveMallocBytes": 547120,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 382.232375,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1207040,
+          "rasterMilliseconds": 404.841875,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 367.95625,
+          "initialFace": 2,
+          "netLiveMallocBytes": 4032,
+          "rasterMilliseconds": 389.999667,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 377.381416,
+          "initialFace": 2,
+          "netLiveMallocBytes": 18496112,
+          "rasterMilliseconds": 411.759375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.142125,
+          "layoutNetLiveMallocBytes": 332864,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 389.416417,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1267408,
+          "rasterMilliseconds": 417.753125,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 381.575958,
+          "initialFace": 2,
+          "netLiveMallocBytes": 19584,
+          "rasterMilliseconds": 407.70325,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 374.719375,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16563280,
+          "rasterMilliseconds": 401.152958,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.23675,
+          "layoutNetLiveMallocBytes": -613360,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 359.549958,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1212512,
+          "rasterMilliseconds": 391.258083,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 399.827458,
+          "initialFace": 2,
+          "netLiveMallocBytes": -10096,
+          "rasterMilliseconds": 427.276083,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 374.320625,
+          "initialFace": 2,
+          "netLiveMallocBytes": 18009584,
+          "rasterMilliseconds": 402.45625,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 2,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 2,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            296
+          ],
+          "layoutMilliseconds": 1.587291,
+          "layoutNetLiveMallocBytes": 488752,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 13,
+          "visiblePrintItems": 2
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    }
+  ],
+  "candidate": [
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 421.6765,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1205488,
+          "rasterMilliseconds": 448.430833,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 348.973292,
+          "initialFace": 2,
+          "netLiveMallocBytes": -21248,
+          "rasterMilliseconds": 376.076667,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 377.74275,
+          "initialFace": 2,
+          "netLiveMallocBytes": 17940448,
+          "rasterMilliseconds": 403.741209,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.123375,
+          "layoutNetLiveMallocBytes": -557520,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 385.021666,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1222544,
+          "rasterMilliseconds": 412.490833,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 378.845958,
+          "initialFace": 2,
+          "netLiveMallocBytes": 33776,
+          "rasterMilliseconds": 404.323167,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 374.662167,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16299792,
+          "rasterMilliseconds": 402.21325,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.609125,
+          "layoutNetLiveMallocBytes": 677792,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 403.073083,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1260448,
+          "rasterMilliseconds": 432.166916,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 376.205417,
+          "initialFace": 2,
+          "netLiveMallocBytes": 65552,
+          "rasterMilliseconds": 400.886333,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 378.781292,
+          "initialFace": 2,
+          "netLiveMallocBytes": 17959232,
+          "rasterMilliseconds": 405.782,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.443458,
+          "layoutNetLiveMallocBytes": 491600,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 393.282875,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1201712,
+          "rasterMilliseconds": 421.783708,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 351.878959,
+          "initialFace": 2,
+          "netLiveMallocBytes": -22592,
+          "rasterMilliseconds": 374.535,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 377.887583,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16220208,
+          "rasterMilliseconds": 404.516208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.227792,
+          "layoutNetLiveMallocBytes": -548256,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 387.63425,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1222064,
+          "rasterMilliseconds": 414.997417,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 376.607708,
+          "initialFace": 2,
+          "netLiveMallocBytes": 14304,
+          "rasterMilliseconds": 402.540958,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 372.248667,
+          "initialFace": 2,
+          "netLiveMallocBytes": 18255744,
+          "rasterMilliseconds": 402.767875,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.348208,
+          "layoutNetLiveMallocBytes": 161872,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 355.611916,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1526240,
+          "rasterMilliseconds": 376.763583,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 356.732083,
+          "initialFace": 2,
+          "netLiveMallocBytes": 2688,
+          "rasterMilliseconds": 381.60425,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 367.907375,
+          "initialFace": 2,
+          "netLiveMallocBytes": 17363072,
+          "rasterMilliseconds": 394.757167,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.062833,
+          "layoutNetLiveMallocBytes": -614400,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    },
+    {
+      "advancedControls": {},
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "dispatchMilliseconds": 393.695834,
+          "initialFace": 2,
+          "netLiveMallocBytes": 1272512,
+          "rasterMilliseconds": 425.621125,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "commandShiftP": {
+          "dispatchMilliseconds": 390.263459,
+          "initialFace": 2,
+          "netLiveMallocBytes": -20064,
+          "rasterMilliseconds": 417.589417,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenu": {
+          "dispatchMilliseconds": 376.507334,
+          "initialFace": 2,
+          "netLiveMallocBytes": 16788000,
+          "rasterMilliseconds": 407.41425,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 49
+        },
+        "fileMenuAudit": {
+          "availableWithoutPDF": [
+            false,
+            false
+          ],
+          "commandPEvent": [
+            "p",
+            "p"
+          ],
+          "commandPVisiblePrintItems": 1,
+          "commandShiftPEvent": [
+            "p",
+            "P"
+          ],
+          "commandShiftPVisiblePrintItems": 1,
+          "enabledWithPDF": [
+            true,
+            true
+          ],
+          "fileMenuSizePoints": [
+            220,
+            272
+          ],
+          "layoutMilliseconds": 1.591916,
+          "layoutNetLiveMallocBytes": 244704,
+          "shiftedZ": [
+            "z",
+            "Z"
+          ],
+          "visibleMenuItems": 12,
+          "visiblePrintItems": 1
+        }
+      },
+      "viewCrop": [
+        265.8611111111111,
+        128.77777777777771,
+        260.2777777777777,
+        354.44444444444446
+      ],
+      "zoom": 1.8
+    }
+  ],
+  "warmupPairs": 1
+}

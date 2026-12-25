@@ -1,0 +1,90 @@
+{
+  "matchingWindowsCases": [
+    "A",
+    "B"
+  ],
+  "supplementalCase": "B-LF",
+  "cases": {
+    "A": {
+      "after": "- 父项\r\n  - 子项\r\n  - 新子项\r\n\r\n末行\r\n",
+      "caret": 21,
+      "redo": {},
+      "savedLineEnding": "CRLF",
+      "savedUTF8BOM": true,
+      "sourceSelectionUTF16": [
+        10,
+        2
+      ],
+      "sourceSHA256": "dba67a4091dde0e3e84b3df7b705d326a4ecb149a16769088ee8960a449a1485",
+      "savedSHA256": "1d3f2ade09425e947240cee824b641ef8fd0aa63a9112224309a94fda67dd0f7"
+    },
+    "B": {
+      "after": "上段\r\n\t  \r\n\t  缩进\r\n结束准则\r\n",
+      "caret": 9,
+      "redo": {
+        "activeEndUTF16": 9,
+        "millisecondsThroughLayout": 1.357125,
+        "netLiveMallocBytes": 95408,
+        "rangeUTF16": [
+          7,
+          2
+        ],
+        "rightArrowCaretUTF16": 9,
+        "selectedText": "\r\n",
+        "visibleSourceControls": 0
+      },
+      "savedLineEnding": "CRLF",
+      "savedUTF8BOM": true,
+      "sourceSelectionUTF16": [
+        7,
+        2
+      ],
+      "sourceSHA256": "5c0fb311567111bf5e64b160a4a0bc30b757c8caeb80a7ce6db9dced075a7679",
+      "savedSHA256": "b7b48b50af47a3a88603ec449d55770d3f246e15127ab0f43135cd374c5f6dde"
+    },
+    "B-LF": {
+      "after": "上段\n\t  \n\t  缩进\n结束准则\n",
+      "caret": 7,
+      "redo": {
+        "activeEndUTF16": 7,
+        "millisecondsThroughLayout": 1.528416,
+        "netLiveMallocBytes": 94848,
+        "rangeUTF16": [
+          6,
+          1
+        ],
+        "rightArrowCaretUTF16": 7,
+        "selectedText": "\n",
+        "visibleSourceControls": 0
+      },
+      "savedLineEnding": "LF",
+      "savedUTF8BOM": true,
+      "sourceSelectionUTF16": [
+        6,
+        2
+      ],
+      "sourceSHA256": "69fe081750081f51f7d7ef0b3c0baac2caf06284750dab9092ba9692d3715e98",
+      "savedSHA256": "a4234a7f565ac4c427728ead7dc67ce07913c28a5ca0205b677b8e30d880fda9"
+    }
+  },
+  "completeMarkdownProbe": {
+    "baseline": false,
+    "bothSaveStages": true,
+    "caretAfter": 16,
+    "caretBefore": 12,
+    "inPlaceNewline": "\r\n  ",
+    "millisecondsThroughTextAndLayout": 218.775125,
+    "modeSwitch": true,
+    "netLiveMallocBytes": 208144,
+    "otherEditors": {
+      "compositionResult": "  稿\n",
+      "compositionRetainedMark": false,
+      "texMultiple": true,
+      "texSingle": true
+    },
+    "rawSelectionReplacement": "\r\n \t  ",
+    "tableExit": true,
+    "undoRedo": true,
+    "visibleSourceControls": 0
+  }
+}

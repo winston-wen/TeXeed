@@ -1,0 +1,119 @@
+{
+  "baseline": "7f82f904",
+  "environment": "Apple M6, macOS 27.2.1",
+  "method": "Same 780 × 700 point AppKit window and real keyboard dispatch, normal practice scenario. One warm-up pair, seven alternating pairs. Includes cross-turn focus and narrow horizontal reveal. Each gesture waits 60 ms. Net heap counts bytes still in use after the last gesture.",
+  "pairs": [
+    {
+      "after": {
+        "dispatchMilliseconds": 56.546585,
+        "netHeapBytes": 1750480,
+        "settledMilliseconds": 2147.503,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "before": {
+        "dispatchMilliseconds": 60.54296000000001,
+        "netHeapBytes": 1801056,
+        "settledMilliseconds": 2139.01975,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 57.631833,
+        "netHeapBytes": 1750256,
+        "settledMilliseconds": 2138.60875,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "after": {
+        "dispatchMilliseconds": 59.62320600000001,
+        "netHeapBytes": 1768464,
+        "settledMilliseconds": 2145.933709,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "after": {
+        "dispatchMilliseconds": 53.45196099999999,
+        "netHeapBytes": 1818624,
+        "settledMilliseconds": 2140.507375,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "before": {
+        "dispatchMilliseconds": 60.401334000000006,
+        "netHeapBytes": 1792656,
+        "settledMilliseconds": 2138.182167,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 56.01566900000001,
+        "netHeapBytes": 1782176,
+        "settledMilliseconds": 2146.375625,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "after": {
+        "dispatchMilliseconds": 58.383537999999994,
+        "netHeapBytes": 1664656,
+        "settledMilliseconds": 2130.393125,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "after": {
+        "dispatchMilliseconds": 56.88916599999999,
+        "netHeapBytes": 1802128,
+        "settledMilliseconds": 2132.836542,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "before": {
+        "dispatchMilliseconds": 60.49674900000001,
+        "netHeapBytes": 1786784,
+        "settledMilliseconds": 2136.392042,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "before": {
+        "dispatchMilliseconds": 57.90270799999999,
+        "netHeapBytes": 1748496,
+        "settledMilliseconds": 2134.457375,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "after": {
+        "dispatchMilliseconds": 56.539001000000006,
+        "netHeapBytes": 1794400,
+        "settledMilliseconds": 2136.457708,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    },
+    {
+      "after": {
+        "dispatchMilliseconds": 54.601960999999996,
+        "netHeapBytes": 1732560,
+        "settledMilliseconds": 2132.889166,
+        "visibleControls": 9,
+        "visibleViews": 37
+      },
+      "before": {
+        "dispatchMilliseconds": 42.43871,
+        "netHeapBytes": 1807440,
+        "settledMilliseconds": 2111.764458,
+        "visibleControls": 9,
+        "visibleViews": 37
+      }
+    }
+  ]
+}

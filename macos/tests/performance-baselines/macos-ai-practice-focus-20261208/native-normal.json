@@ -1,0 +1,371 @@
+{
+  "arrows": [
+    {
+      "commandFocused": false,
+      "focus": "乙",
+      "horizontalEdges": [
+        66.24799999999999,
+        541.752
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "甲",
+      "horizontalEdges": [
+        12,
+        596
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "table-text",
+      "horizontalEdges": [
+        153,
+        372
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "table-text",
+      "horizontalEdges": [
+        153,
+        372
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "far",
+      "horizontalEdges": [
+        525,
+        0
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 477.5633333333333,
+      "y": 0
+    }
+  ],
+  "backward": [
+    {
+      "commandFocused": false,
+      "focus": "乙",
+      "horizontalEdges": [
+        66.24799999999999,
+        541.752
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "甲",
+      "horizontalEdges": [
+        12,
+        596
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "far",
+      "horizontalEdges": [
+        525,
+        0
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 477.5633333333333,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "attachment",
+      "horizontalEdges": [
+        294,
+        210.63599999999997
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        334.1
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "table-text",
+      "horizontalEdges": [
+        153,
+        372
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "pre",
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        79.625,
+        423.375
+      ],
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "caret": [
+    2,
+    1,
+    2
+  ],
+  "checked": [
+    "甲"
+  ],
+  "forward": [
+    {
+      "commandFocused": false,
+      "focus": "table-text",
+      "horizontalEdges": [
+        153,
+        372
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176.125,
+        326.875
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "attachment",
+      "horizontalEdges": [
+        294,
+        210.63599999999997
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176.125,
+        333.975
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "far",
+      "horizontalEdges": [
+        525,
+        0
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        176,
+        327
+      ],
+      "x": 477.5633333333333,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "甲",
+      "horizontalEdges": [
+        12,
+        596
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "乙",
+      "horizontalEdges": [
+        66.24799999999999,
+        541.752
+      ],
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        177.3,
+        339.79999999999995
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "post",
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        259.625,
+        200.875
+      ],
+      "x": 0,
+      "y": 0
+    },
+    {
+      "commandFocused": false,
+      "focus": "reply",
+      "popup": false,
+      "tableMounted": true,
+      "verticalEdges": [
+        396.875,
+        116.125
+      ],
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "initial": {
+    "commandFocused": false,
+    "focus": "pre",
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      79.625,
+      423.375
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "leading": {
+    "commandFocused": false,
+    "focus": "reader",
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      0,
+      -199
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "leftClipped": {
+    "commandFocused": false,
+    "focus": "attachment",
+    "horizontalEdges": [
+      294,
+      210.63599999999997
+    ],
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      176,
+      334.1
+    ],
+    "x": 0,
+    "y": 0
+  },
+  "metrics": {
+    "dispatchMilliseconds": 24.783501,
+    "netHeapBytes": 1307440,
+    "settledMilliseconds": 1716.9747499999999,
+    "visibleControls": 8,
+    "visibleViews": 33
+  },
+  "rightClippedAfter": {
+    "commandFocused": false,
+    "focus": "far",
+    "horizontalEdges": [
+      525,
+      0
+    ],
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      176,
+      327
+    ],
+    "x": 477.5633333333333,
+    "y": 0
+  },
+  "rightClippedBefore": {
+    "commandFocused": false,
+    "focus": "attachment",
+    "horizontalEdges": [
+      -157.56333333333328,
+      662.1993333333332
+    ],
+    "popup": false,
+    "tableMounted": true,
+    "verticalEdges": [
+      176,
+      334.1
+    ],
+    "x": 451.5633333333333,
+    "y": 0
+  }
+}

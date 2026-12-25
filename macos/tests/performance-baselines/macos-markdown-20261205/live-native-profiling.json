@@ -1,0 +1,344 @@
+{
+  "commit": "2d45c0a",
+  "macOS": "27.2.1",
+  "hardware": "Apple M6",
+  "dotnet": "10.0.404",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+  "heapFixtureSHA256": "91b90fe5915705dc5b4266495aee288553d37db296a3e6dddc566a5a4fa8004d",
+  "formula": "x^2 + y^2 = z^2",
+  "display": true,
+  "assetMeasure": "Six independent bridge invocations per mode. The cold mode uses an empty TEXEED_HOME and no wrappers. Cached mode repeats that request in the same TEXEED_HOME. The two child timings come from a separate cold series with PATH-prepended wrappers and record their inner subprocess wall times.",
+  "heapMeasure": "Interleaved independent processes, one warmup then five samples per condition. Swift optimized, 1150 × 760 point AppKit workspace; delta of malloc_zone_statistics size_in_use from after app launch but before opening the document to 1,320 ms after the document window appeared. Excludes separate processes and does not measure cumulative allocations.",
+  "heapVariants": {
+    "live": "Normal same-document native projection with two visible native tables.",
+    "no-tables": "Diagnostic change skips tableDecorations, leaving table source in the same otherwise rendered document. Formula and image rendering remain enabled.",
+    "raw": "Diagnostic change bypasses live presentation at initial Markdown document creation."
+  },
+  "assetResults": {
+    "medians": {
+      "parser": 104.76,
+      "dvisvgm": 170.87,
+      "instrumented-cold": 672.25,
+      "latex": 144.51,
+      "cold": 571.08,
+      "cached": 83.22
+    },
+    "samples": [
+      {
+        "round": 1,
+        "kind": "parser",
+        "ms": 88.21670900215395
+      },
+      {
+        "round": 1,
+        "kind": "cold",
+        "ms": 525.3579580021324
+      },
+      {
+        "round": 1,
+        "kind": "cached",
+        "ms": 77.24441699974705
+      },
+      {
+        "round": 1,
+        "kind": "instrumented-cold",
+        "ms": 1446.6130829969188
+      },
+      {
+        "round": 1,
+        "kind": "latex",
+        "ms": 133.77454100555042
+      },
+      {
+        "round": 1,
+        "kind": "dvisvgm",
+        "ms": 161.92333299841266
+      },
+      {
+        "round": 2,
+        "kind": "cold",
+        "ms": 614.6455409980263
+      },
+      {
+        "round": 2,
+        "kind": "cached",
+        "ms": 86.3993750026566
+      },
+      {
+        "round": 2,
+        "kind": "parser",
+        "ms": 123.13250000443077
+      },
+      {
+        "round": 2,
+        "kind": "instrumented-cold",
+        "ms": 702.6625829967088
+      },
+      {
+        "round": 2,
+        "kind": "latex",
+        "ms": 151.5065420026076
+      },
+      {
+        "round": 2,
+        "kind": "dvisvgm",
+        "ms": 187.8623329976108
+      },
+      {
+        "round": 3,
+        "kind": "parser",
+        "ms": 110.40616599348141
+      },
+      {
+        "round": 3,
+        "kind": "cold",
+        "ms": 665.7170410035178
+      },
+      {
+        "round": 3,
+        "kind": "cached",
+        "ms": 86.81633299420355
+      },
+      {
+        "round": 3,
+        "kind": "instrumented-cold",
+        "ms": 641.8290420042467
+      },
+      {
+        "round": 3,
+        "kind": "latex",
+        "ms": 144.48195800650865
+      },
+      {
+        "round": 3,
+        "kind": "dvisvgm",
+        "ms": 170.55966699990677
+      },
+      {
+        "round": 4,
+        "kind": "cold",
+        "ms": 566.9574159983313
+      },
+      {
+        "round": 4,
+        "kind": "cached",
+        "ms": 84.31137500156183
+      },
+      {
+        "round": 4,
+        "kind": "parser",
+        "ms": 99.42908299854025
+      },
+      {
+        "round": 4,
+        "kind": "instrumented-cold",
+        "ms": 631.1673750024056
+      },
+      {
+        "round": 4,
+        "kind": "latex",
+        "ms": 144.54216699959943
+      },
+      {
+        "round": 4,
+        "kind": "dvisvgm",
+        "ms": 164.5062500028871
+      },
+      {
+        "round": 5,
+        "kind": "parser",
+        "ms": 110.09229199407855
+      },
+      {
+        "round": 5,
+        "kind": "cold",
+        "ms": 564.8854579994804
+      },
+      {
+        "round": 5,
+        "kind": "cached",
+        "ms": 82.13208300003316
+      },
+      {
+        "round": 5,
+        "kind": "instrumented-cold",
+        "ms": 635.845208002138
+      },
+      {
+        "round": 5,
+        "kind": "latex",
+        "ms": 139.93466700048884
+      },
+      {
+        "round": 5,
+        "kind": "dvisvgm",
+        "ms": 171.17508299998008
+      },
+      {
+        "round": 6,
+        "kind": "cold",
+        "ms": 575.2050420051091
+      },
+      {
+        "round": 6,
+        "kind": "cached",
+        "ms": 76.81454200064763
+      },
+      {
+        "round": 6,
+        "kind": "parser",
+        "ms": 98.33524999703513
+      },
+      {
+        "round": 6,
+        "kind": "instrumented-cold",
+        "ms": 745.551042004081
+      },
+      {
+        "round": 6,
+        "kind": "latex",
+        "ms": 215.29708400339587
+      },
+      {
+        "round": 6,
+        "kind": "dvisvgm",
+        "ms": 177.7348749965313
+      }
+    ]
+  },
+  "heapResults": {
+    "medians": {
+      "live": 8053584,
+      "no-tables": 4098592,
+      "raw": 2742480
+    },
+    "samples": [
+      {
+        "tables": 2,
+        "delta": 8828064,
+        "variant": "live",
+        "round": 1,
+        "warmup": true
+      },
+      {
+        "delta": 4727776,
+        "tables": 0,
+        "variant": "no-tables",
+        "round": 1,
+        "warmup": true
+      },
+      {
+        "tables": 0,
+        "delta": 3242528,
+        "variant": "raw",
+        "round": 1,
+        "warmup": true
+      },
+      {
+        "delta": 3183472,
+        "tables": 0,
+        "variant": "raw",
+        "round": 2,
+        "warmup": false
+      },
+      {
+        "tables": 0,
+        "delta": 4547312,
+        "variant": "no-tables",
+        "round": 2,
+        "warmup": false
+      },
+      {
+        "delta": 8499184,
+        "tables": 2,
+        "variant": "live",
+        "round": 2,
+        "warmup": false
+      },
+      {
+        "delta": 8412816,
+        "tables": 2,
+        "variant": "live",
+        "round": 3,
+        "warmup": false
+      },
+      {
+        "delta": 4302496,
+        "tables": 0,
+        "variant": "no-tables",
+        "round": 3,
+        "warmup": false
+      },
+      {
+        "tables": 0,
+        "delta": 2813760,
+        "variant": "raw",
+        "round": 3,
+        "warmup": false
+      },
+      {
+        "tables": 0,
+        "delta": 2742480,
+        "variant": "raw",
+        "round": 4,
+        "warmup": false
+      },
+      {
+        "delta": 4098592,
+        "tables": 0,
+        "variant": "no-tables",
+        "round": 4,
+        "warmup": false
+      },
+      {
+        "delta": 8053584,
+        "tables": 2,
+        "variant": "live",
+        "round": 4,
+        "warmup": false
+      },
+      {
+        "tables": 2,
+        "delta": 8002672,
+        "variant": "live",
+        "round": 5,
+        "warmup": false
+      },
+      {
+        "delta": 3885440,
+        "tables": 0,
+        "variant": "no-tables",
+        "round": 5,
+        "warmup": false
+      },
+      {
+        "tables": 0,
+        "delta": 2414848,
+        "variant": "raw",
+        "round": 5,
+        "warmup": false
+      },
+      {
+        "delta": 2342144,
+        "tables": 0,
+        "variant": "raw",
+        "round": 6,
+        "warmup": false
+      },
+      {
+        "tables": 0,
+        "delta": 3693792,
+        "variant": "no-tables",
+        "round": 6,
+        "warmup": false
+      },
+      {
+        "delta": 7672416,
+        "tables": 2,
+        "variant": "live",
+        "round": 6,
+        "warmup": false
+      }
+    ]
+  }
+}

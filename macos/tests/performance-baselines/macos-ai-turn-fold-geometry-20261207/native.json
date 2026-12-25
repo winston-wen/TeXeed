@@ -1,0 +1,3007 @@
+{
+  "baseline": "ea74a8b5",
+  "windowsBaseline": "2235abb6",
+  "probeSHA256": "852c66874c11aef5527ec5b0436a33a43e6b576bed48222d69c714a5a3fbb7ad",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit probes, window out of viewport, 876 and 520 DIP reader, both themes, 60 ms settle"
+  },
+  "resizeOnly": false,
+  "windowOrdered": true,
+  "captures": {
+    "before": {
+      "focusVerified": false,
+      "metrics": {
+        "dispatchMS": 1073.3952916634735,
+        "liveBytesChanged": 6930672,
+        "settledMS": 1137.4967916635796,
+        "visibleControls": 23
+      },
+      "snapshots": [
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  780
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  424
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  780
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  424
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  72
+                ],
+                [
+                  161.5,
+                  16.5,
+                  666.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  780
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  17.5,
+                  72
+                ],
+                [
+                  161.5,
+                  17.5,
+                  666.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  72
+                ],
+                [
+                  161.5,
+                  16.5,
+                  310.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  424
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  17.5,
+                  72
+                ],
+                [
+                  161.5,
+                  17.5,
+                  310.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  72
+                ],
+                [
+                  161.5,
+                  16.5,
+                  666.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  780
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  17.5,
+                  72
+                ],
+                [
+                  161.5,
+                  17.5,
+                  666.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  72
+                ],
+                [
+                  161.5,
+                  16.5,
+                  310.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  16.5,
+                  424
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  17.5,
+                  72
+                ],
+                [
+                  161.5,
+                  17.5,
+                  310.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  56,
+                  17,
+                  72
+                ],
+                [
+                  169.5,
+                  17,
+                  658.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  56,
+                  17,
+                  72
+                ],
+                [
+                  169.5,
+                  17,
+                  302.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  56,
+                  17,
+                  72
+                ],
+                [
+                  169.5,
+                  17,
+                  658.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  56,
+                  17,
+                  72
+                ],
+                [
+                  169.5,
+                  17,
+                  302.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  66.5,
+                  17,
+                  72
+                ],
+                [
+                  180,
+                  17,
+                  648
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                249,
+                204,
+                108
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  66.5,
+                  17,
+                  72
+                ],
+                [
+                  180,
+                  17,
+                  292
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  66.5,
+                  17,
+                  72
+                ],
+                [
+                  180,
+                  17,
+                  648
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                9,
+                105,
+                218
+              ],
+              "cursor": "text",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  66.5,
+                  17,
+                  72
+                ],
+                [
+                  180,
+                  17,
+                  292
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        }
+      ]
+    },
+    "candidate": {
+      "focusVerified": true,
+      "metrics": {
+        "dispatchMS": 1143.755458331725,
+        "liveBytesChanged": 7204240,
+        "settledMS": 1207.8552083330578,
+        "visibleControls": 29
+      },
+      "snapshots": [
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  780
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  424
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  780
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "solo",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  424
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  660.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                480,
+                828,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  780
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                451.875,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                451.875,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  660.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  304.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                480,
+                472,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  424
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                451.875,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                451.875,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  304.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  660.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                480,
+                828,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  780
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                451.875,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                451.875,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  660.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "ordinary",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    508.125,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[2]",
+              "numberInPanel": [
+                23.788,
+                508.125,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  304.5
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[3]",
+              "numberInPanel": [
+                23.788,
+                480,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                480,
+                472,
+                28.125
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                480,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  424
+                ]
+              ]
+            },
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    136,
+                    451.875,
+                    25.600000000000023,
+                    28.125
+                  ],
+                  "text": "收纳"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                18.863999999999997,
+                16.164
+              ],
+              "number": "[4]",
+              "numberInPanel": [
+                23.788,
+                451.875,
+                22.212,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                451.875,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                131,
+                451.875,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                139,
+                18.8625
+              ],
+              "paintedNumber": [
+                23.788,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                451.875,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  48,
+                  13.5,
+                  72
+                ],
+                [
+                  167.5,
+                  13.5,
+                  304.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                135.156,
+                508.125,
+                41.60000000000002,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                143.156,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  52,
+                  13.5,
+                  72
+                ],
+                [
+                  171.5,
+                  13.5,
+                  656.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                135.156,
+                508.125,
+                41.60000000000002,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                143.156,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  52,
+                  13.5,
+                  72
+                ],
+                [
+                  171.5,
+                  13.5,
+                  300.5
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                135.156,
+                508.125,
+                41.60000000000002,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                143.156,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  52,
+                  13.5,
+                  72
+                ],
+                [
+                  171.5,
+                  13.5,
+                  656.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "pair",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    144.156,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                38.80799999999999,
+                16.164
+              ],
+              "number": "[2, 3]",
+              "numberInPanel": [
+                12,
+                508.125,
+                42.15599999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                135.156,
+                508.125,
+                41.60000000000002,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                143.156,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  52,
+                  13.5,
+                  72
+                ],
+                [
+                  171.5,
+                  13.5,
+                  300.5
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                145.308,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                153.308,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  62.5,
+                  13.5,
+                  72
+                ],
+                [
+                  182,
+                  13.5,
+                  646
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 876
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                145.308,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                153.308,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  62.5,
+                  13.5,
+                  72
+                ],
+                [
+                  182,
+                  13.5,
+                  290
+                ]
+              ]
+            }
+          ],
+          "theme": "dark",
+          "width": 520
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                828,
+                28.125
+              ],
+              "paintedHint": [
+                145.308,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                153.308,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                824,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  62.5,
+                  13.5,
+                  72
+                ],
+                [
+                  182,
+                  13.5,
+                  646
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 876
+        },
+        {
+          "phase": "triple",
+          "rows": [
+            {
+              "baselineFromRowTop": 23.125,
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "cursor": "link",
+              "hints": [
+                {
+                  "baselineFromRowTop": 23.125,
+                  "frame": [
+                    154.308,
+                    508.125,
+                    25.599999999999994,
+                    28.125
+                  ],
+                  "text": "展开"
+                }
+              ],
+              "ink": [
+                1.674,
+                9.444999999999993,
+                48.95999999999999,
+                16.164
+              ],
+              "number": "[2 ~ 4]",
+              "numberInPanel": [
+                12,
+                508.125,
+                52.30799999999999,
+                28.125
+              ],
+              "paintedControl": [
+                8,
+                508.125,
+                472,
+                28.125
+              ],
+              "paintedHint": [
+                145.308,
+                508.125,
+                41.599999999999994,
+                28.125
+              ],
+              "paintedHintBaseline": [
+                153.308,
+                18.8625
+              ],
+              "paintedNumber": [
+                8,
+                20.8125
+              ],
+              "rowInPanel": [
+                12,
+                508.125,
+                468,
+                28.125
+              ],
+              "rulesRelativeToRowTop": [
+                [
+                  62.5,
+                  13.5,
+                  72
+                ],
+                [
+                  182,
+                  13.5,
+                  290
+                ]
+              ]
+            }
+          ],
+          "theme": "light",
+          "width": 520
+        }
+      ]
+    }
+  },
+  "pairedMedianChange": {
+    "dispatchMS": 3.416708335862495,
+    "liveBytesChanged": 126576,
+    "settledMS": 2.9852500010747463,
+    "visibleControls": 6
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMS": 34.73195833066711,
+        "liveBytesChanged": 2866736,
+        "settledMS": 94.99479166697711,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMS": 30.75116666877875,
+        "liveBytesChanged": 2740160,
+        "settledMS": 92.00954166590236,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 28.55591666593682,
+        "liveBytesChanged": 2753696,
+        "settledMS": 90.03141666471492,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMS": 30.75574999820674,
+        "liveBytesChanged": 2879728,
+        "settledMS": 90.8407916649594,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 35.492041664838325,
+        "liveBytesChanged": 2912832,
+        "settledMS": 96.02199999790173,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMS": 32.07533332897583,
+        "liveBytesChanged": 2744480,
+        "settledMS": 94.23391666496173,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 27.20016665989533,
+        "liveBytesChanged": 2809088,
+        "settledMS": 87.61895832867594,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMS": 34.86329167208169,
+        "liveBytesChanged": 2837760,
+        "settledMS": 96.94025000499096,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 33.34645833092509,
+        "liveBytesChanged": 2897792,
+        "settledMS": 93.59212499839487,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMS": 28.451666665205266,
+        "liveBytesChanged": 2723712,
+        "settledMS": 89.28529166587396,
+        "visibleControls": 23
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 29.80379166547209,
+        "liveBytesChanged": 2718864,
+        "settledMS": 91.52599999652011,
+        "visibleControls": 23
+      },
+      "candidate": {
+        "dispatchMS": 32.16750000137836,
+        "liveBytesChanged": 2881968,
+        "settledMS": 94.59766666259384,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 35.00999999960186,
+        "liveBytesChanged": 2871984,
+        "settledMS": 95.90279166877735,
+        "visibleControls": 29
+      },
+      "before": {
+        "dispatchMS": 33.83666666923091,
+        "liveBytesChanged": 2763824,
+        "settledMS": 94.88904166937573,
+        "visibleControls": 23
+      }
+    }
+  ]
+}

@@ -1,0 +1,1507 @@
+{
+  "verification": {
+    "dark": {
+      "captures": [
+        {
+          "adjustedMs": 118.417334,
+          "formula": {
+            "baseline": 274.65,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 824,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序检查各项。这里保留完整句子，方便观察窄栏",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "折行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              }
+            ],
+            [
+              {
+                "baseline": 274.65,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 252.25
+              }
+            ],
+            [
+              {
+                "baseline": 306.5,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              }
+            ],
+            [
+              {
+                "baseline": 334.625,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 372.75,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 346.625
+              }
+            ],
+            [
+              {
+                "baseline": 410.875,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 384.75
+              }
+            ],
+            [
+              {
+                "baseline": 449,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 422.875
+              }
+            ],
+            [
+              {
+                "baseline": 487.125,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 461
+              }
+            ],
+            [
+              {
+                "baseline": 525.25,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 499.12499999999994
+              }
+            ],
+            [
+              {
+                "baseline": 563.375,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 537.25
+              }
+            ],
+            [
+              {
+                "baseline": 591.501,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 565.376
+              }
+            ],
+            [
+              {
+                "baseline": 619.6279999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5029999999999
+              }
+            ],
+            [
+              {
+                "baseline": 657.7529999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 631.6279999999999
+              }
+            ]
+          ],
+          "readerHeight": 566.5,
+          "syncMs": 0.121542,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 876
+        },
+        {
+          "adjustedMs": 131.85025,
+          "formula": {
+            "baseline": 302.775,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 468,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "检查各项。这里保留完整句子，方便观察窄栏折",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              },
+              {
+                "baseline": 268.375,
+                "height": 28.125,
+                "line": "行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 242.25
+              }
+            ],
+            [
+              {
+                "baseline": 302.775,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              },
+              {
+                "baseline": 330.9,
+                "height": 28.125,
+                "line": "后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 362.75,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 336.625
+              }
+            ],
+            [
+              {
+                "baseline": 390.875,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 364.75
+              }
+            ],
+            [
+              {
+                "baseline": 429,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 402.875
+              }
+            ],
+            [
+              {
+                "baseline": 467.125,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 441
+              }
+            ],
+            [
+              {
+                "baseline": 505.25,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 479.125
+              }
+            ],
+            [
+              {
+                "baseline": 543.375,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 517.25
+              }
+            ],
+            [
+              {
+                "baseline": 581.5,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 555.375
+              }
+            ],
+            [
+              {
+                "baseline": 619.625,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5
+              }
+            ],
+            [
+              {
+                "baseline": 647.751,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 621.626
+              }
+            ],
+            [
+              {
+                "baseline": 675.8779999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 649.7529999999999
+              }
+            ],
+            [
+              {
+                "baseline": 714.0029999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 687.8779999999999
+              }
+            ]
+          ],
+          "readerHeight": 540.5,
+          "syncMs": 12.638792,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 520
+        },
+        {
+          "adjustedMs": 128.466875,
+          "formula": {
+            "baseline": 274.65,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 824,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序检查各项。这里保留完整句子，方便观察窄栏",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "折行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              }
+            ],
+            [
+              {
+                "baseline": 274.65,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 252.25
+              }
+            ],
+            [
+              {
+                "baseline": 306.5,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              }
+            ],
+            [
+              {
+                "baseline": 334.625,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 372.75,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 346.625
+              }
+            ],
+            [
+              {
+                "baseline": 410.875,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 384.75
+              }
+            ],
+            [
+              {
+                "baseline": 449,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 422.875
+              }
+            ],
+            [
+              {
+                "baseline": 487.125,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 461
+              }
+            ],
+            [
+              {
+                "baseline": 525.25,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 499.12499999999994
+              }
+            ],
+            [
+              {
+                "baseline": 563.375,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 537.25
+              }
+            ],
+            [
+              {
+                "baseline": 591.501,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 565.376
+              }
+            ],
+            [
+              {
+                "baseline": 619.6279999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5029999999999
+              }
+            ],
+            [
+              {
+                "baseline": 657.7529999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 631.6279999999999
+              }
+            ]
+          ],
+          "readerHeight": 566.5,
+          "syncMs": 5.676709,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 876
+        }
+      ],
+      "labels": [
+        "普通甲",
+        "普通乙",
+        "正文丙",
+        "核对",
+        "紧列甲",
+        "紧列乙",
+        "紧列丙",
+        "正文丁",
+        "空行甲",
+        "空行乙",
+        "空行丙",
+        "空行丁",
+        "松列甲",
+        "松列乙",
+        "松列丙",
+        "正文戊"
+      ],
+      "loadedMs": 927.464458,
+      "netHeapBytes": 6846448,
+      "readyMs": 1512.148208
+    },
+    "light": {
+      "captures": [
+        {
+          "adjustedMs": 115.282416,
+          "formula": {
+            "baseline": 274.65,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 824,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序检查各项。这里保留完整句子，方便观察窄栏",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "折行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              }
+            ],
+            [
+              {
+                "baseline": 274.65,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 252.25
+              }
+            ],
+            [
+              {
+                "baseline": 306.5,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              }
+            ],
+            [
+              {
+                "baseline": 334.625,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 372.75,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 346.625
+              }
+            ],
+            [
+              {
+                "baseline": 410.875,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 384.75
+              }
+            ],
+            [
+              {
+                "baseline": 449,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 422.875
+              }
+            ],
+            [
+              {
+                "baseline": 487.125,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 461
+              }
+            ],
+            [
+              {
+                "baseline": 525.25,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 499.12499999999994
+              }
+            ],
+            [
+              {
+                "baseline": 563.375,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 537.25
+              }
+            ],
+            [
+              {
+                "baseline": 591.501,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 565.376
+              }
+            ],
+            [
+              {
+                "baseline": 619.6279999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5029999999999
+              }
+            ],
+            [
+              {
+                "baseline": 657.7529999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 631.6279999999999
+              }
+            ]
+          ],
+          "readerHeight": 566.5,
+          "syncMs": 0.082625,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 876
+        },
+        {
+          "adjustedMs": 127.701625,
+          "formula": {
+            "baseline": 302.775,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 468,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "检查各项。这里保留完整句子，方便观察窄栏折",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              },
+              {
+                "baseline": 268.375,
+                "height": 28.125,
+                "line": "行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 242.25
+              }
+            ],
+            [
+              {
+                "baseline": 302.775,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              },
+              {
+                "baseline": 330.9,
+                "height": 28.125,
+                "line": "后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 362.75,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 336.625
+              }
+            ],
+            [
+              {
+                "baseline": 390.875,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 364.75
+              }
+            ],
+            [
+              {
+                "baseline": 429,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 402.875
+              }
+            ],
+            [
+              {
+                "baseline": 467.125,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 441
+              }
+            ],
+            [
+              {
+                "baseline": 505.25,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 479.125
+              }
+            ],
+            [
+              {
+                "baseline": 543.375,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 517.25
+              }
+            ],
+            [
+              {
+                "baseline": 581.5,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 555.375
+              }
+            ],
+            [
+              {
+                "baseline": 619.625,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5
+              }
+            ],
+            [
+              {
+                "baseline": 647.751,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 621.626
+              }
+            ],
+            [
+              {
+                "baseline": 675.8779999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 649.7529999999999
+              }
+            ],
+            [
+              {
+                "baseline": 714.0029999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 687.8779999999999
+              }
+            ]
+          ],
+          "readerHeight": 540.5,
+          "syncMs": 6.144791,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 520
+        },
+        {
+          "adjustedMs": 129.012709,
+          "formula": {
+            "baseline": 274.65,
+            "height": 20,
+            "width": 166.72939399999998
+          },
+          "layoutWidth": 824,
+          "lines": [
+            [
+              {
+                "baseline": 97.75,
+                "height": 28.125,
+                "line": "普通甲先述结论。这里用一行正文定位。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 71.625
+              }
+            ],
+            [
+              {
+                "baseline": 135.875,
+                "height": 28.125,
+                "line": "普通乙继续说明。这里与上一段之间留一空行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 109.75
+              }
+            ],
+            [
+              {
+                "baseline": 174,
+                "height": 28.125,
+                "line": "正文丙接着说明下面的检查步骤。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 147.875
+              }
+            ],
+            [
+              {
+                "baseline": 212.125,
+                "height": 28.125,
+                "line": "核对  main.tex:29–31  的条件，并按下面的次序检查各项。这里保留完整句子，方便观察窄栏",
+                "pointSize": 18,
+                "x": 48,
+                "y": 186
+              },
+              {
+                "baseline": 240.25,
+                "height": 28.125,
+                "line": "折行。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 214.125
+              }
+            ],
+            [
+              {
+                "baseline": 274.65,
+                "height": 28.125,
+                "line": "- 紧列甲检查 ￼，记录公式前后字形的基线。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 252.25
+              }
+            ],
+            [
+              {
+                "baseline": 306.5,
+                "height": 28.125,
+                "line": "- 紧列乙复核参数来源。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 280.375
+              }
+            ],
+            [
+              {
+                "baseline": 334.625,
+                "height": 28.125,
+                "line": "- 紧列丙完成记录，并回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 308.5
+              }
+            ],
+            [
+              {
+                "baseline": 372.75,
+                "height": 28.125,
+                "line": "正文丁从列表回到正文。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 346.625
+              }
+            ],
+            [
+              {
+                "baseline": 410.875,
+                "height": 28.125,
+                "line": "空行甲下方留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 384.75
+              }
+            ],
+            [
+              {
+                "baseline": 449,
+                "height": 28.125,
+                "line": "空行乙下方留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 422.875
+              }
+            ],
+            [
+              {
+                "baseline": 487.125,
+                "height": 28.125,
+                "line": "空行丙下方留三行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 461
+              }
+            ],
+            [
+              {
+                "baseline": 525.25,
+                "height": 28.125,
+                "line": "空行丁结束空行对照。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 499.12499999999994
+              }
+            ],
+            [
+              {
+                "baseline": 563.375,
+                "height": 28.125,
+                "line": "- 松列甲的下一项前留一行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 537.25
+              }
+            ],
+            [
+              {
+                "baseline": 591.501,
+                "height": 28.125,
+                "line": "- 松列乙的下一项前留两行空白。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 565.376
+              }
+            ],
+            [
+              {
+                "baseline": 619.6279999999999,
+                "height": 28.125,
+                "line": "- 松列丙结束列表。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 593.5029999999999
+              }
+            ],
+            [
+              {
+                "baseline": 657.7529999999999,
+                "height": 28.125,
+                "line": "正文戊是全段的收尾。\n",
+                "pointSize": 18,
+                "x": 48,
+                "y": 631.6279999999999
+              }
+            ]
+          ],
+          "readerHeight": 566.5,
+          "syncMs": 6.331125,
+          "visibleControls": 22,
+          "visibleViews": 64,
+          "width": 876
+        }
+      ],
+      "labels": [
+        "普通甲",
+        "普通乙",
+        "正文丙",
+        "核对",
+        "紧列甲",
+        "紧列乙",
+        "紧列丙",
+        "正文丁",
+        "空行甲",
+        "空行乙",
+        "空行丙",
+        "空行丁",
+        "松列甲",
+        "松列乙",
+        "松列丙",
+        "正文戊"
+      ],
+      "loadedMs": 273.108917,
+      "netHeapBytes": 6833200,
+      "readyMs": 853.140125
+    }
+  },
+  "baseline": "fd931b04",
+  "pairs": [
+    {
+      "candidate": {
+        "short": {
+          "loadedMs": 305.04225,
+          "readyMs": 917.697833,
+          "netHeapBytes": 7032688,
+          "syncMs": 9.653625,
+          "adjustedMs": 125.505167,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 315.954667,
+          "readyMs": 928.652625,
+          "netHeapBytes": 7631984,
+          "syncMs": 39.80025,
+          "adjustedMs": 158.951541,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "before": {
+        "short": {
+          "loadedMs": 316.098584,
+          "readyMs": 931.482875,
+          "netHeapBytes": 7430256,
+          "syncMs": 11.140375,
+          "adjustedMs": 133.934542,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 353.841667,
+          "readyMs": 934.364292,
+          "netHeapBytes": 7120128,
+          "syncMs": 30.417292,
+          "adjustedMs": 151.563,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "loadedMs": 311.703708,
+          "readyMs": 906.527583,
+          "netHeapBytes": 6982960,
+          "syncMs": 7.396125,
+          "adjustedMs": 129.932167,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 313.957584,
+          "readyMs": 929.157334,
+          "netHeapBytes": 7599632,
+          "syncMs": 35.90275,
+          "adjustedMs": 158.210292,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "candidate": {
+        "short": {
+          "loadedMs": 306.545375,
+          "readyMs": 902.438917,
+          "netHeapBytes": 7033328,
+          "syncMs": 13.574792,
+          "adjustedMs": 135.953667,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 317.093167,
+          "readyMs": 943.758084,
+          "netHeapBytes": 7778448,
+          "syncMs": 20.520667,
+          "adjustedMs": 143.227,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "loadedMs": 334.404583,
+          "readyMs": 964.752916,
+          "netHeapBytes": 7527616,
+          "syncMs": 4.152458,
+          "adjustedMs": 119.611625,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 445.7255,
+          "readyMs": 1126.048667,
+          "netHeapBytes": 7283376,
+          "syncMs": 21.143917,
+          "adjustedMs": 138.972084,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "before": {
+        "short": {
+          "loadedMs": 350.983708,
+          "readyMs": 1046.288667,
+          "netHeapBytes": 7434640,
+          "syncMs": 4.15425,
+          "adjustedMs": 125.938333,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 338.504166,
+          "readyMs": 935.226791,
+          "netHeapBytes": 7601568,
+          "syncMs": 34.362333,
+          "adjustedMs": 152.759791,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "loadedMs": 313.48475,
+          "readyMs": 914.661,
+          "netHeapBytes": 6993776,
+          "syncMs": 5.639583,
+          "adjustedMs": 128.380958,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 311.322542,
+          "readyMs": 926.644917,
+          "netHeapBytes": 7236960,
+          "syncMs": 18.091667,
+          "adjustedMs": 133.631958,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "candidate": {
+        "short": {
+          "loadedMs": 312.5225,
+          "readyMs": 925.606958,
+          "netHeapBytes": 7045520,
+          "syncMs": 10.550417,
+          "adjustedMs": 129.308125,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 321.9855,
+          "readyMs": 935.092083,
+          "netHeapBytes": 7648560,
+          "syncMs": 40.564292,
+          "adjustedMs": 161.253958,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "loadedMs": 313.305459,
+          "readyMs": 976.319292,
+          "netHeapBytes": 7512848,
+          "syncMs": 6.502625,
+          "adjustedMs": 126.503167,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 321.955125,
+          "readyMs": 938.021125,
+          "netHeapBytes": 7647632,
+          "syncMs": 33.382041,
+          "adjustedMs": 149.484166,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "before": {
+        "short": {
+          "loadedMs": 308.107792,
+          "readyMs": 889.636625,
+          "netHeapBytes": 6956624,
+          "syncMs": 7.121916,
+          "adjustedMs": 126.840041,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 310.49325,
+          "readyMs": 911.202875,
+          "netHeapBytes": 7597200,
+          "syncMs": 35.876542,
+          "adjustedMs": 156.896125,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "loadedMs": 312.933458,
+          "readyMs": 914.769917,
+          "netHeapBytes": 6953680,
+          "syncMs": 4.894167,
+          "adjustedMs": 120.293292,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 316.92175,
+          "readyMs": 916.516458,
+          "netHeapBytes": 7239952,
+          "syncMs": 19.104625,
+          "adjustedMs": 136.89625,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "candidate": {
+        "short": {
+          "loadedMs": 317.383042,
+          "readyMs": 897.673542,
+          "netHeapBytes": 7277808,
+          "syncMs": 10.805042,
+          "adjustedMs": 132.680209,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 322.972292,
+          "readyMs": 936.375584,
+          "netHeapBytes": 7638896,
+          "syncMs": 36.456166,
+          "adjustedMs": 157.53025,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "loadedMs": 315.198834,
+          "readyMs": 900.582084,
+          "netHeapBytes": 7040592,
+          "syncMs": 11.791834,
+          "adjustedMs": 128.009584,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 329.87225,
+          "readyMs": 992.415417,
+          "netHeapBytes": 7657104,
+          "syncMs": 42.982958,
+          "adjustedMs": 164.157542,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      },
+      "before": {
+        "short": {
+          "loadedMs": 318.244875,
+          "readyMs": 901.763458,
+          "netHeapBytes": 6949120,
+          "syncMs": 12.282666,
+          "adjustedMs": 134.388041,
+          "visibleControls": 22,
+          "visibleViews": 64
+        },
+        "long": {
+          "loadedMs": 322.926833,
+          "readyMs": 908.763916,
+          "netHeapBytes": 7592320,
+          "syncMs": 37.023083,
+          "adjustedMs": 158.745417,
+          "visibleControls": 22,
+          "visibleViews": 64
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "short": {
+      "loadedMs": -3.0460410000000024,
+      "readyMs": -4.088666000000103,
+      "netHeapBytes": 91472,
+      "syncMs": -0.0017920000000000158,
+      "adjustedMs": -0.33687399999999457,
+      "visibleControls": 0,
+      "visibleViews": 0
+    },
+    "long": {
+      "loadedMs": 6.94541700000002,
+      "readyMs": 19.85912600000006,
+      "netHeapBytes": 178816,
+      "syncMs": 5.959875000000004,
+      "adjustedMs": 5.412125000000003,
+      "visibleControls": 0,
+      "visibleViews": 0
+    }
+  }
+}

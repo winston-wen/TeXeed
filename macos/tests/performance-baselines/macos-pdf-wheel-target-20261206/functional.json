@@ -1,0 +1,72 @@
+{
+  "edges": [
+    {
+      "B": [
+        -305.9322033971548,
+        -305.9322033970976
+      ],
+      "edge": "top",
+      "printPages": 3,
+      "printURL": "B.pdf",
+      "readingPage": 1,
+      "retainedAnnotation": true,
+      "retainedRegion": true
+    },
+    {
+      "B": [
+        2251.9411864429712,
+        2251.941186443282
+      ],
+      "edge": "bottom",
+      "printPages": 3,
+      "printURL": "B.pdf",
+      "readingPage": 3,
+      "retainedAnnotation": true,
+      "retainedRegion": true
+    }
+  ],
+  "modifierZoom": {
+    "anchorDrift": 0.5000000000001705,
+    "factor": 1.1,
+    "printPages": 1,
+    "printURL": "A.pdf"
+  },
+  "momentum": {
+    "B": [
+      1029.6610169490948,
+      1029.6610169490948
+    ],
+    "printURL": "B.pdf",
+    "retainedAnnotation": true
+  },
+  "pendingCompile": {
+    "after": "B.tex",
+    "bDeltaPoints": 142.37288135613585,
+    "closedPreviewIgnored": true,
+    "during": "A.tex",
+    "newerSelectionPreserved": true,
+    "printPages": 3,
+    "printURL": "B.pdf"
+  },
+  "wheelThenOutput": {
+    "A": [
+      -60.12929292928945,
+      -552.6860950173296
+    ],
+    "BAfter": [
+      -27.54237288135445,
+      1029.6610169490948
+    ],
+    "BBefore": [
+      -27.54237288135445,
+      994.0677966101156
+    ],
+    "dispatchMS": 5.035834,
+    "elapsedMS": 75.396167,
+    "liveBytesChanged": 165584,
+    "printPages": 3,
+    "printURL": "B.pdf",
+    "settledMS": 507.611,
+    "visibleControls": 53
+  }
+}

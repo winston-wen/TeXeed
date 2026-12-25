@@ -1,0 +1,1287 @@
+{
+  "before": "9d00eda",
+  "macOS": "27.2.1",
+  "arch": "arm64",
+  "fixtureSHA256": "009a21d262b0c0128f28240e11ca782e6fe45d3e3c263318f13b005d469a6329",
+  "pairs": [
+    {
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6701264,
+        "openedMilliseconds": 300.282917,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1455.373417,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 138.342958,
+            "textMilliseconds": 0.015541,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 341.2395,
+            "textMilliseconds": 220.631875,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 345.320292,
+            "textMilliseconds": 225.603959,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 329.169959,
+            "textMilliseconds": 239.837875,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6368272,
+        "openedMilliseconds": 261.633041,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1298.962833,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 86.329666,
+            "textMilliseconds": 0.021833,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 314.721042,
+            "textMilliseconds": 225.044375,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 316.351584,
+            "textMilliseconds": 232.576292,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 319.444792,
+            "textMilliseconds": 238.24625,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6344704,
+        "openedMilliseconds": 256.731334,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1288.006625,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 80.849959,
+            "textMilliseconds": 0.015542,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 312.703375,
+            "textMilliseconds": 222.742167,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 325.391458,
+            "textMilliseconds": 235.105125,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 311.800583,
+            "textMilliseconds": 229.681541,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6701584,
+        "openedMilliseconds": 266.735334,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1455.35825,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 144.289625,
+            "textMilliseconds": 0.017,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 354.331042,
+            "textMilliseconds": 224.644417,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 365.868875,
+            "textMilliseconds": 233.368333,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 323.130709,
+            "textMilliseconds": 236.222917,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6716832,
+        "openedMilliseconds": 272.283334,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1520.93875,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 151.873083,
+            "textMilliseconds": 0.017042,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 366.556917,
+            "textMilliseconds": 239.677625,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 416.041667,
+            "textMilliseconds": 289.4495,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 313.223084,
+            "textMilliseconds": 232.068084,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6352448,
+        "openedMilliseconds": 263.370083,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1272.243,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 85.402542,
+            "textMilliseconds": 0.016958,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 306.388041,
+            "textMilliseconds": 218.962041,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 312.298917,
+            "textMilliseconds": 225.370583,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 304.305625,
+            "textMilliseconds": 222.812209,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6381232,
+        "openedMilliseconds": 257.777875,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1298.439916,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 85.171041,
+            "textMilliseconds": 0.015166,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 325.579292,
+            "textMilliseconds": 235.399584,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 321.123709,
+            "textMilliseconds": 235.3605,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 308.185833,
+            "textMilliseconds": 227.5235,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6716032,
+        "openedMilliseconds": 254.569,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1455.020333,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 152.897,
+            "textMilliseconds": 0.017625,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 353.496709,
+            "textMilliseconds": 229.16625,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 358.839625,
+            "textMilliseconds": 230.779041,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 334.330458,
+            "textMilliseconds": 244.850083,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6678048,
+        "openedMilliseconds": 257.322,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1444.710375,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 146.3545,
+            "textMilliseconds": 0.016666,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 361.031458,
+            "textMilliseconds": 237.859541,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 355.451625,
+            "textMilliseconds": 233.061,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 323.525208,
+            "textMilliseconds": 234.126375,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6347296,
+        "openedMilliseconds": 255.498208,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1279.997666,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 84.221375,
+            "textMilliseconds": 0.023666,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 307.914875,
+            "textMilliseconds": 220.802709,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 306.871584,
+            "textMilliseconds": 224.778792,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 324.87775,
+            "textMilliseconds": 234.84675,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6348064,
+        "openedMilliseconds": 256.051,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1293.1795,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 90.268084,
+            "textMilliseconds": 0.027042,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 311.42075,
+            "textMilliseconds": 222.353416,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 328.532708,
+            "textMilliseconds": 246.640792,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 306.402375,
+            "textMilliseconds": 223.367584,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6693680,
+        "openedMilliseconds": 262.25925,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1450.768,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 157.792417,
+            "textMilliseconds": 0.015583,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 350.660792,
+            "textMilliseconds": 227.827167,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 356.033083,
+            "textMilliseconds": 231.422916,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 323.173375,
+            "textMilliseconds": 236.505625,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6696224,
+        "openedMilliseconds": 255.471125,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1442.196708,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 148.855458,
+            "textMilliseconds": 0.015375,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "43A047",
+            "decodedPixels": [
+              96,
+              64
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              64
+            ],
+            "markerY": [
+              14,
+              171.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 360.705417,
+            "textMilliseconds": 230.163417,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "E53935",
+            "decodedPixels": [
+              96,
+              48
+            ],
+            "imageFrame": [
+              14,
+              79.2500182390213,
+              96,
+              48
+            ],
+            "markerY": [
+              14,
+              155.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 356.30325,
+            "textMilliseconds": 224.845583,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedColor": "1E88E5",
+            "decodedPixels": [
+              96,
+              80
+            ],
+            "imageFrame": [
+              14,
+              77.2500182390213,
+              96,
+              80
+            ],
+            "markerY": [
+              14,
+              185.3750182390213
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 319.815,
+            "textMilliseconds": 233.36875,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      },
+      "before": {
+        "capturedQuotePictureVerified": false,
+        "foregroundChanged": false,
+        "netLiveHeapBytes": 6371296,
+        "openedMilliseconds": 253.985083,
+        "rapidSelectionVerified": false,
+        "settledMilliseconds": 1286.352458,
+        "stages": [
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 89.327666,
+            "textMilliseconds": 0.016833,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 1,
+            "settledMilliseconds": 318.497291,
+            "textMilliseconds": 228.328458,
+            "version": "user",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              142.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 2,
+            "settledMilliseconds": 308.636458,
+            "textMilliseconds": 227.934375,
+            "version": "original",
+            "viewportHeight": 462,
+            "views": 11
+          },
+          {
+            "controls": 2,
+            "decodedPixels": [],
+            "markerY": [
+              14,
+              140.5000364780426
+            ],
+            "scrollTop": 0,
+            "selectedIndex": 0,
+            "settledMilliseconds": 315.435792,
+            "textMilliseconds": 234.504792,
+            "version": "ai",
+            "viewportHeight": 462,
+            "views": 11
+          }
+        ]
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "openedMilliseconds": 6.208250000000021,
+    "settledMilliseconds": 157.58850000000007,
+    "netLiveHeapBytes": 334800
+  }
+}

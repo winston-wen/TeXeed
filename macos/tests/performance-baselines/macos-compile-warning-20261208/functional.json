@@ -1,0 +1,126 @@
+{
+  "baseline": {
+    "darkFailure": [
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      },
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      }
+    ],
+    "frontUnchanged": true,
+    "lightFailure": [
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      },
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      }
+    ],
+    "recovered": [
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      },
+      {
+        "help": null,
+        "width": 68.5,
+        "yellowPixels": 0
+      }
+    ],
+    "samples": [
+      {
+        "dispatchMs": 0.830792,
+        "layoutMs": 1.263958,
+        "netLiveBytes": 88816,
+        "success": false,
+        "visibleControls": 26
+      },
+      {
+        "dispatchMs": 0.787792,
+        "layoutMs": 1.13475,
+        "netLiveBytes": 27008,
+        "success": false,
+        "visibleControls": 30
+      },
+      {
+        "dispatchMs": 0.744084,
+        "layoutMs": 1.09875,
+        "netLiveBytes": 45904,
+        "success": true,
+        "visibleControls": 30
+      }
+    ]
+  },
+  "candidate": {
+    "darkFailure": [
+      {
+        "help": "编译有错误",
+        "width": 84.5,
+        "yellowPixels": 49
+      },
+      {
+        "help": "编译有错误",
+        "width": 84.5,
+        "yellowPixels": 49
+      }
+    ],
+    "frontUnchanged": true,
+    "lightFailure": [
+      {
+        "help": "编译有错误",
+        "width": 84.5,
+        "yellowPixels": 49
+      },
+      {
+        "help": "编译有错误",
+        "width": 84.5,
+        "yellowPixels": 49
+      }
+    ],
+    "recovered": [
+      {
+        "help": null,
+        "width": 84.5,
+        "yellowPixels": 0
+      },
+      {
+        "help": null,
+        "width": 84.5,
+        "yellowPixels": 0
+      }
+    ],
+    "samples": [
+      {
+        "dispatchMs": 0.89025,
+        "layoutMs": 1.327625,
+        "netLiveBytes": 104272,
+        "success": false,
+        "visibleControls": 26
+      },
+      {
+        "dispatchMs": 0.772542,
+        "layoutMs": 1.110459,
+        "netLiveBytes": 27056,
+        "success": false,
+        "visibleControls": 30
+      },
+      {
+        "dispatchMs": 0.756292,
+        "layoutMs": 1.266167,
+        "netLiveBytes": 46080,
+        "success": true,
+        "visibleControls": 30
+      }
+    ]
+  }
+}

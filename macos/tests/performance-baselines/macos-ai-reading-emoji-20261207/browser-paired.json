@@ -1,0 +1,267 @@
+{
+  "browser": "159.0.8154.6",
+  "paragraphs": 160,
+  "viewport": [
+    820,
+    720
+  ],
+  "contentWidth": 510,
+  "warmupPairs": 1,
+  "settleAnimationFrames": 2,
+  "pairedMedians": {
+    "cold": {
+      "layoutMs": 0.10000000149011612,
+      "settledMs": 17.599999997764826,
+      "liveBytes": 2440,
+      "visible": 0,
+      "controls": 0
+    },
+    "warm": {
+      "layoutMs": -0.19999999925494194,
+      "settledMs": 0,
+      "liveBytes": 12,
+      "visible": 0,
+      "controls": 0
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "cold": {
+          "layoutMs": 2.899999998509884,
+          "settledMs": 25.599999997764826,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.5,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16240,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "after": {
+        "cold": {
+          "layoutMs": 3,
+          "settledMs": 43.80000000074506,
+          "liveBytes": 22980,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.300000000745058,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16556,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "cold": {
+          "layoutMs": 3,
+          "settledMs": 41.099999997764826,
+          "liveBytes": 23480,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.199999999254942,
+          "settledMs": 31.800000000745058,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "before": {
+        "cold": {
+          "layoutMs": 2.900000002235174,
+          "settledMs": 23.5,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.399999998509884,
+          "settledMs": 33.099999997764826,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "cold": {
+          "layoutMs": 2.800000000745058,
+          "settledMs": 24.900000002235174,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.5,
+          "settledMs": 32.899999998509884,
+          "liveBytes": 16240,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "after": {
+        "cold": {
+          "layoutMs": 3,
+          "settledMs": 42.79999999701977,
+          "liveBytes": 23320,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.300000000745058,
+          "settledMs": 33.19999999925494,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "cold": {
+          "layoutMs": 2.900000002235174,
+          "settledMs": 43.600000001490116,
+          "liveBytes": 23308,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.300000000745058,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16240,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "before": {
+        "cold": {
+          "layoutMs": 2.800000000745058,
+          "settledMs": 24.800000000745058,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.400000002235174,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "cold": {
+          "layoutMs": 2.800000000745058,
+          "settledMs": 27.600000001490116,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.599999997764826,
+          "settledMs": 31.5,
+          "liveBytes": 16228,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "after": {
+        "cold": {
+          "layoutMs": 3,
+          "settledMs": 42.69999999925494,
+          "liveBytes": 23332,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.300000000745058,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "after": {
+        "cold": {
+          "layoutMs": 2.899999998509884,
+          "settledMs": 40.5,
+          "liveBytes": 23468,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.399999998509884,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "before": {
+        "cold": {
+          "layoutMs": 2.899999998509884,
+          "settledMs": 23.800000000745058,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.399999998509884,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "cold": {
+          "layoutMs": 2.800000000745058,
+          "settledMs": 25,
+          "liveBytes": 20892,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.5,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16240,
+          "visible": 10,
+          "controls": 0
+        }
+      },
+      "after": {
+        "cold": {
+          "layoutMs": 3,
+          "settledMs": 40.399999998509884,
+          "liveBytes": 23480,
+          "visible": 10,
+          "controls": 0
+        },
+        "warm": {
+          "layoutMs": 2.100000001490116,
+          "settledMs": 33.30000000074506,
+          "liveBytes": 16252,
+          "visible": 10,
+          "controls": 0
+        }
+      }
+    }
+  ]
+}

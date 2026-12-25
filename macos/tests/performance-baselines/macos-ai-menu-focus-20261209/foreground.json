@@ -1,0 +1,174 @@
+{
+  "215": {
+    "answer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "composer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": false,
+        "hoverPanelKey": false
+      },
+      "restored": true
+    },
+    "footer-from-answer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": false,
+        "hoverPanelKey": false
+      },
+      "restored": true
+    },
+    "footer-from-composer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": false,
+        "hoverPanelKey": false
+      },
+      "restored": true
+    },
+    "question-from-composer": {
+      "open": {
+        "openedOwnerKey": false,
+        "openedPanelCanBecomeKey": true,
+        "openedPanelKey": true,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "question-from-window": {
+      "open": {
+        "openedOwnerKey": false,
+        "openedPanelCanBecomeKey": true,
+        "openedPanelKey": true,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": false
+    }
+  },
+  "216": {
+    "answer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "composer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "footer-from-answer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "footer-from-composer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "question-from-composer": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    },
+    "question-from-window": {
+      "open": {
+        "openedOwnerKey": true,
+        "openedPanelCanBecomeKey": false,
+        "openedPanelKey": false,
+        "openedSourceFocused": true
+      },
+      "hover": {
+        "hoverFirstFocused": true,
+        "hoverPanelCanBecomeKey": true,
+        "hoverPanelKey": true
+      },
+      "restored": true
+    }
+  }
+}

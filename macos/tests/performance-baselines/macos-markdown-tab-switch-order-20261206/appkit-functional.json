@@ -1,0 +1,90 @@
+{
+  "method": "Compare fresh hidden AppKit windows. Native PDFDockTab handles mouse-down and a local queued mouse-up. Each cell operation reaches the installed B71 .NET bridge through a separate controlled gate.",
+  "cases": {
+    "undo-tab-order": "Click sibling while both text commits are pending. Wait until the first cell patch is applied, click main while the second patch is held, then release it.",
+    "undo-tab-single": "Click sibling once while both patches are pending.",
+    "undo-tab-save": "Send an explicit Command+S while both patches are pending, then click sibling and main on the same timeline."
+  },
+  "builds": {
+    "baseline": {
+      "undo-tab-order": {
+        "allCellChangesPreserved": true,
+        "finalSource": "sibling.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "sibling.md"
+      },
+      "undo-tab-save": {
+        "allCellChangesPreserved": true,
+        "finalSource": "sibling.md",
+        "foregroundUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "savedOnDisk": true,
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "sibling.md"
+      },
+      "undo-tab-single": {
+        "allCellChangesPreserved": true,
+        "finalSource": "sibling.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md"
+        ],
+        "visibleDuringSecondRequest": "sibling.md"
+      }
+    },
+    "candidate": {
+      "undo-tab-order": {
+        "allCellChangesPreserved": true,
+        "finalSource": "main.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      },
+      "undo-tab-save": {
+        "allCellChangesPreserved": true,
+        "finalSource": "main.md",
+        "foregroundUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "savedOnDisk": true,
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md",
+          "main.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      },
+      "undo-tab-single": {
+        "allCellChangesPreserved": true,
+        "finalSource": "sibling.md",
+        "foregroundUnchanged": true,
+        "markdownDiskUnchanged": true,
+        "modelDuringSecondRequest": "main.md",
+        "sourceCaret": 38,
+        "tabSelections": [
+          "sibling.md"
+        ],
+        "visibleDuringSecondRequest": "main.md"
+      }
+    }
+  }
+}

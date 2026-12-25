@@ -1,0 +1,1842 @@
+{
+  "elapsedMs": {
+    "baseline": 1910.502,
+    "candidate": 1909.565959,
+    "pairedDelta": 6.261958999999933
+  },
+  "netLiveBytes": {
+    "baseline": 7983008,
+    "candidate": 10057952,
+    "pairedDelta": 31200
+  },
+  "ownedVisibleViews": {
+    "baseline": 10,
+    "candidate": 10,
+    "pairedDelta": 0
+  },
+  "cancelMs": {
+    "baseline": 16.899083,
+    "candidate": 17.128833,
+    "pairedDelta": 0.2744169999999997
+  },
+  "cancelNetLiveBytes": {
+    "baseline": 127584,
+    "candidate": 109664,
+    "pairedDelta": -8544
+  },
+  "builds": {
+    "baseline": "0.6.26 build 188 e1dc11a7",
+    "candidate": "0.6.26 build 189"
+  },
+  "sampleColumns": [
+    "elapsedMs",
+    "cancelMs",
+    "cancelNetLiveBytes",
+    "netLiveBytes",
+    "ownedVisibleViews"
+  ],
+  "samples": [
+    {
+      "baseline": [
+        1913.839625,
+        16.214041,
+        73984,
+        10091712,
+        10
+      ],
+      "candidate": [
+        1925.31875,
+        16.765875,
+        106608,
+        10083312,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1910.502,
+        15.466041,
+        127584,
+        7983008,
+        10
+      ],
+      "candidate": [
+        1912.4113750000001,
+        16.975709,
+        119040,
+        10057952,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1894.62625,
+        17.395958,
+        140256,
+        7975104,
+        10
+      ],
+      "candidate": [
+        1900.888209,
+        17.375666,
+        109664,
+        8006304,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1897.4425,
+        17.418875,
+        86080,
+        7979136,
+        10
+      ],
+      "candidate": [
+        1905.391583,
+        17.368625,
+        99872,
+        10087936,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1914.981583,
+        16.899083,
+        135424,
+        7974688,
+        10
+      ],
+      "candidate": [
+        1912.777708,
+        15.77175,
+        105216,
+        7957952,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1902.1125,
+        17.382375,
+        115872,
+        10080384,
+        10
+      ],
+      "candidate": [
+        1909.565959,
+        17.656792,
+        130544,
+        10118560,
+        10
+      ]
+    },
+    {
+      "baseline": [
+        1947.077084,
+        16.545375,
+        137728,
+        10085200,
+        10
+      ],
+      "candidate": [
+        1903.332625,
+        17.128833,
+        117696,
+        7973888,
+        10
+      ]
+    }
+  ],
+  "ownerCancellation": [
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    },
+    {
+      "baseline": [
+        "project",
+        "window",
+        "deny"
+      ],
+      "candidate": [
+        "project",
+        "项目输入框",
+        "deny"
+      ]
+    }
+  ],
+  "representativePair": {
+    "baseline": {
+      "trace": [
+        {
+          "phase": "approve",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "tab-to-deny",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "tab-to-feedback",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "project-edited",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "approval-returned",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "approved",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "approve"
+        },
+        {
+          "phase": "deny",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "deny",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "close",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "close",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "minimize",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "minimized",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": true,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "restored",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "before-cancel",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "cancelled",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "before-cancel",
+          "key": "other",
+          "main": "other",
+          "projectFocus": "window",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "cancelled",
+          "key": "other",
+          "main": "other",
+          "projectFocus": "window",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "before-cancel",
+          "key": "",
+          "main": "",
+          "projectFocus": "window",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "prior",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "cancelled",
+          "key": "",
+          "main": "",
+          "projectFocus": "window",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "prior",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        }
+      ],
+      "events": [
+        {
+          "event": "main",
+          "focus": "项目输入框",
+          "phase": "setup",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "项目输入框",
+          "phase": "setup",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "minimize",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "restore",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        }
+      ],
+      "preservedSelection": true,
+      "backgroundVerified": true
+    },
+    "candidate": {
+      "trace": [
+        {
+          "phase": "approve",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "tab-to-deny",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "tab-to-feedback",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "project-edited",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "approval-returned",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "approve",
+          "stage": "approved",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "其他意见",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "approve"
+        },
+        {
+          "phase": "deny",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "deny",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "close",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "close",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "minimize",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "minimized",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": true,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "restored",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "minimize",
+          "stage": "finished",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "拒绝",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "window",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "before-cancel",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-owner",
+          "stage": "cancelled",
+          "key": "project",
+          "main": "project",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "window",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "before-cancel",
+          "key": "other",
+          "main": "other",
+          "projectFocus": "项目输入框",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-on-other-window",
+          "stage": "cancelled",
+          "key": "other",
+          "main": "other",
+          "projectFocus": "项目输入框",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "open",
+          "key": "approval",
+          "main": "approval",
+          "projectFocus": "项目输入框",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "fixture",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "before-cancel",
+          "key": "",
+          "main": "",
+          "projectFocus": "项目输入框",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "prior",
+          "minimized": false,
+          "attached": true
+        },
+        {
+          "phase": "cancel-in-background",
+          "stage": "cancelled",
+          "key": "",
+          "main": "",
+          "projectFocus": "项目输入框",
+          "otherFocus": "项目输入框",
+          "dialogFocus": "window",
+          "foreground": "prior",
+          "minimized": false,
+          "attached": false,
+          "result": "deny"
+        }
+      ],
+      "events": [
+        {
+          "event": "main",
+          "focus": "项目输入框",
+          "phase": "setup",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "项目输入框",
+          "phase": "setup",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "其他意见",
+          "phase": "approve",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "approve",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "deny",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "close",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "close",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "minimize",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "restore",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "拒绝",
+          "phase": "minimize",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "minimize",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "project"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-on-owner",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-on-other-window",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "key",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "other"
+        },
+        {
+          "event": "main",
+          "focus": "项目输入框",
+          "phase": "cancel-on-other-window",
+          "window": "project"
+        },
+        {
+          "event": "resign-key",
+          "focus": "项目输入框",
+          "phase": "cancel-in-background",
+          "window": "project"
+        },
+        {
+          "event": "key",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "项目输入框",
+          "phase": "cancel-in-background",
+          "window": "project"
+        },
+        {
+          "event": "main",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-key",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "resign-main",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        },
+        {
+          "event": "close",
+          "focus": "window",
+          "phase": "cancel-in-background",
+          "window": "approval"
+        }
+      ],
+      "preservedSelection": true,
+      "backgroundVerified": true
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "direct": {
+    "paused": true,
+    "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+    "pendingCount": 1,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 1,
+    "requestCount": 2,
+    "submissionAfterResume": [
+      {
+        "TurnId": "source",
+        "Values": {
+          "text:answer": "8"
+        },
+        "Attachments": null,
+        "AmbiguousLegacy": null
+      }
+    ],
+    "settleMilliseconds": 57.899208
+  },
+  "queued": {
+    "paused": true,
+    "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+    "pendingCount": 1,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 1,
+    "requestCount": 2,
+    "submissionAfterResume": [
+      {
+        "TurnId": "source",
+        "Values": {
+          "text:answer": "8"
+        },
+        "Attachments": null,
+        "AmbiguousLegacy": null
+      }
+    ],
+    "settleMilliseconds": 54.011084
+  },
+  "already-open": {
+    "paused": true,
+    "reason": "表单已重新开放，请检查答案后决定是否继续排队。",
+    "pendingCount": 1,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 2,
+    "requestCount": 2,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 53.517459
+  },
+  "previously-paused": {
+    "paused": true,
+    "reason": "已有一条消息发送结果未知。",
+    "pendingCount": 1,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 1,
+    "requestCount": 1,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 56.899959
+  },
+  "empty-queue": {
+    "paused": false,
+    "reason": null,
+    "pendingCount": 0,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 1,
+    "requestCount": 1,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 57.569833
+  },
+  "ordinary": {
+    "paused": false,
+    "reason": null,
+    "pendingCount": 1,
+    "canDispatchAfterGrade": true,
+    "requestsBeforeResume": 1,
+    "requestCount": 1,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 50.382917
+  },
+  "invalid": {
+    "paused": false,
+    "reason": null,
+    "pendingCount": 1,
+    "canDispatchAfterGrade": true,
+    "requestsBeforeResume": 1,
+    "requestCount": 1,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 53.333458
+  },
+  "failed": {
+    "paused": true,
+    "reason": "上一轮未完成，排队已暂停。",
+    "pendingCount": 1,
+    "canDispatchAfterGrade": false,
+    "requestsBeforeResume": 1,
+    "requestCount": 1,
+    "submissionAfterResume": [],
+    "settleMilliseconds": 31.951917
+  }
+}

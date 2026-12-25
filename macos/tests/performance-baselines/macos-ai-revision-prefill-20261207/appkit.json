@@ -1,0 +1,681 @@
+{
+  "verification": {
+    "footer-plain": {
+      "activatedSheet": false,
+      "adjustedMs": 138.994166,
+      "anchorDelta": [
+        -149.7503951848248,
+        -0.25
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 7.511291,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": false,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        150,
+        86
+      ],
+      "netHeapBytes": 755488,
+      "rows": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "footer-empty": {
+      "activatedSheet": false,
+      "adjustedMs": 141.348667,
+      "anchorDelta": [
+        -149.7503951848248,
+        -0.25
+      ],
+      "caret": 9,
+      "composerFocused": true,
+      "dispatchMs": 8.07,
+      "draft": "请改写第 2 轮：",
+      "endingDraft": "请改写第 1 轮：",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": false,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        150,
+        86
+      ],
+      "netHeapBytes": 1181872,
+      "rows": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "footer-retarget": {
+      "activatedSheet": false,
+      "adjustedMs": 139.597208,
+      "anchorDelta": [
+        -149.7503951848248,
+        -0.25
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 7.635,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": false,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        150,
+        86
+      ],
+      "netHeapBytes": 719120,
+      "rows": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "footer-same": {
+      "activatedSheet": false,
+      "adjustedMs": 134.683625,
+      "anchorDelta": [
+        -149.7503951848248,
+        -0.25
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 4.123666,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": false,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        150,
+        86
+      ],
+      "netHeapBytes": 413776,
+      "rows": [
+        "整理这一轮",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "body-plain": {
+      "activatedSheet": false,
+      "adjustedMs": 141.4525,
+      "anchorDelta": [
+        0,
+        -0.5625
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 11.321166,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": true,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        156,
+        217
+      ],
+      "netHeapBytes": 1106256,
+      "rows": [
+        "批注到当前会话",
+        "开辟新会话",
+        "添加标签",
+        "复制所选",
+        "复制所在段落",
+        "整理这一段",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "body-empty": {
+      "activatedSheet": false,
+      "adjustedMs": 140.137208,
+      "anchorDelta": [
+        0,
+        -0.5625
+      ],
+      "caret": 9,
+      "composerFocused": true,
+      "dispatchMs": 10.011542,
+      "draft": "请改写第 2 轮：",
+      "endingDraft": "请改写第 1 轮：",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": true,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        156,
+        217
+      ],
+      "netHeapBytes": 1565408,
+      "rows": [
+        "批注到当前会话",
+        "开辟新会话",
+        "添加标签",
+        "复制所选",
+        "复制所在段落",
+        "整理这一段",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "body-retarget": {
+      "activatedSheet": false,
+      "adjustedMs": 144.615833,
+      "anchorDelta": [
+        0,
+        -0.5625
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 9.851125,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": true,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        156,
+        217
+      ],
+      "netHeapBytes": 1054432,
+      "rows": [
+        "批注到当前会话",
+        "开辟新会话",
+        "添加标签",
+        "复制所选",
+        "复制所在段落",
+        "整理这一段",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    },
+    "body-same": {
+      "activatedSheet": false,
+      "adjustedMs": 138.168959,
+      "anchorDelta": [
+        0,
+        -0.5625
+      ],
+      "caret": 42,
+      "composerFocused": true,
+      "dispatchMs": 6.429625,
+      "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "endingDraft": "请改写第 1 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+      "escapeAt": [
+        1294.7503951848248,
+        666.5
+      ],
+      "hoverFocus": "整理这一轮",
+      "initiallyCanBecomeKey": true,
+      "initiallyKeptOwner": true,
+      "menuSize": [
+        156,
+        217
+      ],
+      "netHeapBytes": 736656,
+      "rows": [
+        "批注到当前会话",
+        "开辟新会话",
+        "添加标签",
+        "复制所选",
+        "复制所在段落",
+        "整理这一段",
+        "请 AI 改这一轮",
+        "编辑历史"
+      ],
+      "scroll": 0,
+      "visibleControls": 25
+    }
+  },
+  "baseline": "c070d6d1",
+  "pairs": [
+    {
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 139.98,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 6.836125,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 836752,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      },
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 434.519542,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 299.840917,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4177488,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      }
+    },
+    {
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 437.382375,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 305.787917,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4166704,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      },
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 145.279625,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 6.989834,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 838528,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      }
+    },
+    {
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 138.229125,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 6.909167,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 829744,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      },
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 431.073084,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 300.134834,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4152576,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      }
+    },
+    {
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 432.338083,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 301.167667,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 3902048,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      },
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 139.038791,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 6.817291,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 835456,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      }
+    },
+    {
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 146.453125,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 7.661958,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 835168,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      },
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 435.535,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 304.415459,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4283520,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      }
+    },
+    {
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 419.214792,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 288.926542,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4048048,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      },
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 143.619958,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 8.732375,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 727184,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      }
+    },
+    {
+      "candidate": {
+        "activatedSheet": false,
+        "adjustedMs": 144.305,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 42,
+        "composerFocused": true,
+        "dispatchMs": 10.144791,
+        "draft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 2 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": false,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 716880,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 25
+      },
+      "before": {
+        "activatedSheet": true,
+        "adjustedMs": 421.157708,
+        "anchorDelta": [
+          -149.7503951848248,
+          -0.25
+        ],
+        "caret": 3,
+        "composerFocused": true,
+        "dispatchMs": 290.55975,
+        "draft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "endingDraft": "请改写第 9 轮：保留这行未发送的草稿。\n下一行连同 Unicode 🗨️ 保留。",
+        "initiallyCanBecomeKey": true,
+        "initiallyKeptOwner": true,
+        "menuSize": [
+          150,
+          86
+        ],
+        "netHeapBytes": 4095408,
+        "rows": [
+          "整理这一轮",
+          "请 AI 改这一轮",
+          "编辑历史"
+        ],
+        "scroll": 0,
+        "visibleControls": 31
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "dispatchMs": -293.225667,
+    "adjustedMs": -292.10275,
+    "netHeapBytes": -3328176,
+    "visibleControls": -6
+  }
+}

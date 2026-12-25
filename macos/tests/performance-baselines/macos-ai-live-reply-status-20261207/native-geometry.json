@@ -1,0 +1,61 @@
+{
+  "candidate": {
+    "afterText": [
+      56,
+      194.5,
+      780,
+      43.5
+    ],
+    "idleClip": [
+      8,
+      39.5,
+      832,
+      566.5
+    ],
+    "lamp": [
+      134.66899999999998,
+      119.53250000000003,
+      13,
+      13
+    ],
+    "measurement": {
+      "activeViews": 7,
+      "phaseNetHeap": 135472,
+      "syncPhaseMs": 0.369541
+    },
+    "waiting": [
+      56,
+      110.125,
+      780,
+      43.5
+    ],
+    "waitingClip": [
+      8,
+      39.5,
+      832,
+      566.5
+    ]
+  },
+  "baseline": {
+    "afterText": null,
+    "idleClip": [
+      8,
+      39.5,
+      832,
+      566.5
+    ],
+    "lamp": null,
+    "measurement": {
+      "activeViews": 4,
+      "phaseNetHeap": 145728,
+      "syncPhaseMs": 0.253917
+    },
+    "waiting": null,
+    "waitingClip": [
+      8,
+      39.5,
+      832,
+      544.5
+    ]
+  }
+}

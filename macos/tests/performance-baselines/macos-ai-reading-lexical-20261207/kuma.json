@@ -1,0 +1,532 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "assemblySHA256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+  "dpi": 192,
+  "modelRequests": 0,
+  "copyCapture": "Native WPF Copying observed after Ctrl+C; clipboard write cancelled.",
+  "activatedLinks": 0,
+  "copy": {
+    "all": "甲 *星号*\n$$\n方括号$$\n+号 \\反斜线   &madeup;。\n乙普通行 甲\n下一行 乙\n硬折行 丙\n反斜线折行 丁。\n丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://example.invalid/a。\n[fixture-link]: https://example.invalid/ref \"样本提示\"\n丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。",
+    "甲": "甲 *星号*\n$$\n方括号$$\n+号 \\反斜线   &madeup;。",
+    "乙": "乙普通行 甲\n下一行 乙\n硬折行 丙\n反斜线折行 丁。",
+    "丙": "丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://example.invalid/a。",
+    "定义行": "[fixture-link]: https://example.invalid/ref \"样本提示\"",
+    "丁": "丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。"
+  },
+  "formula": {
+    "source": "方括号",
+    "row": [
+      5,
+      38.126666667,
+      719,
+      33.19
+    ],
+    "body": [
+      77,
+      44.126666667,
+      64.1,
+      21.188906233
+    ]
+  },
+  "themes": {
+    "dark": {
+      "876": {
+        "panelX": 56,
+        "groups": [
+          [
+            {
+              "text": "甲 *星号*",
+              "start": [
+                5,
+                22.176666667
+              ]
+            }
+          ],
+          [
+            {
+              "text": "+号 \\反斜线   &madeup;。",
+              "start": [
+                5,
+                103.493333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "乙普通行 甲",
+              "start": [
+                5,
+                141.62
+              ]
+            },
+            {
+              "text": "下一行 乙",
+              "start": [
+                5,
+                169.746666667
+              ]
+            },
+            {
+              "text": "硬折行 丙",
+              "start": [
+                5,
+                197.873333333
+              ]
+            },
+            {
+              "text": "反斜线折行 丁。",
+              "start": [
+                5,
+                226.0
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://",
+              "start": [
+                5,
+                264.126666667
+              ]
+            },
+            {
+              "text": "example.invalid/a。",
+              "start": [
+                5,
+                292.253333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "[fixture-link]: https://example.invalid/ref \"样本提示\"",
+              "start": [
+                5,
+                330.38
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。",
+              "start": [
+                5,
+                368.506666667
+              ]
+            }
+          ]
+        ],
+        "links": [
+          {
+            "text": "a@example.invalid",
+            "title": "mailto:a@example.invalid",
+            "start": [
+              403.11,
+              264.126666667
+            ]
+          },
+          {
+            "text": "https://example.invalid/a。",
+            "title": "https://example.invalid/a%E3%80%82",
+            "start": [
+              613.606666667,
+              264.126666667
+            ]
+          },
+          {
+            "text": "https://example.invalid/ref",
+            "title": "https://example.invalid/ref",
+            "start": [
+              114.66,
+              330.38
+            ]
+          }
+        ]
+      },
+      "450": {
+        "panelX": 56,
+        "groups": [
+          [
+            {
+              "text": "甲 *星号*",
+              "start": [
+                5,
+                22.176666667
+              ]
+            }
+          ],
+          [
+            {
+              "text": "+号 \\反斜线   &madeup;。",
+              "start": [
+                5,
+                103.493333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "乙普通行 甲",
+              "start": [
+                5,
+                141.62
+              ]
+            },
+            {
+              "text": "下一行 乙",
+              "start": [
+                5,
+                169.746666667
+              ]
+            },
+            {
+              "text": "硬折行 丙",
+              "start": [
+                5,
+                197.873333333
+              ]
+            },
+            {
+              "text": "反斜线折行 丁。",
+              "start": [
+                5,
+                226.0
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丙 有效引用][fixture-link]、相对目标、",
+              "start": [
+                5,
+                264.126666667
+              ]
+            },
+            {
+              "text": "未知协议、a@example.invalid、裸链 ",
+              "start": [
+                5,
+                292.253333333
+              ]
+            },
+            {
+              "text": "https://example.invalid/a。",
+              "start": [
+                5,
+                320.38
+              ]
+            }
+          ],
+          [
+            {
+              "text": "[fixture-link]: https://example.invalid/",
+              "start": [
+                5,
+                358.506666667
+              ]
+            },
+            {
+              "text": "ref \"样本提示\"",
+              "start": [
+                5,
+                386.633333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丁 定义后正文 未定义引用][fixture-",
+              "start": [
+                5,
+                424.76
+              ]
+            },
+            {
+              "text": "missing] 与 HTML 字面 <b>测试</b>。",
+              "start": [
+                5,
+                452.886666667
+              ]
+            }
+          ]
+        ],
+        "links": [
+          {
+            "text": "a@example.invalid",
+            "title": "mailto:a@example.invalid",
+            "start": [
+              95,
+              292.253333333
+            ]
+          },
+          {
+            "text": "https://example.invalid/a。",
+            "title": "https://example.invalid/a%E3%80%82",
+            "start": [
+              5,
+              320.38
+            ]
+          },
+          {
+            "text": "https://example.invalid/ref",
+            "title": "https://example.invalid/ref",
+            "start": [
+              114.66,
+              358.506666667
+            ]
+          }
+        ]
+      }
+    },
+    "light": {
+      "876": {
+        "panelX": 56,
+        "groups": [
+          [
+            {
+              "text": "甲 *星号*",
+              "start": [
+                5,
+                22.176666667
+              ]
+            }
+          ],
+          [
+            {
+              "text": "+号 \\反斜线   &madeup;。",
+              "start": [
+                5,
+                103.493333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "乙普通行 甲",
+              "start": [
+                5,
+                141.62
+              ]
+            },
+            {
+              "text": "下一行 乙",
+              "start": [
+                5,
+                169.746666667
+              ]
+            },
+            {
+              "text": "硬折行 丙",
+              "start": [
+                5,
+                197.873333333
+              ]
+            },
+            {
+              "text": "反斜线折行 丁。",
+              "start": [
+                5,
+                226.0
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丙 有效引用][fixture-link]、相对目标、未知协议、a@example.invalid、裸链 https://",
+              "start": [
+                5,
+                264.126666667
+              ]
+            },
+            {
+              "text": "example.invalid/a。",
+              "start": [
+                5,
+                292.253333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "[fixture-link]: https://example.invalid/ref \"样本提示\"",
+              "start": [
+                5,
+                330.38
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丁 定义后正文 未定义引用][fixture-missing] 与 HTML 字面 <b>测试</b>。",
+              "start": [
+                5,
+                368.506666667
+              ]
+            }
+          ]
+        ],
+        "links": [
+          {
+            "text": "a@example.invalid",
+            "title": "mailto:a@example.invalid",
+            "start": [
+              403.11,
+              264.126666667
+            ]
+          },
+          {
+            "text": "https://example.invalid/a。",
+            "title": "https://example.invalid/a%E3%80%82",
+            "start": [
+              613.606666667,
+              264.126666667
+            ]
+          },
+          {
+            "text": "https://example.invalid/ref",
+            "title": "https://example.invalid/ref",
+            "start": [
+              114.66,
+              330.38
+            ]
+          }
+        ]
+      },
+      "450": {
+        "panelX": 56,
+        "groups": [
+          [
+            {
+              "text": "甲 *星号*",
+              "start": [
+                5,
+                22.176666667
+              ]
+            }
+          ],
+          [
+            {
+              "text": "+号 \\反斜线   &madeup;。",
+              "start": [
+                5,
+                103.493333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "乙普通行 甲",
+              "start": [
+                5,
+                141.62
+              ]
+            },
+            {
+              "text": "下一行 乙",
+              "start": [
+                5,
+                169.746666667
+              ]
+            },
+            {
+              "text": "硬折行 丙",
+              "start": [
+                5,
+                197.873333333
+              ]
+            },
+            {
+              "text": "反斜线折行 丁。",
+              "start": [
+                5,
+                226.0
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丙 有效引用][fixture-link]、相对目标、",
+              "start": [
+                5,
+                264.126666667
+              ]
+            },
+            {
+              "text": "未知协议、a@example.invalid、裸链 ",
+              "start": [
+                5,
+                292.253333333
+              ]
+            },
+            {
+              "text": "https://example.invalid/a。",
+              "start": [
+                5,
+                320.38
+              ]
+            }
+          ],
+          [
+            {
+              "text": "[fixture-link]: https://example.invalid/",
+              "start": [
+                5,
+                358.506666667
+              ]
+            },
+            {
+              "text": "ref \"样本提示\"",
+              "start": [
+                5,
+                386.633333333
+              ]
+            }
+          ],
+          [
+            {
+              "text": "丁 定义后正文 未定义引用][fixture-",
+              "start": [
+                5,
+                424.76
+              ]
+            },
+            {
+              "text": "missing] 与 HTML 字面 <b>测试</b>。",
+              "start": [
+                5,
+                452.886666667
+              ]
+            }
+          ]
+        ],
+        "links": [
+          {
+            "text": "a@example.invalid",
+            "title": "mailto:a@example.invalid",
+            "start": [
+              95,
+              292.253333333
+            ]
+          },
+          {
+            "text": "https://example.invalid/a。",
+            "title": "https://example.invalid/a%E3%80%82",
+            "start": [
+              5,
+              320.38
+            ]
+          },
+          {
+            "text": "https://example.invalid/ref",
+            "title": "https://example.invalid/ref",
+            "start": [
+              114.66,
+              358.506666667
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

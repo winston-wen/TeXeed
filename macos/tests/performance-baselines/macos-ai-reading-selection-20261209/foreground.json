@@ -1,0 +1,137 @@
+{
+  "answer-1": {
+    "bookmark": true,
+    "copy": "观察记录",
+    "netHeapBytes": 275984,
+    "openMs": 1.639958,
+    "selection": [
+      53,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "answer-1-outside": {
+    "bookmark": false,
+    "copy": null,
+    "netHeapBytes": 73504,
+    "openMs": 0.850625,
+    "selection": [
+      53,
+      0
+    ],
+    "visibleViews": 60
+  },
+  "answer-2": {
+    "bookmark": true,
+    "copy": "收到引用",
+    "netHeapBytes": 85104,
+    "openMs": 0.903792,
+    "selection": [
+      271,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "answer-2-after-theme": {
+    "bookmark": true,
+    "copy": "收到引用",
+    "netHeapBytes": 76816,
+    "openMs": 0.955958,
+    "selection": [
+      271,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "answer-2-outside": {
+    "bookmark": false,
+    "copy": null,
+    "netHeapBytes": 63552,
+    "openMs": 0.7875,
+    "selection": [
+      271,
+      0
+    ],
+    "visibleViews": 60
+  },
+  "question-1": {
+    "bookmark": true,
+    "copy": "引文来源",
+    "netHeapBytes": 586880,
+    "openMs": 3.64675,
+    "selection": [
+      7,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "question-1-outside": {
+    "bookmark": true,
+    "copy": "引文来源",
+    "netHeapBytes": 48384,
+    "openMs": 0.696,
+    "selection": [
+      7,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "question-2": {
+    "bookmark": true,
+    "copy": "复核这段",
+    "netHeapBytes": 29904,
+    "openMs": 0.751459,
+    "selection": [
+      167,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "question-2-after-theme": {
+    "bookmark": true,
+    "copy": "复核这段",
+    "netHeapBytes": 50512,
+    "openMs": 0.871458,
+    "selection": [
+      167,
+      4
+    ],
+    "visibleViews": 60
+  },
+  "select-answer-1": {
+    "netHeapBytes": 11680,
+    "selection": [
+      53,
+      4
+    ],
+    "selectionMs": 0.277042,
+    "visibleViews": 60
+  },
+  "select-answer-2": {
+    "netHeapBytes": 15616,
+    "selection": [
+      271,
+      4
+    ],
+    "selectionMs": 0.153958,
+    "visibleViews": 60
+  },
+  "select-question-1": {
+    "netHeapBytes": 252128,
+    "selection": [
+      7,
+      4
+    ],
+    "selectionMs": 20.107667,
+    "visibleViews": 60
+  },
+  "select-question-2": {
+    "netHeapBytes": 10400,
+    "selection": [
+      167,
+      4
+    ],
+    "selectionMs": 0.171917,
+    "visibleViews": 60
+  }
+}

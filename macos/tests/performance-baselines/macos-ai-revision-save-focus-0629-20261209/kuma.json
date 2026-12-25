@@ -1,0 +1,21 @@
+{
+  "release": "0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "host": "KUMA",
+  "window": "WPF MainWindow on a private desktop",
+  "input": "Win32 mouse and keyboard messages",
+  "externalRequests": 0,
+  "matrix": [
+    { "action": "revision-input", "focusBeforeSave": "TextArea", "focusAfterSave": "MainWindow", "saved": "revision" },
+    { "action": "revision-escape", "focusBeforeSave": "TurnRevisionEditor", "focusAfterSave": "MainWindow", "saved": "revision" },
+    { "action": "ordinary-reply", "focusBeforeSave": "MarkdownView", "focusAfterSave": "MarkdownView", "saved": "tex-and-pdf" },
+    { "action": "composer", "focusBeforeSave": "Composer", "focusAfterSave": "Composer", "saved": "tex-and-pdf" },
+    { "action": "pdf-page", "focusBeforeSave": "PreviewScrollViewer", "focusAfterSave": "PreviewScrollViewer", "saved": "tex-and-pdf" },
+    { "action": "pdf-footer", "focusBeforeSave": "TurnRevisionEditor", "focusAfterSave": "MainWindow", "saved": "revision" },
+    { "action": "pdf-tab", "focusBeforeSave": "EditorTabStrip title button", "focusAfterSave": "EditorTabStrip title button", "saved": "tex-and-pdf" }
+  ],
+  "revisionAuthors": ["original AI", "user"],
+  "composerAndOtherConversationDraftsPreserved": true,
+  "rawArtifactDirectory": "artifacts/ai-revision-save-focus-0629-kuma-20261209",
+  "logs": ["verified-matrix.json", "pdf-footer-main-window-verified/revision-save-focus.json"]
+}

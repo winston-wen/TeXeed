@@ -1,0 +1,23 @@
+{
+  "encoding": "UTF-8",
+  "bom": false,
+  "lineEndings": "LF",
+  "files": {
+    "main.tex": {
+      "bytes": 126,
+      "sha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e"
+    },
+    "other.tex": {
+      "bytes": 49,
+      "sha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589"
+    }
+  },
+  "regexNumeric": {
+    "search": "([a-z]+)=(\\d+)",
+    "replacement": "$2:$1"
+  },
+  "regexNamed": {
+    "search": "(?<name>[a-z]+)=(?<value>\\d+)",
+    "replacement": "${value}:${name}"
+  }
+}

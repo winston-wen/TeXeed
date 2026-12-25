@@ -1,0 +1,209 @@
+{
+  "baseline": "995433ed",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "openMs": 305.079917,
+        "openPanelMs": 16.305125,
+        "reopenFilteredMs": 2.429209,
+        "tableCommitMs": 0.297292,
+        "tableCommitSettledMs": 45.348042,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8398896,
+        "panelNetHeap": 2299776,
+        "reopenFilteredNetHeap": 359440,
+        "tableCommitNetHeap": -412432,
+        "nativeAssertionsPassed": true
+      },
+      "baseline": {
+        "openMs": 314.39925,
+        "openPanelMs": 17.249083,
+        "reopenFilteredMs": 0.641,
+        "tableCommitMs": 1.903459,
+        "tableCommitSettledMs": 46.956667,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8513968,
+        "panelNetHeap": 2466400,
+        "reopenFilteredNetHeap": 32704,
+        "tableCommitNetHeap": -352352
+      }
+    },
+    {
+      "baseline": {
+        "openMs": 311.260833,
+        "openPanelMs": 17.698417,
+        "reopenFilteredMs": 0.670041,
+        "tableCommitMs": 1.854666,
+        "tableCommitSettledMs": 46.915666,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8515152,
+        "panelNetHeap": 2489648,
+        "reopenFilteredNetHeap": 16784,
+        "tableCommitNetHeap": -341344
+      },
+      "candidate": {
+        "openMs": 312.76975,
+        "openPanelMs": 16.977416,
+        "reopenFilteredMs": 2.739041,
+        "tableCommitMs": 0.362,
+        "tableCommitSettledMs": 45.412209,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8410448,
+        "panelNetHeap": 2291984,
+        "reopenFilteredNetHeap": 348720,
+        "tableCommitNetHeap": -449248,
+        "nativeAssertionsPassed": true
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 315.8535,
+        "openPanelMs": 17.61075,
+        "reopenFilteredMs": 2.52625,
+        "tableCommitMs": 0.610042,
+        "tableCommitSettledMs": 38.382792,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8411504,
+        "panelNetHeap": 2291296,
+        "reopenFilteredNetHeap": 356672,
+        "tableCommitNetHeap": -451056,
+        "nativeAssertionsPassed": true
+      },
+      "baseline": {
+        "openMs": 314.403333,
+        "openPanelMs": 17.052792,
+        "reopenFilteredMs": 0.65875,
+        "tableCommitMs": 1.751166,
+        "tableCommitSettledMs": 42.74525,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8517168,
+        "panelNetHeap": 2458960,
+        "reopenFilteredNetHeap": 14016,
+        "tableCommitNetHeap": -317952
+      }
+    },
+    {
+      "baseline": {
+        "openMs": 316.523166,
+        "openPanelMs": 16.981,
+        "reopenFilteredMs": 0.64975,
+        "tableCommitMs": 1.904333,
+        "tableCommitSettledMs": 46.950916,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8476752,
+        "panelNetHeap": 2457360,
+        "reopenFilteredNetHeap": 14928,
+        "tableCommitNetHeap": -359856
+      },
+      "candidate": {
+        "openMs": 318.440875,
+        "openPanelMs": 16.00925,
+        "reopenFilteredMs": 3.239458,
+        "tableCommitMs": 0.371167,
+        "tableCommitSettledMs": 45.43575,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8405360,
+        "panelNetHeap": 2286208,
+        "reopenFilteredNetHeap": 374096,
+        "tableCommitNetHeap": -412800,
+        "nativeAssertionsPassed": true
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 315.3735,
+        "openPanelMs": 18.384292,
+        "reopenFilteredMs": 2.462708,
+        "tableCommitMs": 0.332875,
+        "tableCommitSettledMs": 45.388459,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8404720,
+        "panelNetHeap": 2312624,
+        "reopenFilteredNetHeap": 362624,
+        "tableCommitNetHeap": -417264,
+        "nativeAssertionsPassed": true
+      },
+      "baseline": {
+        "openMs": 306.905167,
+        "openPanelMs": 16.976458,
+        "reopenFilteredMs": 0.666,
+        "tableCommitMs": 1.689,
+        "tableCommitSettledMs": 42.591083,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8658496,
+        "panelNetHeap": 2452816,
+        "reopenFilteredNetHeap": 14816,
+        "tableCommitNetHeap": -367648
+      }
+    },
+    {
+      "baseline": {
+        "openMs": 303.3915,
+        "openPanelMs": 17.3915,
+        "reopenFilteredMs": 0.629333,
+        "tableCommitMs": 1.851833,
+        "tableCommitSettledMs": 40.797,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8508256,
+        "panelNetHeap": 2473760,
+        "reopenFilteredNetHeap": 14432,
+        "tableCommitNetHeap": -202400
+      },
+      "candidate": {
+        "openMs": 319.063083,
+        "openPanelMs": 16.675708,
+        "reopenFilteredMs": 2.80675,
+        "tableCommitMs": 0.287542,
+        "tableCommitSettledMs": 38.8545,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8395808,
+        "panelNetHeap": 2299232,
+        "reopenFilteredNetHeap": 363744,
+        "tableCommitNetHeap": -399104,
+        "nativeAssertionsPassed": true
+      }
+    },
+    {
+      "candidate": {
+        "openMs": 321.773208,
+        "openPanelMs": 17.122,
+        "reopenFilteredMs": 2.990041,
+        "tableCommitMs": 0.356042,
+        "tableCommitSettledMs": 45.401625,
+        "restControls": 22,
+        "panelControls": 35,
+        "restNetHeap": 8405856,
+        "panelNetHeap": 2302544,
+        "reopenFilteredNetHeap": 365216,
+        "tableCommitNetHeap": -389072,
+        "nativeAssertionsPassed": true
+      },
+      "baseline": {
+        "openMs": 320.245209,
+        "openPanelMs": 17.60475,
+        "reopenFilteredMs": 0.687958,
+        "tableCommitMs": 1.923,
+        "tableCommitSettledMs": 46.966625,
+        "restControls": 22,
+        "panelControls": 41,
+        "restNetHeap": 8497168,
+        "panelNetHeap": 2464864,
+        "reopenFilteredNetHeap": 17040,
+        "tableCommitNetHeap": -349504
+      }
+    }
+  ]
+}

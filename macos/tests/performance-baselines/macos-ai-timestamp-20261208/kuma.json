@@ -1,0 +1,366 @@
+{
+  "computer": "KUMA",
+  "release": "0.6.24+05ad9ca95cb52d418668c942ac0b8d97ed983215",
+  "dpi": 192,
+  "ss04": "inherited on all observed runs",
+  "sentAt": "2026-12-08T15:30:59+08:00",
+  "fonts": {
+    "IBMPlexSans": {
+      "family": "IBM Plex Sans",
+      "face": "Regular",
+      "sourceName": "IBMPLEXSANS-REGULAR.OTF",
+      "collectionIndex": 0,
+      "weight": 400,
+      "sha256": "6b17a35a31ded2e81b3ed19e5eb532d22b9a0b5a76833b0d757a5c71ab5e0f6c"
+    },
+    "HiraginoSansGB-W3": {
+      "family": "Hiragino Sans GB",
+      "face": "W3",
+      "sourceName": "HIRAGINO_SANS_GB.TTC",
+      "collectionIndex": 0,
+      "weight": 300,
+      "sha256": "94800e331a3ddde3bb8c0cc14713fb8f7e6884ad275a850fbb408ac9d129132b"
+    }
+  },
+  "rows": {
+    "sent": {
+      "readerY": 0,
+      "textFrame": [
+        56,
+        70.69,
+        684,
+        26.5
+      ],
+      "baselineY": 91.58333333333334,
+      "runs": [
+        {
+          "text": "2026",
+          "font": "IBMPlexSans",
+          "x": 56,
+          "advances": [
+            7.8,
+            7.8,
+            7.8,
+            7.8
+          ],
+          "glyphs": [
+            60,
+            57,
+            60,
+            64
+          ]
+        },
+        {
+          "text": "-",
+          "font": "IBMPlexSans",
+          "x": 87.2,
+          "advances": [
+            5.187
+          ],
+          "glyphs": [
+            82
+          ]
+        },
+        {
+          "text": "12",
+          "font": "IBMPlexSans",
+          "x": 92.387,
+          "advances": [
+            7.8,
+            7.8
+          ],
+          "glyphs": [
+            59,
+            60
+          ]
+        },
+        {
+          "text": "-",
+          "font": "IBMPlexSans",
+          "x": 107.987,
+          "advances": [
+            5.187
+          ],
+          "glyphs": [
+            82
+          ]
+        },
+        {
+          "text": "08 (+8) 15:30:59 ",
+          "font": "IBMPlexSans",
+          "x": 113.173,
+          "advances": [
+            7.8,
+            7.8,
+            3.068,
+            4.355,
+            7.8,
+            7.8,
+            4.355,
+            3.068,
+            7.8,
+            7.8,
+            3.796,
+            7.8,
+            7.8,
+            3.796,
+            7.8,
+            7.8,
+            3.068
+          ],
+          "glyphs": [
+            57,
+            66,
+            993,
+            112,
+            142,
+            66,
+            113,
+            993,
+            59,
+            63,
+            92,
+            61,
+            57,
+            92,
+            63,
+            67,
+            993
+          ]
+        },
+        {
+          "text": "发送",
+          "font": "HiraginoSansGB-W3",
+          "x": 216.68,
+          "advances": [
+            13,
+            13
+          ],
+          "glyphs": [
+            1599,
+            3522
+          ]
+        }
+      ],
+      "text": "2026-12-08 (+8) 15:30:59 发送",
+      "size": 13,
+      "relativeBaseline": 20.893333333333345
+    },
+    "reply": {
+      "readerY": 0,
+      "textFrame": [
+        56,
+        419.313,
+        68.067,
+        26.5
+      ],
+      "baselineY": 440.20666666666665,
+      "runs": [
+        {
+          "text": "未记录",
+          "font": "HiraginoSansGB-W3",
+          "x": 56,
+          "advances": [
+            13,
+            13,
+            13
+          ],
+          "glyphs": [
+            3779,
+            2106,
+            2659
+          ]
+        },
+        {
+          "text": " ",
+          "font": "IBMPlexSans",
+          "x": 95,
+          "advances": [
+            3.068
+          ],
+          "glyphs": [
+            993
+          ]
+        },
+        {
+          "text": "答复",
+          "font": "HiraginoSansGB-W3",
+          "x": 98.067,
+          "advances": [
+            13,
+            13
+          ],
+          "glyphs": [
+            1395,
+            1711
+          ]
+        }
+      ],
+      "text": "未记录 答复",
+      "size": 13,
+      "relativeBaseline": 20.89366666666666
+    },
+    "live-waiting": {
+      "readerY": 323.9599999999999,
+      "textFrame": [
+        56,
+        535.5,
+        91.667,
+        26.5
+      ],
+      "baselineY": 556.3933333333333,
+      "runs": [
+        {
+          "text": "等待",
+          "font": "HiraginoSansGB-W3",
+          "x": 56,
+          "advances": [
+            13,
+            13
+          ],
+          "glyphs": [
+            1449,
+            1408
+          ]
+        },
+        {
+          "text": " ",
+          "font": "IBMPlexSans",
+          "x": 82,
+          "advances": [
+            3.068
+          ],
+          "glyphs": [
+            993
+          ]
+        },
+        {
+          "text": "AI ",
+          "font": "IBMPlexSans",
+          "x": 85.067,
+          "advances": [
+            8.333,
+            5.2,
+            3.068
+          ],
+          "glyphs": [
+            30,
+            38,
+            993
+          ]
+        },
+        {
+          "text": "响应",
+          "font": "HiraginoSansGB-W3",
+          "x": 101.667,
+          "advances": [
+            13,
+            13
+          ],
+          "glyphs": [
+            3929,
+            4235
+          ]
+        }
+      ],
+      "text": "等待 AI 响应",
+      "size": 13,
+      "relativeBaseline": 20.893333333333317
+    }
+  },
+  "ink": [
+    {
+      "kind": "sent",
+      "turn": 1,
+      "screenshot": "persisted-metadata-wpf.png",
+      "outlineDip": [
+        55.897,
+        79.71533333333335,
+        187.341,
+        14.649000000000001
+      ],
+      "raster": [
+        {
+          "maxChannelDistanceFromForeground": 32,
+          "paneInkDip": [
+            57,
+            80.5,
+            185.5,
+            12.5
+          ]
+        },
+        {
+          "maxChannelDistanceFromForeground": 70,
+          "paneInkDip": [
+            57,
+            80.5,
+            185.5,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "reply",
+      "turn": 1,
+      "screenshot": "persisted-metadata-wpf.png",
+      "outlineDip": [
+        55.533,
+        428.27366666666666,
+        68.90966666666667,
+        13.908000000000015
+      ],
+      "raster": [
+        {
+          "maxChannelDistanceFromForeground": 32,
+          "paneInkDip": [
+            57,
+            429,
+            66.5,
+            12
+          ]
+        },
+        {
+          "maxChannelDistanceFromForeground": 70,
+          "paneInkDip": [
+            56.5,
+            429,
+            67,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "live-waiting",
+      "turn": 3,
+      "screenshot": "live-waiting-wpf.png",
+      "outlineDip": [
+        55.598,
+        544.4733333333334,
+        72.44466666666666,
+        13.869000000000028
+      ],
+      "raster": [
+        {
+          "maxChannelDistanceFromForeground": 32,
+          "paneInkDip": [
+            57,
+            545.5,
+            70.5,
+            12
+          ]
+        },
+        {
+          "maxChannelDistanceFromForeground": 70,
+          "paneInkDip": [
+            56.5,
+            545.5,
+            71,
+            12
+          ]
+        }
+      ]
+    }
+  ]
+}

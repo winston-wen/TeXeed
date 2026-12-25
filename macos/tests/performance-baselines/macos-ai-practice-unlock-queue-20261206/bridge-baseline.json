@@ -1,0 +1,68 @@
+{
+  "build": "50",
+  "bridgeAssemblySHA256": "4e2bfb1863fb91e46e699362293002bc3a94e7e7cf81f85135ec8769d5bb702d",
+  "before": {
+    "paused": false,
+    "pauseReason": null,
+    "canDispatch": true,
+    "items": [
+      {
+        "id": "first-queued",
+        "kind": "queue",
+        "prompt": "排队第一条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      },
+      {
+        "id": "second-queued",
+        "kind": "queue",
+        "prompt": "排队第二条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      }
+    ],
+    "error": null
+  },
+  "afterUnlock": {
+    "paused": false,
+    "pauseReason": null,
+    "canDispatch": true,
+    "items": [
+      {
+        "id": "first-queued",
+        "kind": "queue",
+        "prompt": "排队第一条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      },
+      {
+        "id": "second-queued",
+        "kind": "queue",
+        "prompt": "排队第二条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      }
+    ],
+    "error": null
+  },
+  "queueStoredAfterUnlock": {
+    "paused": false,
+    "pauseReason": null,
+    "unchangedItems": true,
+    "unchangedDraft": true
+  },
+  "modelRequestsBeforeExplicitDispatch": 0,
+  "dispatchWithoutResume": {
+    "modelRequests": 1,
+    "savedPrompt": "排队第一条",
+    "resubmittedAnswer": "保留答案",
+    "fieldLockedAgain": true,
+    "remainingIDs": [
+      "second-queued"
+    ]
+  }
+}

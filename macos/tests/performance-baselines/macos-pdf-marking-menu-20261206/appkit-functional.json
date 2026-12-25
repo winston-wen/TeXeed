@@ -1,0 +1,119 @@
+{
+  "method": "Original NSApplication event dispatch within a prohibited hidden window and the NSMenu.didBeginTracking notification. Uses the intended Windows drag coordinates on local PDF fixtures with three and two pages, preserving separate PDF fingerprints. Both popovers, selection anchors and annotation storage are real.",
+  "sample": {
+    "B74 973acd7": {
+      "controlClickMilliseconds": 522.118,
+      "escapeAndMenuEnd": true,
+      "isolatedAnchors": [
+        {
+          "anchor": [
+            296.66666666670756,
+            323.49999999974614,
+            28,
+            24
+          ],
+          "page": 2,
+          "region": [
+            340.00000000000006,
+            255.00000000007026,
+            110.00000000000006,
+            90.00000000000568
+          ],
+          "revision": "116F1E7511ACC68A859D7B0E3549FCD5FF9279695F25148D5C00C929F0CA3ECE"
+        },
+        {
+          "anchor": [
+            639.8666666666666,
+            324.433333333336,
+            28,
+            24
+          ],
+          "page": 1,
+          "region": [
+            192.0000000000007,
+            304.0000000000203,
+            116.0000000000006,
+            92.00000000000585
+          ],
+          "revision": "944A4FB7DD960872A63CDB89AD160770E7D8D2D8000D47FA9AA1AF3B73FD0F80"
+        }
+      ],
+      "measurement": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 2154032,
+        "ordinaryMenuMilliseconds": 17.560166,
+        "releaseToTrackingMilliseconds": 529.661125,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "repeatedMenus": 0,
+      "repeatPointerMilliseconds": 65.137583,
+      "savedAnnotations": [
+        "左栏矩形",
+        "右栏矩形"
+      ],
+      "sourcePointFromPress": [
+        2,
+        395.0000000000001,
+        299.9999999999998
+      ]
+    },
+    "candidate": {
+      "controlClickMilliseconds": 0.43675,
+      "escapeAndMenuEnd": true,
+      "isolatedAnchors": [
+        {
+          "anchor": [
+            296.66666666670756,
+            323.49999999974614,
+            28,
+            24
+          ],
+          "page": 2,
+          "region": [
+            340.00000000000006,
+            255.00000000007026,
+            110.00000000000006,
+            90.00000000000568
+          ],
+          "revision": "116F1E7511ACC68A859D7B0E3549FCD5FF9279695F25148D5C00C929F0CA3ECE"
+        },
+        {
+          "anchor": [
+            639.8666666666666,
+            324.433333333336,
+            28,
+            24
+          ],
+          "page": 1,
+          "region": [
+            192.0000000000007,
+            304.0000000000203,
+            116.0000000000006,
+            92.00000000000585
+          ],
+          "revision": "944A4FB7DD960872A63CDB89AD160770E7D8D2D8000D47FA9AA1AF3B73FD0F80"
+        }
+      ],
+      "measurement": {
+        "doubleClickIntervalMilliseconds": 500,
+        "netLiveHeapBytes": 1354160,
+        "ordinaryMenuMilliseconds": 7.950041,
+        "releaseToTrackingMilliseconds": 3.72275,
+        "visibleControls": 22,
+        "visibleMenuCommands": 3
+      },
+      "repeatedMenus": 2,
+      "repeatPointerMilliseconds": 65.232167,
+      "savedAnnotations": [
+        "左栏矩形",
+        "右栏矩形"
+      ],
+      "sourcePointFromPress": [
+        2,
+        395.0000000000001,
+        299.9999999999998
+      ]
+    }
+  }
+}

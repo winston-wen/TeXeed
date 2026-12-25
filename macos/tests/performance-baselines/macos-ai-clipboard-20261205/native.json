@@ -1,0 +1,244 @@
+{
+  "before": [
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.0889935,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.08668333199999999,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.086956168,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.0871495,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.086847,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.085179332,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": "$x$$y$\n",
+        "authoredSpaces": "甲  $x$  乙\n",
+        "cjkInline": "甲\\(x\\)乙\n",
+        "display": "前文\n\\begin{equation}x\\tag{A}\\label{eq}\\end{equation}\n后文\n",
+        "displayOnly": "$$x^2$$",
+        "formulaOnly": "\\(x\\)",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": "$a+b+c$"
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.086814832,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.14842349999999999,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.149659164,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.14825200000000002,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.14199483200000002,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.143074332,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.153291,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    },
+    {
+      "examples": {
+        "adjacent": " $x$ $y$ \n",
+        "authoredSpaces": "甲 $x$ 乙\n",
+        "cjkInline": "甲 $x$ 乙\n",
+        "display": "前文\n$$\nx\\tag{A}\\label{eq}$$\n后文\n",
+        "displayOnly": "$$\nx^2$$\n",
+        "formulaOnly": " $x$ ",
+        "literalFallback": "代码 $x$ 或 \\[y\\]",
+        "storedCitation": "\\(frozen\\)",
+        "wrappedContinuation": " $a+b+c$ "
+      },
+      "iterations": 250,
+      "millisecondsPerCopy": 0.141975664,
+      "netNativeMallocBytes": 0,
+      "visibleControls": 0
+    }
+  ]
+}

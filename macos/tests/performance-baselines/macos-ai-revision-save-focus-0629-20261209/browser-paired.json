@@ -1,0 +1,122 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 876,
+    "height": 795
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "settledMs": 20.800874999999905,
+        "cpuMs": 2.1850000000000023,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 92304
+      },
+      "before": {
+        "settledMs": 19.42379199999982,
+        "cpuMs": 2.008999999999986,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 49640
+      }
+    },
+    {
+      "before": {
+        "settledMs": 12.953500000000076,
+        "cpuMs": 2.2110000000000127,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 60016
+      },
+      "after": {
+        "settledMs": 13.170875000000024,
+        "cpuMs": 2.3899999999999864,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 80336
+      }
+    },
+    {
+      "after": {
+        "settledMs": 14.697708000000148,
+        "cpuMs": 2.1650000000000205,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 75656
+      },
+      "before": {
+        "settledMs": 14.785957999999937,
+        "cpuMs": 1.7830000000000155,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 70980
+      }
+    },
+    {
+      "before": {
+        "settledMs": 14.789209000000028,
+        "cpuMs": 1.7590000000000146,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 75480
+      },
+      "after": {
+        "settledMs": 16.73745800000006,
+        "cpuMs": 1.9049999999999727,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 59624
+      }
+    },
+    {
+      "after": {
+        "settledMs": 14.961084000000028,
+        "cpuMs": 2.157999999999987,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 76220
+      },
+      "before": {
+        "settledMs": 15.980333999999857,
+        "cpuMs": 1.9429999999999836,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 70908
+      }
+    },
+    {
+      "before": {
+        "settledMs": 11.600124999999935,
+        "cpuMs": 1.7319999999999993,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 69816
+      },
+      "after": {
+        "settledMs": 14.374207999999726,
+        "cpuMs": 1.9639999999999986,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 83728
+      }
+    },
+    {
+      "after": {
+        "settledMs": 13.361541999999645,
+        "cpuMs": 2.2220000000000084,
+        "controls": 31,
+        "focus": "MAIN",
+        "sampledBytes": 78840
+      },
+      "before": {
+        "settledMs": 12.616457999999511,
+        "cpuMs": 1.9279999999999973,
+        "controls": 31,
+        "focus": "BODY",
+        "sampledBytes": 67088
+      }
+    }
+  ]
+}

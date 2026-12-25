@@ -1,0 +1,344 @@
+{
+  "baseline": {
+    "coordinates": {
+      "original": [
+        {
+          "case": "existing-context-edit",
+          "cellEnd": 447,
+          "cellStart": 432,
+          "sourceOffset": 440
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{20, 3}",
+          "case": "exact-header",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 712.0272373540856,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-left",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 9.5,
+          "xAfter": 1.5,
+          "xBefore": 842
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{179, 1}",
+          "case": "exact-formula",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 736.5,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{133, 15}",
+          "case": "endpoint-right",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1311.192,
+          "xAfter": 814.992,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{152, 3}",
+          "case": "endpoint-left-altered",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 45.5,
+          "xAfter": 1.5,
+          "xBefore": 842
+        },
+        {
+          "actualBodySelection": "{166, 6}",
+          "actualTableSelection": "{152, 3}",
+          "case": "exact-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 262.248,
+          "xAfter": 1.5,
+          "xBefore": 1.5
+        }
+      ],
+      "revised": [
+        {
+          "case": "existing-context-edit",
+          "cellEnd": 449,
+          "cellStart": 432,
+          "sourceOffset": 441
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{20, 3}",
+          "case": "exact-header",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 712.0272373540856,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-left",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 9.5,
+          "xAfter": 1.5,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{189, 1}",
+          "case": "exact-formula",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 736.5,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{152, 0}",
+          "actualTableSelection": "{0, 0}",
+          "case": "endpoint-right",
+          "clipWidth": 515,
+          "targetVisible": false,
+          "targetX": 1338.03,
+          "xAfter": 0,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{152, 0}",
+          "actualTableSelection": "{0, 0}",
+          "case": "endpoint-left-altered",
+          "clipWidth": 515,
+          "targetVisible": false,
+          "targetX": 81.5,
+          "xAfter": 869,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{152, 0}",
+          "actualTableSelection": "{0, 0}",
+          "case": "already-visible-right",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1338.03,
+          "xAfter": 869,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "bookmark-preserves-selection",
+          "clipWidth": 515,
+          "targetVisible": false,
+          "targetX": 1338.03,
+          "xAfter": 0,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{165, 6}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 244.248,
+          "xAfter": 0,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{164, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "endpoint-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 56,
+          "xAfter": 0,
+          "xBefore": 0
+        }
+      ]
+    },
+    "version": "baseline"
+  },
+  "candidate": {
+    "coordinates": {
+      "original": [
+        {
+          "case": "existing-context-edit",
+          "cellEnd": 447,
+          "cellStart": 432,
+          "sourceOffset": 440
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{20, 3}",
+          "case": "exact-header",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 712.0272373540856,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-left",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 9.5,
+          "xAfter": 1.5,
+          "xBefore": 842
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{179, 1}",
+          "case": "exact-formula",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 736.5,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{133, 15}",
+          "case": "endpoint-right",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1311.192,
+          "xAfter": 814.992,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{152, 3}",
+          "case": "endpoint-left-altered",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 45.5,
+          "xAfter": 1.5,
+          "xBefore": 842
+        },
+        {
+          "actualBodySelection": "{166, 6}",
+          "actualTableSelection": "{152, 3}",
+          "case": "exact-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 262.248,
+          "xAfter": 1.5,
+          "xBefore": 1.5
+        }
+      ],
+      "revised": [
+        {
+          "case": "existing-context-edit",
+          "cellEnd": 449,
+          "cellStart": 432,
+          "sourceOffset": 441
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{20, 3}",
+          "case": "exact-header",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 712.0272373540856,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-left",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 9.5,
+          "xAfter": 1.5,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{189, 1}",
+          "case": "exact-formula",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1165.5,
+          "xAfter": 736.5,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{150, 0}",
+          "case": "endpoint-right",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1338.03,
+          "xAfter": 841.8299999999999,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{165, 0}",
+          "case": "endpoint-left-altered",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 81.5,
+          "xAfter": 73.5,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{150, 0}",
+          "case": "already-visible-right",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1338.03,
+          "xAfter": 869,
+          "xBefore": 869
+        },
+        {
+          "actualBodySelection": "{0, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "bookmark-preserves-selection",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 1338.03,
+          "xAfter": 841.8299999999999,
+          "xBefore": 0
+        },
+        {
+          "actualBodySelection": "{165, 6}",
+          "actualTableSelection": "{27, 14}",
+          "case": "exact-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 244.248,
+          "xAfter": 841.8299999999999,
+          "xBefore": 841.8299999999999
+        },
+        {
+          "actualBodySelection": "{164, 0}",
+          "actualTableSelection": "{27, 14}",
+          "case": "endpoint-body",
+          "clipWidth": 515,
+          "targetVisible": true,
+          "targetX": 56,
+          "xAfter": 841.8299999999999,
+          "xBefore": 841.8299999999999
+        }
+      ]
+    },
+    "version": "candidate"
+  }
+}

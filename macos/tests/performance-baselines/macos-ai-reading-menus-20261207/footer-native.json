@@ -1,0 +1,1124 @@
+[
+  {
+    "baseline": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -17792,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 16512,
+          "openedOnPress": true,
+          "openMs": 1.669917,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -1904,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 1456,
+          "openedOnPress": true,
+          "openMs": 0.560833,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 2784,
+          "openedOnPress": true,
+          "openMs": 1.0495,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 6336,
+          "openedOnPress": true,
+          "openMs": 0.657209,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -3040,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 2418640,
+          "openedOnPress": true,
+          "openMs": 31.827875,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -2448,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 2784,
+          "openedOnPress": true,
+          "openMs": 2.286958,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 75728,
+          "openedOnPress": true,
+          "openMs": 1.141584,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 4928,
+          "openedOnPress": true,
+          "openMs": 0.42425,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    },
+    "candidate": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -2736,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 391376,
+          "openedOnPress": false,
+          "openMs": 2.772791,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -12592,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 11168,
+          "openedOnPress": false,
+          "openMs": 2.271,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 14176,
+          "openedOnPress": false,
+          "openMs": 2.220209,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -10944,
+          "openedOnPress": false,
+          "openMs": 2.208375,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -2624,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 265968,
+          "openedOnPress": false,
+          "openMs": 6.485458,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -1760,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 9072,
+          "openedOnPress": false,
+          "openMs": 3.49925,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1472,
+          "openedOnPress": false,
+          "openMs": 0.959958,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1376,
+          "openedOnPress": false,
+          "openMs": 1.56475,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    }
+  },
+  {
+    "candidate": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -2736,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 392816,
+          "openedOnPress": false,
+          "openMs": 2.975916,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -2560,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -3728,
+          "openedOnPress": false,
+          "openMs": 2.382459,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -784,
+          "openedOnPress": false,
+          "openMs": 1.894625,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -6016,
+          "openedOnPress": false,
+          "openMs": 2.294375,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": 1440,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 290576,
+          "openedOnPress": false,
+          "openMs": 7.351084,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -11952,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 13504,
+          "openedOnPress": false,
+          "openMs": 2.030875,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 624,
+          "openedOnPress": false,
+          "openMs": 1.958,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1408,
+          "openedOnPress": false,
+          "openMs": 2.673208,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    },
+    "baseline": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -17792,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 3088,
+          "openedOnPress": true,
+          "openMs": 4.369833,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -1744,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 9792,
+          "openedOnPress": true,
+          "openMs": 0.411709,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 5840,
+          "openedOnPress": true,
+          "openMs": 0.642666,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 5776,
+          "openedOnPress": true,
+          "openMs": 0.435125,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -3040,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 2427104,
+          "openedOnPress": true,
+          "openMs": 32.911667,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -2128,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 13504,
+          "openedOnPress": true,
+          "openMs": 0.477792,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 72528,
+          "openedOnPress": true,
+          "openMs": 0.465042,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 7024,
+          "openedOnPress": true,
+          "openMs": 0.444666,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    }
+  },
+  {
+    "baseline": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -17792,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 3024,
+          "openedOnPress": true,
+          "openMs": 1.3675,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -1744,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 8528,
+          "openedOnPress": true,
+          "openMs": 0.500209,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 5376,
+          "openedOnPress": true,
+          "openMs": 0.637625,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 6144,
+          "openedOnPress": true,
+          "openMs": 0.486458,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -3040,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 2422896,
+          "openedOnPress": true,
+          "openMs": 32.381958,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -2128,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 11008,
+          "openedOnPress": true,
+          "openMs": 0.462833,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 67296,
+          "openedOnPress": true,
+          "openMs": 0.450083,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 4800,
+          "openedOnPress": true,
+          "openMs": 0.455958,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    },
+    "candidate": {
+      "430": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -2736,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 360192,
+          "openedOnPress": false,
+          "openMs": 2.864917,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -12096,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 6176,
+          "openedOnPress": false,
+          "openMs": 2.023833,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          564,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 160,
+          "openedOnPress": false,
+          "openMs": 2.3805,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1760,
+          "openedOnPress": false,
+          "openMs": 2.299125,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      },
+      "620": {
+        "below": {
+          "labels": [],
+          "netHeapBytes": -2624,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 0,
+          "visibleViews": 68
+        },
+        "glyph": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 267648,
+          "openedOnPress": false,
+          "openMs": 7.19475,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "left": {
+          "labels": [],
+          "netHeapBytes": -11712,
+          "openedOnPress": false,
+          "openMs": null,
+          "popupViews": 0,
+          "rowHeights": [],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "line": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": 9600,
+          "openedOnPress": false,
+          "openMs": 2.353125,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "rect": [
+          14,
+          601.1252006292343,
+          592,
+          43.5
+        ],
+        "tail": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1136,
+          "openedOnPress": false,
+          "openMs": 1.820208,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        },
+        "under": {
+          "labels": [
+            "整理这一轮",
+            "请 AI 改这一轮",
+            "编辑历史"
+          ],
+          "netHeapBytes": -1280,
+          "openedOnPress": false,
+          "openMs": 2.381458,
+          "popupViews": 5,
+          "rowHeights": [
+            25.240000000000002,
+            25.240000000000002,
+            25.240000000000002
+          ],
+          "selection": 4,
+          "visibleViews": 68
+        }
+      }
+    }
+  }
+]

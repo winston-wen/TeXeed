@@ -1,0 +1,37 @@
+{
+  "machine": "KUMA",
+  "windows": "0.6.23+f00d9546",
+  "dpi": 192,
+  "chat": "01a24f55-3eb0-75e1-8f07-8b1f3b9ddbff",
+  "runs": [
+    "artifacts/ai-table-0623-context-kuma-20261208/run-06",
+    "artifacts/ai-table-0623-track-kuma-20261208/run-01"
+  ],
+  "geometry": {
+    "viewport": [332, 216.983],
+    "contentWidth": 687.951773,
+    "railMenuSize": [118, 291.875],
+    "popupPixelSize": [236, 584],
+    "railSeparators": [[35, 45.125, 78, 1], [35, 126.375, 78, 1], [35, 207.625, 78, 1]]
+  },
+  "plainRightPress": {"range": [0, 0], "tableX": 90, "tableY": 0, "readerY": 311.913, "focus": "table"},
+  "plainRightRelease": {"range": [0, 234], "tableX": 355.951773, "tableY": 0, "readerY": 311.913, "focus": "table"},
+  "previousSelection": {
+    "inside": {"press": [51, 56], "release": [51, 56]},
+    "outside": {"press": [51, 51], "release": [0, 234]},
+    "formula": {"press": [27, 32], "release": [27, 32]}
+  },
+  "rightLeftChord": {"xy": [46, 21], "menu": false, "plainRange": [0, 0], "formulaRange": [27, 32]},
+  "releasePlacement": {"prose": "answer-menu", "composer": "composer-menu", "scrollbar": "scrollbar-menu"},
+  "railCommandStarts": [0, 177.975887, 355.951773],
+  "railCommandClickX": [245, 260, 68],
+  "railMenu": [
+    {"label": "滚动至此", "rect": [5, 5, 108, 38.125], "offsets": [341.675, 355.951773, 0]},
+    {"label": "左边缘", "rect": [5, 48.125, 108, 38.125], "offsets": [0, 0, 0]},
+    {"label": "右边缘", "rect": [5, 86.25, 108, 38.125], "offsets": [355.951773, 355.951773, 355.951773]},
+    {"label": "向左翻页", "rect": [5, 129.375, 108, 38.125], "offsets": [0, 0, 23.951773]},
+    {"label": "向右翻页", "rect": [5, 167.5, 108, 38.125], "offsets": [332, 355.951773, 355.951773]},
+    {"label": "向左滚动", "rect": [5, 210.625, 108, 38.125], "offsets": [0, 161.975887, 339.951773]},
+    {"label": "向右滚动", "rect": [5, 248.75, 108, 38.125], "offsets": [16, 193.975887, 355.951773]}
+  ]
+}

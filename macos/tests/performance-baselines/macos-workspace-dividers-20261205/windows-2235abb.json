@@ -1,0 +1,1488 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixture": {
+    "main": "fixture/ResearchNote/main.tex",
+    "pdf": "fixture/ResearchNote/main.pdf",
+    "mainHash": "da422bfb40ce1744f8993ae5b90fbb26c99250d903671d3872a82dbe633b3a6e",
+    "pdfHash": "191082e1f9db68cb2b58edd01e51990cbae471147b1ee443ceb9372baf5b66b1",
+    "previewPages": 2
+  },
+  "notes": {
+    "units": "DIP except DPI and pixel-quantized hit edges",
+    "workspaceEventPoints": "Relative to workspace origin unless marked window or tab control",
+    "windowDeviceScale": 2,
+    "macSourceInspectionRevision": "de6ca07"
+  },
+  "nativeWindows": {
+    "test": "Temporary original workspace, private HWND posted mouse and key messages, WPF native hit-test, capture and live layout",
+    "exit": 0,
+    "wallSeconds": 11.83,
+    "baseline": {
+      "step": "baseline",
+      "w": [
+        294,
+        2,
+        380.513,
+        2,
+        361.487
+      ],
+      "focus": "AvalonEdit.TextArea",
+      "capt": null,
+      "over": null,
+      "preview": true,
+      "sidebar": true,
+      "details": {
+        "window": {
+          "width": 1040,
+          "height": 675
+        },
+        "workspace": {
+          "at": {
+            "x": 0,
+            "y": 40
+          },
+          "width": 1040,
+          "height": 635
+        },
+        "dpi": {
+          "scaleX": 2,
+          "scaleY": 2,
+          "x": 192,
+          "y": 192
+        }
+      },
+      "cols": [
+        {
+          "i": 0,
+          "actual": 294,
+          "min": 242,
+          "widthValue": 294,
+          "unit": "Pixel"
+        },
+        {
+          "i": 1,
+          "actual": 2,
+          "min": 0,
+          "widthValue": 2,
+          "unit": "Pixel"
+        },
+        {
+          "i": 2,
+          "actual": 380.513,
+          "min": 240,
+          "widthValue": 1,
+          "unit": "Star"
+        },
+        {
+          "i": 3,
+          "actual": 2,
+          "min": 0,
+          "widthValue": 2,
+          "unit": "Pixel"
+        },
+        {
+          "i": 4,
+          "actual": 361.487,
+          "min": 240,
+          "widthValue": 0.95,
+          "unit": "Star"
+        }
+      ],
+      "split": [
+        {
+          "Name": "SidebarSplitter",
+          "visible": true,
+          "actualWidth": 8,
+          "visualWidth": 2,
+          "center": {
+            "x": 295,
+            "y": 317.5
+          },
+          "glow": 0,
+          "wpfCapture": false,
+          "IsDragging": false
+        },
+        {
+          "Name": "PreviewSplitter",
+          "visible": true,
+          "actualWidth": 8,
+          "visualWidth": 2,
+          "center": {
+            "x": 677.513,
+            "y": 317.5
+          },
+          "glow": 0,
+          "wpfCapture": false,
+          "IsDragging": false
+        }
+      ]
+    },
+    "hitAndPickup": [
+      {
+        "section": "side",
+        "start": {
+          "step": "SidebarSplitter-short-edge-press",
+          "dx": null,
+          "pressed": null,
+          "point": {
+            "x": 298,
+            "y": 317.5
+          },
+          "initialPoint": {
+            "x": 298,
+            "y": 317.5
+          },
+          "w": [
+            294,
+            2,
+            380.513,
+            2,
+            361.487
+          ],
+          "focus": "GridSplitter#SidebarSplitter",
+          "capture": "GridSplitter#SidebarSplitter",
+          "gridWidth": 1040,
+          "glow": 0.55
+        },
+        "samples": [
+          [
+            1,
+            [
+              295,
+              2,
+              380,
+              2,
+              361
+            ]
+          ],
+          [
+            5,
+            [
+              299,
+              2,
+              377.949,
+              2,
+              359.051
+            ]
+          ],
+          [
+            25,
+            [
+              319,
+              2,
+              367.692,
+              2,
+              349.308
+            ]
+          ],
+          [
+            0,
+            [
+              294,
+              2,
+              380.513,
+              2,
+              361.487
+            ]
+          ],
+          [
+            -25,
+            [
+              269,
+              2,
+              393.333,
+              2,
+              373.667
+            ]
+          ]
+        ],
+        "end": {
+          "step": "SidebarSplitter-short-edge-release",
+          "dx": null,
+          "pressed": {
+            "x": 298,
+            "y": 317.5
+          },
+          "point": null,
+          "initialPoint": null,
+          "w": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "focus": "GridSplitter#SidebarSplitter",
+          "capture": null,
+          "gridWidth": 1040,
+          "glow": 0
+        },
+        "hits": [
+          [
+            -5,
+            290,
+            "Border#SidebarPanel",
+            "Border#SidebarPanel",
+            0,
+            null
+          ],
+          [
+            -4,
+            291,
+            "SidebarSplitter",
+            "SidebarSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            -3,
+            292,
+            "SidebarSplitter",
+            "SidebarSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            0,
+            295,
+            "SidebarSplitter",
+            "SidebarSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            3,
+            298,
+            "SidebarSplitter",
+            "SidebarSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            4,
+            299,
+            "SidebarSplitter",
+            "SidebarSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            5,
+            300,
+            "ScrollViewer#PART_ScrollViewer",
+            "ScrollViewer#PART_ScrollViewer",
+            0,
+            null
+          ]
+        ],
+        "edge": [
+          [
+            -4,
+            291,
+            "SidebarSplitter",
+            "GridSplitter#SidebarSplitter"
+          ],
+          [
+            4,
+            299,
+            "SidebarSplitter",
+            "GridSplitter#SidebarSplitter"
+          ]
+        ]
+      },
+      {
+        "section": "preview",
+        "start": {
+          "step": "PreviewSplitter-short-edge-press",
+          "dx": null,
+          "pressed": null,
+          "point": {
+            "x": 699.513,
+            "y": 317.5
+          },
+          "initialPoint": {
+            "x": 699.513,
+            "y": 317.5
+          },
+          "w": [
+            333,
+            2,
+            360.513,
+            2,
+            342.487
+          ],
+          "focus": "GridSplitter#PreviewSplitter",
+          "capture": "GridSplitter#PreviewSplitter",
+          "gridWidth": 1040,
+          "glow": 0.55
+        },
+        "samples": [
+          [
+            1,
+            [
+              333,
+              2,
+              361.513,
+              2,
+              341.487
+            ]
+          ],
+          [
+            5,
+            [
+              333,
+              2,
+              365.513,
+              2,
+              337.487
+            ]
+          ],
+          [
+            25,
+            [
+              333,
+              2,
+              385.513,
+              2,
+              317.487
+            ]
+          ],
+          [
+            0,
+            [
+              333,
+              2,
+              360.513,
+              2,
+              342.487
+            ]
+          ],
+          [
+            -25,
+            [
+              333,
+              2,
+              335.513,
+              2,
+              367.487
+            ]
+          ]
+        ],
+        "end": {
+          "step": "PreviewSplitter-short-edge-release",
+          "dx": null,
+          "pressed": {
+            "x": 699.513,
+            "y": 317.5
+          },
+          "point": null,
+          "initialPoint": null,
+          "w": [
+            333,
+            2,
+            335.513,
+            2,
+            367.487
+          ],
+          "focus": "GridSplitter#PreviewSplitter",
+          "capture": null,
+          "gridWidth": 1040,
+          "glow": 0
+        },
+        "hits": [
+          [
+            -5,
+            672.513,
+            "TextView",
+            "TextView",
+            0,
+            null
+          ],
+          [
+            -4,
+            673.513,
+            "PreviewSplitter",
+            "TextView",
+            0,
+            null
+          ],
+          [
+            -3,
+            674.513,
+            "PreviewSplitter",
+            "PreviewSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            0,
+            677.513,
+            "PreviewSplitter",
+            "PreviewSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            3,
+            680.513,
+            "PreviewSplitter",
+            "PreviewSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            4,
+            681.513,
+            "PreviewSplitter",
+            "PreviewSplitter",
+            0.3,
+            "SizeWE"
+          ],
+          [
+            5,
+            682.513,
+            "PreviewScrollViewer",
+            "PreviewScrollViewer",
+            0,
+            null
+          ]
+        ],
+        "edge": [
+          [
+            -4,
+            673.5,
+            "TextView",
+            "AvalonEdit.TextArea"
+          ],
+          [
+            4,
+            681.5,
+            "PreviewSplitter",
+            "GridSplitter#PreviewSplitter"
+          ]
+        ]
+      }
+    ],
+    "sidebarLimits": [
+      {
+        "k": "SidebarSplitter-to-left-limit-move--600",
+        "w": [
+          242,
+          2,
+          407.179,
+          2,
+          386.821
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": -327,
+            "y": 317.5
+          },
+          "dx": -600,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -27,
+            0,
+            13.846,
+            0,
+            13.154
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-left-limit-move--29",
+        "w": [
+          242,
+          2,
+          407.179,
+          2,
+          386.821
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": 244,
+            "y": 317.5
+          },
+          "dx": -29,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -27,
+            0,
+            13.846,
+            0,
+            13.154
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-left-limit-move--28",
+        "w": [
+          242,
+          2,
+          407.179,
+          2,
+          386.821
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": 245,
+            "y": 317.5
+          },
+          "dx": -28,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -27,
+            0,
+            13.846,
+            0,
+            13.154
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-left-limit-move--27",
+        "w": [
+          242,
+          2,
+          407.179,
+          2,
+          386.821
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": 246,
+            "y": 317.5
+          },
+          "dx": -27,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -27,
+            0,
+            13.846,
+            0,
+            13.154
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-left-limit-move--26",
+        "w": [
+          243,
+          2,
+          406.667,
+          2,
+          386.333
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": 247,
+            "y": 317.5
+          },
+          "dx": -26,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -26,
+            0,
+            13.334,
+            0,
+            12.666
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-left-limit-move--27",
+        "w": [
+          242,
+          2,
+          407.179,
+          2,
+          386.821
+        ],
+        "width": 1040,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 273,
+            "y": 317.5
+          },
+          "point": {
+            "x": 246,
+            "y": 317.5
+          },
+          "dx": -27,
+          "from": [
+            269,
+            2,
+            393.333,
+            2,
+            373.667
+          ],
+          "deltaFromStart": [
+            -27,
+            0,
+            13.846,
+            0,
+            13.154
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-right-limit-move-600",
+        "w": [
+          842,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1326,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 246,
+            "y": 317.5
+          },
+          "point": {
+            "x": 846,
+            "y": 317.5
+          },
+          "dx": 600,
+          "from": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "deltaFromStart": [
+            600,
+            0,
+            -167.179,
+            0,
+            -146.821
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-right-limit-move-790",
+        "w": [
+          1032,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1516,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 246,
+            "y": 317.5
+          },
+          "point": {
+            "x": 1036,
+            "y": 317.5
+          },
+          "dx": 790,
+          "from": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "deltaFromStart": [
+            790,
+            0,
+            -167.179,
+            0,
+            -146.821
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-right-limit-move-1000",
+        "w": [
+          1242,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1726,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 246,
+            "y": 317.5
+          },
+          "point": {
+            "x": 1246,
+            "y": 317.5
+          },
+          "dx": 1000,
+          "from": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "deltaFromStart": [
+            1000,
+            0,
+            -167.179,
+            0,
+            -146.821
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-right-limit-move-790",
+        "w": [
+          1032,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1516,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 246,
+            "y": 317.5
+          },
+          "point": {
+            "x": 1036,
+            "y": 317.5
+          },
+          "dx": 790,
+          "from": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "deltaFromStart": [
+            790,
+            0,
+            -167.179,
+            0,
+            -146.821
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-to-right-limit-move-600",
+        "w": [
+          842,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1326,
+        "over": "SidebarSplitter",
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": "GridSplitter#SidebarSplitter",
+        "d": {
+          "start": {
+            "x": 246,
+            "y": 317.5
+          },
+          "point": {
+            "x": 846,
+            "y": 317.5
+          },
+          "dx": 600,
+          "from": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "deltaFromStart": [
+            600,
+            0,
+            -167.179,
+            0,
+            -146.821
+          ]
+        },
+        "trace": null,
+        "err": null
+      },
+      {
+        "k": "SidebarSplitter-observed-limits",
+        "w": [
+          842,
+          2,
+          240,
+          2,
+          240
+        ],
+        "width": 1326,
+        "over": null,
+        "f": "GridSplitter#SidebarSplitter",
+        "capt": null,
+        "d": {
+          "left": [
+            242,
+            2,
+            407.179,
+            2,
+            386.821
+          ],
+          "right": [
+            842,
+            2,
+            240,
+            2,
+            240
+          ]
+        },
+        "trace": null,
+        "err": null
+      }
+    ],
+    "previewLimits": [
+      {
+        "step": "PreviewSplitter-to-left-limit-press",
+        "dx": null,
+        "w": [
+          333,
+          2,
+          335.513,
+          2,
+          367.487
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--600",
+        "dx": -600,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--98",
+        "dx": -98,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--97",
+        "dx": -97,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--96",
+        "dx": -96,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--95",
+        "dx": -95,
+        "w": [
+          333,
+          2,
+          241,
+          2,
+          462
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-move--96",
+        "dx": -96,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-left-limit-release",
+        "dx": null,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": null
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-press",
+        "dx": null,
+        "w": [
+          333,
+          2,
+          240,
+          2,
+          463
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-600",
+        "dx": 600,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-225",
+        "dx": 225,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-224",
+        "dx": 224,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-223",
+        "dx": 223,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-222",
+        "dx": 222,
+        "w": [
+          333,
+          2,
+          462,
+          2,
+          241
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-move-223",
+        "dx": 223,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": "GridSplitter#PreviewSplitter"
+      },
+      {
+        "step": "PreviewSplitter-to-right-limit-release",
+        "dx": null,
+        "w": [
+          333,
+          2,
+          463,
+          2,
+          240
+        ],
+        "gridWidth": 1040,
+        "capt": null
+      }
+    ],
+    "observed": {
+      "left": [
+        333,
+        2,
+        240,
+        2,
+        463
+      ],
+      "right": [
+        333,
+        2,
+        463,
+        2,
+        240
+      ]
+    },
+    "clicks": [
+      {
+        "step": "SidebarSplitter-single-complete",
+        "w": [
+          294,
+          2,
+          380.513,
+          2,
+          361.487
+        ],
+        "focus": "GridSplitter#SidebarSplitter",
+        "captured": null,
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [],
+        "wpfDouble": false
+      },
+      {
+        "step": "SidebarSplitter-double-dblclk",
+        "w": [
+          294,
+          2,
+          380.513,
+          2,
+          361.487
+        ],
+        "focus": "GridSplitter#SidebarSplitter",
+        "captured": "GridSplitter#SidebarSplitter",
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [
+          2
+        ],
+        "wpfDouble": true
+      },
+      {
+        "step": "SidebarSplitter-double-complete",
+        "w": [
+          294,
+          2,
+          380.513,
+          2,
+          361.487
+        ],
+        "focus": "GridSplitter#SidebarSplitter",
+        "captured": null,
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [],
+        "wpfDouble": false
+      },
+      {
+        "step": "PreviewSplitter-single-complete",
+        "w": [
+          333,
+          2,
+          360.513,
+          2,
+          342.487
+        ],
+        "focus": "GridSplitter#PreviewSplitter",
+        "captured": null,
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [],
+        "wpfDouble": false
+      },
+      {
+        "step": "PreviewSplitter-double-dblclk",
+        "w": [
+          333,
+          2,
+          360.513,
+          2,
+          342.487
+        ],
+        "focus": "GridSplitter#PreviewSplitter",
+        "captured": "GridSplitter#PreviewSplitter",
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [
+          2
+        ],
+        "wpfDouble": true
+      },
+      {
+        "step": "PreviewSplitter-double-complete",
+        "w": [
+          333,
+          2,
+          360.513,
+          2,
+          342.487
+        ],
+        "focus": "GridSplitter#PreviewSplitter",
+        "captured": null,
+        "sidebar": true,
+        "source": true,
+        "preview": true,
+        "clickCount": [],
+        "wpfDouble": false
+      }
+    ],
+    "transitions": [
+      {
+        "step": "ctrl-b-collapse",
+        "widths": [
+          42,
+          0,
+          610.634,
+          2,
+          385.366
+        ],
+        "details": {
+          "before": [
+            333,
+            2,
+            431,
+            2,
+            272
+          ]
+        },
+        "ratio": 0.387,
+        "focus": "AvalonEdit.TextArea"
+      },
+      {
+        "step": "ctrl-b-restore",
+        "widths": [
+          333,
+          2,
+          431,
+          2,
+          272
+        ],
+        "details": {
+          "before": [
+            333,
+            2,
+            431,
+            2,
+            272
+          ]
+        },
+        "ratio": 0.387,
+        "focus": "AvalonEdit.TextArea"
+      },
+      {
+        "step": "preview-tab-closed",
+        "widths": [
+          333,
+          2,
+          705,
+          0,
+          0
+        ],
+        "details": {
+          "before": [
+            333,
+            2,
+            431,
+            2,
+            272
+          ],
+          "action": {
+            "method": "private HWND WM_LBUTTONDOWN/UP",
+            "clicks": 1,
+            "point": {
+              "x": 884.75,
+              "y": 20.5
+            },
+            "label": "关闭 fixture/ResearchNote\\main.tex"
+          }
+        },
+        "ratio": 0,
+        "focus": "AvalonEdit.TextArea"
+      },
+      {
+        "step": "preview-tab-reopened",
+        "widths": [
+          333,
+          2,
+          431,
+          2,
+          272
+        ],
+        "details": {
+          "before": [
+            333,
+            2,
+            431,
+            2,
+            272
+          ],
+          "after": [
+            333,
+            2,
+            431,
+            2,
+            272
+          ],
+          "drift": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "action": {
+            "method": "private HWND WM_LBUTTONDOWN/UP",
+            "clicks": 1,
+            "point": {
+              "x": 416.81,
+              "y": 20.5
+            },
+            "label": "打开预览 · main.tex"
+          }
+        },
+        "ratio": 0.387,
+        "focus": "Button"
+      },
+      {
+        "step": "narrow-workspace",
+        "widths": [
+          333,
+          2,
+          240,
+          2,
+          240
+        ],
+        "details": {
+          "requested": 700,
+          "windowWidth": 700,
+          "workspaceWidth": 817,
+          "columnsTotal": 817
+        },
+        "ratio": 0.5,
+        "focus": "Button"
+      }
+    ],
+    "final": {
+      "issues": [],
+      "closed": true,
+      "bytesUnchanged": true
+    }
+  },
+  "comparisonMac": {
+    "revision": "de6ca07",
+    "source": [
+      "src/TeXeed.Mac/Sources/TeXeedMac/WorkspaceView.swift",
+      "src/TeXeed.Mac/Sources/TeXeedMac/AppDelegate.swift"
+    ],
+    "sidebar": {
+      "railWidth": 42,
+      "expandedDefault": 294,
+      "expandedMinimum": 242,
+      "visibleAndInteractiveWidth": 2,
+      "dragAnchor": "Superview pointer X",
+      "arrowStep": 8,
+      "explicitHoverAndDragHighlight": false
+    },
+    "baseSplit": {
+      "visualWidth": 2,
+      "minimumDragLeading": 250,
+      "minimumDragTrailing": 240,
+      "explicitProjectWidthWeights": false,
+      "hasCustomEffectiveRectDelegate": false
+    },
+    "macOSNativePrimitive": {
+      "applicationHidden": true,
+      "notProductWindow": true,
+      "splitExtent": [
+        744,
+        550
+      ],
+      "dividerDrawnRect": [
+        420,
+        0,
+        2,
+        550
+      ],
+      "appKitDefaultEffectiveRect": [
+        418.5,
+        0,
+        5,
+        550
+      ],
+      "afterSetPosition": [
+        420,
+        322
+      ],
+      "afterHideLeftVisibleWidth": 742,
+      "afterUnhide": [
+        517.5,
+        224.5
+      ]
+    },
+    "productMinimumWindow": [
+      750,
+      430
+    ]
+  }
+}

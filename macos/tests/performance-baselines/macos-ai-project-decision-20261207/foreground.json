@@ -1,0 +1,37 @@
+{
+  "app": "macOS 0.6.21 build 165 core; isolated real AppKit test window",
+  "cases": {
+    "option": {
+      "keyBefore": "project",
+      "keyDuring": "decision",
+      "firstResponderDuring": "window/choices/feedback",
+      "keyAfter": "project",
+      "sameTurn": true,
+      "result": "继续结果：用户选择：按问题重新归组并标注对应段落与证据"
+    },
+    "feedback": {
+      "keyBefore": "project",
+      "keyDuring": "decision",
+      "firstResponderDuring": "window/choices/feedback",
+      "keyAfter": "project",
+      "sameTurn": true,
+      "result": "继续结果：用户意见：第一行：只归组已有证据。\n第二行：保留待核条目的原顺序。"
+    },
+    "close": {
+      "keyBefore": "project",
+      "keyDuring": "decision",
+      "firstResponderDuring": "window/choices/feedback",
+      "keyAfter": "project",
+      "sameTurn": true,
+      "result": "继续结果：用户关闭了询问，未作决定；不要擅自代选。"
+    },
+    "stop": {
+      "keyBefore": "project",
+      "keyDuring": "decision",
+      "firstResponderDuring": "window/choices/feedback",
+      "keyAfter": "project",
+      "sameTurn": true,
+      "result": ""
+    }
+  }
+}

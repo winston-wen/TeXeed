@@ -1,0 +1,188 @@
+{
+  "before": [
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3758864,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 206.161292,
+      "syncMs": 24.476209
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3759568,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 211.140208,
+      "syncMs": 24.334
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3759776,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 210.934417,
+      "syncMs": 24.188583
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3755120,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 210.835334,
+      "syncMs": 24.038625
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3757488,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 202.243375,
+      "syncMs": 24.138958
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3772208,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 204.003708,
+      "syncMs": 24.007958
+    },
+    {
+      "controlsAfter": 7,
+      "controlsBefore": 0,
+      "heapBytes": 3763328,
+      "highlightedFixtureMatches": 0,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        800,
+        58
+      ],
+      "settledMs": 211.503333,
+      "syncMs": 24.698958
+    }
+  ],
+  "after": [
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3561872,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 198.914334,
+      "syncMs": 20.655459
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3559856,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 207.448708,
+      "syncMs": 20.669458
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3573872,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 196.411833,
+      "syncMs": 20.735917
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3561088,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 199.658334,
+      "syncMs": 20.638542
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3547008,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 200.656833,
+      "syncMs": 21.108
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3568016,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 197.226333,
+      "syncMs": 20.523625
+    },
+    {
+      "controlsAfter": 15,
+      "controlsBefore": 0,
+      "heapBytes": 3567072,
+      "highlightedFixtureMatches": 5,
+      "projectWidth": 800,
+      "searchPanelSize": [
+        256,
+        159.5
+      ],
+      "settledMs": 197.940208,
+      "syncMs": 20.589333
+    }
+  ]
+}

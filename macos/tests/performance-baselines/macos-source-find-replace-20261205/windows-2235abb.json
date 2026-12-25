@@ -1,0 +1,2062 @@
+{
+  "product": {
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixture": "manifest.json",
+  "units": {
+    "textRange": "UTF-16 code units, zero-based",
+    "geometry": "DIP, editor-relative"
+  },
+  "official": {
+    "args": "--find-only --offscreen",
+    "wallSeconds": 2.7,
+    "exit": 0,
+    "log": "windows-2235abb-source-find-replace-official.txt"
+  },
+  "native": {
+    "args": "--parity-private-find-replace-only",
+    "wallSeconds": 8.57,
+    "exit": 0,
+    "input": [
+      "private HWND WM_KEYDOWN/WM_KEYUP",
+      "private HWND WM_CHAR",
+      "private HWND WM_LBUTTONDOWN/UP"
+    ],
+    "compactEvents": [
+      {
+        "k": "fixture",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "opened",
+        "file": "main.tex",
+        "search": false,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 0,
+          "length": 0,
+          "text": ""
+        },
+        "focus": "MainWindow#",
+        "q": "",
+        "pattern": "",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "initial-other-tab",
+        "file": "other.tex",
+        "search": false,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 0,
+          "length": 0,
+          "text": ""
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "",
+        "pattern": "",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "initial-main-tab",
+        "file": "main.tex",
+        "search": false,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 0,
+          "length": 0,
+          "text": ""
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "",
+        "pattern": "",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "edit-menu",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "ctrl-f-prefill",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-layout",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "find-f3",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-shift-f3",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-enter",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-shift-enter",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-1",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-2",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 66,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-3",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-4",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 77,
+          "length": 3,
+          "text": "CAT"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-5",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-cycle-f3-6",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-previous-button",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "Button#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-next-button",
+        "file": "main.tex",
+        "search": true,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "Button#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "find-escape",
+        "file": "main.tex",
+        "search": false,
+        "rep": false,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "ctrl-h",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "Cat",
+        "pattern": "Cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "literal-ordinary",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 57,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 61,
+            "length": 3,
+            "text": "Cat"
+          },
+          {
+            "offset": 66,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 73,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 77,
+            "length": 3,
+            "text": "CAT"
+          }
+        ],
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "replace-layout",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "toggle-全词-True",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "literal-whole",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 57,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 61,
+            "length": 3,
+            "text": "Cat"
+          },
+          {
+            "offset": 73,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 77,
+            "length": 3,
+            "text": "CAT"
+          }
+        ],
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "toggle-Aa-True",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "literal-whole-case",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 57,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 73,
+            "length": 3,
+            "text": "cat"
+          }
+        ],
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "toggle-全词-False",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "literal-case",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 57,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 66,
+            "length": 3,
+            "text": "cat"
+          },
+          {
+            "offset": 73,
+            "length": 3,
+            "text": "cat"
+          }
+        ],
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "toggle-.*-True",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 73,
+          "length": 3,
+          "text": "cat"
+        },
+        "focus": "CheckBox#",
+        "q": "cat",
+        "pattern": "cat",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "numbered-ready",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 83,
+            "length": 4,
+            "text": "a=12"
+          },
+          {
+            "offset": 88,
+            "length": 6,
+            "text": "bee=34"
+          },
+          {
+            "offset": 95,
+            "length": 3,
+            "text": "c=7"
+          },
+          {
+            "offset": 106,
+            "length": 4,
+            "text": "z=42"
+          }
+        ],
+        "sel": {
+          "offset": 82,
+          "length": 0,
+          "text": ""
+        },
+        "focus": "TextBox#ReplaceTextBox",
+        "q": "([a-z]+)=(\\d+)",
+        "pattern": "([a-z]+)=(\\d+)",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "numbered-current-select",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 83,
+          "length": 4,
+          "text": "a=12"
+        },
+        "focus": "TextBox#ReplaceTextBox",
+        "q": "([a-z]+)=(\\d+)",
+        "pattern": "([a-z]+)=(\\d+)",
+        "status": "已选中下一处匹配，点击“替换当前”进行替换。",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "numbered-replacement-enter",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "([a-z]+)=(\\d+)",
+        "pattern": "([a-z]+)=(\\d+)",
+        "status": "已替换 1 处。",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "numbered-ctrl-z",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 83,
+          "length": 4,
+          "text": "a=12"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "([a-z]+)=(\\d+)",
+        "pattern": "([a-z]+)=(\\d+)",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "named-ready",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": [
+          {
+            "offset": 83,
+            "length": 4,
+            "text": "a=12"
+          },
+          {
+            "offset": 88,
+            "length": 6,
+            "text": "bee=34"
+          },
+          {
+            "offset": 95,
+            "length": 3,
+            "text": "c=7"
+          },
+          {
+            "offset": 106,
+            "length": 4,
+            "text": "z=42"
+          }
+        ],
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "TextBox#ReplaceTextBox",
+        "q": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "pattern": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "named-replace-all",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "34:bee"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "pattern": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "status": "已替换 4 处。",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "named-other-buffer",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "named-ctrl-z-once",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "pattern": "(?<name>[a-z]+)=(?<value>\\d+)",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [],
+        "issue": null
+      },
+      {
+        "k": "invalid-regex-input",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "q": "[",
+        "pattern": "[",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [
+          "Invalid pattern '[' at offset 1. Unterminated [] set."
+        ],
+        "issue": null
+      },
+      {
+        "k": "invalid-regex-replace-all",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "TextBox#ReplaceTextBox",
+        "q": "[",
+        "pattern": "[",
+        "status": "查找表达式无效：Invalid pattern '[' at offset 1. Unterminated [] set.",
+        "v": [
+          "Invalid pattern '[' at offset 1. Unterminated [] set."
+        ],
+        "issue": null
+      },
+      {
+        "k": "invalid-switch-other-tab",
+        "file": "other.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 0,
+          "length": 0,
+          "text": ""
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "[",
+        "pattern": "[",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [
+          "Invalid pattern '[' at offset 1. Unterminated [] set."
+        ],
+        "issue": null
+      },
+      {
+        "k": "invalid-return-main-tab",
+        "file": "main.tex",
+        "search": true,
+        "rep": true,
+        "matches": null,
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "focus": "AvalonEdit.TextArea",
+        "q": "[",
+        "pattern": "[",
+        "status": "仅替换当前文件 · Ctrl+Z 撤销",
+        "v": [
+          "Invalid pattern '[' at offset 1. Unterminated [] set."
+        ],
+        "issue": null
+      },
+      {
+        "k": "bounds-800",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "bounds-300",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": null
+      },
+      {
+        "k": "final",
+        "file": null,
+        "search": null,
+        "rep": null,
+        "matches": null,
+        "sel": null,
+        "focus": null,
+        "q": null,
+        "pattern": null,
+        "status": null,
+        "v": null,
+        "issue": []
+      }
+    ],
+    "detailedEvents": [
+      {
+        "step": "fixture",
+        "ms": 0.45,
+        "data": {
+          "mainSha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e",
+          "otherSha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589",
+          "encoding": "UTF-8 no BOM",
+          "lineEndings": "LF",
+          "finalNewline": true,
+          "mainText": "\\documentclass{article}\n\\begin{document}\n\\input{other}\n% cat Cat scatter cat CAT\n% a=12 bee=34 c=7 A=99\n% z=42\n\\end{document}\n",
+          "otherText": "% cat Cat scatter cat CAT\n% a=12 bee=34 c=7 A=99\n",
+          "seed": "real project open with private reading history for two left tabs"
+        }
+      },
+      {
+        "step": "initial-other-tab",
+        "action": {
+          "method": "private HWND WM_LBUTTONDOWN/UP",
+          "downs": 1,
+          "ups": 1,
+          "clicks": 1
+        },
+        "focus": "AvalonEdit.TextArea",
+        "sel": {
+          "offset": 0,
+          "length": 0,
+          "text": ""
+        },
+        "querySel": null,
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "edit-menu",
+        "ms": 932.51,
+        "data": {
+          "action": {
+            "method": "private HWND WM_LBUTTONDOWN/UP",
+            "downs": 1,
+            "ups": 1,
+            "clicks": 0
+          },
+          "open": false,
+          "items": [
+            {
+              "label": "查找",
+              "InputGestureText": "Ctrl+F",
+              "IsVisible": false,
+              "IsEnabled": true
+            },
+            {
+              "label": "替换",
+              "InputGestureText": "Ctrl+H",
+              "IsVisible": false,
+              "IsEnabled": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "ctrl-f-prefill",
+        "action": {
+          "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+          "virtualKey": 70,
+          "ctrl": true,
+          "shift": false,
+          "wpf": [
+            {
+              "stage": "ctrl-f-prefill",
+              "eventName": "PreviewKeyDown",
+              "key": "F",
+              "mods": "Control",
+              "from": "",
+              "Handled": true
+            },
+            {
+              "stage": "ctrl-f-prefill",
+              "eventName": "PreviewKeyUp",
+              "key": "F",
+              "mods": "Control",
+              "from": "PART_searchTextBox",
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "TextBox#PART_searchTextBox",
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "querySel": {
+          "start": 0,
+          "length": 3,
+          "text": "cat"
+        },
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "find-layout",
+        "ms": 1144.79,
+        "data": {
+          "controls": [
+            {
+              "type": "Button",
+              "Name": "PART_replaceToggle",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "显示或隐藏替换",
+              "tip": "显示 / 隐藏替换 (Ctrl+H)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "TextBox",
+              "Name": "PART_searchTextBox",
+              "label": null,
+              "automation": "查找",
+              "tip": "查找 (Ctrl+F)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "上一个匹配",
+              "tip": "上一个匹配 (Shift+F3)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "下一个匹配",
+              "tip": "下一个匹配 (F3 / Enter)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "关闭查找",
+              "tip": "关闭查找 (Esc)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": "Aa",
+              "automation": "区分大小写",
+              "tip": "区分大小写",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": "全词",
+              "automation": "",
+              "tip": "全词匹配",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": ".*",
+              "automation": "正则表达式",
+              "tip": "正则表达式；替换文本支持 $1 和 ${name}",
+              "IsEnabled": true,
+              "IsVisible": true
+            }
+          ],
+          "sourceMatches": [
+            {
+              "offset": 57,
+              "length": 3,
+              "text": "cat"
+            },
+            {
+              "offset": 61,
+              "length": 3,
+              "text": "Cat"
+            },
+            {
+              "offset": 66,
+              "length": 3,
+              "text": "cat"
+            },
+            {
+              "offset": 73,
+              "length": 3,
+              "text": "cat"
+            },
+            {
+              "offset": 77,
+              "length": 3,
+              "text": "CAT"
+            }
+          ]
+        }
+      },
+      {
+        "step": "find-previous-button",
+        "action": {
+          "method": "private HWND WM_LBUTTONDOWN/UP",
+          "downs": 1,
+          "ups": 1,
+          "clicks": 1
+        },
+        "focus": "Button#",
+        "sel": {
+          "offset": 57,
+          "length": 3,
+          "text": "cat"
+        },
+        "querySel": {
+          "start": 0,
+          "length": 3,
+          "text": "cat"
+        },
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "find-next-button",
+        "action": {
+          "method": "private HWND WM_LBUTTONDOWN/UP",
+          "downs": 1,
+          "ups": 1,
+          "clicks": 1
+        },
+        "focus": "Button#",
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "querySel": {
+          "start": 0,
+          "length": 3,
+          "text": "cat"
+        },
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "find-escape",
+        "action": {
+          "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+          "virtualKey": 27,
+          "ctrl": false,
+          "shift": false,
+          "wpf": [
+            {
+              "stage": "find-escape",
+              "eventName": "PreviewKeyDown",
+              "key": "Escape",
+              "mods": "None",
+              "from": "PART_searchTextBox",
+              "Handled": false
+            },
+            {
+              "stage": "find-escape",
+              "eventName": "PreviewKeyUp",
+              "key": "Escape",
+              "mods": "None",
+              "from": "",
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "sel": {
+          "offset": 61,
+          "length": 3,
+          "text": "Cat"
+        },
+        "querySel": null,
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "replace-layout",
+        "ms": 2671.92,
+        "data": {
+          "controls": [
+            {
+              "type": "Button",
+              "Name": "PART_replaceToggle",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "显示或隐藏替换",
+              "tip": "显示 / 隐藏替换 (Ctrl+H)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "TextBox",
+              "Name": "PART_searchTextBox",
+              "label": null,
+              "automation": "查找",
+              "tip": "查找 (Ctrl+F)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "上一个匹配",
+              "tip": "上一个匹配 (Shift+F3)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "下一个匹配",
+              "tip": "下一个匹配 (F3 / Enter)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "",
+              "label": "System.Windows.Shapes.Path",
+              "automation": "关闭查找",
+              "tip": "关闭查找 (Esc)",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": "Aa",
+              "automation": "区分大小写",
+              "tip": "区分大小写",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": "全词",
+              "automation": "",
+              "tip": "全词匹配",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "CheckBox",
+              "Name": "",
+              "label": ".*",
+              "automation": "正则表达式",
+              "tip": "正则表达式；替换文本支持 $1 和 ${name}",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "TextBlock",
+              "Name": "",
+              "label": "替换为",
+              "automation": "",
+              "tip": "",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "TextBox",
+              "Name": "ReplaceTextBox",
+              "label": null,
+              "automation": "替换为",
+              "tip": "替换文本；正则模式支持 $1 和 ${name}。Enter 替换当前匹配。",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "ReplaceCurrentButton",
+              "label": "替换当前",
+              "automation": "",
+              "tip": "",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "Button",
+              "Name": "ReplaceAllButton",
+              "label": "全部替换",
+              "automation": "",
+              "tip": "",
+              "IsEnabled": true,
+              "IsVisible": true
+            },
+            {
+              "type": "TextBlock",
+              "Name": "ReplacementStatus",
+              "label": "仅替换当前文件 · Ctrl+Z 撤销",
+              "automation": "",
+              "tip": "",
+              "IsEnabled": true,
+              "IsVisible": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "named-ready",
+        "action": {
+          "namedQuery": {
+            "route": "actual TextBox via private HWND WM_CHAR",
+            "characters": 29
+          },
+          "namedRep": {
+            "route": "actual TextBox via private HWND WM_CHAR",
+            "characters": 16
+          }
+        },
+        "focus": "TextBox#ReplaceTextBox",
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "querySel": {
+          "start": 29,
+          "length": 0,
+          "text": ""
+        },
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "named-replace-all",
+        "action": {
+          "method": "private HWND WM_LBUTTONDOWN/UP",
+          "downs": 1,
+          "ups": 1,
+          "clicks": 1
+        },
+        "focus": "AvalonEdit.TextArea",
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "34:bee"
+        },
+        "querySel": {
+          "start": 29,
+          "length": 0,
+          "text": ""
+        },
+        "source": "\\documentclass{article}\n\\begin{document}\n\\input{other}\n% cat Cat scatter cat CAT\n% 12:a 34:bee 7:c A=99\n% 42:z\n\\end{document}\n",
+        "undo": true
+      },
+      {
+        "step": "named-ctrl-z-once",
+        "action": {
+          "route": "private HWND WM_KEYDOWN / WM_KEYUP",
+          "virtualKey": 90,
+          "ctrl": true,
+          "shift": false,
+          "wpf": [
+            {
+              "stage": "named-ctrl-z-once",
+              "eventName": "PreviewKeyDown",
+              "key": "Z",
+              "mods": "Control",
+              "from": "",
+              "Handled": false
+            },
+            {
+              "stage": "named-ctrl-z-once",
+              "eventName": "PreviewKeyUp",
+              "key": "Z",
+              "mods": "Control",
+              "from": "",
+              "Handled": false
+            }
+          ]
+        },
+        "focus": "AvalonEdit.TextArea",
+        "sel": {
+          "offset": 88,
+          "length": 6,
+          "text": "bee=34"
+        },
+        "querySel": {
+          "start": 29,
+          "length": 0,
+          "text": ""
+        },
+        "source": null,
+        "undo": false
+      },
+      {
+        "step": "bounds-800",
+        "ms": 5137.92,
+        "data": {
+          "editorWidth": 800,
+          "visible": true,
+          "controls": [
+            {
+              "Name": "",
+              "type": "SearchPanel",
+              "bounds": [
+                12,
+                14,
+                788,
+                551
+              ],
+              "visibleBounds": [
+                12,
+                14,
+                788,
+                551
+              ]
+            },
+            {
+              "Name": "PART_searchTextBox",
+              "type": "TextBox",
+              "bounds": [
+                574,
+                20,
+                144,
+                28
+              ],
+              "visibleBounds": [
+                574,
+                20,
+                144,
+                28
+              ]
+            },
+            {
+              "Name": "ReplaceTextBox",
+              "type": "TextBox",
+              "bounds": [
+                550,
+                88.5,
+                244,
+                28
+              ],
+              "visibleBounds": [
+                550,
+                88.5,
+                244,
+                28
+              ]
+            },
+            {
+              "Name": "ReplaceCurrentButton",
+              "type": "Button",
+              "bounds": [
+                550,
+                121.5,
+                119,
+                26.25
+              ],
+              "visibleBounds": [
+                550,
+                121.5,
+                119,
+                26.25
+              ]
+            },
+            {
+              "Name": "ReplaceAllButton",
+              "type": "Button",
+              "bounds": [
+                675,
+                121.5,
+                119,
+                26.25
+              ],
+              "visibleBounds": [
+                675,
+                121.5,
+                119,
+                26.25
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step": "bounds-300",
+        "ms": 5200.74,
+        "data": {
+          "editorWidth": 300,
+          "visible": true,
+          "controls": [
+            {
+              "Name": "",
+              "type": "SearchPanel",
+              "bounds": [
+                12,
+                14,
+                288,
+                551
+              ],
+              "visibleBounds": [
+                12,
+                14,
+                288,
+                551
+              ]
+            },
+            {
+              "Name": "PART_searchTextBox",
+              "type": "TextBox",
+              "bounds": [
+                74,
+                20,
+                144,
+                28
+              ],
+              "visibleBounds": [
+                74,
+                20,
+                144,
+                28
+              ]
+            },
+            {
+              "Name": "ReplaceTextBox",
+              "type": "TextBox",
+              "bounds": [
+                50,
+                88.5,
+                244,
+                28
+              ],
+              "visibleBounds": [
+                50,
+                88.5,
+                244,
+                28
+              ]
+            },
+            {
+              "Name": "ReplaceCurrentButton",
+              "type": "Button",
+              "bounds": [
+                50,
+                121.5,
+                119,
+                26.25
+              ],
+              "visibleBounds": [
+                50,
+                121.5,
+                119,
+                26.25
+              ]
+            },
+            {
+              "Name": "ReplaceAllButton",
+              "type": "Button",
+              "bounds": [
+                175,
+                121.5,
+                119,
+                26.25
+              ],
+              "visibleBounds": [
+                175,
+                121.5,
+                119,
+                26.25
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step": "final",
+        "ms": 5226.07,
+        "data": {
+          "issues": [],
+          "mainSha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e",
+          "otherSha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589",
+          "unchanged": true,
+          "closed": true
+        }
+      }
+    ],
+    "firstEditMenuRead": "The first physical Edit header click did not leave the popup open; this extract has reflected menu item labels and gestures.",
+    "finalRerun": {
+      "exit": 0,
+      "wallSeconds": 8.64,
+      "extraEvents": [
+        {
+          "step": "edit-menu",
+          "ms": 892.69,
+          "data": {
+            "action": {
+              "method": "private HWND title mouse",
+              "wpfCaptured": "Menu"
+            },
+            "open": true,
+            "items": [
+              {
+                "label": "查找",
+                "InputGestureText": "Ctrl+F",
+                "IsVisible": true,
+                "IsEnabled": true
+              },
+              {
+                "label": "替换",
+                "InputGestureText": "Ctrl+H",
+                "IsVisible": true,
+                "IsEnabled": true
+              }
+            ]
+          }
+        },
+        {
+          "step": "bounds-800",
+          "ms": 5143.41,
+          "data": {
+            "editorWidth": 800,
+            "visible": true,
+            "controls": [
+              {
+                "Name": "",
+                "type": "SearchPanel",
+                "bounds": [
+                  12,
+                  14,
+                  788,
+                  551
+                ],
+                "visibleBounds": [
+                  12,
+                  14,
+                  788,
+                  551
+                ]
+              },
+              {
+                "Name": "",
+                "type": "Border",
+                "bounds": [
+                  544,
+                  14,
+                  256,
+                  159.5
+                ],
+                "visibleBounds": [
+                  544,
+                  14,
+                  256,
+                  159.5
+                ]
+              },
+              {
+                "Name": "PART_searchTextBox",
+                "type": "TextBox",
+                "bounds": [
+                  574,
+                  20,
+                  144,
+                  28
+                ],
+                "visibleBounds": [
+                  574,
+                  20,
+                  144,
+                  28
+                ]
+              },
+              {
+                "Name": "ReplaceTextBox",
+                "type": "TextBox",
+                "bounds": [
+                  550,
+                  88.5,
+                  244,
+                  28
+                ],
+                "visibleBounds": [
+                  550,
+                  88.5,
+                  244,
+                  28
+                ]
+              },
+              {
+                "Name": "ReplaceCurrentButton",
+                "type": "Button",
+                "bounds": [
+                  550,
+                  121.5,
+                  119,
+                  26.25
+                ],
+                "visibleBounds": [
+                  550,
+                  121.5,
+                  119,
+                  26.25
+                ]
+              },
+              {
+                "Name": "ReplaceAllButton",
+                "type": "Button",
+                "bounds": [
+                  675,
+                  121.5,
+                  119,
+                  26.25
+                ],
+                "visibleBounds": [
+                  675,
+                  121.5,
+                  119,
+                  26.25
+                ]
+              },
+              {
+                "Name": "ReplacementStatus",
+                "type": "TextBlock",
+                "bounds": [
+                  550,
+                  153.75,
+                  244,
+                  13.75
+                ],
+                "visibleBounds": [
+                  550,
+                  153.75,
+                  244,
+                  13.75
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "step": "bounds-300",
+          "ms": 5201.98,
+          "data": {
+            "editorWidth": 300,
+            "visible": true,
+            "controls": [
+              {
+                "Name": "",
+                "type": "SearchPanel",
+                "bounds": [
+                  12,
+                  14,
+                  288,
+                  551
+                ],
+                "visibleBounds": [
+                  12,
+                  14,
+                  288,
+                  551
+                ]
+              },
+              {
+                "Name": "",
+                "type": "Border",
+                "bounds": [
+                  44,
+                  14,
+                  256,
+                  159.5
+                ],
+                "visibleBounds": [
+                  44,
+                  14,
+                  256,
+                  159.5
+                ]
+              },
+              {
+                "Name": "PART_searchTextBox",
+                "type": "TextBox",
+                "bounds": [
+                  74,
+                  20,
+                  144,
+                  28
+                ],
+                "visibleBounds": [
+                  74,
+                  20,
+                  144,
+                  28
+                ]
+              },
+              {
+                "Name": "ReplaceTextBox",
+                "type": "TextBox",
+                "bounds": [
+                  50,
+                  88.5,
+                  244,
+                  28
+                ],
+                "visibleBounds": [
+                  50,
+                  88.5,
+                  244,
+                  28
+                ]
+              },
+              {
+                "Name": "ReplaceCurrentButton",
+                "type": "Button",
+                "bounds": [
+                  50,
+                  121.5,
+                  119,
+                  26.25
+                ],
+                "visibleBounds": [
+                  50,
+                  121.5,
+                  119,
+                  26.25
+                ]
+              },
+              {
+                "Name": "ReplaceAllButton",
+                "type": "Button",
+                "bounds": [
+                  175,
+                  121.5,
+                  119,
+                  26.25
+                ],
+                "visibleBounds": [
+                  175,
+                  121.5,
+                  119,
+                  26.25
+                ]
+              },
+              {
+                "Name": "ReplacementStatus",
+                "type": "TextBlock",
+                "bounds": [
+                  50,
+                  153.75,
+                  244,
+                  13.75
+                ],
+                "visibleBounds": [
+                  50,
+                  153.75,
+                  244,
+                  13.75
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "step": "final",
+          "ms": 5226.78,
+          "data": {
+            "issues": [],
+            "mainSha256": "ae55eea0eb5c3f780827c0050d8b5bb282ef3e4424b42e6f543bf0bbfa33764e",
+            "otherSha256": "b8107dfc4a4aaf5b1a493861c1345bcfab8860c65cbdef3dda695c938e516589",
+            "unchanged": true,
+            "closed": true
+          }
+        }
+      ]
+    },
+    "regexPrefillRerun": {
+      "exit": 0,
+      "wallSeconds": 5.11,
+      "events": [
+        {
+          "step": "regex-checkpoint",
+          "ms": 2068.84,
+          "data": {
+            "source": {
+              "offset": 81,
+              "end": 94,
+              "length": 13,
+              "text": "% a=12 bee=34"
+            },
+            "query": {
+              "text": "%\\ a=12\\ bee=34",
+              "backslashOffset": [
+                1,
+                7
+              ],
+              "selected": "%\\ a=12\\ bee=34",
+              "offset": 0,
+              "length": 15,
+              "focused": true,
+              "name": "PART_searchTextBox"
+            },
+            "realSearchPattern": "%\\ a=12\\ bee=34",
+            "regex": true,
+            "replacementVisible": false,
+            "expected": "%\\ a=12\\ bee=34"
+          }
+        },
+        {
+          "step": "find-only-bounds-800",
+          "ms": 2114.87,
+          "data": {
+            "editorWidth": 800,
+            "controls": [
+              {
+                "control": "visual Border",
+                "visible": true,
+                "bounds": [
+                  544,
+                  14,
+                  256,
+                  58.75
+                ]
+              },
+              {
+                "control": "Aa",
+                "visible": true,
+                "bounds": [
+                  574,
+                  53,
+                  27,
+                  13.75
+                ]
+              },
+              {
+                "control": "全词",
+                "visible": true,
+                "bounds": [
+                  611,
+                  53,
+                  38,
+                  13.75
+                ]
+              },
+              {
+                "control": ".*",
+                "visible": true,
+                "bounds": [
+                  659,
+                  53,
+                  27,
+                  13.75
+                ]
+              },
+              {
+                "control": "替换为",
+                "visible": false,
+                "bounds": null
+              }
+            ]
+          }
+        },
+        {
+          "step": "find-only-bounds-300",
+          "ms": 2165.88,
+          "data": {
+            "editorWidth": 300,
+            "controls": [
+              {
+                "control": "visual Border",
+                "visible": true,
+                "bounds": [
+                  44,
+                  14,
+                  256,
+                  58.75
+                ]
+              },
+              {
+                "control": "Aa",
+                "visible": true,
+                "bounds": [
+                  74,
+                  53,
+                  27,
+                  13.75
+                ]
+              },
+              {
+                "control": "全词",
+                "visible": true,
+                "bounds": [
+                  111,
+                  53,
+                  38,
+                  13.75
+                ]
+              },
+              {
+                "control": ".*",
+                "visible": true,
+                "bounds": [
+                  159,
+                  53,
+                  27,
+                  13.75
+                ]
+              },
+              {
+                "control": "替换为",
+                "visible": false,
+                "bounds": null
+              }
+            ]
+          }
+        },
+        {
+          "step": "final",
+          "ms": 2197.16,
+          "data": {
+            "issues": [],
+            "closed": true,
+            "unchanged": true
+          }
+        }
+      ]
+    }
+  }
+}

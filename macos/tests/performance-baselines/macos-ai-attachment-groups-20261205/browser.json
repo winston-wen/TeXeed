@@ -1,0 +1,139 @@
+{
+  "baseline": "90516b6",
+  "browser": "159.0.8154.6",
+  "viewport": [
+    850,
+    650
+  ],
+  "scenario": "Open and close the main attachment popup containing two valid snapshots, a damaged image, and live file/folder references. Include one new mixed batch and an independent earlier upload. Take two warmups and seven samples per build, including two paint frames at each transition.",
+  "before": [
+    {
+      "dispatchMs": 0.3999999985098839,
+      "openMs": 28,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 22516
+    },
+    {
+      "dispatchMs": 0.5,
+      "openMs": 26.80000000447035,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 45984
+    },
+    {
+      "dispatchMs": 0.7000000029802322,
+      "openMs": 23.5,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 24664
+    },
+    {
+      "dispatchMs": 1,
+      "openMs": 23,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 20868
+    },
+    {
+      "dispatchMs": 1,
+      "openMs": 22.700000002980232,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 29020
+    },
+    {
+      "dispatchMs": 1.2000000029802322,
+      "openMs": 21.100000001490116,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 30280
+    },
+    {
+      "dispatchMs": 0.8999999985098839,
+      "openMs": 25,
+      "controls": 7,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 12872
+    }
+  ],
+  "current": [
+    {
+      "dispatchMs": 0.6000000014901161,
+      "openMs": 28,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 20832
+    },
+    {
+      "dispatchMs": 0.7000000029802322,
+      "openMs": 26.200000002980232,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 75468
+    },
+    {
+      "dispatchMs": 0.7999999970197678,
+      "openMs": 26.399999998509884,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 37252
+    },
+    {
+      "dispatchMs": 0.7999999970197678,
+      "openMs": 22.299999997019768,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 25788
+    },
+    {
+      "dispatchMs": 1.1000000014901161,
+      "openMs": 21.799999997019768,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 21408
+    },
+    {
+      "dispatchMs": 1.3999999985098839,
+      "openMs": 23.5,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 38124
+    },
+    {
+      "dispatchMs": 1.2999999970197678,
+      "openMs": 23.399999998509884,
+      "controls": 12,
+      "decodedImages": 2,
+      "hiddenBefore": 0,
+      "remainingAfterClose": 0,
+      "sampledBytes": 42432
+    }
+  ]
+}

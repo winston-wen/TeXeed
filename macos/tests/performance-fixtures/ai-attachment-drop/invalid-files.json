@@ -1,0 +1,7 @@
+{
+  "validName": "keep.txt",
+  "validText": "KEEP\n",
+  "emptyName": "empty.txt",
+  "unsupportedName": "unsupported.bin",
+  "draft": "已有草稿，继续编辑。"
+}

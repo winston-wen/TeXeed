@@ -1,0 +1,216 @@
+{
+  "baseline": "72ad304b",
+  "chromium": "159.0.8154.6",
+  "pairs": [
+    {
+      "candidate": [
+        {
+          "eventToTimerMs": 40.900000005960464,
+          "settledMs": 65.20000000298023,
+          "visibleControls": 1,
+          "sampledBytes": 1916836
+        },
+        {
+          "eventToTimerMs": 38.400000005960464,
+          "settledMs": 48.6000000089407,
+          "visibleControls": 2,
+          "sampledBytes": 1431024
+        }
+      ],
+      "before": [
+        {
+          "eventToTimerMs": 40.5,
+          "settledMs": 64.3999999910593,
+          "visibleControls": 1,
+          "sampledBytes": 2015240
+        },
+        {
+          "eventToTimerMs": 38,
+          "settledMs": 48.29999999701977,
+          "visibleControls": 2,
+          "sampledBytes": 1442332
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "eventToTimerMs": 40.19999998807907,
+          "settledMs": 64.79999999701977,
+          "visibleControls": 1,
+          "sampledBytes": 2099932
+        },
+        {
+          "eventToTimerMs": 39.20000000298023,
+          "settledMs": 47.900000005960464,
+          "visibleControls": 2,
+          "sampledBytes": 1359828
+        }
+      ],
+      "candidate": [
+        {
+          "eventToTimerMs": 45.29999999701977,
+          "settledMs": 64.59999999403954,
+          "visibleControls": 1,
+          "sampledBytes": 2055660
+        },
+        {
+          "eventToTimerMs": 38.1000000089407,
+          "settledMs": 48.1000000089407,
+          "visibleControls": 2,
+          "sampledBytes": 1476704
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "eventToTimerMs": 39.79999999701977,
+          "settledMs": 66.29999999701977,
+          "visibleControls": 1,
+          "sampledBytes": 2006332
+        },
+        {
+          "eventToTimerMs": 38.6000000089407,
+          "settledMs": 48.20000000298023,
+          "visibleControls": 2,
+          "sampledBytes": 1358876
+        }
+      ],
+      "before": [
+        {
+          "eventToTimerMs": 39.79999999701977,
+          "settledMs": 65.5,
+          "visibleControls": 1,
+          "sampledBytes": 2019412
+        },
+        {
+          "eventToTimerMs": 38.5,
+          "settledMs": 46.20000000298023,
+          "visibleControls": 2,
+          "sampledBytes": 1387900
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "eventToTimerMs": 40.6000000089407,
+          "settledMs": 62.6000000089407,
+          "visibleControls": 1,
+          "sampledBytes": 2031452
+        },
+        {
+          "eventToTimerMs": 38.099999994039536,
+          "settledMs": 48.599999994039536,
+          "visibleControls": 2,
+          "sampledBytes": 1454732
+        }
+      ],
+      "candidate": [
+        {
+          "eventToTimerMs": 39.599999994039536,
+          "settledMs": 64.90000000596046,
+          "visibleControls": 1,
+          "sampledBytes": 2113120
+        },
+        {
+          "eventToTimerMs": 38.3999999910593,
+          "settledMs": 48.79999999701977,
+          "visibleControls": 2,
+          "sampledBytes": 1392244
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "eventToTimerMs": 39.79999999701977,
+          "settledMs": 64.79999999701977,
+          "visibleControls": 1,
+          "sampledBytes": 1888152
+        },
+        {
+          "eventToTimerMs": 38.30000001192093,
+          "settledMs": 47.70000000298023,
+          "visibleControls": 2,
+          "sampledBytes": 1302040
+        }
+      ],
+      "before": [
+        {
+          "eventToTimerMs": 39.70000000298023,
+          "settledMs": 64.70000000298023,
+          "visibleControls": 1,
+          "sampledBytes": 1994828
+        },
+        {
+          "eventToTimerMs": 38.3999999910593,
+          "settledMs": 48.19999998807907,
+          "visibleControls": 2,
+          "sampledBytes": 1455308
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "eventToTimerMs": 39.20000000298023,
+          "settledMs": 65,
+          "visibleControls": 1,
+          "sampledBytes": 2025316
+        },
+        {
+          "eventToTimerMs": 38.8999999910593,
+          "settledMs": 48.099999994039536,
+          "visibleControls": 2,
+          "sampledBytes": 1475704
+        }
+      ],
+      "candidate": [
+        {
+          "eventToTimerMs": 39.900000005960464,
+          "settledMs": 64.6000000089407,
+          "visibleControls": 1,
+          "sampledBytes": 2022756
+        },
+        {
+          "eventToTimerMs": 38.1000000089407,
+          "settledMs": 50,
+          "visibleControls": 2,
+          "sampledBytes": 1386020
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "eventToTimerMs": 41.099999994039536,
+          "settledMs": 64.5,
+          "visibleControls": 1,
+          "sampledBytes": 1914024
+        },
+        {
+          "eventToTimerMs": 38.29999999701977,
+          "settledMs": 49.900000005960464,
+          "visibleControls": 2,
+          "sampledBytes": 1401780
+        }
+      ],
+      "before": [
+        {
+          "eventToTimerMs": 39.20000000298023,
+          "settledMs": 64.90000000596046,
+          "visibleControls": 1,
+          "sampledBytes": 1867568
+        },
+        {
+          "eventToTimerMs": 38.1000000089407,
+          "settledMs": 46.20000000298023,
+          "visibleControls": 2,
+          "sampledBytes": 1455284
+        }
+      ]
+    }
+  ]
+}

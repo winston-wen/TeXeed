@@ -1,0 +1,55 @@
+{
+  "source": {
+    "machine": "KUMA",
+    "version": "TeXeed 0.6.29",
+    "commit": "07173444",
+    "dpi": 192,
+    "requests": "1 loopback Responses per window width, zero external model requests",
+    "directory": "C:/Users/winst/Desktop/texeed/artifacts/ai-table-origin-overlap-0629-kuma-20261209",
+    "summary": "verified-evidence.json"
+  },
+  "quote": "鹤印六列唯一锚点",
+  "sourceSlot": {
+    "dataRow": 1,
+    "column": 6
+  },
+  "returns": [
+    {
+      "panelWidthDip": 876,
+      "originalHorizontalOffsetDip": 0,
+      "beforeSendHorizontalOffsetDip": 1247.74,
+      "afterDurableSendHorizontalOffsetDip": 1247.74,
+      "quoteCenterScreenPx": [
+        1958,
+        856.5
+      ],
+      "raw": "pane-876-verified-main-window/table-origin-overlap.json"
+    },
+    {
+      "panelWidthDip": 450,
+      "originalHorizontalOffsetDip": 0,
+      "beforeSendHorizontalOffsetDip": 1673.74,
+      "afterDurableSendHorizontalOffsetDip": 1673.74,
+      "quoteCenterScreenPx": [
+        1958,
+        830.5
+      ],
+      "raw": "pane-450-evidence-main-window/table-origin-overlap.json"
+    }
+  ],
+  "overlap": {
+    "panelWidthDip": 450,
+    "rightMouseButtonDownAndUp": "Image",
+    "menuSelection": "[图片] 叠压测试独立图",
+    "tablePointScreenPx": [
+      1748,
+      702
+    ],
+    "paragraphPointScreenPx": [
+      1730,
+      996
+    ],
+    "unloadedHit": "Run",
+    "screenshot": "pane-450-evidence-main-window/overlap-loaded-table-before.png"
+  }
+}

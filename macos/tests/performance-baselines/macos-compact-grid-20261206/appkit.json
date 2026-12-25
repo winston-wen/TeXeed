@@ -1,0 +1,234 @@
+[
+  {
+    "baseline": {
+      "settledMs": 52.886958,
+      "controls": 31,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/00-baseline/CompactProject/main.tex"
+      ],
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/00-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "settingsGrid": "right",
+      "elapsedMs": 1.786458,
+      "netHeapBytes": 507376
+    },
+    "candidate": {
+      "right": [],
+      "controls": 26,
+      "settledMs": 54.880875,
+      "netHeapBytes": 436464,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/00-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/00-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "elapsedMs": 2.344208,
+      "settingsGrid": "left"
+    }
+  },
+  {
+    "candidate": {
+      "controls": 26,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/01-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/01-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "netHeapBytes": -114704,
+      "right": [],
+      "settingsGrid": "left",
+      "elapsedMs": 2.451042,
+      "settledMs": 57.409042
+    },
+    "baseline": {
+      "settingsGrid": "right",
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/01-baseline/CompactProject/main.tex"
+      ],
+      "elapsedMs": 1.971375,
+      "settledMs": 55.544917,
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/01-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "controls": 31,
+      "netHeapBytes": 117648
+    }
+  },
+  {
+    "baseline": {
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/02-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "elapsedMs": 1.598542,
+      "settingsGrid": "right",
+      "netHeapBytes": 518704,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/02-baseline/CompactProject/main.tex"
+      ],
+      "settledMs": 52.170125,
+      "controls": 31
+    },
+    "candidate": {
+      "netHeapBytes": 442224,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/02-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/02-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "elapsedMs": 3.840917,
+      "right": [],
+      "settledMs": 56.611875,
+      "controls": 26,
+      "settingsGrid": "left"
+    }
+  },
+  {
+    "candidate": {
+      "elapsedMs": 3.499416,
+      "netHeapBytes": 472096,
+      "right": [],
+      "settledMs": 56.108416,
+      "controls": 26,
+      "settingsGrid": "left",
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/03-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/03-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ]
+    },
+    "baseline": {
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/03-baseline/CompactProject/main.tex"
+      ],
+      "settledMs": 72.819125,
+      "controls": 31,
+      "settingsGrid": "right",
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/03-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "netHeapBytes": 791392,
+      "elapsedMs": 3.898917
+    }
+  },
+  {
+    "baseline": {
+      "netHeapBytes": 734384,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/04-baseline/CompactProject/main.tex"
+      ],
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/04-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "settledMs": 55.774459,
+      "elapsedMs": 2.088709,
+      "controls": 31,
+      "settingsGrid": "right"
+    },
+    "candidate": {
+      "elapsedMs": 9.787083,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/04-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/04-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "settingsGrid": "left",
+      "right": [],
+      "settledMs": 60.553667,
+      "controls": 26,
+      "netHeapBytes": 535152
+    }
+  },
+  {
+    "candidate": {
+      "controls": 26,
+      "netHeapBytes": 532384,
+      "settingsGrid": "left",
+      "settledMs": 55.832166,
+      "right": [],
+      "elapsedMs": 3.875166,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/05-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/05-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ]
+    },
+    "baseline": {
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/05-baseline/CompactProject/main.tex"
+      ],
+      "settledMs": 52.0915,
+      "settingsGrid": "right",
+      "netHeapBytes": 557792,
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/05-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "elapsedMs": 1.8485,
+      "controls": 31
+    }
+  },
+  {
+    "baseline": {
+      "netHeapBytes": 564624,
+      "settingsGrid": "right",
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/06-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "settledMs": 53.227084,
+      "elapsedMs": 1.794,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/06-baseline/CompactProject/main.tex"
+      ],
+      "controls": 31
+    },
+    "candidate": {
+      "controls": 26,
+      "settledMs": 57.624917,
+      "settingsGrid": "left",
+      "netHeapBytes": 499616,
+      "right": [],
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/06-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/06-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "elapsedMs": 2.554667
+    }
+  },
+  {
+    "candidate": {
+      "settledMs": 57.145583,
+      "controls": 26,
+      "netHeapBytes": 504144,
+      "elapsedMs": 3.375875,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/07-candidate/CompactProject/main.tex",
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/07-candidate/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "settingsGrid": "left",
+      "right": []
+    },
+    "baseline": {
+      "controls": 31,
+      "settledMs": 52.873916,
+      "left": [
+        "texeed://source:/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/07-baseline/CompactProject/main.tex"
+      ],
+      "settingsGrid": "right",
+      "right": [
+        "/tmp/texeed-compact-grid.DGJgjGjD/appkit-paired/grid-d3wkqqdg/07-baseline/CompactProject/main.tex",
+        "texeed://ai-settings"
+      ],
+      "netHeapBytes": 537184,
+      "elapsedMs": 1.750958
+    }
+  }
+]

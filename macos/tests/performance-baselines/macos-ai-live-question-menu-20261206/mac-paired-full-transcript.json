@@ -1,0 +1,398 @@
+{
+  "before": "e6baada",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 462.990917,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1242560,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.141875,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 1042.370667,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 425616,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.1375,
+          "session": "cited"
+        }
+      ],
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 461.594875,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1253952,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 989.643084,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 246224,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 414.059375,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1238496,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 813.175459,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 254368,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ],
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 365.59375,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1245056,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.139167,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 752.655208,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 333424,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.116,
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 381.257208,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1246272,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.136833,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 736.677875,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 327200,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.093167,
+          "session": "cited"
+        }
+      ],
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 415.673,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1252816,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 755.263875,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 253104,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 373.939416,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1219184,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 759.522083,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 254816,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ],
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 374.458542,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1248224,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.178666,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 745.575792,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 307088,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.098334,
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 368.286208,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1246640,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.15025,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 783.653666,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 322992,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.131375,
+          "session": "cited"
+        }
+      ],
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 369.413,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1243488,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 734.425708,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 359280,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 371.163917,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1235584,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 746.539875,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 248288,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ],
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 382.235792,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1254752,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.172,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 743.690708,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 296000,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.108625,
+          "session": "cited"
+        }
+      ]
+    },
+    {
+      "candidate": [
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 373.813834,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1263520,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.130958,
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "acceptedMs": 743.060625,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 284864,
+          "pendingContextMenu": [
+            "为所选内容添加标签",
+            "复制",
+            "全选"
+          ],
+          "preCheckpointMenuMs": 0.109834,
+          "session": "cited"
+        }
+      ],
+      "before": [
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 372.328833,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 1249952,
+          "pendingContextMenu": [],
+          "session": "plain"
+        },
+        {
+          "acceptedContextMenu": [],
+          "acceptedMs": 742.089917,
+          "controlsAtAcknowledgement": 26,
+          "netHeapAtAcknowledgement": 246336,
+          "pendingContextMenu": [],
+          "session": "cited"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "5d547772",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "immediateMS": 2.086917,
+      "milliseconds": 194.883667,
+      "netLiveMallocBytes": 984976,
+      "objects": 0,
+      "typeBytes": -230512,
+      "typeMS": 294.784917
+    },
+    {
+      "controls": 1,
+      "immediateMS": 1.849583,
+      "milliseconds": 292.75875,
+      "netLiveMallocBytes": 550176,
+      "objects": 0,
+      "typeBytes": 210048,
+      "typeMS": 191.401583
+    },
+    {
+      "controls": 1,
+      "immediateMS": 1.838125,
+      "milliseconds": 296.758416,
+      "netLiveMallocBytes": 544480,
+      "objects": 0,
+      "typeBytes": 206240,
+      "typeMS": 204.4705
+    },
+    {
+      "controls": 1,
+      "immediateMS": 1.7035,
+      "milliseconds": 293.446708,
+      "netLiveMallocBytes": 714176,
+      "objects": 0,
+      "typeBytes": 61536,
+      "typeMS": 196.942
+    },
+    {
+      "controls": 1,
+      "immediateMS": 1.832667,
+      "milliseconds": 297.891458,
+      "netLiveMallocBytes": 547472,
+      "objects": 0,
+      "typeBytes": 208448,
+      "typeMS": 196.082875
+    },
+    {
+      "controls": 1,
+      "immediateMS": 2.137458,
+      "milliseconds": 292.183125,
+      "netLiveMallocBytes": 618288,
+      "objects": 0,
+      "typeBytes": 196384,
+      "typeMS": 199.807166
+    },
+    {
+      "controls": 1,
+      "immediateMS": 1.777958,
+      "milliseconds": 195.81375,
+      "netLiveMallocBytes": 869296,
+      "objects": 0,
+      "typeBytes": -243232,
+      "typeMS": 183.085666
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "immediateMS": 3.940708,
+      "milliseconds": 210.470834,
+      "netLiveMallocBytes": 879696,
+      "objects": 1,
+      "typeBytes": 1928960,
+      "typeMS": 206.4235
+    },
+    {
+      "controls": 1,
+      "immediateMS": 4.232,
+      "milliseconds": 293.753,
+      "netLiveMallocBytes": 708432,
+      "objects": 1,
+      "typeBytes": 2213680,
+      "typeMS": 202.088583
+    },
+    {
+      "controls": 1,
+      "immediateMS": 3.773958,
+      "milliseconds": 296.376375,
+      "netLiveMallocBytes": 707024,
+      "objects": 1,
+      "typeBytes": 2123744,
+      "typeMS": 204.627708
+    },
+    {
+      "controls": 1,
+      "immediateMS": 3.971667,
+      "milliseconds": 302.680792,
+      "netLiveMallocBytes": 662448,
+      "objects": 1,
+      "typeBytes": 2102096,
+      "typeMS": 209.432584
+    },
+    {
+      "controls": 1,
+      "immediateMS": 3.792125,
+      "milliseconds": 200.231917,
+      "netLiveMallocBytes": 993904,
+      "objects": 1,
+      "typeBytes": 1808800,
+      "typeMS": 299.27525
+    },
+    {
+      "controls": 1,
+      "immediateMS": 3.788959,
+      "milliseconds": 302.568417,
+      "netLiveMallocBytes": 734784,
+      "objects": 1,
+      "typeBytes": 2083888,
+      "typeMS": 215.576459
+    },
+    {
+      "controls": 1,
+      "immediateMS": 3.982417,
+      "milliseconds": 198.383208,
+      "netLiveMallocBytes": 994512,
+      "objects": 1,
+      "typeBytes": 1911232,
+      "typeMS": 314.082834
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 292.75875,
+      "candidateMedian": 293.753,
+      "pairedDeltaMedian": 2.5694579999999974
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 618288,
+      "candidateMedian": 734784,
+      "pairedDeltaMedian": 125216
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 196.942,
+      "candidateMedian": 209.432584,
+      "pairedDeltaMedian": 12.490583999999984
+    },
+    "typeBytes": {
+      "beforeMedian": 196384,
+      "candidateMedian": 2083888,
+      "pairedDeltaMedian": 2003632
+    },
+    "immediateMS": {
+      "beforeMedian": 1.838125,
+      "candidateMedian": 3.940708,
+      "pairedDeltaMedian": 1.959458
+    },
+    "objects": {
+      "beforeMedian": 0,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 1
+    }
+  },
+  "control": "web"
+}

@@ -1,0 +1,107 @@
+{
+  "reference": "2235abb",
+  "phase": "native-3",
+  "inputs": [
+    {
+      "file": "A.tex",
+      "bytes": 180,
+      "CR": 0,
+      "LF": 7,
+      "last": 10,
+      "first": 92,
+      "SHA256": "26A2B66EFA302ACA021BD99681E3854F12D0BB5C2C035943D25A73F65BA1E14C",
+      "tex": "\\documentclass[12pt,a4paper]{article}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n{\\LARGE ALPHA-ONE-PAGE}\\par\\medskip\nALPHA-BODY-ONE\\par\nAlpha control reading.\\par\n\\end{document}\n"
+    },
+    {
+      "file": "B.tex",
+      "bytes": 287,
+      "CR": 0,
+      "LF": 11,
+      "last": 10,
+      "first": 92,
+      "SHA256": "94D1A29AE1AD1954F011ADE439A491CE81CC85EED9CF14E1686C8A0719B9980C",
+      "tex": "\\documentclass[12pt,a4paper]{article}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n{\\LARGE BRAVO-THREE-PAGES}\\par\\medskip\nBRAVO-BODY-ONE\\par\nLIVE-BEFORE\\par\n\\newpage\\section*{BRAVO-PAGE-TWO}\nBravo second page.\\par\n\\newpage\\section*{BRAVO-PAGE-THREE}\nBravo third page.\\par\n\\end{document}\n"
+    },
+    {
+      "file": "B-expected-live.tex",
+      "bytes": 302,
+      "CR": 0,
+      "LF": 11,
+      "last": 10,
+      "first": 92,
+      "SHA256": "3CD7CB262C4609D2E8D88DD1D95B71AFAAF012793DA0C2E7D5D0E42AB3418ED6",
+      "tex": "\\documentclass[12pt,a4paper]{article}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n{\\LARGE BRAVO-THREE-PAGES}\\par\\medskip\nBRAVO-BODY-ONE\\par\nLIVE-BEFORE-AFTER-REENABLE\\par\n\\newpage\\section*{BRAVO-PAGE-TWO}\nBravo second page.\\par\n\\newpage\\section*{BRAVO-PAGE-THREE}\nBravo third page.\\par\n\\end{document}\n"
+    }
+  ],
+  "stages": [
+    {
+      "step": "before-file-print-command",
+      "active": "B.tex",
+      "path": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "print": null,
+      "pages": null,
+      "openB": false,
+      "shown": null,
+      "shownPath": null,
+      "shownPane": null,
+      "left": null,
+      "right": null,
+      "shownPages": null
+    },
+    {
+      "step": "actual-print-window",
+      "active": null,
+      "path": null,
+      "print": ".texeed/preview/entry-8d849a241c3a13fb/B.pdf",
+      "pages": 3,
+      "openB": null,
+      "shown": null,
+      "shownPath": null,
+      "shownPane": null,
+      "left": null,
+      "right": null,
+      "shownPages": null
+    },
+    {
+      "step": "after-show-project-main",
+      "active": null,
+      "path": null,
+      "print": null,
+      "pages": null,
+      "openB": null,
+      "shown": "A.tex",
+      "shownPath": ".texeed/preview/A.pdf",
+      "shownPane": "Right",
+      "left": "A.tex",
+      "right": "A preview",
+      "shownPages": 1
+    }
+  ],
+  "observations": {
+    "exitCode": 0,
+    "runSeconds": 14.49,
+    "context": {
+      "trigger": "real WPF secondary PreviewMouseDown and ContextMenuOpening/Opened",
+      "activeAtMouseDown": "B.tex",
+      "previewProjectAtMouseDown": "B.tex",
+      "nextBuildAtMouseDown": "B.tex",
+      "focusedPane": "Right",
+      "menu": [
+        "跳转到源码",
+        "AI 圈点"
+      ],
+      "closedBy": "focus dismissal after Esc reached Win32/WPF but left the private desktop popup visible",
+      "activeAfterMenuDismissal": "B.tex",
+      "exportSource": "B.pdf",
+      "saveDialogDefaultStem": "fixture"
+    },
+    "livePreview": {
+      "entry": "B.tex",
+      "debounceMS": 1000,
+      "buildStartedMS": 1009.29,
+      "sourceSavedMS": 1072.793,
+      "publishedPDFWithExpectedTextMS": 1949.288,
+      "otherSourceUnchanged": true
+    }
+  }
+}

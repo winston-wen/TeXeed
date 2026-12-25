@@ -1,0 +1,141 @@
+{
+  "before": "31c30e7",
+  "macOS": "27.2.1",
+  "arch": "arm64",
+  "fixtureSHA256": "5e6a3d8f721e9a97aa50bbb1decb0ffc9f800e5ed477fffc8419e626bbd93911",
+  "pairs": [
+    {
+      "candidate": {
+        "bridgeMilliseconds": 94.363625,
+        "dispatchMilliseconds": 0.176125,
+        "netLiveHeapBytes": 13072,
+        "settledMilliseconds": 153.177833,
+        "stored": true,
+        "visibleControls": 29
+      },
+      "before": {
+        "bridgeMilliseconds": 79.336334,
+        "dispatchMilliseconds": 0.150584,
+        "netLiveHeapBytes": -63488,
+        "settledMilliseconds": 135.4245,
+        "stored": false,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "bridgeMilliseconds": 85.354958,
+        "dispatchMilliseconds": 0.230125,
+        "netLiveHeapBytes": -42480,
+        "settledMilliseconds": 136.332041,
+        "stored": false,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "bridgeMilliseconds": 93.717125,
+        "dispatchMilliseconds": 0.238333,
+        "netLiveHeapBytes": 17952,
+        "settledMilliseconds": 147.036583,
+        "stored": true,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "bridgeMilliseconds": 96.405625,
+        "dispatchMilliseconds": 0.151959,
+        "netLiveHeapBytes": 1472,
+        "settledMilliseconds": 147.934084,
+        "stored": true,
+        "visibleControls": 29
+      },
+      "before": {
+        "bridgeMilliseconds": 83.501542,
+        "dispatchMilliseconds": 0.203,
+        "netLiveHeapBytes": 640128,
+        "settledMilliseconds": 138.74,
+        "stored": false,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "bridgeMilliseconds": 81.406625,
+        "dispatchMilliseconds": 0.16975,
+        "netLiveHeapBytes": -35344,
+        "settledMilliseconds": 133.521209,
+        "stored": false,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "bridgeMilliseconds": 92.52,
+        "dispatchMilliseconds": 0.136708,
+        "netLiveHeapBytes": 14064,
+        "settledMilliseconds": 143.547541,
+        "stored": true,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "bridgeMilliseconds": 90.065667,
+        "dispatchMilliseconds": 0.13275,
+        "netLiveHeapBytes": 19408,
+        "settledMilliseconds": 143.883042,
+        "stored": true,
+        "visibleControls": 29
+      },
+      "before": {
+        "bridgeMilliseconds": 81.268292,
+        "dispatchMilliseconds": 0.142417,
+        "netLiveHeapBytes": -36352,
+        "settledMilliseconds": 137.365709,
+        "stored": false,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "bridgeMilliseconds": 78.993625,
+        "dispatchMilliseconds": 0.149375,
+        "netLiveHeapBytes": -75872,
+        "settledMilliseconds": 130.305709,
+        "stored": false,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "bridgeMilliseconds": 95.002291,
+        "dispatchMilliseconds": 0.143333,
+        "netLiveHeapBytes": 11472,
+        "settledMilliseconds": 148.520291,
+        "stored": true,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "bridgeMilliseconds": 95.071209,
+        "dispatchMilliseconds": 0.156334,
+        "netLiveHeapBytes": 4384,
+        "settledMilliseconds": 147.285417,
+        "stored": true,
+        "visibleControls": 29
+      },
+      "before": {
+        "bridgeMilliseconds": 81.080375,
+        "dispatchMilliseconds": 0.193708,
+        "netLiveHeapBytes": -32176,
+        "settledMilliseconds": 134.620167,
+        "stored": false,
+        "visibleControls": 29
+      }
+    }
+  ],
+  "pairedMedians": {
+    "dispatchMilliseconds": -0.009666999999999981,
+    "bridgeMilliseconds": 12.904083,
+    "settledMilliseconds": 10.704542000000004,
+    "netLiveHeapBytes": 55760,
+    "visibleControls": 0
+  }
+}

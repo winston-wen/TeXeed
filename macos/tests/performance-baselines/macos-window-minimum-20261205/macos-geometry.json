@@ -1,0 +1,652 @@
+{
+  "before": {
+    "proposed700": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          700,
+          643
+        ],
+        "frame": [
+          700,
+          675
+        ],
+        "requestedOuter": [
+          700,
+          675
+        ]
+      },
+      "recentHeight": 391,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            20,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            108,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            196,
+            80,
+            69.5,
+            28
+          ],
+          "visibleWidth": 69.5,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            273.5,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        }
+      },
+      "clicked": []
+    },
+    "proposed-min-width": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          448
+        ],
+        "frame": [
+          280,
+          480
+        ],
+        "requestedOuter": [
+          280,
+          480
+        ]
+      },
+      "recentHeight": 196,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            20,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            108,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            196,
+            80,
+            69.5,
+            28
+          ],
+          "visibleWidth": 64,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            273.5,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 0,
+          "hit": false
+        }
+      },
+      "clicked": [
+        "打开文档",
+        "新建文档",
+        "AI 设置"
+      ]
+    },
+    "proposed-min": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          288
+        ],
+        "frame": [
+          280,
+          320
+        ],
+        "requestedOuter": [
+          280,
+          320
+        ]
+      },
+      "recentHeight": 79,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            12,
+            54,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            100,
+            54,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            188,
+            54,
+            69.5,
+            28
+          ],
+          "visibleWidth": 69.5,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            265.5,
+            54,
+            80,
+            28
+          ],
+          "visibleWidth": 2.5,
+          "hit": true
+        }
+      },
+      "clicked": [
+        "打开文档",
+        "新建文档",
+        "AI 设置",
+        "打开示例"
+      ]
+    }
+  },
+  "candidate": {
+    "proposed700": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          700,
+          643
+        ],
+        "frame": [
+          700,
+          675
+        ],
+        "requestedOuter": [
+          700,
+          675
+        ]
+      },
+      "recentHeight": 391,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            20,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            108,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            196,
+            80,
+            69.5,
+            28
+          ],
+          "visibleWidth": 69.5,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            273.5,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        }
+      },
+      "clicked": []
+    },
+    "proposed-min-width": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          448
+        ],
+        "frame": [
+          280,
+          480
+        ],
+        "requestedOuter": [
+          280,
+          480
+        ]
+      },
+      "recentHeight": 164,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            20,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            104,
+            80,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            188,
+            80,
+            69.5,
+            28
+          ],
+          "visibleWidth": 69.5,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            20,
+            112,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        }
+      },
+      "clicked": [
+        "打开文档",
+        "新建文档",
+        "AI 设置",
+        "打开示例"
+      ]
+    },
+    "proposed-min": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          288
+        ],
+        "frame": [
+          280,
+          320
+        ],
+        "requestedOuter": [
+          280,
+          320
+        ]
+      },
+      "recentHeight": 47,
+      "buttons": {
+        "打开文档": {
+          "frame": [
+            12,
+            54,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "新建文档": {
+          "frame": [
+            96,
+            54,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        },
+        "AI 设置": {
+          "frame": [
+            180,
+            54,
+            69.5,
+            28
+          ],
+          "visibleWidth": 69.5,
+          "hit": true
+        },
+        "打开示例": {
+          "frame": [
+            12,
+            86,
+            80,
+            28
+          ],
+          "visibleWidth": 80,
+          "hit": true
+        }
+      },
+      "clicked": [
+        "打开文档",
+        "新建文档",
+        "AI 设置",
+        "打开示例"
+      ]
+    }
+  },
+  "workspace": {
+    "proposed700": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          700,
+          643
+        ],
+        "frame": [
+          700,
+          675
+        ],
+        "requestedOuter": [
+          700,
+          675
+        ]
+      },
+      "states": [
+        {
+          "style": "expanded",
+          "gridWidth": 778,
+          "railHitButtons": 6,
+          "sourceHitControls": 7,
+          "pdfHitControls": 9,
+          "editorWidth": 240,
+          "previewWidth": 162
+        },
+        {
+          "style": "saved333",
+          "gridWidth": 817,
+          "railHitButtons": 6,
+          "sourceHitControls": 7,
+          "pdfHitControls": 7,
+          "editorWidth": 240,
+          "previewWidth": 123
+        },
+        {
+          "style": "rail",
+          "gridWidth": 700,
+          "railHitButtons": 6,
+          "sourceHitControls": 7,
+          "pdfHitControls": 12,
+          "editorWidth": 336.41025641025647,
+          "previewWidth": 319.58974358974353
+        },
+        {
+          "style": "source-rail",
+          "gridWidth": 700,
+          "railHitButtons": 6,
+          "sourceHitControls": 7,
+          "pdfHitControls": 0,
+          "editorWidth": 658,
+          "previewWidth": 0
+        },
+        {
+          "style": "source-expanded",
+          "gridWidth": 700,
+          "railHitButtons": 6,
+          "sourceHitControls": 7,
+          "pdfHitControls": 0,
+          "editorWidth": 404,
+          "previewWidth": 0
+        }
+      ],
+      "railRecovery": {}
+    },
+    "proposed-min-width": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          448
+        ],
+        "frame": [
+          280,
+          480
+        ],
+        "requestedOuter": [
+          280,
+          480
+        ]
+      },
+      "states": [
+        {
+          "style": "expanded",
+          "gridWidth": 778,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        },
+        {
+          "style": "saved333",
+          "gridWidth": 817,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        },
+        {
+          "style": "rail",
+          "gridWidth": 524,
+          "railHitButtons": 6,
+          "sourceHitControls": 8,
+          "pdfHitControls": 0,
+          "editorWidth": 238,
+          "previewWidth": 0
+        },
+        {
+          "style": "source-rail",
+          "gridWidth": 282,
+          "railHitButtons": 6,
+          "sourceHitControls": 8,
+          "pdfHitControls": 0,
+          "editorWidth": 238,
+          "previewWidth": 0
+        },
+        {
+          "style": "source-expanded",
+          "gridWidth": 536,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        }
+      ],
+      "railRecovery": {}
+    },
+    "proposed-min": {
+      "window": {
+        "configuredMin": [
+          280,
+          320
+        ],
+        "content": [
+          280,
+          288
+        ],
+        "frame": [
+          280,
+          320
+        ],
+        "requestedOuter": [
+          280,
+          320
+        ]
+      },
+      "states": [
+        {
+          "style": "expanded",
+          "gridWidth": 778,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        },
+        {
+          "style": "saved333",
+          "gridWidth": 817,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        },
+        {
+          "style": "rail",
+          "gridWidth": 524,
+          "railHitButtons": 6,
+          "sourceHitControls": 8,
+          "pdfHitControls": 0,
+          "editorWidth": 238,
+          "previewWidth": 0
+        },
+        {
+          "style": "source-rail",
+          "gridWidth": 282,
+          "railHitButtons": 6,
+          "sourceHitControls": 8,
+          "pdfHitControls": 0,
+          "editorWidth": 238,
+          "previewWidth": 0
+        },
+        {
+          "style": "source-expanded",
+          "gridWidth": 536,
+          "railHitButtons": 6,
+          "sourceHitControls": 0,
+          "pdfHitControls": 0,
+          "editorWidth": 0,
+          "previewWidth": 0
+        }
+      ],
+      "railRecovery": {
+        "collapsed": true,
+        "expandedAgain": true,
+        "outlineClick": true,
+        "outlineClickAgain": true,
+        "preview": {
+          "frame": [
+            284,
+            29,
+            240,
+            219
+          ],
+          "hidden": false,
+          "hit": false,
+          "visible": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "source": {
+          "frame": [
+            42,
+            29,
+            240,
+            219
+          ],
+          "hidden": false,
+          "hit": true,
+          "visible": [
+            42,
+            29,
+            238,
+            219
+          ]
+        }
+      }
+    }
+  }
+}

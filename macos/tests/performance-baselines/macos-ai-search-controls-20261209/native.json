@@ -1,0 +1,454 @@
+{
+  "baselineRevision": "e807ee8b",
+  "fixtureSHA256": "20381dbe00a3b7669009833dc0f0bf9c8f2b440ea9906e0f8d1fadedda1bedcd",
+  "bridgeSHA256": "f42b4b32ef70bb2e3039151e69e30f9324e5ce484f9c32fa33cdfd5939ff3ff5",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "warmupPairs": 1,
+  "candidateBuild": 205,
+  "panel": [780, 700],
+  "measurement": "AppKit offscreen in a two-pane TeXeedWindow. Synthetic keyboard and mouse events dispatch through the window. Alternating run order after warm-up.",
+  "controlSamples": {
+    "baseline": {
+      "anchorY": [482.93749088048935, 482.93749088048935, 482.93749088048935],
+      "escape-arrow": false,
+      "escape-composer": false,
+      "escape-query": true,
+      "escape-reader": false,
+      "hitClickFocused": false,
+      "hitClickStatus": "1/2",
+      "hitFrames": [
+        [20, 39.5, 668, 30],
+        [692, 47, 34, 15],
+        [730, 39.5, 15, 30],
+        [751, 39.5, 15, 30]
+      ],
+      "zeroClickFocused": false,
+      "zeroEnabled": [
+        false,
+        false
+      ],
+      "zeroFrames": [
+        [20, 39.5, 668, 30],
+        [692, 47, 34, 15],
+        [730, 39.5, 15, 30],
+        [751, 39.5, 15, 30]
+      ]
+    },
+    "candidate": {
+      "anchorY": [482.93749088048935, 482.93749088048935, 482.93749088048935],
+      "escape-arrow": true,
+      "escape-composer": true,
+      "escape-query": true,
+      "escape-reader": true,
+      "hitClickFocused": true,
+      "hitClickStatus": "2/2",
+      "hitFrames": [
+        [20, 35.5, 666.5, 30],
+        [692.5, 42, 19, 17],
+        [720.5, 35.5, 18.5, 30],
+        [745, 35.5, 18, 30]
+      ],
+      "zeroClickFocused": true,
+      "zeroEnabled": [
+        true,
+        true
+      ],
+      "zeroFrames": [
+        [20, 35.5, 678.5, 30],
+        [704.5, 42, 7, 17],
+        [720.5, 35.5, 18.5, 30],
+        [745, 35.5, 18, 30]
+      ]
+    }
+  },
+  "queryMetrics": [
+    "milliseconds",
+    "netLiveMallocBytes",
+    "visibleControls"
+  ],
+  "queryOrder": [
+    "回环词",
+    "ASCII-MISSING-2635",
+    "没有的汉字检索词",
+    "ΑΛΛΗΣ"
+  ],
+  "interactionMetrics": [
+    "elapsedMilliseconds",
+    "netLiveMallocBytes",
+    "visibleControls"
+  ],
+  "pairedMedians": {
+    "回环词": {
+      "milliseconds": {
+        "baseline": 7.150584,
+        "candidate": 4.787166,
+        "pairedDelta": -0.6453329999999999
+      },
+      "netLiveMallocBytes": {
+        "baseline": 228512,
+        "candidate": 731136,
+        "pairedDelta": 501376
+      },
+      "visibleControls": {
+        "baseline": 33,
+        "candidate": 31,
+        "pairedDelta": -2
+      }
+    },
+    "ASCII-MISSING-2635": {
+      "milliseconds": {
+        "baseline": 3.2755,
+        "candidate": 2.953833,
+        "pairedDelta": -0.23195699999999997
+      },
+      "netLiveMallocBytes": {
+        "baseline": 700912,
+        "candidate": 1232528,
+        "pairedDelta": 531616
+      },
+      "visibleControls": {
+        "baseline": 33,
+        "candidate": 31,
+        "pairedDelta": -2
+      }
+    },
+    "没有的汉字检索词": {
+      "milliseconds": {
+        "baseline": 2.451583,
+        "candidate": 2.1325,
+        "pairedDelta": -0.3139590000000001
+      },
+      "netLiveMallocBytes": {
+        "baseline": 868576,
+        "candidate": 1334512,
+        "pairedDelta": 457216
+      },
+      "visibleControls": {
+        "baseline": 33,
+        "candidate": 31,
+        "pairedDelta": -2
+      }
+    },
+    "ΑΛΛΗΣ": {
+      "milliseconds": {
+        "baseline": 2.730542,
+        "candidate": 2.3425,
+        "pairedDelta": -0.38566699999999976
+      },
+      "netLiveMallocBytes": {
+        "baseline": 894032,
+        "candidate": 1366848,
+        "pairedDelta": 471424
+      },
+      "visibleControls": {
+        "baseline": 33,
+        "candidate": 31,
+        "pairedDelta": -2
+      }
+    }
+  },
+  "pairedSamples": [
+    {
+      "baseline": {
+        "queries": [
+          [4.580458, 279648, 33],
+          [3.2755, 740304, 33],
+          [2.363292, 918880, 33],
+          [2.732917, 948928, 33]
+        ],
+        "interaction": [375.124917, 296304, 21]
+      },
+      "candidate": {
+        "queries": [
+          [5.401459, 742096, 31],
+          [3.047125, 1254848, 31],
+          [2.1325, 1337952, 31],
+          [2.249833, 1369824, 31]
+        ],
+        "interaction": [381.543541, 221888, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [7.150584, 229216, 33],
+          [3.185125, 674960, 33],
+          [2.336167, 851824, 33],
+          [2.787625, 894032, 33]
+        ],
+        "interaction": [366.190083, 301344, 21]
+      },
+      "candidate": {
+        "queries": [
+          [4.464083, 789632, 31],
+          [2.953833, 1256992, 31],
+          [2.106708, 1343152, 31],
+          [2.353917, 1385728, 31]
+        ],
+        "interaction": [371.192917, 233280, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [9.738542, 223136, 33],
+          [2.947625, 714928, 33],
+          [2.481792, 874592, 33],
+          [2.730542, 899968, 33]
+        ],
+        "interaction": [377.58125, 307696, 21]
+      },
+      "candidate": {
+        "queries": [
+          [4.787166, 717024, 31],
+          [3.080625, 1218944, 31],
+          [2.167833, 1304672, 31],
+          [2.3425, 1336176, 31]
+        ],
+        "interaction": [377.9395, 232480, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [8.251916, 224944, 33],
+          [3.418625, 711808, 33],
+          [2.451583, 862720, 33],
+          [2.64975, 884448, 33]
+        ],
+        "interaction": [371.780416, 287568, 21]
+      },
+      "candidate": {
+        "queries": [
+          [7.606583, 721808, 31],
+          [2.82975, 1225440, 31],
+          [2.176917, 1319936, 31],
+          [2.332709, 1355872, 31]
+        ],
+        "interaction": [383.489334, 224928, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [10.243375, 219504, 33],
+          [3.430209, 700912, 33],
+          [2.607875, 869936, 33],
+          [2.525083, 885920, 33]
+        ],
+        "interaction": [371.382125, 274064, 21]
+      },
+      "candidate": {
+        "queries": [
+          [4.734542, 731136, 31],
+          [2.659042, 1232528, 31],
+          [2.262833, 1334512, 31],
+          [2.447833, 1366848, 31]
+        ],
+        "interaction": [379.818, 217600, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [4.946041, 230544, 33],
+          [3.263666, 682736, 33],
+          [2.75175, 844176, 33],
+          [2.4865, 859824, 33]
+        ],
+        "interaction": [366.538167, 283728, 21]
+      },
+      "candidate": {
+        "queries": [
+          [4.391709, 761840, 31],
+          [3.031709, 1249296, 31],
+          [1.961917, 1338464, 31],
+          [2.100833, 1373520, 31]
+        ],
+        "interaction": [372.454583, 247296, 21]
+      }
+    },
+    {
+      "baseline": {
+        "queries": [
+          [4.548542, 228512, 33],
+          [3.885459, 682880, 33],
+          [2.387041, 868576, 33],
+          [3.093792, 903376, 33]
+        ],
+        "interaction": [381.486125, 300480, 21]
+      },
+      "candidate": {
+        "queries": [
+          [4.934, 729888, 31],
+          [2.695458, 1229472, 31],
+          [1.979959, 1319968, 31],
+          [2.7275, 1344704, 31]
+        ],
+        "interaction": [389.494459, 223664, 21]
+      }
+    }
+  ],
+  "interactionMedians": {
+    "elapsedMilliseconds": {
+      "baseline": 371.780416,
+      "candidate": 379.818,
+      "pairedDelta": 6.4186240000000225
+    },
+    "netLiveMallocBytes": {
+      "baseline": 296304,
+      "candidate": 224928,
+      "pairedDelta": -68064
+    },
+    "visibleControls": {
+      "baseline": 21,
+      "candidate": 21,
+      "pairedDelta": 0
+    }
+  },
+  "functional": {
+    "leftDraft": "本栏保留的草稿",
+    "lexicalMatches": {
+      "bom-edge": [],
+      "composed": [
+        "a2"
+      ],
+      "decomposed": [
+        "a3"
+      ],
+      "greek-mu": [
+        "a2",
+        "a3"
+      ],
+      "lambda": [
+        "a2",
+        "a3"
+      ],
+      "lambda-upper": [
+        "a2",
+        "a3"
+      ],
+      "micro-sign": [
+        "a2",
+        "a3"
+      ],
+      "real-spaces": [
+        "a1",
+        "a3"
+      ],
+      "sharp-s": [
+        "a1"
+      ],
+      "upper-ss": [
+        "a2"
+      ],
+      "zero-width-alone": [
+        "a4"
+      ],
+      "zero-width-edges": []
+    },
+    "lexicalStatus": {
+      "bom-edge": "0",
+      "composed": "1/1",
+      "decomposed": "1/1",
+      "greek-mu": "1/2",
+      "lambda": "1/2",
+      "lambda-upper": "1/2",
+      "micro-sign": "2/2",
+      "real-spaces": "1/2",
+      "sharp-s": "1/1",
+      "upper-ss": "1/1",
+      "zero-width-alone": "1/1",
+      "zero-width-edges": "0"
+    },
+    "otherPane": [
+      "b1"
+    ],
+    "rightDraft": "另一栏保留的草稿",
+    "savedNewQueryMatches": [
+      "a4"
+    ],
+    "savedOldQueryMatches": [],
+    "wrapVisits": [
+      "a1",
+      "a3",
+      "a1"
+    ],
+    "savedAnswer": "改稿新词 · 零宽左​零宽右",
+    "originalAnswerRetainedInHistory": true
+  },
+  "systemFontDiagnostic": {
+    "change": "Only set the candidate query input to AppKit system font at 13 pt after applying the theme. The shipping input remains in Sarasa Mono SC.",
+    "pairedMedians": {
+      "回环词": {
+        "milliseconds": {
+          "baseline": 4.56575,
+          "candidate": 4.727583,
+          "pairedDelta": 0.07970800000000011
+        },
+        "netLiveMallocBytes": {
+          "baseline": 234496,
+          "candidate": 284704,
+          "pairedDelta": 51968
+        },
+        "visibleControls": {
+          "baseline": 33,
+          "candidate": 31,
+          "pairedDelta": -2
+        }
+      },
+      "ASCII-MISSING-2635": {
+        "milliseconds": {
+          "baseline": 3.02,
+          "candidate": 2.640458,
+          "pairedDelta": -0.3958330000000001
+        },
+        "netLiveMallocBytes": {
+          "baseline": 704368,
+          "candidate": 779872,
+          "pairedDelta": 75504
+        },
+        "visibleControls": {
+          "baseline": 33,
+          "candidate": 31,
+          "pairedDelta": -2
+        }
+      },
+      "没有的汉字检索词": {
+        "milliseconds": {
+          "baseline": 2.437583,
+          "candidate": 2.124292,
+          "pairedDelta": -0.38445799999999997
+        },
+        "netLiveMallocBytes": {
+          "baseline": 881536,
+          "candidate": 920544,
+          "pairedDelta": 24416
+        },
+        "visibleControls": {
+          "baseline": 33,
+          "candidate": 31,
+          "pairedDelta": -2
+        }
+      },
+      "ΑΛΛΗΣ": {
+        "milliseconds": {
+          "baseline": 3.130667,
+          "candidate": 2.8375,
+          "pairedDelta": -0.198083
+        },
+        "netLiveMallocBytes": {
+          "baseline": 910928,
+          "candidate": 967472,
+          "pairedDelta": 47840
+        },
+        "visibleControls": {
+          "baseline": 33,
+          "candidate": 31,
+          "pairedDelta": -2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1667 @@
+{
+  "baselineRevision": "360c1e3b",
+  "fixtureSHA256": "20381dbe00a3b7669009833dc0f0bf9c8f2b440ea9906e0f8d1fadedda1bedcd",
+  "bridgeSHA256": "462a3fbc5fc20a3f9eac664d95c5a9c81074162812515686cdbc68e2b784977c",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "scenario": "Native query fields, find buttons, paragraph edit menu and saved answer in a two-pane offscreen window. Performance repeats the same four query inputs in 40 mixed-text turns; the visible result sets agree.",
+  "functional": {
+    "baseline": {
+      "leftDraft": "本栏保留的草稿",
+      "lexicalMatches": {
+        "bom-edge": [],
+        "composed": [
+          "a2"
+        ],
+        "decomposed": [
+          "a3"
+        ],
+        "greek-mu": [
+          "a2",
+          "a3"
+        ],
+        "lambda": [
+          "a2",
+          "a3"
+        ],
+        "lambda-upper": [
+          "a2",
+          "a3"
+        ],
+        "micro-sign": [
+          "a2",
+          "a3"
+        ],
+        "real-spaces": [
+          "a1",
+          "a3"
+        ],
+        "sharp-s": [
+          "a1"
+        ],
+        "upper-ss": [
+          "a2"
+        ],
+        "zero-width-alone": [
+          "a4"
+        ],
+        "zero-width-edges": []
+      },
+      "lexicalStatus": {
+        "bom-edge": "0",
+        "composed": "1/1",
+        "decomposed": "1/1",
+        "greek-mu": "1/2",
+        "lambda": "1/2",
+        "lambda-upper": "1/2",
+        "micro-sign": "2/2",
+        "real-spaces": "1/2",
+        "sharp-s": "1/1",
+        "upper-ss": "1/1",
+        "zero-width-alone": "1/1",
+        "zero-width-edges": "0"
+      },
+      "otherPane": [
+        "b1"
+      ],
+      "rightDraft": "另一栏保留的草稿",
+      "savedNewQueryMatches": [
+        "a4"
+      ],
+      "savedOldQueryMatches": [],
+      "wrapVisits": [
+        "a1",
+        "a3",
+        "a1"
+      ],
+      "savedAnswer": "改稿新词 · 零宽左​零宽右",
+      "originalAnswerRetainedInHistory": true
+    },
+    "candidate": {
+      "leftDraft": "本栏保留的草稿",
+      "lexicalMatches": {
+        "bom-edge": [],
+        "composed": [
+          "a2"
+        ],
+        "decomposed": [
+          "a3"
+        ],
+        "greek-mu": [
+          "a2",
+          "a3"
+        ],
+        "lambda": [
+          "a2",
+          "a3"
+        ],
+        "lambda-upper": [
+          "a2",
+          "a3"
+        ],
+        "micro-sign": [
+          "a2",
+          "a3"
+        ],
+        "real-spaces": [
+          "a1",
+          "a3"
+        ],
+        "sharp-s": [
+          "a1"
+        ],
+        "upper-ss": [
+          "a2"
+        ],
+        "zero-width-alone": [
+          "a4"
+        ],
+        "zero-width-edges": []
+      },
+      "lexicalStatus": {
+        "bom-edge": "0",
+        "composed": "1/1",
+        "decomposed": "1/1",
+        "greek-mu": "1/2",
+        "lambda": "1/2",
+        "lambda-upper": "1/2",
+        "micro-sign": "2/2",
+        "real-spaces": "1/2",
+        "sharp-s": "1/1",
+        "upper-ss": "1/1",
+        "zero-width-alone": "1/1",
+        "zero-width-edges": "0"
+      },
+      "otherPane": [
+        "b1"
+      ],
+      "rightDraft": "另一栏保留的草稿",
+      "savedNewQueryMatches": [
+        "a4"
+      ],
+      "savedOldQueryMatches": [],
+      "wrapVisits": [
+        "a1",
+        "a3",
+        "a1"
+      ],
+      "savedAnswer": "改稿新词 · 零宽左​零宽右",
+      "originalAnswerRetainedInHistory": true
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 375.444333,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 217328,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.634875,
+            "netLiveMallocBytes": 714592,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.338291,
+            "netLiveMallocBytes": 1197440,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.8075,
+            "netLiveMallocBytes": 1320864,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.752667,
+            "netLiveMallocBytes": 1365696,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 375.926834,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 285360,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.008667,
+            "netLiveMallocBytes": 843008,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.739417,
+            "netLiveMallocBytes": 1326000,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.99625,
+            "netLiveMallocBytes": 1453952,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.778042,
+            "netLiveMallocBytes": 1489936,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 370.133541,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 265584,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 30,
+        "measurements": [
+          {
+            "milliseconds": 4.040167,
+            "netLiveMallocBytes": 748064,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.245416,
+            "netLiveMallocBytes": 1225936,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.791709,
+            "netLiveMallocBytes": 1341472,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.803084,
+            "netLiveMallocBytes": 1377872,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 375.703458,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 245440,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 30,
+        "measurements": [
+          {
+            "milliseconds": 4.090709,
+            "netLiveMallocBytes": 741808,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.330709,
+            "netLiveMallocBytes": 1221040,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.904584,
+            "netLiveMallocBytes": 1349968,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.48375,
+            "netLiveMallocBytes": 1381904,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 382.921125,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 209984,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.234041,
+            "netLiveMallocBytes": 717600,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.8305,
+            "netLiveMallocBytes": 1219024,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.782625,
+            "netLiveMallocBytes": 1335424,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.600792,
+            "netLiveMallocBytes": 1356672,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 374.615042,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 230272,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 30,
+        "measurements": [
+          {
+            "milliseconds": 4.004584,
+            "netLiveMallocBytes": 742016,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 3.013041,
+            "netLiveMallocBytes": 1214976,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.953375,
+            "netLiveMallocBytes": 1348832,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.571542,
+            "netLiveMallocBytes": 1371040,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 386.230834,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 237952,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 30,
+        "measurements": [
+          {
+            "milliseconds": 3.988083,
+            "netLiveMallocBytes": 746160,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.062875,
+            "netLiveMallocBytes": 1227440,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.836834,
+            "netLiveMallocBytes": 1355152,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.88025,
+            "netLiveMallocBytes": 1383024,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 373.072792,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 208336,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.2085,
+            "netLiveMallocBytes": 696032,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.325833,
+            "netLiveMallocBytes": 1185856,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.956375,
+            "netLiveMallocBytes": 1319840,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.725042,
+            "netLiveMallocBytes": 1350224,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 386.381,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 272080,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.235042,
+            "netLiveMallocBytes": 723376,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.774,
+            "netLiveMallocBytes": 1207552,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.855166,
+            "netLiveMallocBytes": 1336704,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.436917,
+            "netLiveMallocBytes": 1357872,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 391.039709,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 202320,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.137292,
+            "netLiveMallocBytes": 696704,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.957,
+            "netLiveMallocBytes": 1204256,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.009,
+            "netLiveMallocBytes": 1333168,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.542083,
+            "netLiveMallocBytes": 1360032,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 379.54225,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 251760,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.441583,
+            "netLiveMallocBytes": 714608,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.295,
+            "netLiveMallocBytes": 1193504,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.8815,
+            "netLiveMallocBytes": 1323584,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.661084,
+            "netLiveMallocBytes": 1346096,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 386.161458,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 219984,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.302833,
+            "netLiveMallocBytes": 765040,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.881541,
+            "netLiveMallocBytes": 1243008,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.903125,
+            "netLiveMallocBytes": 1367696,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.715042,
+            "netLiveMallocBytes": 1417152,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 377.652875,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 235136,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.610125,
+            "netLiveMallocBytes": 713664,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.615625,
+            "netLiveMallocBytes": 1198208,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.962541,
+            "netLiveMallocBytes": 1318464,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.976083,
+            "netLiveMallocBytes": 1343344,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      },
+      "candidate": {
+        "controlInteractions": {
+          "anchorY": [
+            486.64666666666676,
+            486.64666666666676,
+            486.64666666666676
+          ],
+          "elapsedMilliseconds": 376.621709,
+          "escape-arrow": true,
+          "escape-composer": true,
+          "escape-query": true,
+          "escape-reader": true,
+          "hitClickFocused": true,
+          "hitClickStatus": "2/2",
+          "hitFrames": [
+            [
+              20,
+              35.289999999999964,
+              666.6455453125,
+              30.25
+            ],
+            [
+              692.6455453125,
+              41.76999999999998,
+              19.0810546875,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ],
+          "netLiveMallocBytes": 222752,
+          "visibleControls": 19,
+          "zeroClickFocused": true,
+          "zeroEnabled": [
+            true,
+            true
+          ],
+          "zeroFrames": [
+            [
+              20,
+              35.289999999999964,
+              678.7187875,
+              30.25
+            ],
+            [
+              704.7187875,
+              41.76999999999998,
+              7.0078125,
+              17.289999999999964
+            ],
+            [
+              720.7266,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ],
+            [
+              744.8633,
+              35.289999999999964,
+              18.13670000000002,
+              30.25
+            ]
+          ]
+        },
+        "controlsBefore": 29,
+        "measurements": [
+          {
+            "milliseconds": 4.062166,
+            "netLiveMallocBytes": 697280,
+            "query": "回环词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.194292,
+            "netLiveMallocBytes": 1174704,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 1.701625,
+            "netLiveMallocBytes": 1307840,
+            "query": "没有的汉字检索词",
+            "visibleControls": 29
+          },
+          {
+            "milliseconds": 2.687834,
+            "netLiveMallocBytes": 1342896,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 29
+          }
+        ]
+      }
+    }
+  ],
+  "warmupPairs": 1,
+  "medians": {
+    "回环词": {
+      "milliseconds": {
+        "baseline": 4.235042,
+        "candidate": 4.040167,
+        "pairedDelta": -0.22041699999999986
+      },
+      "netLiveMallocBytes": {
+        "baseline": 717600,
+        "candidate": 742016,
+        "pairedDelta": 6256
+      },
+      "visibleControls": {
+        "baseline": 29,
+        "candidate": 29,
+        "pairedDelta": 0
+      }
+    },
+    "ASCII-MISSING-2635": {
+      "milliseconds": {
+        "baseline": 2.615625,
+        "candidate": 2.295,
+        "pairedDelta": -0.08529300000000006
+      },
+      "netLiveMallocBytes": {
+        "baseline": 1207552,
+        "candidate": 1214976,
+        "pairedDelta": -3296
+      },
+      "visibleControls": {
+        "baseline": 29,
+        "candidate": 29,
+        "pairedDelta": 0
+      }
+    },
+    "没有的汉字检索词": {
+      "milliseconds": {
+        "baseline": 1.903125,
+        "candidate": 1.8815,
+        "pairedDelta": -0.021625000000000005
+      },
+      "netLiveMallocBytes": {
+        "baseline": 1335424,
+        "candidate": 1341472,
+        "pairedDelta": -3536
+      },
+      "visibleControls": {
+        "baseline": 29,
+        "candidate": 29,
+        "pairedDelta": 0
+      }
+    },
+    "ΑΛΛΗΣ": {
+      "milliseconds": {
+        "baseline": 2.715042,
+        "candidate": 2.687834,
+        "pairedDelta": 0.025374999999999925
+      },
+      "netLiveMallocBytes": {
+        "baseline": 1357872,
+        "candidate": 1371040,
+        "pairedDelta": 2160
+      },
+      "visibleControls": {
+        "baseline": 29,
+        "candidate": 29,
+        "pairedDelta": 0
+      }
+    }
+  }
+}

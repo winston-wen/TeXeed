@@ -1,0 +1,443 @@
+{
+  "browser": "159.0.8154.6",
+  "viewports": [
+    850,
+    1200,
+    420
+  ],
+  "warmupPairs": 1,
+  "settleAnimationFrames": 2,
+  "stats": {
+    "open": {
+      "elapsedMs": {
+        "before": 121.08179199999995,
+        "after": 121.18679199999997,
+        "pairedDelta": 1.6704999999999472
+      },
+      "heap": {
+        "before": 5317435,
+        "after": 5256282,
+        "pairedDelta": -31977
+      },
+      "controls": {
+        "before": 13,
+        "after": 13,
+        "pairedDelta": 0
+      }
+    },
+    "widen": {
+      "elapsedMs": {
+        "before": 24.26179200000024,
+        "after": 23.6379579999998,
+        "pairedDelta": -0.24720899999965695
+      },
+      "heap": {
+        "before": 6546777,
+        "after": 6486188,
+        "pairedDelta": -31593
+      },
+      "controls": {
+        "before": 13,
+        "after": 13,
+        "pairedDelta": 0
+      }
+    },
+    "narrow": {
+      "elapsedMs": {
+        "before": 33.282916000000114,
+        "after": 33.33191599999964,
+        "pairedDelta": 0.04629099999965547
+      },
+      "heap": {
+        "before": 6560480,
+        "after": 6499891,
+        "pairedDelta": -31593
+      },
+      "controls": {
+        "before": 13,
+        "after": 13,
+        "pairedDelta": 0
+      }
+    }
+  },
+  "pairs": [
+    {
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5194830,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 125.73404100000005
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6429172,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 35.90391699999998
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6442851,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.31758400000001
+        }
+      },
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5330687,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 123.60233300000004
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6559825,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.082375000000184
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6573528,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.44145800000001
+        }
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5123371,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 121.63929200000007
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6352481,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 21.293458999999984
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6366172,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.275416999999834
+        }
+      },
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5342906,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 124.12779100000012
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6572808,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.543332999999848
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6586511,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 34.08291699999995
+        }
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5341222,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 121.51404200000002
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6571120,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 22.422209000000066
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6584811,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.343208000000004
+        }
+      },
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5211963,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 119.84354200000007
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6441121,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 24.52141699999993
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6454824,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.196666999999934
+        }
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5332119,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 120.888375
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6561285,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.194458000000395
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6574988,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 34.057374999999865
+        }
+      },
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5368086,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 120.52787500000022
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6603864,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.611582999999882
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6617567,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.94900000000007
+        }
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5256282,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 104.7153330000001
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6486188,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.94479199999978
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6499891,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.26108400000021
+        }
+      },
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5371187,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 121.08179199999995
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6601221,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 24.26179200000024
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6614924,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.282916000000114
+        }
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5220351,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 108.13520800000015
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6450197,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 24.271166999999878
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6463900,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 31.732292000000143
+        }
+      },
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5188374,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 121.18679199999997
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6418604,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 24.02395800000022
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6432307,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.32958400000007
+        }
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "controls": 13,
+          "heap": 5241578,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 120.07558299999982
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6472796,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 23.6379579999998
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6486499,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.33191599999964
+        }
+      },
+      "before": {
+        "open": {
+          "controls": 13,
+          "heap": 5317435,
+          "draft": "接下来，比较两种折法的稳定性。",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 121.19558300000017
+        },
+        "widen": {
+          "controls": 13,
+          "heap": 6546777,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 39,
+          "elapsedMs": 24.55595799999992
+        },
+        "narrow": {
+          "controls": 13,
+          "heap": 6560480,
+          "draft": "第一行 123\n第二行 456\n第三行 789",
+          "editorHeight": 81,
+          "footerHeight": 65,
+          "elapsedMs": 33.28562499999998
+        }
+      }
+    }
+  ]
+}

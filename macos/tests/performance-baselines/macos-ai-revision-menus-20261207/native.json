@@ -1,0 +1,275 @@
+{
+  "baseline": "5bf1e589",
+  "samples": {
+    "1": {
+      "baseline": [
+        {
+          "netHeapBytes": 1221920,
+          "openMs": 6.586166664958,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 56112,
+          "openMs": 0.23416666686534882,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 313904,
+          "openMs": 0.23262499645352364,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 1104,
+          "openMs": 0.19624999910593033,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 8464,
+          "openMs": 0.2563749998807907,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": -2960,
+          "openMs": 0.2998333312571049,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        }
+      ],
+      "candidate": [
+        {
+          "netHeapBytes": 552112,
+          "openMs": 5.566125001758337,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -1760,
+          "openMs": 0.6376249976456165,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 299488,
+          "openMs": 0.5938333310186863,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 4048,
+          "openMs": 0.5340833328664303,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -512,
+          "openMs": 0.5558333359658718,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -5056,
+          "openMs": 1.0193333327770233,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        }
+      ]
+    },
+    "2": {
+      "baseline": [
+        {
+          "netHeapBytes": 1299200,
+          "openMs": 8.047083333134651,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 46464,
+          "openMs": 0.21899999678134918,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 234432,
+          "openMs": 0.20624999701976776,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": -128,
+          "openMs": 0.2148750014603138,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 2752,
+          "openMs": 0.21529166772961617,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 1200,
+          "openMs": 0.26516666635870934,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        }
+      ],
+      "candidate": [
+        {
+          "netHeapBytes": 302720,
+          "openMs": 3.1304999999701977,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 3904,
+          "openMs": 0.5820833332836628,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 8960,
+          "openMs": 0.6165416650474072,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 205456,
+          "openMs": 0.6545000001788139,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 224,
+          "openMs": 0.6973750032484531,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -5184,
+          "openMs": 0.8528750017285347,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        }
+      ]
+    },
+    "3": {
+      "baseline": [
+        {
+          "netHeapBytes": 1188912,
+          "openMs": 11.745083332061768,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 59520,
+          "openMs": 0.21154166758060455,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 215904,
+          "openMs": 0.21529166772961617,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": -1600,
+          "openMs": 0.22158333286643028,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": -2160,
+          "openMs": 3.2193333320319653,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        },
+        {
+          "netHeapBytes": 7856,
+          "openMs": 0.2970833294093609,
+          "popupViewsInProcess": 0,
+          "rows": 3,
+          "width": 0
+        }
+      ],
+      "candidate": [
+        {
+          "netHeapBytes": 299984,
+          "openMs": 4.846666667610407,
+          "popupViewsInProcess": 15,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 4288,
+          "openMs": 0.5906250029802322,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 210656,
+          "openMs": 0.6167500019073486,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": 2000,
+          "openMs": 0.5493749976158142,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -448,
+          "openMs": 0.63187500461936,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        },
+        {
+          "netHeapBytes": -5104,
+          "openMs": 1.1344583295285702,
+          "popupViewsInProcess": 16,
+          "rows": 3,
+          "width": 138
+        }
+      ]
+    }
+  }
+}

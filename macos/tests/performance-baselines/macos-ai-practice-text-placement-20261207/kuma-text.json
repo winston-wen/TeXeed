@@ -1,0 +1,219 @@
+{
+  "group": "text",
+  "build": "2235abb6",
+  "host": "KUMA",
+  "theme": "ristretto",
+  "dpi": 192,
+  "units": "DIP",
+  "tableMarkdown": "| 字段 | 对照 |\n| --- | --- |\n| {{text:table-alone}} | 右侧列宽参考文字 |\n| 字段前 {{text:table-mixed}} 字段后 | 同列第二行 |\n| {{textarea:table-area}} | 同列第三行 |",
+  "coordinates": "相对面板左上。每个字段分别滚到测量位置，各框的 y 为各自截图时的位置。",
+  "idOrder": [
+    "w-short",
+    "w-wide",
+    "inline-area",
+    "table-alone",
+    "table-mixed",
+    "table-area"
+  ],
+  "fieldXYWH": {
+    "876x727": [
+      [
+        150.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        56,
+        224.29,
+        741,
+        36.5
+      ],
+      [
+        168.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        65,
+        224.29,
+        437.68841,
+        36.5
+      ],
+      [
+        123.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        65,
+        224.29,
+        437.68841,
+        36.5
+      ]
+    ],
+    "520x727": [
+      [
+        150.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        56,
+        224.29,
+        385,
+        36.5
+      ],
+      [
+        168.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        65,
+        224.29,
+        240.74,
+        36.5
+      ],
+      [
+        123.24667,
+        224.29,
+        120,
+        36.5
+      ],
+      [
+        65,
+        224.29,
+        240.74,
+        36.5
+      ]
+    ]
+  },
+  "table": {
+    "520": {
+      "columnWidths": [
+        258.74,
+        162
+      ],
+      "columnXDerived": [
+        56,
+        314.74
+      ],
+      "viewportWidth": 385,
+      "extentWidth": 420.74
+    },
+    "876": {
+      "columnWidths": [
+        455.68841,
+        285.31159
+      ],
+      "columnXDerived": [
+        56,
+        511.68841
+      ],
+      "viewportWidth": 741,
+      "extentWidth": 741
+    },
+    "measuredViewportX": 56,
+    "horizontalOffset": 0,
+    "fieldColumnZeroBased": 0,
+    "cellPaddingLTRB": [
+      9,
+      6,
+      9,
+      6
+    ],
+    "viewportYWhenMeasuring": {
+      "table-alone": 170.29333,
+      "table-mixed": 110.79333,
+      "table-area": 51.29333
+    }
+  },
+  "common": {
+    "font": "Sarasa Mono SC / Light",
+    "em": 18,
+    "paddingLTRB": [
+      8,
+      6,
+      8,
+      6
+    ],
+    "hostMarginLTRB": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "controlMarginLTRB": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "border": 1,
+    "idleStroke": "#FF403838",
+    "focusStroke": "#FF569DE5",
+    "fill": "#FF211C1C",
+    "text": "#FFFFF1F3",
+    "textViewportInsetLTRB": [
+      9,
+      7,
+      9,
+      7
+    ],
+    "inputBaselineY": 248.66,
+    "acceptsReturn": false
+  },
+  "proseAtBothWidths": {
+    "w-short": {
+      "leading": "行内单行框",
+      "firstLayoutX": 56,
+      "firstInkX": 56.972,
+      "baselineY": 249.29,
+      "inkCenterY": 242.396,
+      "baselineMinusBoxTopBottom": [
+        25,
+        -11.5
+      ],
+      "inkCenterMinusBoxTopBottom": [
+        18.106,
+        -18.394
+      ],
+      "leadingBaselineMinusInputBaseline": 0.63
+    },
+    "inline-area": {
+      "leading": "句内多行标记",
+      "firstLayoutX": 56,
+      "firstInkX": 56.594,
+      "baselineY": 249.29,
+      "leadingBaselineMinusInputBaseline": 0.63
+    },
+    "w-wide": {
+      "before": "单独一行的单行框",
+      "after": "框前定位句，原文保持可见。",
+      "beforeAfterFirstLayoutX": [
+        56,
+        56
+      ],
+      "beforeAfterBaselineY": [
+        208.34,
+        292.96667
+      ],
+      "beforeBaselineMinusBoxTop": -15.95,
+      "afterBaselineMinusBoxBottom": 32.17667,
+      "beforeAfterBaselineMinusInputBaseline": [
+        -40.32,
+        44.30667
+      ],
+      "afterMinusBeforeBaseline": 84.62667
+    }
+  },
+  "notRecorded": [
+    "w-short 与 inline-area 后接文字的单独字形基线",
+    "表格行内字段两侧文字的基线"
+  ]
+}

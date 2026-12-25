@@ -55,7 +55,7 @@ jobs:
         if: matrix.suite == 'Formula'
         with:
           path: .tools/test-archives
-          key: windows-formula-${{ hashFiles('scripts/setup-test-tex.ps1') }}
+          key: windows-formula-${{ hashFiles('windows/scripts/setup-test-tex.ps1') }}
       - run: ./scripts/test-windows.ps1 -Suite ${{ matrix.suite }}
       - uses: actions/upload-artifact@v6
         if: failure()

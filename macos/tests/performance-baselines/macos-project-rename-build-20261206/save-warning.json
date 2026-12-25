@@ -1,0 +1,22 @@
+{
+  "warningHeldMilliseconds": 550,
+  "error": "文件已被其他程序修改。请先重新载入，避免覆盖更改：main.tex",
+  "beforeWarningWait": {
+    "oldPathWhenWarned": true,
+    "oldPathBeforeAcknowledgement": false,
+    "waitingForAcknowledgement": false,
+    "laterDraftRetained": true,
+    "saveReceiptOutcomes": [false, true],
+    "acceptedNextSave": true,
+    "acceptedNextRename": true
+  },
+  "candidate": {
+    "oldPathWhenWarned": true,
+    "oldPathBeforeAcknowledgement": true,
+    "waitingForAcknowledgement": true,
+    "laterDraftRetained": true,
+    "saveReceiptOutcomes": [false, true],
+    "acceptedNextSave": true,
+    "acceptedNextRename": true
+  }
+}

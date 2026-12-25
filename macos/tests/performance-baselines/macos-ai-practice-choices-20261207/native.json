@@ -1,0 +1,479 @@
+{
+  "baseline": "fd37238d",
+  "windowsBaseline": "2235abb6",
+  "probeSHA256": "bd232d2f50c17033bcd7a77ace0237c6420655f8430e3a835523f63165f2cc96",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit probes, window out of viewport, 876 DIP reader, dark theme, 60 ms settle"
+  },
+  "resizeOnly": false,
+  "windowOrdered": true,
+  "captures": {
+    "before": {
+      "edits": [
+        [
+          "radio",
+          "w-path",
+          "a"
+        ],
+        [
+          "radio",
+          "w-path",
+          "a"
+        ],
+        [
+          "radio",
+          "w-path",
+          "a"
+        ],
+        [
+          "radio",
+          "w-path",
+          "a"
+        ],
+        [
+          "radio",
+          "w-path",
+          "a"
+        ]
+      ],
+      "frames": [
+        [
+          132.248,
+          125.1875,
+          61,
+          16
+        ],
+        [
+          301.496,
+          125.1875,
+          61,
+          16
+        ],
+        [
+          132.248,
+          181.4375,
+          61,
+          16
+        ],
+        [
+          301.496,
+          181.4375,
+          61,
+          16
+        ]
+      ],
+      "labelsInk": [],
+      "lockedFocus": {},
+      "metrics": {
+        "actionMS": 72.33650000125635,
+        "liveBytesChanged": 78752,
+        "settledMS": 136.427208330133,
+        "showDispatchMS": 23.088624999218155,
+        "showHeap": 3562240,
+        "showSettledMS": 85.89562499400927,
+        "visibleControls": 27
+      },
+      "paint": {},
+      "steps": [
+        {
+          "action": "click first radio",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "right",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "space",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "tab",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "space on first checkbox",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "right on first checkbox",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "space on second checkbox",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "left and space on first checkbox",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        }
+      ]
+    },
+    "candidate": {
+      "edits": [
+        [
+          "radio",
+          "w-path",
+          "a"
+        ],
+        [
+          "radio",
+          "w-path",
+          "b"
+        ],
+        [
+          "checkbox",
+          "w-flag1",
+          "true"
+        ],
+        [
+          "checkbox",
+          "w-flag2",
+          "true"
+        ],
+        [
+          "checkbox",
+          "w-flag1",
+          "false"
+        ]
+      ],
+      "frames": [
+        [
+          135.248,
+          121.98749999999995,
+          73,
+          22.399999999999977
+        ],
+        [
+          225.49599999999998,
+          121.98749999999995,
+          73,
+          22.399999999999977
+        ],
+        [
+          135.248,
+          177.73749999999995,
+          74,
+          23.399999999999977
+        ],
+        [
+          226.49599999999998,
+          177.73749999999995,
+          74,
+          23.399999999999977
+        ]
+      ],
+      "labelsInk": [
+        [
+          19.875,
+          2.125,
+          51,
+          16.75
+        ],
+        [
+          20.5,
+          3.375,
+          52.5,
+          16.5
+        ]
+      ],
+      "lockedFocus": {
+        "arrowStayedOnWrapper": true,
+        "pointerFocusedReader": true,
+        "spaceFocusedCommand": true
+      },
+      "metrics": {
+        "actionMS": 3.279249998740852,
+        "liveBytesChanged": -20174496,
+        "settledMS": 65.55204166215844,
+        "showDispatchMS": 16.27758333052043,
+        "showHeap": 2240848,
+        "showSettledMS": 76.93499999732012,
+        "visibleControls": 27
+      },
+      "paint": {
+        "checkboxNormal": [
+          33,
+          28,
+          28
+        ],
+        "checkboxTick": [
+          249,
+          204,
+          108
+        ],
+        "radioChecked": [
+          33,
+          33,
+          33
+        ],
+        "radioExited": [
+          255,
+          255,
+          255
+        ],
+        "radioFocus": [
+          255,
+          241,
+          243
+        ],
+        "radioHover": [
+          243,
+          249,
+          255
+        ],
+        "radioLockedDot": [
+          112,
+          112,
+          112
+        ],
+        "radioNormal": [
+          255,
+          255,
+          255
+        ]
+      },
+      "steps": [
+        {
+          "action": "click first radio",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案甲"
+        },
+        {
+          "action": "right",
+          "checked": [
+            "方案甲"
+          ],
+          "focus": "方案乙"
+        },
+        {
+          "action": "space",
+          "checked": [
+            "方案乙"
+          ],
+          "focus": "方案乙"
+        },
+        {
+          "action": "tab",
+          "checked": [
+            "方案乙"
+          ],
+          "focus": "标记一"
+        },
+        {
+          "action": "space on first checkbox",
+          "checked": [
+            "方案乙",
+            "标记一"
+          ],
+          "focus": "标记一"
+        },
+        {
+          "action": "right on first checkbox",
+          "checked": [
+            "方案乙",
+            "标记一"
+          ],
+          "focus": "标记二"
+        },
+        {
+          "action": "space on second checkbox",
+          "checked": [
+            "方案乙",
+            "标记一",
+            "标记二"
+          ],
+          "focus": "标记二"
+        },
+        {
+          "action": "left and space on first checkbox",
+          "checked": [
+            "方案乙",
+            "标记二"
+          ],
+          "focus": "标记一"
+        }
+      ]
+    }
+  },
+  "pairedMedianChange": {
+    "actionMS": -2.3067500078468584,
+    "liveBytesChanged": -117120,
+    "settledMS": -4.080916667589918,
+    "showDispatchMS": -5.690583333489485,
+    "showHeap": -1315056,
+    "showSettledMS": -6.1574166611535475,
+    "visibleControls": 0
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "actionMS": 66.52024999493733,
+        "liveBytesChanged": 3808,
+        "settledMS": 127.94979166210396,
+        "showDispatchMS": 17.62600000074599,
+        "showHeap": 2238384,
+        "showSettledMS": 78.29604166909121,
+        "visibleControls": 27
+      },
+      "before": {
+        "actionMS": 68.82700000278419,
+        "liveBytesChanged": 119232,
+        "settledMS": 130.25270833895775,
+        "showDispatchMS": 23.316583334235474,
+        "showHeap": 3564800,
+        "showSettledMS": 84.45345833024476,
+        "visibleControls": 27
+      }
+    },
+    {
+      "before": {
+        "actionMS": 69.79920833691722,
+        "liveBytesChanged": 124128,
+        "settledMS": 133.86366666964022,
+        "showDispatchMS": 25.67441666178638,
+        "showHeap": 3555456,
+        "showSettledMS": 86.67062499444,
+        "visibleControls": 27
+      },
+      "candidate": {
+        "actionMS": 64.66050000017276,
+        "liveBytesChanged": 1376,
+        "settledMS": 125.62150000303518,
+        "showDispatchMS": 15.756583328766283,
+        "showHeap": 2240400,
+        "showSettledMS": 78.00045832846081,
+        "visibleControls": 27
+      }
+    },
+    {
+      "candidate": {
+        "actionMS": 66.09558333002497,
+        "liveBytesChanged": 2544,
+        "settledMS": 128.93341666494962,
+        "showDispatchMS": 21.4609999966342,
+        "showHeap": 2237936,
+        "showSettledMS": 82.27062499645399,
+        "visibleControls": 27
+      },
+      "before": {
+        "actionMS": 64.02587499906076,
+        "liveBytesChanged": 120080,
+        "settledMS": 128.0993333348306,
+        "showDispatchMS": 26.045749997138046,
+        "showHeap": 3545248,
+        "showSettledMS": 87.12570833449718,
+        "visibleControls": 27
+      }
+    },
+    {
+      "before": {
+        "actionMS": 68.99474999954691,
+        "liveBytesChanged": 120816,
+        "settledMS": 133.08075000531971,
+        "showDispatchMS": 27.745458333811257,
+        "showHeap": 3562832,
+        "showSettledMS": 90.19483333395328,
+        "visibleControls": 27
+      },
+      "candidate": {
+        "actionMS": 67.68691667093663,
+        "liveBytesChanged": 5664,
+        "settledMS": 128.9998333377298,
+        "showDispatchMS": 15.43912500346778,
+        "showHeap": 2227744,
+        "showSettledMS": 76.25970833032625,
+        "visibleControls": 27
+      }
+    },
+    {
+      "candidate": {
+        "actionMS": 62.77008333563572,
+        "liveBytesChanged": 3488,
+        "settledMS": 124.91137500182958,
+        "showDispatchMS": 21.004833331971895,
+        "showHeap": 2259424,
+        "showSettledMS": 84.96129166451283,
+        "visibleControls": 27
+      },
+      "before": {
+        "actionMS": 67.97150000056718,
+        "liveBytesChanged": 122688,
+        "settledMS": 130.80070833530044,
+        "showDispatchMS": 24.958666668680962,
+        "showHeap": 3570432,
+        "showSettledMS": 86.06062499893596,
+        "visibleControls": 27
+      }
+    },
+    {
+      "before": {
+        "actionMS": 68.34258333401522,
+        "liveBytesChanged": 123024,
+        "settledMS": 132.39404166961322,
+        "showDispatchMS": 25.028999996720813,
+        "showHeap": 3561120,
+        "showSettledMS": 86.98649999860208,
+        "visibleControls": 27
+      },
+      "candidate": {
+        "actionMS": 66.94066666386789,
+        "liveBytesChanged": 5904,
+        "settledMS": 129.81274999765446,
+        "showDispatchMS": 15.610833332175389,
+        "showHeap": 2234400,
+        "showSettledMS": 76.37629166129045,
+        "visibleControls": 27
+      }
+    },
+    {
+      "candidate": {
+        "actionMS": 62.21033332985826,
+        "liveBytesChanged": 8736,
+        "settledMS": 124.21658333187224,
+        "showDispatchMS": 19.08604166965233,
+        "showHeap": 2245904,
+        "showSettledMS": 82.15145833673887,
+        "visibleControls": 27
+      },
+      "before": {
+        "actionMS": 66.98529166169465,
+        "liveBytesChanged": 123760,
+        "settledMS": 128.36595832777675,
+        "showDispatchMS": 24.60645833343733,
+        "showHeap": 3553728,
+        "showSettledMS": 86.02612499817042,
+        "visibleControls": 27
+      }
+    }
+  ]
+}

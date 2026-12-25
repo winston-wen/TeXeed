@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "c95280bd",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.7445,
+      "milliseconds": 295.364667,
+      "netLiveMallocBytes": 811152,
+      "typeBytes": 66912,
+      "typeMS": 204.915208
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 2.056416,
+      "milliseconds": 306.91725,
+      "netLiveMallocBytes": 839408,
+      "typeBytes": 22640,
+      "typeMS": 200.875625
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.798667,
+      "milliseconds": 297.946625,
+      "netLiveMallocBytes": 621312,
+      "typeBytes": 237520,
+      "typeMS": 211.081
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.799334,
+      "milliseconds": 295.574,
+      "netLiveMallocBytes": 759376,
+      "typeBytes": 104304,
+      "typeMS": 201.97525
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.846542,
+      "milliseconds": 200.256458,
+      "netLiveMallocBytes": 1072432,
+      "typeBytes": -231296,
+      "typeMS": 307.234
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.667375,
+      "milliseconds": 198.172166,
+      "netLiveMallocBytes": 1132880,
+      "typeBytes": -195248,
+      "typeMS": 291.320959
+    },
+    {
+      "controls": 1,
+      "images": 0,
+      "immediateMS": 1.745875,
+      "milliseconds": 200.156458,
+      "netLiveMallocBytes": 1082880,
+      "typeBytes": -233408,
+      "typeMS": 302.041291
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.128208,
+      "milliseconds": 200.225042,
+      "netLiveMallocBytes": 1056048,
+      "typeBytes": -101744,
+      "typeMS": 197.944458
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.240167,
+      "milliseconds": 301.138083,
+      "netLiveMallocBytes": 833472,
+      "typeBytes": 107328,
+      "typeMS": 206.216208
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.153917,
+      "milliseconds": 295.130625,
+      "netLiveMallocBytes": 781104,
+      "typeBytes": 186432,
+      "typeMS": 204.184375
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.27675,
+      "milliseconds": 321.454958,
+      "netLiveMallocBytes": 634208,
+      "typeBytes": 154832,
+      "typeMS": 205.613125
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.280709,
+      "milliseconds": 292.41975,
+      "netLiveMallocBytes": 759488,
+      "typeBytes": 173696,
+      "typeMS": 199.720375
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.374833,
+      "milliseconds": 198.969375,
+      "netLiveMallocBytes": 877040,
+      "typeBytes": -66832,
+      "typeMS": 200.156958
+    },
+    {
+      "controls": 1,
+      "images": 1,
+      "immediateMS": 2.153292,
+      "milliseconds": 205.995083,
+      "netLiveMallocBytes": 1049520,
+      "typeBytes": -246240,
+      "typeMS": 205.924042
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 295.364667,
+      "candidateMedian": 292.41975,
+      "pairedDeltaMedian": 0.7972090000000094
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 839408,
+      "candidateMedian": 833472,
+      "pairedDeltaMedian": -33360
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 211.081,
+      "candidateMedian": 204.184375,
+      "pairedDeltaMedian": -6.9707500000000095
+    },
+    "typeBytes": {
+      "beforeMedian": 22640,
+      "candidateMedian": 107328,
+      "pairedDeltaMedian": 50528
+    },
+    "immediateMS": {
+      "beforeMedian": 1.798667,
+      "candidateMedian": 2.240167,
+      "pairedDeltaMedian": 0.4074169999999999
+    },
+    "images": {
+      "beforeMedian": 0,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 1
+    }
+  },
+  "control": "transfer-bitmap"
+}

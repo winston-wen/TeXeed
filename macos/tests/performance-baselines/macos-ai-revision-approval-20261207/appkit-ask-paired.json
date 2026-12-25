@@ -1,0 +1,317 @@
+{
+  "phase": "ask",
+  "medians": {
+    "elapsedMilliseconds": {
+      "baseline": 3188.561875,
+      "candidate": 3254.750083,
+      "pairedDelta": 60.87824999999975
+    },
+    "visiblePrimaryMilliseconds": {
+      "baseline": 2763.439209,
+      "candidate": 2783.521417,
+      "pairedDelta": 18.52404200000001
+    },
+    "netLiveHeapAt520ms": {
+      "baseline": 3919152,
+      "candidate": 5314528,
+      "pairedDelta": 1408704
+    },
+    "visibleControls": {
+      "baseline": 25,
+      "candidate": 25,
+      "pairedDelta": 0
+    },
+    "approvalReadyMilliseconds": {
+      "baseline": 1146.498792,
+      "candidate": 1151.461625,
+      "pairedDelta": 3.025957999999946
+    },
+    "approvalVisibleControls": {
+      "baseline": 21,
+      "candidate": 14,
+      "pairedDelta": -7
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "approvalReadyMilliseconds": 1145.341292,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3209.610542,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5180560,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2775.10075,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalReadyMilliseconds": 1170.535541,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3274.129833,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5299776,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2861.840333,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalReadyMilliseconds": 1200.841167,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3269.708833,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5381488,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2858.115292,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalReadyMilliseconds": 1147.869917,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3166.919417,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3941536,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2758.830959,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalReadyMilliseconds": 1146.498792,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3163.396333,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3884352,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2748.62475,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalReadyMilliseconds": 1140.107084,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3183.907084,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5340288,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2767.148792,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalReadyMilliseconds": 1162.3425,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3254.750083,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5382576,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2783.521417,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalReadyMilliseconds": 1159.316542,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3193.871833,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3919152,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2778.021,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalReadyMilliseconds": 1136.252334,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3188.561875,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3881328,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2771.870209,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalReadyMilliseconds": 1151.461625,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3222.556417,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5290032,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2809.612167,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "candidate": {
+        "approvalReadyMilliseconds": 1133.556916,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3318.093958,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5314528,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2769.067166,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "baseline": {
+        "approvalReadyMilliseconds": 1142.797625,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3176.288917,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3923984,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2763.439209,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    },
+    {
+      "baseline": {
+        "approvalReadyMilliseconds": 1146.865708,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 21,
+        "elapsedMilliseconds": 3199.192041,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 3914704,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2762.498,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      },
+      "candidate": {
+        "approvalReadyMilliseconds": 1149.234,
+        "approvals": [
+          "primary",
+          "related-2"
+        ],
+        "approvalVisibleControls": 14,
+        "elapsedMilliseconds": 3209.450958,
+        "foregroundUnchanged": true,
+        "netLiveHeapAt520ms": 5314496,
+        "primaryHistory": 2,
+        "relatedHistory": 2,
+        "visibleControls": 25,
+        "visiblePrimaryMilliseconds": 2776.604833,
+        "phase": "ask",
+        "noUnrelatedWrites": true,
+        "originalChildSnapshot": true,
+        "relatedRequests": 3
+      }
+    }
+  ]
+}

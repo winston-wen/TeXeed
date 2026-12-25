@@ -1,0 +1,209 @@
+{
+  "baseline": "c05ea10",
+  "fixture": "ResearchNote clone",
+  "measurement": "Native owner-sheet menu dispatch through forced layout, then 36ms dwell and second layout",
+  "memory": "malloc_zone_statistics(NULL).size_in_use delta",
+  "visibleControls": "NSControls in settings sheet without a hidden ancestor",
+  "platform": "27.2.1",
+  "hardware": "Mac18,1",
+  "pairs": [
+    {
+      "index": 0,
+      "warmup": true,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "immediateMs": 308.182209,
+        "settledMs": 348.603959,
+        "heapBytes": 4349632,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "immediateMs": 317.420416,
+        "settledMs": 356.71825,
+        "heapBytes": 4740512,
+        "visibleControls": 37
+      }
+    },
+    {
+      "index": 1,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "immediateMs": 312.954416,
+        "settledMs": 349.888333,
+        "heapBytes": 4973616,
+        "visibleControls": 37
+      },
+      "before": {
+        "immediateMs": 315.801417,
+        "settledMs": 361.904625,
+        "heapBytes": 5357008,
+        "visibleControls": 33
+      }
+    },
+    {
+      "index": 2,
+      "warmup": false,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "immediateMs": 308.306083,
+        "settledMs": 349.003167,
+        "heapBytes": 4403232,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "immediateMs": 310.617334,
+        "settledMs": 347.196834,
+        "heapBytes": 4176416,
+        "visibleControls": 37
+      }
+    },
+    {
+      "index": 3,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "immediateMs": 312.52175,
+        "settledMs": 352.72075,
+        "heapBytes": 4709760,
+        "visibleControls": 37
+      },
+      "before": {
+        "immediateMs": 304.04425,
+        "settledMs": 343.73025,
+        "heapBytes": 4373392,
+        "visibleControls": 33
+      }
+    },
+    {
+      "index": 4,
+      "warmup": false,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "immediateMs": 305.274541,
+        "settledMs": 346.366,
+        "heapBytes": 5355888,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "immediateMs": 310.654334,
+        "settledMs": 351.256125,
+        "heapBytes": 4771856,
+        "visibleControls": 37
+      }
+    },
+    {
+      "index": 5,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "immediateMs": 310.859875,
+        "settledMs": 349.467791,
+        "heapBytes": 4699264,
+        "visibleControls": 37
+      },
+      "before": {
+        "immediateMs": 314.360834,
+        "settledMs": 351.715709,
+        "heapBytes": 4352192,
+        "visibleControls": 33
+      }
+    },
+    {
+      "index": 6,
+      "warmup": false,
+      "order": [
+        "before",
+        "candidate"
+      ],
+      "before": {
+        "immediateMs": 308.6325,
+        "settledMs": 346.32175,
+        "heapBytes": 4421088,
+        "visibleControls": 33
+      },
+      "candidate": {
+        "immediateMs": 319.991542,
+        "settledMs": 359.437334,
+        "heapBytes": 4750224,
+        "visibleControls": 37
+      }
+    },
+    {
+      "index": 7,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "before"
+      ],
+      "candidate": {
+        "immediateMs": 311.08425,
+        "settledMs": 349.27375,
+        "heapBytes": 4685648,
+        "visibleControls": 37
+      },
+      "before": {
+        "immediateMs": 299.535375,
+        "settledMs": 336.407667,
+        "heapBytes": 4390704,
+        "visibleControls": 33
+      }
+    }
+  ],
+  "summary": {
+    "immediateMs": {
+      "beforeMedian": 308.306083,
+      "candidateMedian": 311.08425,
+      "pairedMedian": 5.3797930000000065,
+      "pairedRange": [
+        -3.500959000000023,
+        11.54887500000001
+      ]
+    },
+    "settledMs": {
+      "beforeMedian": 346.366,
+      "candidateMedian": 349.888333,
+      "pairedMedian": 4.890125000000012,
+      "pairedRange": [
+        -12.016292000000021,
+        13.115584000000013
+      ]
+    },
+    "heapBytes": {
+      "beforeMedian": 4403232,
+      "candidateMedian": 4709760,
+      "pairedMedian": 294944,
+      "pairedRange": [
+        -584032,
+        347072
+      ]
+    },
+    "visibleControls": {
+      "beforeMedian": 33,
+      "candidateMedian": 37,
+      "pairedMedian": 4,
+      "pairedRange": [
+        4,
+        4
+      ]
+    }
+  }
+}

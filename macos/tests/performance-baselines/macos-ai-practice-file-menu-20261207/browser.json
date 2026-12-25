@@ -1,0 +1,133 @@
+{
+  "baseline": "88e370c0",
+  "chromium": "159.0.8154.6",
+  "scenario": "Click the same exercise attachment button at its center, wait two frames, press Escape, and wait two more frames. Two warmups, seven alternating pairs. V8 heap sampling interval 4,096 bytes.",
+  "pairs": [
+    {
+      "before": {
+        "openedMS": 29.899999998509884,
+        "dispatchMS": 31.5,
+        "settledMS": 63.29999999701977,
+        "cpuMS": 5.198999999999998,
+        "sampledBytes": 169560,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "openedMS": 31.099999994039536,
+        "dispatchMS": 32.29999999701977,
+        "settledMS": 64.29999999701977,
+        "cpuMS": 4.8659999999999854,
+        "sampledBytes": 174428,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "openedMS": 31.100000001490116,
+        "dispatchMS": 32.100000001490116,
+        "settledMS": 64.39999999850988,
+        "cpuMS": 3.9229999999999876,
+        "sampledBytes": 189388,
+        "visibleControls": 3
+      },
+      "before": {
+        "openedMS": 31.299999997019768,
+        "dispatchMS": 32.29999999701977,
+        "settledMS": 64.69999999552965,
+        "cpuMS": 3.7849999999999966,
+        "sampledBytes": 162572,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "openedMS": 30.899999998509884,
+        "dispatchMS": 32,
+        "settledMS": 64.20000000298023,
+        "cpuMS": 4.224000000000018,
+        "sampledBytes": 157696,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "openedMS": 31.899999998509884,
+        "dispatchMS": 33.099999994039536,
+        "settledMS": 65.19999999552965,
+        "cpuMS": 4.927000000000007,
+        "sampledBytes": 204700,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "openedMS": 30.399999998509884,
+        "dispatchMS": 31.600000001490116,
+        "settledMS": 63.70000000298023,
+        "cpuMS": 4.870999999999981,
+        "sampledBytes": 159000,
+        "visibleControls": 3
+      },
+      "before": {
+        "openedMS": 31.30000000447035,
+        "dispatchMS": 32.399999998509884,
+        "settledMS": 64.20000000298023,
+        "cpuMS": 4.661000000000001,
+        "sampledBytes": 190728,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "openedMS": 30.80000000447035,
+        "dispatchMS": 31.900000005960464,
+        "settledMS": 63.600000001490116,
+        "cpuMS": 5.921000000000021,
+        "sampledBytes": 141456,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "openedMS": 30.700000002980232,
+        "dispatchMS": 31.700000002980232,
+        "settledMS": 64,
+        "cpuMS": 5.045999999999992,
+        "sampledBytes": 162500,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "openedMS": 30.600000001490116,
+        "dispatchMS": 31.80000000447035,
+        "settledMS": 64.10000000149012,
+        "cpuMS": 5.2529999999999575,
+        "sampledBytes": 173204,
+        "visibleControls": 3
+      },
+      "before": {
+        "openedMS": 30.799999997019768,
+        "dispatchMS": 32,
+        "settledMS": 64.19999999552965,
+        "cpuMS": 4.869,
+        "sampledBytes": 145684,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "openedMS": 30.69999999552965,
+        "dispatchMS": 32.100000001490116,
+        "settledMS": 64,
+        "cpuMS": 4.83299999999997,
+        "sampledBytes": 121600,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "openedMS": 31.899999998509884,
+        "dispatchMS": 32.899999998509884,
+        "settledMS": 65.19999999552965,
+        "cpuMS": 4.2520000000000095,
+        "sampledBytes": 201848,
+        "visibleControls": 3
+      }
+    }
+  ]
+}

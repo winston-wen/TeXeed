@@ -1,0 +1,228 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "entryMs": 1.4000000059604645,
+        "settledMs": 14.5,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 64028,
+        "openMs": 16.600000023841858,
+        "returnMs": 16.799999982118607,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 288020
+      },
+      "before": {
+        "entryMs": 1.0999999940395355,
+        "settledMs": 12.199999988079071,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 71120,
+        "openMs": 16.5,
+        "returnMs": 16.69999998807907,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 290136
+      }
+    },
+    {
+      "before": {
+        "entryMs": 1.5,
+        "settledMs": 14.300000011920929,
+        "filterMs": 0.19999998807907104,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 81268,
+        "openMs": 16.599999994039536,
+        "returnMs": 15.100000023841858,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 242084
+      },
+      "candidate": {
+        "entryMs": 1.0999999940395355,
+        "settledMs": 13.900000005960464,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 91332,
+        "openMs": 16.700000017881393,
+        "returnMs": 16.599999994039536,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 241252
+      }
+    },
+    {
+      "candidate": {
+        "entryMs": 1.5,
+        "settledMs": 13.099999994039536,
+        "filterMs": 0.4000000059604645,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63236,
+        "openMs": 16.599999994039536,
+        "returnMs": 16.5,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 293764
+      },
+      "before": {
+        "entryMs": 1.300000011920929,
+        "settledMs": 12.300000011920929,
+        "filterMs": 0.3999999761581421,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63976,
+        "openMs": 16.69999998807907,
+        "returnMs": 16.600000023841858,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 298944
+      }
+    },
+    {
+      "before": {
+        "entryMs": 1.600000023841858,
+        "settledMs": 13.800000011920929,
+        "filterMs": 0.30000001192092896,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 67140,
+        "openMs": 16.700000017881393,
+        "returnMs": 16.599999994039536,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": -1248116
+      },
+      "candidate": {
+        "entryMs": 1.4000000059604645,
+        "settledMs": 12.099999994039536,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 64152,
+        "openMs": 16.5,
+        "returnMs": 16.599999994039536,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": -1254860
+      }
+    },
+    {
+      "candidate": {
+        "entryMs": 1.4000000059604645,
+        "settledMs": 13.300000011920929,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63064,
+        "openMs": 16.599999994039536,
+        "returnMs": 16.700000017881393,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 219976
+      },
+      "before": {
+        "entryMs": 0.9000000059604645,
+        "settledMs": 13.099999994039536,
+        "filterMs": 0.4000000059604645,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63884,
+        "openMs": 16.700000017881393,
+        "returnMs": 16.599999994039536,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 219952
+      }
+    },
+    {
+      "before": {
+        "entryMs": 1.4000000059604645,
+        "settledMs": 14.400000005960464,
+        "filterMs": 0.4000000059604645,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63132,
+        "openMs": 16.599999994039536,
+        "returnMs": 15,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 259092
+      },
+      "candidate": {
+        "entryMs": 1.300000011920929,
+        "settledMs": 14.5,
+        "filterMs": 0.4000000059604645,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 63908,
+        "openMs": 16.80000001192093,
+        "returnMs": 16.5,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 264316
+      }
+    },
+    {
+      "candidate": {
+        "entryMs": 1.5,
+        "settledMs": 11.5,
+        "filterMs": 0.5,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": -2364960,
+        "openMs": 14.699999988079071,
+        "returnMs": 20,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 298089
+      },
+      "before": {
+        "entryMs": 1.0999999940395355,
+        "settledMs": 11.300000011920929,
+        "filterMs": 0.29999998211860657,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": -2171360,
+        "openMs": 16.5,
+        "returnMs": 20.599999994039536,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 297985
+      }
+    },
+    {
+      "before": {
+        "entryMs": 1.4000000059604645,
+        "settledMs": 12.200000017881393,
+        "filterMs": 0.3999999761581421,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 65992,
+        "openMs": 16.599999994039536,
+        "returnMs": 17.900000005960464,
+        "workspaceFocused": false,
+        "headerFocused": false,
+        "returnControls": 18,
+        "roundTripBytes": 256332
+      },
+      "candidate": {
+        "entryMs": 1.0999999940395355,
+        "settledMs": 11.400000005960464,
+        "filterMs": 0.4000000059604645,
+        "visibleFilteredControls": 18,
+        "netHeapBytes": 66780,
+        "openMs": 17.399999976158142,
+        "returnMs": 15.800000011920929,
+        "workspaceFocused": true,
+        "headerFocused": true,
+        "returnControls": 18,
+        "roundTripBytes": 256856
+      }
+    }
+  ]
+}

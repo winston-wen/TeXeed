@@ -1,0 +1,181 @@
+{
+  "beforeRevision": "da1f22a9",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "columns": [
+        44.37244722349703,
+        25,
+        63.74489444699404,
+        63.74489444699404
+      ],
+      "controls": 2,
+      "immediateMS": 25.57625,
+      "milliseconds": 398.399166,
+      "netLiveMallocBytes": 1379520,
+      "typeBytes": 591504,
+      "typeMS": 254.563875
+    },
+    {
+      "columns": [
+        44.37244722349703,
+        25,
+        63.74489444699404,
+        63.74489444699404
+      ],
+      "controls": 2,
+      "immediateMS": 32.870084,
+      "milliseconds": 383.016416,
+      "netLiveMallocBytes": 1554560,
+      "typeBytes": 609264,
+      "typeMS": 263.149709
+    },
+    {
+      "columns": [
+        44.37244722349703,
+        25,
+        63.74489444699404,
+        63.74489444699404
+      ],
+      "controls": 2,
+      "immediateMS": 26.037166,
+      "milliseconds": 395.453125,
+      "netLiveMallocBytes": 1386112,
+      "typeBytes": 601264,
+      "typeMS": 258.474166
+    },
+    {
+      "columns": [
+        44.37244722349703,
+        25,
+        63.74489444699404,
+        63.74489444699404
+      ],
+      "controls": 2,
+      "immediateMS": 26.075875,
+      "milliseconds": 382.474834,
+      "netLiveMallocBytes": 1557616,
+      "typeBytes": 616400,
+      "typeMS": 258.762334
+    },
+    {
+      "columns": [
+        44.37244722349703,
+        25,
+        63.74489444699404,
+        63.74489444699404
+      ],
+      "controls": 2,
+      "immediateMS": 26.076792,
+      "milliseconds": 385.102417,
+      "netLiveMallocBytes": 1567600,
+      "typeBytes": 617776,
+      "typeMS": 260.886125
+    }
+  ],
+  "candidate": [
+    {
+      "columns": [
+        92.5,
+        92.5,
+        109.60000000000002,
+        109.60000000000002
+      ],
+      "controls": 2,
+      "immediateMS": 8.695583,
+      "milliseconds": 368.8135,
+      "netLiveMallocBytes": 1833200,
+      "typeBytes": 247536,
+      "typeMS": 229.424583
+    },
+    {
+      "columns": [
+        92.5,
+        92.5,
+        109.60000000000002,
+        109.60000000000002
+      ],
+      "controls": 2,
+      "immediateMS": 8.703375,
+      "milliseconds": 417.917958,
+      "netLiveMallocBytes": 1832032,
+      "typeBytes": 247008,
+      "typeMS": 222.268708
+    },
+    {
+      "columns": [
+        92.5,
+        92.5,
+        109.60000000000002,
+        109.60000000000002
+      ],
+      "controls": 2,
+      "immediateMS": 8.754833,
+      "milliseconds": 369.644084,
+      "netLiveMallocBytes": 1845904,
+      "typeBytes": 247152,
+      "typeMS": 229.449042
+    },
+    {
+      "columns": [
+        92.5,
+        92.5,
+        109.60000000000002,
+        109.60000000000002
+      ],
+      "controls": 2,
+      "immediateMS": 8.830167,
+      "milliseconds": 367.317125,
+      "netLiveMallocBytes": 1817056,
+      "typeBytes": 246768,
+      "typeMS": 225.705583
+    },
+    {
+      "columns": [
+        92.5,
+        92.5,
+        109.60000000000002,
+        109.60000000000002
+      ],
+      "controls": 2,
+      "immediateMS": 8.787167,
+      "milliseconds": 382.925584,
+      "netLiveMallocBytes": 1654000,
+      "typeBytes": 245680,
+      "typeMS": 225.350625
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 385.102417,
+      "candidateMedian": 369.644084,
+      "pairedDeltaMedian": -15.157709000000011
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1554560,
+      "candidateMedian": 1832032,
+      "pairedDeltaMedian": 277472
+    },
+    "controls": {
+      "beforeMedian": 2,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 258.762334,
+      "candidateMedian": 225.705583,
+      "pairedDeltaMedian": -33.05675100000002
+    },
+    "typeBytes": {
+      "beforeMedian": 609264,
+      "candidateMedian": 247008,
+      "pairedDeltaMedian": -362256
+    },
+    "immediateMS": {
+      "beforeMedian": 26.075875,
+      "candidateMedian": 8.754833,
+      "pairedDeltaMedian": -17.282333
+    }
+  },
+  "control": "guides-long"
+}

@@ -1,0 +1,90 @@
+{
+  "baseline": "f6bc9a7d",
+  "browser": "159.0.8154.6",
+  "pairs": [
+    {
+      "candidate": {
+        "elapsed": 396.525709,
+        "menuControls": 8,
+        "sampledBytes": 601672
+      },
+      "baseline": {
+        "elapsed": 397.19799999999987,
+        "menuControls": 8,
+        "sampledBytes": 600336
+      }
+    },
+    {
+      "baseline": {
+        "elapsed": 397.4525840000001,
+        "menuControls": 8,
+        "sampledBytes": 674596
+      },
+      "candidate": {
+        "elapsed": 397.52162499999986,
+        "menuControls": 8,
+        "sampledBytes": 647068
+      }
+    },
+    {
+      "candidate": {
+        "elapsed": 397.542833,
+        "menuControls": 8,
+        "sampledBytes": 606408
+      },
+      "baseline": {
+        "elapsed": 397.6666250000003,
+        "menuControls": 8,
+        "sampledBytes": 612072
+      }
+    },
+    {
+      "baseline": {
+        "elapsed": 397.66912500000035,
+        "menuControls": 8,
+        "sampledBytes": 604696
+      },
+      "candidate": {
+        "elapsed": 397.6805000000004,
+        "menuControls": 8,
+        "sampledBytes": 587936
+      }
+    },
+    {
+      "candidate": {
+        "elapsed": 397.79462499999954,
+        "menuControls": 8,
+        "sampledBytes": 619680
+      },
+      "baseline": {
+        "elapsed": 397.50379200000043,
+        "menuControls": 8,
+        "sampledBytes": 606748
+      }
+    },
+    {
+      "baseline": {
+        "elapsed": 397.68408399999953,
+        "menuControls": 8,
+        "sampledBytes": 575496
+      },
+      "candidate": {
+        "elapsed": 397.7634159999998,
+        "menuControls": 8,
+        "sampledBytes": 587784
+      }
+    },
+    {
+      "candidate": {
+        "elapsed": 397.64016600000014,
+        "menuControls": 8,
+        "sampledBytes": 642324
+      },
+      "baseline": {
+        "elapsed": 397.5193329999993,
+        "menuControls": 8,
+        "sampledBytes": 632112
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 820
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "open": {
+          "syncMs": 5.300000011920929,
+          "settledMs": 16.80000001192093
+        },
+        "reopen": {
+          "syncMs": 0.5999999940395355,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 44548
+      },
+      "before": {
+        "open": {
+          "syncMs": 4.699999988079071,
+          "settledMs": 13.099999994039536
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.599999994039536
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 32932
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 5.200000017881393,
+          "settledMs": 14
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.599999994039536
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 32828
+      },
+      "after": {
+        "open": {
+          "syncMs": 5.5999999940395355,
+          "settledMs": 15.5
+        },
+        "reopen": {
+          "syncMs": 0.7000000178813934,
+          "settledMs": 13.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 44444
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 4.700000017881393,
+          "settledMs": 13.700000017881393
+        },
+        "reopen": {
+          "syncMs": 0.7000000178813934,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 33876
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.100000023841858,
+          "settledMs": 8.200000017881393
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.799999982118607
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 43604
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 5.200000017881393,
+          "settledMs": 16.700000017881393
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.5
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 43500
+      },
+      "after": {
+        "open": {
+          "syncMs": 5,
+          "settledMs": 11.800000011920929
+        },
+        "reopen": {
+          "syncMs": 0.5999999940395355,
+          "settledMs": 15.599999994039536
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 44548
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 5,
+          "settledMs": 10.200000017881393
+        },
+        "reopen": {
+          "syncMs": 0.6000000238418579,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 44548
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.199999988079071,
+          "settledMs": 17.299999982118607
+        },
+        "reopen": {
+          "syncMs": 0.10000002384185791,
+          "settledMs": 15.800000011920929
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 43500
+      }
+    },
+    {
+      "before": {
+        "open": {
+          "syncMs": 4.9000000059604645,
+          "settledMs": 14.800000011920929
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.5
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 32828
+      },
+      "after": {
+        "open": {
+          "syncMs": 5.200000017881393,
+          "settledMs": 13.300000011920929
+        },
+        "reopen": {
+          "syncMs": 0.699999988079071,
+          "settledMs": 15.799999982118607
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 33876
+      }
+    },
+    {
+      "after": {
+        "open": {
+          "syncMs": 5,
+          "settledMs": 12
+        },
+        "reopen": {
+          "syncMs": 0.5999999940395355,
+          "settledMs": 17.69999998807907
+        },
+        "openControls": 8,
+        "reopenControls": 8,
+        "query": "",
+        "netJsHeap": 33772
+      },
+      "before": {
+        "open": {
+          "syncMs": 5.300000011920929,
+          "settledMs": 7.800000011920929
+        },
+        "reopen": {
+          "syncMs": 0,
+          "settledMs": 15.699999988079071
+        },
+        "openControls": 18,
+        "reopenControls": 4,
+        "query": "标签 3",
+        "netJsHeap": 43500
+      }
+    }
+  ]
+}

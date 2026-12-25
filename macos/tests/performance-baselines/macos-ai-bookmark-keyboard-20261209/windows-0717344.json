@@ -1,0 +1,42 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29",
+  "revision": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "externalModelRequests": 0,
+  "artifactDirectory": "C:/Users/winst/Desktop/texeed/artifacts/ai-bookmark-keyboard-0629-kuma-20261209/kuma-native",
+  "windows": [
+    { "windowWidth": 1480, "aiPaneWidth": 780 },
+    { "windowWidth": 930, "aiPaneWidth": 430 }
+  ],
+  "rectanglesInDIP": {
+    "shelf": [0, 0, 360, 244.16],
+    "heading": [13, 13, 334, 19.95],
+    "query": [13, 40.95, 334, 30.25],
+    "order": [227, 87.2, 120, 21.96],
+    "list": [13, 113.16, 334, 118],
+    "clip": [14, 114.16, 318, 116],
+    "rows": [[14, 114.16, 318, 39.29], [14, 153.45, 318, 39.29]],
+    "popupRelativeToOrder": [0, 22, 120, 54],
+    "optionsRelativeToOrder": [[1, 23, 118, 26], [1, 49, 118, 26]]
+  },
+  "keys": {
+    "openFromComposer": "query",
+    "clickBallFromComposer": "composer",
+    "repeatShortcut": { "query": "", "caret": 0, "focus": "query" },
+    "escapeFromQueryAndComposer": { "shelfOpen": false, "focus": "ball", "unchangedReadingViewport": true },
+    "queryHomeAndPageUp": "first character",
+    "queryEndAndPageDown": "after final character",
+    "queryTabAndShiftTab": "complete the selected or first match",
+    "queryTabWithoutMatch": "order",
+    "pageKeys": ["Home", "PageDown", "PageDown", "PageDown", "PageUp"],
+    "listSelectedIndexes": [0, 1, 3, 5, 4],
+    "listLogicalOffsets": [0, 0, 2, 4, 4],
+    "openOrderEscape": { "shelfOpen": false, "popupOpen": false, "focus": "ball", "selectionRetained": true },
+    "orderCommit": { "focus": "order", "query": "回答标记", "before": ["Gamma", "Alpha"], "after": ["Alpha", "Gamma"] }
+  },
+  "jump": [
+    { "input": "query Enter", "bookmark": "Alpha", "immediateFocus": "query", "stableFocus": "MainWindow", "glyphTop": [24, 24, 24] },
+    { "input": "list Enter", "bookmark": "Gamma", "immediateFocus": "row:Gamma", "stableFocus": "MainWindow", "glyphTop": [24, 24, 24] },
+    { "input": "mouse", "bookmark": "Alpha", "immediateFocus": "row:Alpha", "stableFocus": "MainWindow", "glyphTop": [24, 24, 24] }
+  ]
+}

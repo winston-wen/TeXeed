@@ -1,0 +1,68 @@
+{
+  "samples": [
+    [
+      {
+        "windowWidth": 970,
+        "label": "(6)",
+        "labelRightGap": 0,
+        "midpointDelta": 0,
+        "available": 835,
+        "overflow": 0,
+        "tagFontSize": 13
+      },
+      {
+        "windowWidth": 970,
+        "label": "(19)",
+        "labelRightGap": -1478.5,
+        "midpointDelta": 0,
+        "available": 835,
+        "overflow": 1479,
+        "tagFontSize": 13
+      }
+    ],
+    [
+      {
+        "windowWidth": 620,
+        "label": "(6)",
+        "labelRightGap": 0,
+        "midpointDelta": 0,
+        "available": 485,
+        "overflow": 0,
+        "tagFontSize": 13
+      },
+      {
+        "windowWidth": 620,
+        "label": "(19)",
+        "labelRightGap": -1828.5,
+        "midpointDelta": 0,
+        "available": 485,
+        "overflow": 1829,
+        "tagFontSize": 13
+      }
+    ],
+    [
+      {
+        "windowWidth": 970,
+        "label": "(6)",
+        "labelRightGap": 0,
+        "midpointDelta": 0,
+        "available": 835,
+        "overflow": 0,
+        "tagFontSize": 13
+      },
+      {
+        "windowWidth": 970,
+        "label": "(19)",
+        "labelRightGap": -1478.5,
+        "midpointDelta": 0,
+        "available": 835,
+        "overflow": 1479,
+        "tagFontSize": 13
+      }
+    ]
+  ],
+  "horizontal": {
+    "scrollLeft": 120,
+    "labelMotion": -120
+  }
+}

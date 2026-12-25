@@ -1,0 +1,414 @@
+{
+  "height": 566.71,
+  "extra": 0,
+  "tail": [
+    [
+      426.77000000002226,
+      28.126666666666665
+    ],
+    [
+      454.89666666668927,
+      10
+    ],
+    [
+      464.89666666668927,
+      28.126666666666665
+    ],
+    [
+      493.0233333333563,
+      26.5
+    ],
+    [
+      519.5233333333563,
+      17
+    ],
+    [
+      536.5233333333563,
+      30
+    ]
+  ],
+  "trace": [
+    {
+      "row": 1,
+      "focus": "text",
+      "key": "start",
+      "selection": [
+        41,
+        0
+      ],
+      "offset": 0,
+      "y": 76.9
+    },
+    {
+      "offset": 0,
+      "y": 76.9,
+      "focus": "text",
+      "row": 1,
+      "key": "125",
+      "selection": [
+        41,
+        0
+      ]
+    },
+    {
+      "y": 76.9,
+      "row": 1,
+      "key": "125",
+      "offset": 0,
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text"
+    },
+    {
+      "key": "126",
+      "focus": "text",
+      "row": 1,
+      "y": 76.9,
+      "offset": 0,
+      "selection": [
+        41,
+        0
+      ]
+    },
+    {
+      "key": "121",
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text",
+      "y": 76.9,
+      "row": 1,
+      "offset": 0
+    },
+    {
+      "row": 1,
+      "key": "121",
+      "offset": 0,
+      "y": 76.9,
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text"
+    },
+    {
+      "focus": "text",
+      "row": 1,
+      "key": "116",
+      "offset": 0,
+      "y": 76.9,
+      "selection": [
+        41,
+        0
+      ]
+    },
+    {
+      "offset": 0,
+      "row": 1,
+      "y": 76.9,
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text",
+      "key": "49"
+    },
+    {
+      "key": "49",
+      "y": 76.9,
+      "offset": 0,
+      "selection": [
+        41,
+        0
+      ],
+      "row": 1,
+      "focus": "text"
+    },
+    {
+      "row": 1,
+      "y": 76.9,
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text",
+      "key": "119",
+      "offset": 0
+    },
+    {
+      "key": "115",
+      "offset": 0,
+      "selection": [
+        41,
+        0
+      ],
+      "focus": "text",
+      "y": 76.9,
+      "row": 1
+    },
+    {
+      "focus": "text",
+      "key": "119",
+      "selection": [
+        41,
+        0
+      ],
+      "row": 1,
+      "offset": 0,
+      "y": 76.9
+    },
+    {
+      "row": 1,
+      "offset": 0,
+      "focus": "text",
+      "key": "115",
+      "y": 76.9,
+      "selection": [
+        41,
+        0
+      ]
+    },
+    {
+      "selection": [
+        301,
+        0
+      ],
+      "y": -8.06000000000006,
+      "focus": "text",
+      "row": 25,
+      "offset": 1000,
+      "key": "middle"
+    },
+    {
+      "key": "115",
+      "offset": 1000,
+      "row": 25,
+      "y": -8.06000000000006,
+      "focus": "text",
+      "selection": [
+        301,
+        0
+      ]
+    },
+    {
+      "key": "119",
+      "row": 25,
+      "selection": [
+        301,
+        0
+      ],
+      "y": -8.06000000000006,
+      "focus": "text",
+      "offset": 1000
+    },
+    {
+      "key": "left",
+      "offset": 1000,
+      "row": 25,
+      "y": -8.06000000000006,
+      "focus": "viewport",
+      "selection": [
+        301,
+        0
+      ]
+    },
+    {
+      "row": 25,
+      "key": "125",
+      "offset": 1016,
+      "y": -24.06000000000006,
+      "selection": [
+        301,
+        0
+      ],
+      "focus": "viewport"
+    },
+    {
+      "focus": "viewport",
+      "row": 26,
+      "offset": 1032,
+      "key": "125",
+      "y": -1.933333333333394,
+      "selection": [
+        301,
+        0
+      ]
+    },
+    {
+      "y": -24.06000000000006,
+      "focus": "viewport",
+      "key": "126",
+      "row": 25,
+      "selection": [
+        301,
+        0
+      ],
+      "offset": 1016
+    },
+    {
+      "y": -18.87000000000171,
+      "selection": [
+        301,
+        0
+      ],
+      "row": 40,
+      "focus": "viewport",
+      "key": "121",
+      "offset": 1582.71
+    },
+    {
+      "key": "121",
+      "y": -13.680000000003474,
+      "row": 55,
+      "selection": [
+        301,
+        0
+      ],
+      "focus": "viewport",
+      "offset": 2149.42
+    },
+    {
+      "selection": [
+        301,
+        0
+      ],
+      "focus": "viewport",
+      "key": "116",
+      "offset": 1582.71,
+      "row": 40,
+      "y": -18.87000000000171
+    },
+    {
+      "focus": "viewport",
+      "offset": 1582.71,
+      "key": "49",
+      "row": 40,
+      "y": -18.87000000000171,
+      "selection": [
+        301,
+        0
+      ]
+    },
+    {
+      "offset": 1582.71,
+      "row": 40,
+      "focus": "viewport",
+      "key": "49",
+      "y": -18.87000000000171,
+      "selection": [
+        301,
+        0
+      ]
+    },
+    {
+      "selection": [
+        301,
+        0
+      ],
+      "focus": "viewport",
+      "offset": 1582.71,
+      "y": -18.87000000000171,
+      "row": 40,
+      "key": "119"
+    },
+    {
+      "y": -18.87000000000171,
+      "key": "115",
+      "selection": [
+        301,
+        0
+      ],
+      "row": 40,
+      "offset": 1582.71,
+      "focus": "viewport"
+    },
+    {
+      "selection": [
+        301,
+        0
+      ],
+      "focus": "viewport",
+      "row": 188,
+      "y": 7.563333333328956,
+      "key": "119",
+      "offset": 7199.023333333356
+    },
+    {
+      "row": 1,
+      "focus": "viewport",
+      "key": "115",
+      "offset": 0,
+      "selection": [
+        301,
+        0
+      ],
+      "y": 76.9
+    },
+    {
+      "selection": [
+        308,
+        0
+      ],
+      "key": "right",
+      "offset": 1000,
+      "row": 25,
+      "y": -8.06000000000006,
+      "focus": "text"
+    },
+    {
+      "y": -8.06000000000006,
+      "row": 25,
+      "selection": [
+        308,
+        0
+      ],
+      "focus": "text",
+      "offset": 1000,
+      "key": "121"
+    },
+    {
+      "row": 25,
+      "key": "gutter",
+      "selection": [
+        308,
+        0
+      ],
+      "focus": "viewport",
+      "y": -8.06000000000006,
+      "offset": 1000
+    },
+    {
+      "focus": "viewport",
+      "y": -2.87000000000171,
+      "offset": 1566.71,
+      "key": "121",
+      "row": 40,
+      "selection": [
+        308,
+        0
+      ]
+    },
+    {
+      "focus": "viewport",
+      "key": "tail",
+      "offset": 7199.21,
+      "row": 188,
+      "y": 7.376666666685196,
+      "selection": [
+        308,
+        0
+      ]
+    }
+  ],
+  "document": 7766.5,
+  "metrics": [
+    7.578585,
+    5817.1942930000005,
+    633504,
+    4,
+    1
+  ]
+}

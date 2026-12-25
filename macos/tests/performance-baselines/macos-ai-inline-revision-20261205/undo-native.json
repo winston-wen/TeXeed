@@ -1,0 +1,138 @@
+{
+  "beforeRevision": "450c49f",
+  "os": "macOS 27.2.1 arm64",
+  "bridgeSHA256": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e",
+  "scenario": "Existing 40-turn paragraph-44 AppKit flow, no screenshot or extra editing actions in timed samples",
+  "pairs": [
+    {
+      "previous": {
+        "currentRowJump": 0.375,
+        "openingMs": 285.59233333170414,
+        "openingNetBytes": -746896,
+        "saveMs": 572.0693333297968,
+        "saveNetBytes": 217456,
+        "settledSaveJump": 0.375,
+        "splitMs": 285.7739583328366,
+        "splitNetBytes": 120848,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 288.51675000041723,
+        "openingNetBytes": 582896,
+        "saveMs": 572.2636249959469,
+        "saveNetBytes": 165808,
+        "settledSaveJump": 0.375,
+        "splitMs": 289.4500833302736,
+        "splitNetBytes": 383664,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 0.375,
+        "openingMs": 276.1157916635275,
+        "openingNetBytes": 748832,
+        "saveMs": 566.1382083296776,
+        "saveNetBytes": 225792,
+        "settledSaveJump": 0.375,
+        "splitMs": 285.5553750023246,
+        "splitNetBytes": 126208,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 283.6174583286047,
+        "openingNetBytes": -764816,
+        "saveMs": 563.784666672349,
+        "saveNetBytes": 166544,
+        "settledSaveJump": 0.375,
+        "splitMs": 288.246291667223,
+        "splitNetBytes": 156176,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 0.375,
+        "openingMs": 283.311500005424,
+        "openingNetBytes": -790352,
+        "saveMs": 566.4852916672826,
+        "saveNetBytes": 220448,
+        "settledSaveJump": 0.375,
+        "splitMs": 289.5645833313465,
+        "splitNetBytes": 128832,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 284.21020832657814,
+        "openingNetBytes": 785792,
+        "saveMs": 566.7580833286047,
+        "saveNetBytes": 166416,
+        "settledSaveJump": 0.375,
+        "splitMs": 292.4910416677594,
+        "splitNetBytes": 155040,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 0.375,
+        "openingMs": 285.05966667085886,
+        "openingNetBytes": -782960,
+        "saveMs": 565.4871666654944,
+        "saveNetBytes": 223632,
+        "settledSaveJump": 0.375,
+        "splitMs": 288.549666672945,
+        "splitNetBytes": 116864,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 287.9839166626334,
+        "openingNetBytes": 791328,
+        "saveMs": 563.588958337903,
+        "saveNetBytes": 157584,
+        "settledSaveJump": 0.375,
+        "splitMs": 302.53262500464916,
+        "splitNetBytes": 151920,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    },
+    {
+      "previous": {
+        "currentRowJump": 0.375,
+        "openingMs": 287.77220833301544,
+        "openingNetBytes": 755632,
+        "saveMs": 574.0076249912381,
+        "saveNetBytes": 224240,
+        "settledSaveJump": 0.375,
+        "splitMs": 286.9589583352208,
+        "splitNetBytes": 109200,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      },
+      "current": {
+        "currentRowJump": 0.375,
+        "openingMs": 286.29800000041723,
+        "openingNetBytes": 790112,
+        "saveMs": 572.7404166683555,
+        "saveNetBytes": 163600,
+        "settledSaveJump": 0.375,
+        "splitMs": 290.3197083324194,
+        "splitNetBytes": 133776,
+        "visibleReaderControls": 3,
+        "visibleSources": 1
+      }
+    }
+  ]
+}

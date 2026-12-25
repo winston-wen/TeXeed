@@ -1,0 +1,155 @@
+{
+  "warmup": {
+    "baseline": {
+      "synchronousMS": 11.645209,
+      "settledMS": 102.442375,
+      "netHeapBytes": 4848448.0,
+      "visibleControls": 26.0
+    },
+    "candidate": {
+      "synchronousMS": 11.919375,
+      "settledMS": 102.598709,
+      "netHeapBytes": 5012576.0,
+      "visibleControls": 26.0
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "synchronousMS": 11.618875,
+        "settledMS": 97.1785,
+        "netHeapBytes": 4338096.0,
+        "visibleControls": 26.0
+      },
+      "candidate": {
+        "synchronousMS": 13.019208,
+        "settledMS": 103.448042,
+        "netHeapBytes": 5027728.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "candidate": {
+        "synchronousMS": 11.417166,
+        "settledMS": 102.170333,
+        "netHeapBytes": 4966832.0,
+        "visibleControls": 26.0
+      },
+      "baseline": {
+        "synchronousMS": 11.515459,
+        "settledMS": 96.869375,
+        "netHeapBytes": 4851040.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "baseline": {
+        "synchronousMS": 11.613416,
+        "settledMS": 100.724666,
+        "netHeapBytes": 4366816.0,
+        "visibleControls": 26.0
+      },
+      "candidate": {
+        "synchronousMS": 12.546625,
+        "settledMS": 103.305792,
+        "netHeapBytes": 4453840.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "candidate": {
+        "synchronousMS": 12.116084,
+        "settledMS": 102.855834,
+        "netHeapBytes": 4487344.0,
+        "visibleControls": 26.0
+      },
+      "baseline": {
+        "synchronousMS": 11.885375,
+        "settledMS": 102.630959,
+        "netHeapBytes": 4328960.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "baseline": {
+        "synchronousMS": 13.707,
+        "settledMS": 100.615542,
+        "netHeapBytes": 4360592.0,
+        "visibleControls": 26.0
+      },
+      "candidate": {
+        "synchronousMS": 12.253833,
+        "settledMS": 103.021583,
+        "netHeapBytes": 4976384.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "candidate": {
+        "synchronousMS": 12.221041,
+        "settledMS": 102.987,
+        "netHeapBytes": 4450208.0,
+        "visibleControls": 26.0
+      },
+      "baseline": {
+        "synchronousMS": 13.064333,
+        "settledMS": 103.6605,
+        "netHeapBytes": 4875024.0,
+        "visibleControls": 26.0
+      }
+    },
+    {
+      "baseline": {
+        "synchronousMS": 14.550875,
+        "settledMS": 104.910417,
+        "netHeapBytes": 4874768.0,
+        "visibleControls": 26.0
+      },
+      "candidate": {
+        "synchronousMS": 11.87675,
+        "settledMS": 102.603875,
+        "netHeapBytes": 4973296.0,
+        "visibleControls": 26.0
+      }
+    }
+  ],
+  "summary": {
+    "synchronousMS": {
+      "baselineMedian": 11.885375,
+      "candidateMedian": 12.221041,
+      "pairedMedian": -0.09829299999999996,
+      "deltaRange": [
+        -2.674125,
+        1.4003330000000016
+      ]
+    },
+    "settledMS": {
+      "baselineMedian": 100.724666,
+      "candidateMedian": 102.987,
+      "pairedMedian": 2.406041000000002,
+      "deltaRange": [
+        -2.306541999999993,
+        6.269542000000001
+      ]
+    },
+    "netHeapBytes": {
+      "baselineMedian": 4366816.0,
+      "candidateMedian": 4966832.0,
+      "pairedMedian": 115792.0,
+      "deltaRange": [
+        -424816.0,
+        689632.0
+      ]
+    },
+    "visibleControls": {
+      "baselineMedian": 26.0,
+      "candidateMedian": 26.0,
+      "pairedMedian": 0.0,
+      "deltaRange": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "bridgeSha256": "fa4e2db8a4e47bfe634ab3e3b6ddfc5925a580ce5633456283f496c0b6dee413"
+}

@@ -1,0 +1,417 @@
+{
+  "before": "549735c9",
+  "platform": "27.2.1",
+  "arch": "arm64",
+  "pairs": {
+    "body": [
+      {
+        "candidate": {
+          "backwardMs": 0.0935,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 87424,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 190.732,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.088666,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 83328,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.136833,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.090708,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 88384,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.153666,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.089125,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 84496,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.138292,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.087708,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 90464,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.144958,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.107708,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 82320,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.158625,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.069,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 121328,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 186.27625,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.1045,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -311600,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 181.241292,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.096125,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 120240,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 191.371167,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.07125,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 88000,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 184.985542,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.077875,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 83440,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 186.798,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.06775,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 263296,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 180.996,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.066958,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 118736,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.12975,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.070209,
+          "clickedFocus": "outer reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": 90384,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.18425,
+          "visibleControls": 23
+        }
+      }
+    ],
+    "table": [
+      {
+        "candidate": {
+          "backwardMs": 0.164625,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -59280,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.220084,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.126916,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -57536,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 189.281541,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.189042,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -58640,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 181.136209,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.134792,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -75120,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.121417,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.169542,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -54928,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 192.2295,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.169917,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -57872,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 189.736,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.17125,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -76192,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 191.438708,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.141708,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -119088,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 183.220291,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.123542,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -104512,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 186.184208,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.143875,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -496944,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 190.64875,
+          "visibleControls": 23
+        }
+      },
+      {
+        "before": {
+          "backwardMs": 0.144208,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -48768,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 180.725125,
+          "visibleControls": 23
+        },
+        "candidate": {
+          "backwardMs": 0.140083,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -52992,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 182.188041,
+          "visibleControls": 23
+        }
+      },
+      {
+        "candidate": {
+          "backwardMs": 0.158334,
+          "clickedFocus": "table reading",
+          "firstBackward": "outer reading",
+          "forward": "reply time",
+          "netHeapBytes": -67664,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "sent time",
+          "selectionRetained": true,
+          "settledMs": 181.924125,
+          "visibleControls": 23
+        },
+        "before": {
+          "backwardMs": 0.176041,
+          "clickedFocus": "table reading",
+          "firstBackward": "sent time",
+          "forward": "reply time",
+          "netHeapBytes": -57152,
+          "nextForward": "composer",
+          "previewStayed": true,
+          "secondBackward": "outer reading",
+          "selectionRetained": true,
+          "settledMs": 192.236583,
+          "visibleControls": 23
+        }
+      }
+    ]
+  },
+  "pairedMedians": {
+    "body": {
+      "backwardMs": -0.001583000000000001,
+      "settledMs": -0.05449999999999022,
+      "netHeapBytes": 8144,
+      "visibleControls": 0
+    },
+    "table": {
+      "backwardMs": -0.017707,
+      "settledMs": 1.462916000000007,
+      "netHeapBytes": -4224,
+      "visibleControls": 0
+    }
+  }
+}

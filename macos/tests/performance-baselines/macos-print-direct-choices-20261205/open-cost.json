@@ -1,0 +1,135 @@
+{
+  "baseline": "efb33bc",
+  "coldControls": {
+    "warmupPairs": 1,
+    "replay": "Open production print controller directly with same PDF, after 80 ms pre-setup, before first raster, through first raster and after 250 ms settled layout. AppKit offscreen and optimized.",
+    "pairs": [
+      {
+        "candidate": {
+          "afterSetup": 16478160,
+          "firstRaster": 16063616,
+          "settled250ms": 25709616
+        },
+        "before": {
+          "afterSetup": 15894912,
+          "firstRaster": 15428160,
+          "settled250ms": 25056304
+        }
+      },
+      {
+        "before": {
+          "afterSetup": 15891120,
+          "firstRaster": 24877280,
+          "settled250ms": 25038496
+        },
+        "candidate": {
+          "afterSetup": 16486768,
+          "firstRaster": 16079616,
+          "settled250ms": 25716304
+        }
+      },
+      {
+        "candidate": {
+          "afterSetup": 16483968,
+          "firstRaster": 16096832,
+          "settled250ms": 25709360
+        },
+        "before": {
+          "afterSetup": 15893072,
+          "firstRaster": 24843824,
+          "settled250ms": 25043168
+        }
+      },
+      {
+        "before": {
+          "afterSetup": 15900320,
+          "firstRaster": 24863440,
+          "settled250ms": 25058304
+        },
+        "candidate": {
+          "afterSetup": 16476848,
+          "firstRaster": 16078160,
+          "settled250ms": 25724528
+        }
+      },
+      {
+        "candidate": {
+          "afterSetup": 16480416,
+          "firstRaster": 25495504,
+          "settled250ms": 25717664
+        },
+        "before": {
+          "afterSetup": 15877984,
+          "firstRaster": 15450128,
+          "settled250ms": 25029392
+        }
+      }
+    ]
+  },
+  "preWarmedControlStyles": {
+    "warmupPairs": 1,
+    "replay": "Same offscreen production controller lifecycle, preceded in both variants by creating and drawing one native radio button and one native layout segmented control in a separate offscreen NSWindow, discarded and 80 ms before counting bytes.",
+    "pairs": [
+      {
+        "candidate": {
+          "afterSetup": 13188272,
+          "firstRaster": 21371584,
+          "settled250ms": 21408416
+        },
+        "before": {
+          "afterSetup": 13008496,
+          "firstRaster": 20960304,
+          "settled250ms": 21162768
+        }
+      },
+      {
+        "before": {
+          "afterSetup": 12967824,
+          "firstRaster": 11672608,
+          "settled250ms": 21164256
+        },
+        "candidate": {
+          "afterSetup": 13164272,
+          "firstRaster": 11984112,
+          "settled250ms": 21408224
+        }
+      },
+      {
+        "candidate": {
+          "afterSetup": 13173872,
+          "firstRaster": 21447984,
+          "settled250ms": 21387072
+        },
+        "before": {
+          "afterSetup": 12953136,
+          "firstRaster": 21108592,
+          "settled250ms": 21141392
+        }
+      },
+      {
+        "before": {
+          "afterSetup": 13001488,
+          "firstRaster": 11704432,
+          "settled250ms": 21170080
+        },
+        "candidate": {
+          "afterSetup": 13182944,
+          "firstRaster": 11916048,
+          "settled250ms": 21375840
+        }
+      },
+      {
+        "candidate": {
+          "afterSetup": 13175472,
+          "firstRaster": 11960464,
+          "settled250ms": 21382416
+        },
+        "before": {
+          "afterSetup": 12957984,
+          "firstRaster": 11745968,
+          "settled250ms": 21139920
+        }
+      }
+    ]
+  }
+}

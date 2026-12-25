@@ -1,0 +1,1052 @@
+[
+  {
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 6.800959,
+            "netLiveBytes": -16256,
+            "settledMs": 12.912042,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.999834,
+            "netLiveBytes": -1168,
+            "settledMs": 10.888917,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.811792,
+            "netLiveBytes": -25200,
+            "settledMs": 15.695292,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.899708,
+            "netLiveBytes": -3424,
+            "settledMs": 16.637417,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 6.177667,
+            "netLiveBytes": -21680,
+            "settledMs": 16.360709,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.416417,
+            "netLiveBytes": -20352,
+            "settledMs": 16.51325,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.920584,
+            "netLiveBytes": -23824,
+            "settledMs": 10.6475,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.042292,
+            "netLiveBytes": -11280,
+            "settledMs": 9.53225,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 6.064791,
+            "netLiveBytes": -23824,
+            "settledMs": 11.29075,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.937375,
+            "netLiveBytes": -11280,
+            "settledMs": 10.395209,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 6.074916,
+            "netLiveBytes": -12032,
+            "settledMs": 17.807708,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.0445,
+            "netLiveBytes": -20560,
+            "settledMs": 15.807875,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.542375,
+            "netLiveBytes": 26624,
+            "settledMs": 16.248083,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.948583,
+            "netLiveBytes": -17024,
+            "settledMs": 17.584875,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.615458,
+            "netLiveBytes": -34112,
+            "settledMs": 11.700875,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.872125,
+            "netLiveBytes": -992,
+            "settledMs": 10.769917,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 6.047333,
+            "netLiveBytes": -15184,
+            "settledMs": 11.168917,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.478542,
+            "netLiveBytes": -9392,
+            "settledMs": 11.041834,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.501292,
+            "netLiveBytes": 6560,
+            "settledMs": 15.697875,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.239291,
+            "netLiveBytes": 14992,
+            "settledMs": 17.626708,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.497333,
+            "netLiveBytes": 6368,
+            "settledMs": 16.293708,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.252375,
+            "netLiveBytes": 7552,
+            "settledMs": 17.594583,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.881959,
+            "netLiveBytes": 7856,
+            "settledMs": 11.027709,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.382417,
+            "netLiveBytes": -12640,
+            "settledMs": 11.171875,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1472.1253830194473,
+          "anchorScreenY": 140.62538301944733,
+          "clipTop": 1331.5,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1401.8753830194473,
+          "numberRightGap": 471.01171875,
+          "numberX": 128,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.662583,
+            "netLiveBytes": -22976,
+            "settledMs": 10.632875,
+            "visibleControls": 28
+          },
+          "sameLine": false,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 121.87538301944733,
+          "clipTop": 1294,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 4.951917,
+            "netLiveBytes": -1936,
+            "settledMs": 9.481375,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "short": [
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {},
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 575.01171875,
+          "readerWidth": 620,
+          "resize": {
+            "dispatchMs": 5.770583,
+            "netLiveBytes": 22944,
+            "settledMs": 16.431333,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 620
+        },
+        {
+          "anchorGlyphY": 1415.8753830194473,
+          "anchorScreenY": 80.25,
+          "clipTop": 1335.6253830194473,
+          "fontName": "TimesNewRomanPSMT",
+          "fontSize": 18,
+          "formulaLineY": 1345.6253830194473,
+          "formulaX": 128,
+          "inkHeight": 16.34765625,
+          "inkWidth": 19.51171875,
+          "link": "texeed-equation:formula-geometry/formula-width-body/229",
+          "numberLineY": 1345.6253830194473,
+          "numberRightGap": 24,
+          "numberX": 925.01171875,
+          "readerWidth": 970,
+          "resize": {
+            "dispatchMs": 5.027833,
+            "netLiveBytes": -10784,
+            "settledMs": 17.53075,
+            "visibleControls": 28
+          },
+          "sameLine": true,
+          "selectedTeX": "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+          "width": 970
+        }
+      ]
+    }
+  }
+]

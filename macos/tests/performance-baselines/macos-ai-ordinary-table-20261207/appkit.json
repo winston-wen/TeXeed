@@ -1,0 +1,640 @@
+{
+  "baseline": "6858627ffdc5342bb6747d1bd8619e84454ac517",
+  "candidate": "0.6.21 (152)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "loadMs": 416.858208,
+        "netHeapBytes": 6806192,
+        "resizeMs": 460.835832,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.18125,
+            "B_wheel_and_tail_measure_ms": 0.108334
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.112,
+            "B_wheel_and_tail_measure_ms": 0.028959
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.116666,
+            "B_wheel_and_tail_measure_ms": 0.035459
+          }
+        ]
+      },
+      "before": {
+        "loadMs": 420.451166,
+        "netHeapBytes": 7642720,
+        "resizeMs": 454.905667,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 1.888416,
+            "B_wheel_and_tail_measure_ms": 0.103208
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 4.697583,
+            "B_wheel_and_tail_measure_ms": 0.031625
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 2.339167,
+            "B_wheel_and_tail_measure_ms": 0.028875
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadMs": 418.838,
+        "netHeapBytes": 7630752,
+        "resizeMs": 459.54599899999994,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.506625,
+            "B_wheel_and_tail_measure_ms": 0.093834
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.159458,
+            "B_wheel_and_tail_measure_ms": 0.0425
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 3.168208,
+            "B_wheel_and_tail_measure_ms": 0.03575
+          }
+        ]
+      },
+      "candidate": {
+        "loadMs": 419.814833,
+        "netHeapBytes": 6809056,
+        "resizeMs": 464.28337600000003,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.225625,
+            "B_wheel_and_tail_measure_ms": 0.096125
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.1125,
+            "B_wheel_and_tail_measure_ms": 0.03775
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.12425,
+            "B_wheel_and_tail_measure_ms": 0.046042
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadMs": 446.894084,
+        "netHeapBytes": 6798560,
+        "resizeMs": 464.193459,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.202834,
+            "B_wheel_and_tail_measure_ms": 0.132167
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.106042,
+            "B_wheel_and_tail_measure_ms": 0.034417
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.135209,
+            "B_wheel_and_tail_measure_ms": 0.045958
+          }
+        ]
+      },
+      "before": {
+        "loadMs": 442.290125,
+        "netHeapBytes": 7402352,
+        "resizeMs": 468.548874,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 3.917208,
+            "B_wheel_and_tail_measure_ms": 0.147375
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 3.271458,
+            "B_wheel_and_tail_measure_ms": 0.038375
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.340542,
+            "B_wheel_and_tail_measure_ms": 0.039625
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadMs": 439.836708,
+        "netHeapBytes": 7627248,
+        "resizeMs": 464.92612399999996,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 1.155292,
+            "B_wheel_and_tail_measure_ms": 0.101166
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 3.512375,
+            "B_wheel_and_tail_measure_ms": 0.035833
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.163583,
+            "B_wheel_and_tail_measure_ms": 0.036083
+          }
+        ]
+      },
+      "candidate": {
+        "loadMs": 443.827167,
+        "netHeapBytes": 7028016,
+        "resizeMs": 461.468042,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.174292,
+            "B_wheel_and_tail_measure_ms": 0.098875
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.102833,
+            "B_wheel_and_tail_measure_ms": 0.038916
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.126333,
+            "B_wheel_and_tail_measure_ms": 0.036916
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadMs": 436.727792,
+        "netHeapBytes": 6803840,
+        "resizeMs": 465.631333,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.221084,
+            "B_wheel_and_tail_measure_ms": 0.102083
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.095417,
+            "B_wheel_and_tail_measure_ms": 0.044209
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.140917,
+            "B_wheel_and_tail_measure_ms": 0.034083
+          }
+        ]
+      },
+      "before": {
+        "loadMs": 441.283666,
+        "netHeapBytes": 7631744,
+        "resizeMs": 457.00770800000004,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 1.282416,
+            "B_wheel_and_tail_measure_ms": 0.078458
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.191917,
+            "B_wheel_and_tail_measure_ms": 0.032
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 1.197334,
+            "B_wheel_and_tail_measure_ms": 0.036625
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "loadMs": 440.630833,
+        "netHeapBytes": 7634944,
+        "resizeMs": 460.694833,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.50275,
+            "B_wheel_and_tail_measure_ms": 0.109375
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.689375,
+            "B_wheel_and_tail_measure_ms": 0.037875
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.164375,
+            "B_wheel_and_tail_measure_ms": 0.034958
+          }
+        ]
+      },
+      "candidate": {
+        "loadMs": 436.827666,
+        "netHeapBytes": 6803136,
+        "resizeMs": 460.89762399999995,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.181333,
+            "B_wheel_and_tail_measure_ms": 0.104208
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.103375,
+            "B_wheel_and_tail_measure_ms": 0.031083
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.145083,
+            "B_wheel_and_tail_measure_ms": 0.044625
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "loadMs": 428.580458,
+        "netHeapBytes": 7055584,
+        "resizeMs": 464.45070899999996,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 0.189333,
+            "B_wheel_and_tail_measure_ms": 0.09875
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 0.115792,
+            "B_wheel_and_tail_measure_ms": 0.037792
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.117667,
+            "B_wheel_and_tail_measure_ms": 0.038125
+          }
+        ]
+      },
+      "before": {
+        "loadMs": 420.8005,
+        "netHeapBytes": 7388576,
+        "resizeMs": 463.500167,
+        "visibleControls": 22,
+        "captures": [
+          {
+            "pane": 876,
+            "A_tab_ms": 1.107209,
+            "B_wheel_and_tail_measure_ms": 0.1055
+          },
+          {
+            "pane": 450,
+            "A_tab_ms": 1.392208,
+            "B_wheel_and_tail_measure_ms": 0.038084
+          },
+          {
+            "pane": 876,
+            "A_tab_ms": 0.156375,
+            "B_wheel_and_tail_measure_ms": 0.036166
+          }
+        ]
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "loadMs": 0.9768329999999992,
+    "netHeapBytes": -821696,
+    "resizeMs": 0.9505419999999845,
+    "visibleControls": 0
+  },
+  "geometry": {
+    "dark/876": {
+      "A": {
+        "clickFocus": "table reader",
+        "columns": [
+          98.49106635519918,
+          100.80806869120524,
+          98.49106635519918,
+          443.20979859839633
+        ],
+        "documentWidth": 741,
+        "followingGap": 19.67500000000001,
+        "id": "A",
+        "lastCellVisible": false,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 483.5,
+        "precedingGap": 11.05,
+        "railHeight": 0,
+        "rowHeights": [
+          48,
+          73,
+          48
+        ],
+        "scrollEnd": 0,
+        "scrollStart": 0,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "viewport": 741,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "B": {
+        "clickFocus": "",
+        "columns": [
+          80,
+          360,
+          80,
+          360,
+          80
+        ],
+        "documentWidth": 960,
+        "followingGap": 19.674999999999955,
+        "id": "B",
+        "lastCellVisible": true,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 446.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          98,
+          48
+        ],
+        "scrollEnd": 219,
+        "scrollStart": 0,
+        "tabFocus": "",
+        "viewport": 741,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          3,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    "dark/450": {
+      "A": {
+        "clickFocus": "table reader",
+        "columns": [
+          80,
+          81.88199999999999,
+          80,
+          360
+        ],
+        "documentWidth": 601.8820000000001,
+        "followingGap": 19.67500000000001,
+        "id": "A",
+        "lastCellVisible": false,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 471.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          73,
+          48
+        ],
+        "scrollEnd": 286.88200000000006,
+        "scrollStart": 0,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "viewport": 315,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "B": {
+        "clickFocus": "",
+        "columns": [
+          80,
+          360,
+          80,
+          360,
+          80
+        ],
+        "documentWidth": 960,
+        "followingGap": 19.674999999999955,
+        "id": "B",
+        "lastCellVisible": true,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 446.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          98,
+          48
+        ],
+        "scrollEnd": 645,
+        "scrollStart": 0,
+        "tabFocus": "",
+        "viewport": 315,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          3,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    "light/876": {
+      "A": {
+        "clickFocus": "table reader",
+        "columns": [
+          98.49106635519918,
+          100.80806869120524,
+          98.49106635519918,
+          443.20979859839633
+        ],
+        "documentWidth": 741,
+        "followingGap": 19.67500000000001,
+        "id": "A",
+        "lastCellVisible": false,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 483.5,
+        "precedingGap": 11.05,
+        "railHeight": 0,
+        "rowHeights": [
+          48,
+          73,
+          48
+        ],
+        "scrollEnd": 0,
+        "scrollStart": 0,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "viewport": 741,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "B": {
+        "clickFocus": "",
+        "columns": [
+          80,
+          360,
+          80,
+          360,
+          80
+        ],
+        "documentWidth": 960,
+        "followingGap": 19.674999999999955,
+        "id": "B",
+        "lastCellVisible": true,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 446.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          98,
+          48
+        ],
+        "scrollEnd": 219,
+        "scrollStart": 0,
+        "tabFocus": "",
+        "viewport": 741,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          3,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    "light/450": {
+      "A": {
+        "clickFocus": "table reader",
+        "columns": [
+          80,
+          81.88199999999999,
+          80,
+          360
+        ],
+        "documentWidth": 601.8820000000001,
+        "followingGap": 19.67500000000001,
+        "id": "A",
+        "lastCellVisible": false,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 471.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          73,
+          48
+        ],
+        "scrollEnd": 286.88200000000006,
+        "scrollStart": 0,
+        "tabFocus": "TeXeed.AI.ReplyTimestamp",
+        "viewport": 315,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "B": {
+        "clickFocus": "",
+        "columns": [
+          80,
+          360,
+          80,
+          360,
+          80
+        ],
+        "documentWidth": 960,
+        "followingGap": 19.674999999999955,
+        "id": "B",
+        "lastCellVisible": true,
+        "leadingFromBody": 0,
+        "paneX": 56,
+        "paneY": 446.5,
+        "precedingGap": 11.05,
+        "railHeight": 12,
+        "rowHeights": [
+          48,
+          98,
+          48
+        ],
+        "scrollEnd": 645,
+        "scrollStart": 0,
+        "tabFocus": "",
+        "viewport": 315,
+        "firstBaselineFromRow": 24.45,
+        "firstBodyColumnLineCount": [
+          1,
+          3,
+          1,
+          3,
+          1
+        ]
+      }
+    }
+  }
+}

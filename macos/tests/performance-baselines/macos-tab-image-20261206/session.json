@@ -1,0 +1,331 @@
+{
+  "baseline": "e753bfb",
+  "candidateSourceSHA256": "b96445271691032829227c9e03681f5b3d6386d3cf828996a7e981ca11fbee08",
+  "hardware": "Apple M6",
+  "os": "27.2.1",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 828496,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 46.778417,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 1.045167,
+        "visibleControls": 1
+      },
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 896768,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 49.5205,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.098083,
+        "visibleControls": 1
+      }
+    },
+    {
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 892880,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 50.354916,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.089083,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 795008,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 46.409292,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 0.930292,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 820800,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 47.762458,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 1.019167,
+        "visibleControls": 1
+      },
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 903504,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 47.959334,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.038792,
+        "visibleControls": 1
+      }
+    },
+    {
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 898336,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 48.307084,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.024834,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 826032,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 47.682667,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 0.964458,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 822560,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 46.777875,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 0.959209,
+        "visibleControls": 1
+      },
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 902560,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 48.7145,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.058333,
+        "visibleControls": 1
+      }
+    },
+    {
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 898432,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 50.001666,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.164375,
+        "visibleControls": 1
+      },
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 822448,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 48.243458,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 0.989125,
+        "visibleControls": 1
+      }
+    },
+    {
+      "candidate": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [],
+        "netLiveMallocBytes": 818032,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 48.467042,
+        "sourceBitmaps": 0,
+        "sourceComponents": 0,
+        "syncMs": 0.986792,
+        "visibleControls": 1
+      },
+      "baseline": {
+        "foregroundUnchanged": true,
+        "frame": [
+          0,
+          0,
+          132,
+          31
+        ],
+        "nativeImageContents": [
+          "NSImage"
+        ],
+        "netLiveMallocBytes": 902352,
+        "payload": "/scratch/ResearchNote/main.tex",
+        "pointerDisplacement": [
+          18,
+          -12
+        ],
+        "settledMs": 47.300167,
+        "sourceBitmaps": 1,
+        "sourceComponents": 1,
+        "syncMs": 2.137459,
+        "visibleControls": 1
+      }
+    }
+  ]
+}

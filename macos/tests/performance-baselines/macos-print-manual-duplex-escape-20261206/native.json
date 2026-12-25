@@ -1,0 +1,593 @@
+{
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "baseline": "d69fca8",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "physicalJobs": 0,
+  "functional": {
+    "confirm": {
+      "before": {
+        "action": "confirm",
+        "cancelKey": "",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ],
+          [
+            "white",
+            "white",
+            "red",
+            "red"
+          ]
+        ],
+        "dispatchMs": 265.67824999801815,
+        "escapeClosed": null,
+        "escapeHandled": null,
+        "finishedMs": 624.164083332289,
+        "foregroundChanged": false,
+        "liveBytes": -236752,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 446.77812499867287,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "rotationPixelDifferences": {
+          "againstRotated": 0,
+          "againstUnrotated": 500
+        },
+        "settledMs": 669.2395833233604,
+        "status": "已提交到系统打印队列：TeXeed Test Sink",
+        "visibleControls": 6
+      },
+      "candidate": {
+        "action": "confirm",
+        "cancelKey": "\u001b",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ],
+          [
+            "white",
+            "white",
+            "red",
+            "red"
+          ]
+        ],
+        "dispatchMs": 267.15691667050123,
+        "escapeClosed": null,
+        "escapeHandled": null,
+        "finishedMs": 704.1016666626092,
+        "foregroundChanged": false,
+        "liveBytes": -254624,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 513.0973750056,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "rotationPixelDifferences": {
+          "againstRotated": 0,
+          "againstUnrotated": 500
+        },
+        "settledMs": 745.1003750029486,
+        "status": "已提交到系统打印队列：TeXeed Test Sink",
+        "visibleControls": 6
+      }
+    },
+    "cancel": {
+      "before": {
+        "action": "cancel",
+        "cancelKey": "",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ]
+        ],
+        "dispatchMs": 264.9470833421219,
+        "escapeClosed": null,
+        "escapeHandled": null,
+        "finishedMs": 276.48716667317785,
+        "foregroundChanged": false,
+        "liveBytes": -246000,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 502.04020833189134,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "settledMs": 318.3672500017565,
+        "status": "已取消后续操作。已发送的页面可在系统打印队列中查看。",
+        "visibleControls": 6
+      },
+      "candidate": {
+        "action": "cancel",
+        "cancelKey": "\u001b",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ]
+        ],
+        "dispatchMs": 261.6887499898439,
+        "escapeClosed": null,
+        "escapeHandled": null,
+        "finishedMs": 271.8788333295379,
+        "foregroundChanged": false,
+        "liveBytes": -216576,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 516.1282083281549,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "settledMs": 314.7247916640481,
+        "status": "已取消后续操作。已发送的页面可在系统打印队列中查看。",
+        "visibleControls": 6
+      }
+    },
+    "escape": {
+      "before": {
+        "action": "escape",
+        "cancelKey": "",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ]
+        ],
+        "dispatchMs": 477.3577500018291,
+        "escapeClosed": false,
+        "escapeHandled": false,
+        "finishedMs": 489.19991667207796,
+        "foregroundChanged": false,
+        "liveBytes": -215280,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 533.1186666589929,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "settledMs": 534.2991249926854,
+        "status": "已取消后续操作。已发送的页面可在系统打印队列中查看。",
+        "visibleControls": 6
+      },
+      "candidate": {
+        "action": "escape",
+        "cancelKey": "\u001b",
+        "colors": [
+          [
+            "green",
+            "green",
+            "blue",
+            "blue"
+          ]
+        ],
+        "dispatchMs": 476.5064999955939,
+        "escapeClosed": true,
+        "escapeHandled": true,
+        "finishedMs": 476.5083749953192,
+        "foregroundChanged": false,
+        "liveBytes": -209440,
+        "pages": [
+          [
+            3,
+            3,
+            2,
+            2
+          ]
+        ],
+        "papers": 4,
+        "prompt": [
+          "请放回打印纸，准备打印背面",
+          "4 张纸的正面已提交。确认设备已打印正面，按进纸方式将纸放回纸盒，并按短边翻转。"
+        ],
+        "refeedMs": 527.0167499984382,
+        "rotate180": [
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "settledMs": 521.6216666594846,
+        "status": "已取消后续操作。已发送的页面可在系统打印队列中查看。",
+        "visibleControls": 6
+      }
+    }
+  },
+  "samples": {
+    "confirm": [
+      {
+        "candidate": {
+          "refeedMs": 460.58329167135525,
+          "dispatchMs": 265.45012499263976,
+          "finishedMs": 459.10100000037346,
+          "settledMs": 500.9938750008587,
+          "liveBytes": -220752,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 470.03287500410806,
+          "dispatchMs": 266.679333319189,
+          "finishedMs": 460.5465833301423,
+          "settledMs": 505.6132916652132,
+          "liveBytes": -214848,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 455.32787500997074,
+          "dispatchMs": 266.1917916702805,
+          "finishedMs": 468.27137500804383,
+          "settledMs": 510.8871666743653,
+          "liveBytes": -218400,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 470.4020416684216,
+          "dispatchMs": 266.6825416672509,
+          "finishedMs": 456.99674999923445,
+          "settledMs": 502.0922499970766,
+          "liveBytes": -252256,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 450.411833342514,
+          "dispatchMs": 266.3768749916926,
+          "finishedMs": 469.226458328194,
+          "settledMs": 509.75687499158084,
+          "liveBytes": -224608,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 456.3007083343109,
+          "dispatchMs": 264.7162916691741,
+          "finishedMs": 458.5255833371775,
+          "settledMs": 503.61875000817236,
+          "liveBytes": -215632,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 459.2979166627629,
+          "dispatchMs": 268.7832916562911,
+          "finishedMs": 461.622291666572,
+          "settledMs": 503.75245833129156,
+          "liveBytes": -223552,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 447.02270833658986,
+          "dispatchMs": 265.37045833538286,
+          "finishedMs": 459.7677083365852,
+          "settledMs": 504.8730833368609,
+          "liveBytes": -222496,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 460.755791675183,
+          "dispatchMs": 267.044458334567,
+          "finishedMs": 460.27199999662116,
+          "settledMs": 501.68775000202004,
+          "liveBytes": -214720,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 459.62891666567884,
+          "dispatchMs": 268.6460833210731,
+          "finishedMs": 471.64033332956024,
+          "settledMs": 516.7132083297474,
+          "liveBytes": -219744,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 465.7742916751886,
+          "dispatchMs": 268.46404167008586,
+          "finishedMs": 463.0017916642828,
+          "settledMs": 508.09745833976194,
+          "liveBytes": -222304,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 457.8381666651694,
+          "dispatchMs": 265.69733332144096,
+          "finishedMs": 450.4426249914104,
+          "settledMs": 495.5504166573519,
+          "liveBytes": -217440,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 473.9022083376767,
+          "dispatchMs": 266.23316666518804,
+          "finishedMs": 467.9174583288841,
+          "settledMs": 513.0142499983776,
+          "liveBytes": -249920,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 460.7841249962803,
+          "dispatchMs": 266.2194166769041,
+          "finishedMs": 460.1245000085328,
+          "settledMs": 505.18662499962375,
+          "liveBytes": -217008,
+          "visibleControls": 6
+        }
+      }
+    ],
+    "cancel": [
+      {
+        "candidate": {
+          "refeedMs": 455.4282916651573,
+          "dispatchMs": 266.53900000383146,
+          "finishedMs": 284.083250007825,
+          "settledMs": 326.56683333334513,
+          "liveBytes": -207856,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 467.63483333052136,
+          "dispatchMs": 267.00616667221766,
+          "finishedMs": 280.54095833795145,
+          "settledMs": 325.63841667433735,
+          "liveBytes": -242384,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 461.86574999592267,
+          "dispatchMs": 266.82249999430496,
+          "finishedMs": 280.6565416685771,
+          "settledMs": 325.74770832434297,
+          "liveBytes": -242048,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 460.64775000559166,
+          "dispatchMs": 266.0767916677287,
+          "finishedMs": 282.87204167281743,
+          "settledMs": 327.974791667657,
+          "liveBytes": -244608,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 458.7529166601598,
+          "dispatchMs": 268.2515833294019,
+          "finishedMs": 287.194874996203,
+          "settledMs": 332.3017916554818,
+          "liveBytes": -207280,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 458.880208330811,
+          "dispatchMs": 267.80820834392216,
+          "finishedMs": 279.5215000078315,
+          "settledMs": 324.62783333903644,
+          "liveBytes": -249648,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 459.1518749948591,
+          "dispatchMs": 268.3863749989541,
+          "finishedMs": 287.44933333655354,
+          "settledMs": 332.5325416662963,
+          "liveBytes": -210080,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 459.2451250064187,
+          "dispatchMs": 266.3488749967655,
+          "finishedMs": 279.63691666082013,
+          "settledMs": 319.79541666805744,
+          "liveBytes": -209024,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 458.9045833417913,
+          "dispatchMs": 269.03095832676627,
+          "finishedMs": 282.12191666534636,
+          "settledMs": 327.2187916591065,
+          "liveBytes": -244192,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 472.3515416699229,
+          "dispatchMs": 266.7464583355468,
+          "finishedMs": 280.0238750060089,
+          "settledMs": 325.1169166615,
+          "liveBytes": -206240,
+          "visibleControls": 6
+        }
+      },
+      {
+        "before": {
+          "refeedMs": 453.8019583269488,
+          "dispatchMs": 265.38441666343715,
+          "finishedMs": 279.83837500505615,
+          "settledMs": 324.95325000490993,
+          "liveBytes": -214032,
+          "visibleControls": 6
+        },
+        "candidate": {
+          "refeedMs": 460.8914166747127,
+          "dispatchMs": 267.0139166730223,
+          "finishedMs": 280.3775416687131,
+          "settledMs": 325.4762500000652,
+          "liveBytes": -209088,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "refeedMs": 457.0192916726228,
+          "dispatchMs": 267.23900000797585,
+          "finishedMs": 278.6000833439175,
+          "settledMs": 323.7071250041481,
+          "liveBytes": -244528,
+          "visibleControls": 6
+        },
+        "before": {
+          "refeedMs": 461.3733333244454,
+          "dispatchMs": 267.33420832897536,
+          "finishedMs": 279.70241666480433,
+          "settledMs": 323.50524999492336,
+          "liveBytes": -246400,
+          "visibleControls": 6
+        }
+      }
+    ]
+  },
+  "pairedMedianChange": {
+    "confirm": {
+      "refeedMs": -5.888874991796911,
+      "dispatchMs": -1.2292083265492693,
+      "finishedMs": -1.8545833299867809,
+      "settledMs": -4.619416664354503,
+      "liveBytes": -5904,
+      "visibleControls": 0
+    },
+    "cancel": {
+      "refeedMs": -1.217999990331009,
+      "dispatchMs": -0.09520832099951804,
+      "finishedMs": 2.0980416593374684,
+      "settledMs": 0.9284166590077803,
+      "liveBytes": 1872,
+      "visibleControls": 0
+    }
+  }
+}

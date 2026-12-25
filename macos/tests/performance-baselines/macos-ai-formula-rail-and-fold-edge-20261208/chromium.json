@@ -1,0 +1,412 @@
+{
+  "baseline": "85bb7367",
+  "chromium": "159.0.8154.6",
+  "pairs": [
+    {
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 29.799999997019768,
+          "settledMs": 48.599999994039536,
+          "netHeapBytes": -768008,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.5,
+          "settledMs": 44.20000000298023,
+          "netHeapBytes": 304858,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.5,
+            "settledMs": 65.19999998807907,
+            "netHeapBytes": -1591306,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 32.3999999910593,
+            "settledMs": 48.099999994039536,
+            "netHeapBytes": -1741301,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "before": {
+        "half": {
+          "eventToTimerMs": 29.5,
+          "settledMs": 62.70000000298023,
+          "netHeapBytes": -590425,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 10.599999994039536,
+          "settledMs": 43,
+          "netHeapBytes": 307606,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 38,
+            "settledMs": 64.20000000298023,
+            "netHeapBytes": -1696273,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.200000002980232,
+            "settledMs": 48,
+            "netHeapBytes": 1312403,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "half": {
+          "eventToTimerMs": 26.700000002980232,
+          "settledMs": 44.70000000298023,
+          "netHeapBytes": -866225,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 12.5,
+          "settledMs": 45.099999994039536,
+          "netHeapBytes": 324990,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 37.70000000298023,
+            "settledMs": 64.79999999701977,
+            "netHeapBytes": 1353651,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.099999994039536,
+            "settledMs": 48.20000000298023,
+            "netHeapBytes": 1312703,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 18.200000002980232,
+          "settledMs": 33.20000000298023,
+          "netHeapBytes": -851140,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 12,
+          "settledMs": 44.80000001192093,
+          "netHeapBytes": 310170,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.70000000298023,
+            "settledMs": 64.70000000298023,
+            "netHeapBytes": 1423846,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 33,
+            "settledMs": 48,
+            "netHeapBytes": 1309615,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 18.200000002980232,
+          "settledMs": 32.80000001192093,
+          "netHeapBytes": -876648,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11,
+          "settledMs": 44.1000000089407,
+          "netHeapBytes": 279250,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.5,
+            "settledMs": 65,
+            "netHeapBytes": 1423323,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 32.400000005960464,
+            "settledMs": 48.20000000298023,
+            "netHeapBytes": 1312919,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "before": {
+        "half": {
+          "eventToTimerMs": 27.200000002980232,
+          "settledMs": 45.900000005960464,
+          "netHeapBytes": -876777,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 12.099999994039536,
+          "settledMs": 44.3999999910593,
+          "netHeapBytes": 279326,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.5,
+            "settledMs": 64.8999999910593,
+            "netHeapBytes": -1670725,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.900000005960464,
+            "settledMs": 48.400000005960464,
+            "netHeapBytes": -1738845,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "half": {
+          "eventToTimerMs": 26.899999991059303,
+          "settledMs": 45.19999998807907,
+          "netHeapBytes": -587677,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.399999991059303,
+          "settledMs": 44.099999994039536,
+          "netHeapBytes": 294686,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.5,
+            "settledMs": 64.59999999403954,
+            "netHeapBytes": -1648153,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 32,
+            "settledMs": 47.8999999910593,
+            "netHeapBytes": -1727373,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 30,
+          "settledMs": 47.20000000298023,
+          "netHeapBytes": -681884,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.5,
+          "settledMs": 43.80000001192093,
+          "netHeapBytes": 308322,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.599999994039536,
+            "settledMs": 64.70000000298023,
+            "netHeapBytes": 1415666,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.700000002980232,
+            "settledMs": 48.20000000298023,
+            "netHeapBytes": 1309607,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 17.799999997019768,
+          "settledMs": 33.29999999701977,
+          "netHeapBytes": -839552,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 12.400000005960464,
+          "settledMs": 45.20000000298023,
+          "netHeapBytes": 298570,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.30000001192093,
+            "settledMs": 64.1000000089407,
+            "netHeapBytes": 1423850,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.700000002980232,
+            "settledMs": 48.400000005960464,
+            "netHeapBytes": 1309643,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "before": {
+        "half": {
+          "eventToTimerMs": 18.299999997019768,
+          "settledMs": 33.3999999910593,
+          "netHeapBytes": -842357,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.600000008940697,
+          "settledMs": 44.70000000298023,
+          "netHeapBytes": 300806,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 31.900000005960464,
+            "settledMs": 64.79999999701977,
+            "netHeapBytes": 1360799,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.099999994039536,
+            "settledMs": 47.8999999910593,
+            "netHeapBytes": 1325179,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "half": {
+          "eventToTimerMs": 26.400000005960464,
+          "settledMs": 44.79999999701977,
+          "netHeapBytes": -580861,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.299999997019768,
+          "settledMs": 43.19999998807907,
+          "netHeapBytes": 298078,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.29999999701977,
+            "settledMs": 64.79999999701977,
+            "netHeapBytes": 1353619,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.099999994039536,
+            "settledMs": 47.69999998807907,
+            "netHeapBytes": 1314515,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 27.5,
+          "settledMs": 45.80000001192093,
+          "netHeapBytes": -580088,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.5,
+          "settledMs": 44.19999998807907,
+          "netHeapBytes": 297878,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 32.29999999701977,
+            "settledMs": 65.70000000298023,
+            "netHeapBytes": 1415710,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 32.29999999701977,
+            "settledMs": 48.29999999701977,
+            "netHeapBytes": 1309619,
+            "visibleControls": 2
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "half": {
+          "eventToTimerMs": 29.5,
+          "settledMs": 46.69999998807907,
+          "netHeapBytes": -592596,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 11.5,
+          "settledMs": 44.20000000298023,
+          "netHeapBytes": 308274,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 33,
+            "settledMs": 64.79999999701977,
+            "netHeapBytes": 1415662,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.600000008940697,
+            "settledMs": 48.20000000298023,
+            "netHeapBytes": 1311875,
+            "visibleControls": 2
+          }
+        ]
+      },
+      "before": {
+        "half": {
+          "eventToTimerMs": 18.100000008940697,
+          "settledMs": 32.20000000298023,
+          "netHeapBytes": 931323,
+          "visibleControls": 14
+        },
+        "full": {
+          "eventToTimerMs": 12.900000005960464,
+          "settledMs": 45.70000000298023,
+          "netHeapBytes": 307050,
+          "visibleControls": 13
+        },
+        "formula": [
+          {
+            "eventToTimerMs": 31.900000005960464,
+            "settledMs": 65.59999999403954,
+            "netHeapBytes": 1360979,
+            "visibleControls": 1
+          },
+          {
+            "eventToTimerMs": 31.5,
+            "settledMs": 47.70000000298023,
+            "netHeapBytes": 1312659,
+            "visibleControls": 2
+          }
+        ]
+      }
+    }
+  ]
+}

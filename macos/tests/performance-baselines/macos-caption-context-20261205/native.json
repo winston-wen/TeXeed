@@ -1,0 +1,155 @@
+{
+  "before": [
+    {
+      "heapBytes": -1152,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.429042,
+      "trackingMs": 1.429042
+    },
+    {
+      "heapBytes": -1152,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.412375,
+      "trackingMs": 1.412375
+    },
+    {
+      "heapBytes": -1296,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.429541,
+      "trackingMs": 1.429541
+    },
+    {
+      "heapBytes": 21616,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.413,
+      "trackingMs": 1.413
+    },
+    {
+      "heapBytes": -1152,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.473542,
+      "trackingMs": 1.473542
+    },
+    {
+      "heapBytes": -2016,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.242292,
+      "trackingMs": 1.242292
+    },
+    {
+      "heapBytes": -960,
+      "mainViews": 7,
+      "menuItems": 0,
+      "settledMs": 1.465875,
+      "trackingMs": 1.465875
+    }
+  ],
+  "after": [
+    {
+      "heapBytes": 2433776,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 59.016666,
+      "trackingMs": 22.531125
+    },
+    {
+      "heapBytes": 2434464,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 51.296167,
+      "trackingMs": 19.17825
+    },
+    {
+      "heapBytes": 2435216,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 57.456208,
+      "trackingMs": 22.211833
+    },
+    {
+      "heapBytes": 2436768,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 57.182042,
+      "trackingMs": 21.959792
+    },
+    {
+      "heapBytes": 2434176,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 59.642541,
+      "trackingMs": 21.519208
+    },
+    {
+      "heapBytes": 2434912,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 61.665209,
+      "trackingMs": 21.92025
+    },
+    {
+      "heapBytes": 2435104,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 48.139208,
+      "trackingMs": 18.128583
+    }
+  ],
+  "nativeControl": [
+    {
+      "heapBytes": 2436288,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 60.668291,
+      "trackingMs": 21.932916
+    },
+    {
+      "heapBytes": 2435328,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 62.255875,
+      "trackingMs": 23.029167
+    },
+    {
+      "heapBytes": 2453552,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 49.00275,
+      "trackingMs": 15.852208
+    },
+    {
+      "heapBytes": 2434752,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 63.224292,
+      "trackingMs": 23.0885
+    },
+    {
+      "heapBytes": 2439312,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 63.16125,
+      "trackingMs": 24.216208
+    },
+    {
+      "heapBytes": 2433200,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 62.870792,
+      "trackingMs": 22.200542
+    },
+    {
+      "heapBytes": 2434608,
+      "mainViews": 7,
+      "menuItems": 7,
+      "settledMs": 63.295917,
+      "trackingMs": 21.912542
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "source": "KUMA WPF 0.6.29 (07173444), dark and light themes; coordinates in DIP",
+  "narrowCell": {
+    "alt": "窄单元格 TableCell A1 彩色量块",
+    "columnWidth": 174.74,
+    "wrapWidth": 934.99,
+    "lineHeight": 25,
+    "baseline": 18.45
+  },
+  "standalone": {
+    "alt": "标定量块 Alpha 12",
+    "lineHeight": 28.125,
+    "baseline": 22.175
+  },
+  "long": {
+    "baseline": 22.175,
+    "lineHeight": 28.125,
+    "viewportAfterY": 295,
+    "runs": {
+      "450": {
+        "width": 337,
+        "held": [
+          "[图片] 海盐刻度 Calibration blueprint",
+          "2026 左缘标记 first datum point 白鹭样本",
+          "maximum width reference 蓝色读数",
+          "Screen coordinate 1024 深色边界",
+          "alignment verification 第二行末尾 figure",
+          "caption constraint 浅色背景 TextBlock",
+          "wrapped mixed Latin 数字与冬青中文连续",
+          "标注 baseline measurement 锚点保持",
+          "vertical position compare 最后一段 end",
+          "marker 末尾红线 · 正在读取图片"
+        ],
+        "failed": [
+          "[图片] 海盐刻度 Calibration blueprint",
+          "2026 左缘标记 first datum point 白鹭样本",
+          "maximum width reference 蓝色读数",
+          "Screen coordinate 1024 深色边界",
+          "alignment verification 第二行末尾 figure",
+          "caption constraint 浅色背景 TextBlock",
+          "wrapped mixed Latin 数字与冬青中文连续",
+          "标注 baseline measurement 锚点保持",
+          "vertical position compare 最后一段 end",
+          "marker 末尾红线 · 无法读取此图片格式或",
+          "地址"
+        ]
+      },
+      "876": {
+        "width": 763,
+        "held": [
+          "[图片] 海盐刻度 Calibration blueprint 2026 左缘标记 first datum point 白鹭样本 maximum",
+          "width reference 蓝色读数 Screen coordinate 1024 深色边界 alignment verification 第二行末尾",
+          "figure caption constraint 浅色背景 TextBlock wrapped mixed Latin 数字与冬青中文连续标注",
+          "baseline measurement 锚点保持 vertical position compare 最后一段 end marker 末尾红线 · 正",
+          "在读取图片"
+        ],
+        "failed": [
+          "[图片] 海盐刻度 Calibration blueprint 2026 左缘标记 first datum point 白鹭样本 maximum",
+          "width reference 蓝色读数 Screen coordinate 1024 深色边界 alignment verification 第二行末尾",
+          "figure caption constraint 浅色背景 TextBlock wrapped mixed Latin 数字与冬青中文连续标注",
+          "baseline measurement 锚点保持 vertical position compare 最后一段 end marker 末尾红线 · 无",
+          "法读取此图片格式或地址"
+        ]
+      }
+    }
+  }
+}

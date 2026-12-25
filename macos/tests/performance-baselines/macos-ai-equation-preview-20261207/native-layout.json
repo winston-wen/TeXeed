@@ -1,0 +1,101 @@
+{
+  "axes": {
+    "tall": {
+      "caption": [
+        145.10106589999998,
+        9,
+        15.158203125,
+        288.8
+      ],
+      "contentOffset": [
+        0,
+        57.5
+      ],
+      "rail": [
+        106.1010659,
+        0,
+        14,
+        288.8
+      ],
+      "surface": [
+        0,
+        0,
+        174,
+        307
+      ],
+      "viewport": [
+        0,
+        0,
+        106,
+        289
+      ]
+    },
+    "wide": {
+      "caption": [
+        667.841796875,
+        9,
+        15.158203125,
+        31
+      ],
+      "contentOffset": [
+        51,
+        0
+      ],
+      "rail": [
+        0,
+        19,
+        642.841796875,
+        12
+      ],
+      "surface": [
+        0,
+        0,
+        696,
+        49
+      ],
+      "viewport": [
+        0,
+        0,
+        643,
+        19
+      ]
+    }
+  },
+  "closedOnEscapeScrollMoveResize": true,
+  "crossTargetRevealed": true,
+  "crossTargetViewport": [
+    128,
+    23.999999999999943,
+    246.1435211,
+    63.1135208
+  ],
+  "missing": [
+    0,
+    0,
+    170,
+    42
+  ],
+  "outsideClicks": 1,
+  "preservedNativeOwnerAndFocus": true,
+  "single": {
+    "caption": [
+      175.0599999,
+      9,
+      15.158203125,
+      23.821777533462495
+    ],
+    "formula": [
+      13,
+      9,
+      150.0599999,
+      23.821777533462495
+    ],
+    "surface": [
+      0,
+      0,
+      203,
+      42
+    ]
+  },
+  "pdfImageObjects": 0
+}

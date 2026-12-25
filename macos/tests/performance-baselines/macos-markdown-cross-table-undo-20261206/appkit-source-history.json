@@ -1,0 +1,377 @@
+{
+  "b91": {
+    "keyboard-clean": {
+      "after": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": true,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "appKeyWindow": false,
+        "enabled": false,
+        "handled": false,
+        "offscreenTargetAssigned": true,
+        "targetResolvedBeforeKey": true,
+        "textShortcutHandled": false
+      },
+      "mode": "--keyboard"
+    },
+    "context-clean": {
+      "after": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": true,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "enabled": false,
+        "handled": false
+      },
+      "mode": "--context"
+    },
+    "keyboard-earlier": {
+      "after": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": true,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": true,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": true,
+      "input": {
+        "appKeyWindow": false,
+        "enabled": true,
+        "handled": true,
+        "offscreenTargetAssigned": true,
+        "targetResolvedBeforeKey": true
+      },
+      "mode": "--keyboard"
+    },
+    "context-earlier": {
+      "after": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": true,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": true,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": true,
+      "input": {
+        "enabled": true,
+        "handled": true
+      },
+      "mode": "--context"
+    },
+    "other-cell-clean": {
+      "after": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": true,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "handled": true
+      },
+      "mode": "--other-cell"
+    }
+  },
+  "integrated": {
+    "keyboard-clean": {
+      "after": {
+        "canRedo": true,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "appKeyWindow": false,
+        "enabled": true,
+        "handled": true,
+        "offscreenTargetAssigned": true,
+        "targetResolvedBeforeKey": true
+      },
+      "mode": "--keyboard"
+    },
+    "context-clean": {
+      "after": {
+        "canRedo": true,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "enabled": true,
+        "handled": true
+      },
+      "mode": "--context"
+    },
+    "keyboard-earlier": {
+      "after": {
+        "canRedo": true,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": true,
+      "input": {
+        "appKeyWindow": false,
+        "enabled": true,
+        "handled": true,
+        "offscreenTargetAssigned": true,
+        "targetResolvedBeforeKey": true
+      },
+      "mode": "--keyboard"
+    },
+    "context-earlier": {
+      "after": {
+        "canRedo": true,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": true,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": true,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": true
+      },
+      "hadOlderParagraphStep": true,
+      "input": {
+        "enabled": true,
+        "handled": true
+      },
+      "mode": "--context"
+    },
+    "other-cell-clean": {
+      "after": {
+        "canRedo": true,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": false,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "before": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "diskUntouched": true,
+      "during": {
+        "canRedo": false,
+        "canUndo": false,
+        "newCellInSource": false,
+        "olderParagraphStillEdited": false,
+        "pending": true,
+        "requestedResponder": true,
+        "sourceResponder": false
+      },
+      "hadOlderParagraphStep": false,
+      "input": {
+        "handled": true
+      },
+      "mode": "--other-cell"
+    }
+  }
+}

@@ -1,0 +1,212 @@
+[
+  {
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -290448,
+      "finalSettledMs": 423.14,
+      "finalVisibleMs": 252.362958,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86192,
+      "streamSettledMs": 189.631541,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    },
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -74592,
+      "finalSettledMs": 493.854666,
+      "finalVisibleMs": 323.527708,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 96368,
+      "streamSettledMs": 174.383042,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    }
+  },
+  {
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -76768,
+      "finalSettledMs": 429.831292,
+      "finalVisibleMs": 259.064,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 177.212459,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    },
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -325520,
+      "finalSettledMs": 442.586625,
+      "finalVisibleMs": 273.448583,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 88224,
+      "streamSettledMs": 189.471709,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    }
+  },
+  {
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -320048,
+      "finalSettledMs": 403.639333,
+      "finalVisibleMs": 240.367625,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 103680,
+      "streamSettledMs": 193.90175,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    },
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -56768,
+      "finalSettledMs": 418.9855,
+      "finalVisibleMs": 249.764125,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 205.652458,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    }
+  },
+  {
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -61728,
+      "finalSettledMs": 507.2495,
+      "finalVisibleMs": 336.457458,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 193.758292,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    },
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -315728,
+      "finalSettledMs": 421.44175,
+      "finalVisibleMs": 250.670667,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 109104,
+      "streamSettledMs": 195.630458,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    }
+  },
+  {
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -333632,
+      "finalSettledMs": 555.750541,
+      "finalVisibleMs": 384.940666,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 102320,
+      "streamSettledMs": 187.219541,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    },
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -68256,
+      "finalSettledMs": 425.643958,
+      "finalVisibleMs": 265.067,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 184.773792,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    }
+  },
+  {
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -83872,
+      "finalSettledMs": 493.445666,
+      "finalVisibleMs": 323.334833,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 189.776333,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    },
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -323648,
+      "finalSettledMs": 417.471542,
+      "finalVisibleMs": 254.381334,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 102512,
+      "streamSettledMs": 204.795833,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    }
+  },
+  {
+    "baseline": {
+      "beforeReleaseY": 1810.7,
+      "finalHeapBytes": -316688,
+      "finalSettledMs": 414.047333,
+      "finalVisibleMs": 253.878333,
+      "finalY": 1320.2,
+      "focusStable": true,
+      "partialInReadingArea": true,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 130288,
+      "streamSettledMs": 191.007375,
+      "streamY": 1848.7,
+      "visibleControls": 0
+    },
+    "current": {
+      "beforeReleaseY": 205.57500000000005,
+      "finalHeapBytes": -87872,
+      "finalSettledMs": 494.713833,
+      "finalVisibleMs": 323.91575,
+      "finalY": 205.57500000000027,
+      "focusStable": true,
+      "partialInReadingArea": false,
+      "startY": 243.57500000000005,
+      "streamHeapBytes": 86672,
+      "streamSettledMs": 177.577667,
+      "streamY": 243.57500000000005,
+      "visibleControls": 0
+    }
+  }
+]

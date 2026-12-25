@@ -1,0 +1,1010 @@
+[
+  {
+    "default": {
+      "baseline": [
+        {
+          "netHeapBytes": 3459632,
+          "operation": "load-and-wrap",
+          "settledMs": 81.943375,
+          "synchronousMs": 25.633792,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 49408,
+          "operation": "type-one-line",
+          "settledMs": 60.565625,
+          "synchronousMs": 3.125709,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 62544,
+          "operation": "resize",
+          "settledMs": 70.032541,
+          "synchronousMs": 11.21475,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 3549312,
+          "operation": "load-and-wrap",
+          "settledMs": 88.441666,
+          "synchronousMs": 33.0605,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 34784,
+          "operation": "type-one-line",
+          "settledMs": 70.478042,
+          "synchronousMs": 11.659833,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 52176,
+          "operation": "resize",
+          "settledMs": 68.8915,
+          "synchronousMs": 10.086166,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 3567216,
+          "operation": "load-and-wrap",
+          "settledMs": 90.482875,
+          "synchronousMs": 32.800416,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 22512,
+          "operation": "type-one-line",
+          "settledMs": 61.987166,
+          "synchronousMs": 3.200791,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 80016,
+          "operation": "resize",
+          "settledMs": 69.525167,
+          "synchronousMs": 10.73575,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "arial": {
+      "baseline": [
+        {
+          "netHeapBytes": 2968432,
+          "operation": "load-and-wrap",
+          "settledMs": 82.165334,
+          "synchronousMs": 24.427417,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 95728,
+          "operation": "type-one-line",
+          "settledMs": 60.891833,
+          "synchronousMs": 3.216625,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -89680,
+          "operation": "resize",
+          "settledMs": 66.968708,
+          "synchronousMs": 11.091833,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 4025280,
+          "operation": "load-and-wrap",
+          "settledMs": 119.586125,
+          "synchronousMs": 62.714833,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 274064,
+          "operation": "type-one-line",
+          "settledMs": 67.366208,
+          "synchronousMs": 11.139333,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1038256,
+          "operation": "resize",
+          "settledMs": 80.716125,
+          "synchronousMs": 24.523291,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 4112784,
+          "operation": "load-and-wrap",
+          "settledMs": 119.639458,
+          "synchronousMs": 62.279833,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 293376,
+          "operation": "type-one-line",
+          "settledMs": 66.523125,
+          "synchronousMs": 11.092917,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1089040,
+          "operation": "resize",
+          "settledMs": 80.295542,
+          "synchronousMs": 24.765584,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "arial": {
+      "withoutInk": [
+        {
+          "netHeapBytes": 4268624,
+          "operation": "load-and-wrap",
+          "settledMs": 121.521,
+          "synchronousMs": 62.693791,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 298304,
+          "operation": "type-one-line",
+          "settledMs": 68.747666,
+          "synchronousMs": 11.204666,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1062992,
+          "operation": "resize",
+          "settledMs": 79.637666,
+          "synchronousMs": 23.80075,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 2946752,
+          "operation": "load-and-wrap",
+          "settledMs": 81.948208,
+          "synchronousMs": 24.302291,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 80112,
+          "operation": "type-one-line",
+          "settledMs": 61.942125,
+          "synchronousMs": 3.16025,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -59776,
+          "operation": "resize",
+          "settledMs": 66.6425,
+          "synchronousMs": 11.380666,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 4092800,
+          "operation": "load-and-wrap",
+          "settledMs": 119.748083,
+          "synchronousMs": 61.925791,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 318144,
+          "operation": "type-one-line",
+          "settledMs": 67.229292,
+          "synchronousMs": 11.182334,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1090576,
+          "operation": "resize",
+          "settledMs": 81.294417,
+          "synchronousMs": 24.215125,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "default": {
+      "withoutInk": [
+        {
+          "netHeapBytes": 3558384,
+          "operation": "load-and-wrap",
+          "settledMs": 88.684458,
+          "synchronousMs": 32.02475,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 34656,
+          "operation": "type-one-line",
+          "settledMs": 61.96,
+          "synchronousMs": 3.184959,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 61568,
+          "operation": "resize",
+          "settledMs": 69.594125,
+          "synchronousMs": 10.809458,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 3693040,
+          "operation": "load-and-wrap",
+          "settledMs": 82.259208,
+          "synchronousMs": 25.768042,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 58272,
+          "operation": "type-one-line",
+          "settledMs": 62.077625,
+          "synchronousMs": 3.159375,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -34272,
+          "operation": "resize",
+          "settledMs": 69.6955,
+          "synchronousMs": 10.90325,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 3580896,
+          "operation": "load-and-wrap",
+          "settledMs": 88.821417,
+          "synchronousMs": 31.574292,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 17136,
+          "operation": "type-one-line",
+          "settledMs": 60.016958,
+          "synchronousMs": 3.108583,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 82064,
+          "operation": "resize",
+          "settledMs": 66.022959,
+          "synchronousMs": 10.699542,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "default": {
+      "withoutInk": [
+        {
+          "netHeapBytes": 3790416,
+          "operation": "load-and-wrap",
+          "settledMs": 90.260667,
+          "synchronousMs": 32.387,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 34912,
+          "operation": "type-one-line",
+          "settledMs": 61.929625,
+          "synchronousMs": 3.146417,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 62240,
+          "operation": "resize",
+          "settledMs": 69.576417,
+          "synchronousMs": 10.781833,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 3572800,
+          "operation": "load-and-wrap",
+          "settledMs": 89.597959,
+          "synchronousMs": 32.150375,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 20704,
+          "operation": "type-one-line",
+          "settledMs": 61.975,
+          "synchronousMs": 3.178083,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 77696,
+          "operation": "resize",
+          "settledMs": 69.3715,
+          "synchronousMs": 10.57325,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 3461328,
+          "operation": "load-and-wrap",
+          "settledMs": 81.896541,
+          "synchronousMs": 25.534666,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 49536,
+          "operation": "type-one-line",
+          "settledMs": 61.9535,
+          "synchronousMs": 3.156958,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 58352,
+          "operation": "resize",
+          "settledMs": 69.339667,
+          "synchronousMs": 10.538375,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "arial": {
+      "withoutInk": [
+        {
+          "netHeapBytes": 4221328,
+          "operation": "load-and-wrap",
+          "settledMs": 119.596208,
+          "synchronousMs": 62.866042,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -91232,
+          "operation": "type-one-line",
+          "settledMs": 67.483042,
+          "synchronousMs": 11.125792,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -872736,
+          "operation": "resize",
+          "settledMs": 81.13825,
+          "synchronousMs": 24.205375,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 4350256,
+          "operation": "load-and-wrap",
+          "settledMs": 120.747083,
+          "synchronousMs": 61.916125,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -117232,
+          "operation": "type-one-line",
+          "settledMs": 67.371584,
+          "synchronousMs": 11.114709,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -904512,
+          "operation": "resize",
+          "settledMs": 79.282334,
+          "synchronousMs": 23.722834,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 2942256,
+          "operation": "load-and-wrap",
+          "settledMs": 82.058666,
+          "synchronousMs": 24.330208,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 85616,
+          "operation": "type-one-line",
+          "settledMs": 62.048708,
+          "synchronousMs": 3.260791,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -59392,
+          "operation": "resize",
+          "settledMs": 66.939666,
+          "synchronousMs": 11.198666,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "arial": {
+      "full": [
+        {
+          "netHeapBytes": 4365856,
+          "operation": "load-and-wrap",
+          "settledMs": 118.897166,
+          "synchronousMs": 62.517,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 285216,
+          "operation": "type-one-line",
+          "settledMs": 67.939833,
+          "synchronousMs": 11.13575,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1085200,
+          "operation": "resize",
+          "settledMs": 81.96325,
+          "synchronousMs": 24.202292,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 4296752,
+          "operation": "load-and-wrap",
+          "settledMs": 118.945167,
+          "synchronousMs": 62.120125,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 272064,
+          "operation": "type-one-line",
+          "settledMs": 69.889333,
+          "synchronousMs": 11.119583,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1061632,
+          "operation": "resize",
+          "settledMs": 80.524459,
+          "synchronousMs": 24.154167,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 2975872,
+          "operation": "load-and-wrap",
+          "settledMs": 79.7755,
+          "synchronousMs": 24.569667,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 41728,
+          "operation": "type-one-line",
+          "settledMs": 61.985916,
+          "synchronousMs": 3.170166,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -58800,
+          "operation": "resize",
+          "settledMs": 67.269,
+          "synchronousMs": 11.056833,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "default": {
+      "full": [
+        {
+          "netHeapBytes": 3570144,
+          "operation": "load-and-wrap",
+          "settledMs": 88.509209,
+          "synchronousMs": 31.949667,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 16352,
+          "operation": "type-one-line",
+          "settledMs": 61.94925,
+          "synchronousMs": 3.164041,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 79744,
+          "operation": "resize",
+          "settledMs": 69.381375,
+          "synchronousMs": 10.587166,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 3554880,
+          "operation": "load-and-wrap",
+          "settledMs": 88.39625,
+          "synchronousMs": 31.808875,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 34656,
+          "operation": "type-one-line",
+          "settledMs": 61.928208,
+          "synchronousMs": 3.143667,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 61616,
+          "operation": "resize",
+          "settledMs": 69.29125,
+          "synchronousMs": 10.50275,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 3457648,
+          "operation": "load-and-wrap",
+          "settledMs": 81.874708,
+          "synchronousMs": 25.859791,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 49536,
+          "operation": "type-one-line",
+          "settledMs": 59.892125,
+          "synchronousMs": 3.106166,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 56304,
+          "operation": "resize",
+          "settledMs": 69.229,
+          "synchronousMs": 10.444792,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "default": {
+      "full": [
+        {
+          "netHeapBytes": 3601920,
+          "operation": "load-and-wrap",
+          "settledMs": 89.693042,
+          "synchronousMs": 31.839584,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -15568,
+          "operation": "type-one-line",
+          "settledMs": 61.9435,
+          "synchronousMs": 3.153792,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 84112,
+          "operation": "resize",
+          "settledMs": 69.978208,
+          "synchronousMs": 11.192167,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 3687440,
+          "operation": "load-and-wrap",
+          "settledMs": 82.256667,
+          "synchronousMs": 25.723042,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 53632,
+          "operation": "type-one-line",
+          "settledMs": 61.887167,
+          "synchronousMs": 3.102334,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 59968,
+          "operation": "resize",
+          "settledMs": 69.340875,
+          "synchronousMs": 10.540125,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 3600368,
+          "operation": "load-and-wrap",
+          "settledMs": 89.740209,
+          "synchronousMs": 32.327,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 2016,
+          "operation": "type-one-line",
+          "settledMs": 61.952625,
+          "synchronousMs": 3.157166,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 61568,
+          "operation": "resize",
+          "settledMs": 69.504667,
+          "synchronousMs": 10.747542,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "arial": {
+      "full": [
+        {
+          "netHeapBytes": 4097344,
+          "operation": "load-and-wrap",
+          "settledMs": 120.137875,
+          "synchronousMs": 62.737166,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 322432,
+          "operation": "type-one-line",
+          "settledMs": 67.817958,
+          "synchronousMs": 11.144708,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1095248,
+          "operation": "resize",
+          "settledMs": 81.27075,
+          "synchronousMs": 24.341042,
+          "visibleViews": 12
+        }
+      ],
+      "baseline": [
+        {
+          "netHeapBytes": 3005904,
+          "operation": "load-and-wrap",
+          "settledMs": 81.821625,
+          "synchronousMs": 24.3585,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 80240,
+          "operation": "type-one-line",
+          "settledMs": 58.7645,
+          "synchronousMs": 3.1785,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -48688,
+          "operation": "resize",
+          "settledMs": 67.030834,
+          "synchronousMs": 11.184,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 4195088,
+          "operation": "load-and-wrap",
+          "settledMs": 120.029333,
+          "synchronousMs": 62.785,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -58176,
+          "operation": "type-one-line",
+          "settledMs": 67.312792,
+          "synchronousMs": 11.181,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -875808,
+          "operation": "resize",
+          "settledMs": 80.698042,
+          "synchronousMs": 24.318667,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "arial": {
+      "baseline": [
+        {
+          "netHeapBytes": 3178640,
+          "operation": "load-and-wrap",
+          "settledMs": 80.792083,
+          "synchronousMs": 23.915542,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 79216,
+          "operation": "type-one-line",
+          "settledMs": 62.0425,
+          "synchronousMs": 3.256541,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -52352,
+          "operation": "resize",
+          "settledMs": 67.201375,
+          "synchronousMs": 11.486083,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 4111456,
+          "operation": "load-and-wrap",
+          "settledMs": 117.468166,
+          "synchronousMs": 62.365125,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 290784,
+          "operation": "type-one-line",
+          "settledMs": 66.490208,
+          "synchronousMs": 11.233833,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1082672,
+          "operation": "resize",
+          "settledMs": 79.950333,
+          "synchronousMs": 24.108166,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 4286720,
+          "operation": "load-and-wrap",
+          "settledMs": 121.596791,
+          "synchronousMs": 63.662208,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 241168,
+          "operation": "type-one-line",
+          "settledMs": 67.691541,
+          "synchronousMs": 11.131166,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1035728,
+          "operation": "resize",
+          "settledMs": 81.312917,
+          "synchronousMs": 24.511709,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "default": {
+      "baseline": [
+        {
+          "netHeapBytes": 3461216,
+          "operation": "load-and-wrap",
+          "settledMs": 81.675209,
+          "synchronousMs": 25.618625,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 49664,
+          "operation": "type-one-line",
+          "settledMs": 60.777334,
+          "synchronousMs": 3.124834,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 58352,
+          "operation": "resize",
+          "settledMs": 69.407042,
+          "synchronousMs": 10.622375,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 3579584,
+          "operation": "load-and-wrap",
+          "settledMs": 88.81275,
+          "synchronousMs": 31.642584,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 20448,
+          "operation": "type-one-line",
+          "settledMs": 61.952875,
+          "synchronousMs": 3.164958,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 78032,
+          "operation": "resize",
+          "settledMs": 69.505708,
+          "synchronousMs": 10.71775,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 3552944,
+          "operation": "load-and-wrap",
+          "settledMs": 88.267833,
+          "synchronousMs": 31.791083,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 34912,
+          "operation": "type-one-line",
+          "settledMs": 61.980667,
+          "synchronousMs": 3.190459,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 59856,
+          "operation": "resize",
+          "settledMs": 69.620917,
+          "synchronousMs": 10.8305,
+          "visibleViews": 12
+        }
+      ]
+    }
+  },
+  {
+    "default": {
+      "baseline": [
+        {
+          "netHeapBytes": 3693664,
+          "operation": "load-and-wrap",
+          "settledMs": 82.170042,
+          "synchronousMs": 25.701875,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 49408,
+          "operation": "type-one-line",
+          "settledMs": 61.914542,
+          "synchronousMs": 3.120458,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 56304,
+          "operation": "resize",
+          "settledMs": 67.988291,
+          "synchronousMs": 10.501208,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 3562784,
+          "operation": "load-and-wrap",
+          "settledMs": 90.717125,
+          "synchronousMs": 31.898875,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 39008,
+          "operation": "type-one-line",
+          "settledMs": 60.397333,
+          "synchronousMs": 3.126416,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 59856,
+          "operation": "resize",
+          "settledMs": 69.527,
+          "synchronousMs": 10.729292,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 3804736,
+          "operation": "load-and-wrap",
+          "settledMs": 89.489708,
+          "synchronousMs": 31.990542,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 16352,
+          "operation": "type-one-line",
+          "settledMs": 61.969875,
+          "synchronousMs": 3.174625,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 77696,
+          "operation": "resize",
+          "settledMs": 69.455125,
+          "synchronousMs": 10.669,
+          "visibleViews": 12
+        }
+      ]
+    },
+    "arial": {
+      "baseline": [
+        {
+          "netHeapBytes": 3170944,
+          "operation": "load-and-wrap",
+          "settledMs": 79.491417,
+          "synchronousMs": 24.187417,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 68640,
+          "operation": "type-one-line",
+          "settledMs": 61.436958,
+          "synchronousMs": 3.140625,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -51024,
+          "operation": "resize",
+          "settledMs": 68.838541,
+          "synchronousMs": 10.051666,
+          "visibleViews": 12
+        }
+      ],
+      "withoutInk": [
+        {
+          "netHeapBytes": 4304240,
+          "operation": "load-and-wrap",
+          "settledMs": 118.846791,
+          "synchronousMs": 62.333625,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 237072,
+          "operation": "type-one-line",
+          "settledMs": 67.116167,
+          "synchronousMs": 11.100292,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1038448,
+          "operation": "resize",
+          "settledMs": 81.756084,
+          "synchronousMs": 24.324209,
+          "visibleViews": 12
+        }
+      ],
+      "full": [
+        {
+          "netHeapBytes": 4086832,
+          "operation": "load-and-wrap",
+          "settledMs": 121.094083,
+          "synchronousMs": 62.500917,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": 322368,
+          "operation": "type-one-line",
+          "settledMs": 66.193333,
+          "synchronousMs": 11.014458,
+          "visibleViews": 12
+        },
+        {
+          "netHeapBytes": -1090352,
+          "operation": "resize",
+          "settledMs": 81.048208,
+          "synchronousMs": 24.272666,
+          "visibleViews": 12
+        }
+      ]
+    }
+  }
+]

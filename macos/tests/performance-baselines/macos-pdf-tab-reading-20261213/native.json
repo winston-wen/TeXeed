@@ -1,0 +1,431 @@
+{
+  "baseline": "8e033928806a0bed44566957b6a910993e992141",
+  "fixtureSHA256": "bc13c14c2b6aa4acef9ecec5e25852d4305ac4a0f69d17b2b098b042b046a8e6",
+  "bridgeSHA256": "3047b1ef91dc3378b8fca9d0ecc7d16b0abc370936bfecc9e7b278bc81549107",
+  "probeSHA256": "52993d42c22b7406022cc219e5faac31d32517b28259947c524c6a3847113146",
+  "environment": {
+    "os": "27.2.1",
+    "machine": "arm64",
+    "build": "26B7131",
+    "cpu": "Apple M6",
+    "conditions": "Isolated AppKit, 14-page TeX, real conversation tab. Hidden reset uses PDFKit goToFirstPage. Includes 350 ms settle."
+  },
+  "warmup": {
+    "baseline": {
+      "hiddenReset": {
+        "delta": 364.8095787009801,
+        "dispatchMS": 8.478958,
+        "hidden": 2,
+        "page": 2,
+        "settledLiveBytes": -2480,
+        "settledMS": 390.443959,
+        "visible": false,
+        "visibleControls": 29
+      },
+      "manualZoom": {
+        "delta": 364.87512579210403,
+        "dispatchMS": 7.093167,
+        "hidden": 2,
+        "page": 2,
+        "settledLiveBytes": 13536,
+        "settledMS": 366.513,
+        "visible": false,
+        "visibleControls": 29
+      },
+      "ordinary": {
+        "delta": 2.2737367544323206e-13,
+        "dispatchMS": 8.3435,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 160256,
+        "settledMS": 371.445542,
+        "visible": true,
+        "visibleControls": 29
+      }
+    },
+    "candidate": {
+      "hiddenReset": {
+        "delta": 3.6450773090749405e-12,
+        "dispatchMS": 9.11425,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 126144,
+        "settledMS": 390.311208,
+        "visible": true,
+        "visibleControls": 29
+      },
+      "manualZoom": {
+        "delta": 6.424312330702889e-12,
+        "dispatchMS": 8.615459,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 101568,
+        "settledMS": 388.74275,
+        "visible": true,
+        "visibleControls": 28
+      },
+      "ordinary": {
+        "delta": 5.0035125888519785e-12,
+        "dispatchMS": 8.1355,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 246624,
+        "settledMS": 389.575167,
+        "visible": true,
+        "visibleControls": 29
+      }
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "hiddenReset": {
+          "delta": 364.8095787009801,
+          "dispatchMS": 9.946167,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 265648,
+          "settledMS": 392.057667,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 364.87512579210403,
+          "dispatchMS": 10.963041,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 21472,
+          "settledMS": 371.078542,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "ordinary": {
+          "delta": 2.2737367544323206e-13,
+          "dispatchMS": 7.67325,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 144064,
+          "settledMS": 388.552333,
+          "visible": true,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "hiddenReset": {
+          "delta": 3.6450773090749405e-12,
+          "dispatchMS": 8.847667,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 284720,
+          "settledMS": 368.113167,
+          "visible": true,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 6.424312330702889e-12,
+          "dispatchMS": 7.837375,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 99456,
+          "settledMS": 388.526084,
+          "visible": true,
+          "visibleControls": 28
+        },
+        "ordinary": {
+          "delta": 5.0035125888519785e-12,
+          "dispatchMS": 7.806583,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": -769360,
+          "settledMS": 388.111709,
+          "visible": true,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "candidate": {
+        "hiddenReset": {
+          "delta": 3.6450773090749405e-12,
+          "dispatchMS": 16.569042,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 150432,
+          "settledMS": 396.116167,
+          "visible": true,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 6.424312330702889e-12,
+          "dispatchMS": 13.206292,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 89936,
+          "settledMS": 377.201958,
+          "visible": true,
+          "visibleControls": 28
+        },
+        "ordinary": {
+          "delta": 5.0035125888519785e-12,
+          "dispatchMS": 7.676625,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 260544,
+          "settledMS": 373.539584,
+          "visible": true,
+          "visibleControls": 29
+        }
+      },
+      "baseline": {
+        "hiddenReset": {
+          "delta": 364.8095787009801,
+          "dispatchMS": 8.946417,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 3056,
+          "settledMS": 390.762333,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 364.87512579210403,
+          "dispatchMS": 10.976459,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 23584,
+          "settledMS": 392.166,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "ordinary": {
+          "delta": 2.2737367544323206e-13,
+          "dispatchMS": 7.285333,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": -941072,
+          "settledMS": 386.49525,
+          "visible": true,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "baseline": {
+        "hiddenReset": {
+          "delta": 364.8095787009801,
+          "dispatchMS": 8.236041,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 23856,
+          "settledMS": 378.759125,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 364.87512579210403,
+          "dispatchMS": 13.592208,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 26176,
+          "settledMS": 377.256666,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "ordinary": {
+          "delta": 2.2737367544323206e-13,
+          "dispatchMS": 13.166916,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 118896,
+          "settledMS": 395.931333,
+          "visible": true,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "hiddenReset": {
+          "delta": 3.6450773090749405e-12,
+          "dispatchMS": 8.922209,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 140448,
+          "settledMS": 390.523792,
+          "visible": true,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 6.424312330702889e-12,
+          "dispatchMS": 8.825833,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 98672,
+          "settledMS": 389.417292,
+          "visible": true,
+          "visibleControls": 28
+        },
+        "ordinary": {
+          "delta": 5.0035125888519785e-12,
+          "dispatchMS": 8.853583,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 260048,
+          "settledMS": 391.364625,
+          "visible": true,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "candidate": {
+        "hiddenReset": {
+          "delta": 3.6450773090749405e-12,
+          "dispatchMS": 8.500291,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 141936,
+          "settledMS": 389.631917,
+          "visible": true,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 6.424312330702889e-12,
+          "dispatchMS": 8.307541,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 93648,
+          "settledMS": 388.387666,
+          "visible": true,
+          "visibleControls": 28
+        },
+        "ordinary": {
+          "delta": 5.0035125888519785e-12,
+          "dispatchMS": 7.7735,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 240528,
+          "settledMS": 388.924833,
+          "visible": true,
+          "visibleControls": 29
+        }
+      },
+      "baseline": {
+        "hiddenReset": {
+          "delta": 364.8095787009801,
+          "dispatchMS": 9.090958,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 5536,
+          "settledMS": 394.201667,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 364.87512579210403,
+          "dispatchMS": 7.533458,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 15680,
+          "settledMS": 388.86725,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "ordinary": {
+          "delta": 2.2737367544323206e-13,
+          "dispatchMS": 19.571708,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 139840,
+          "settledMS": 394.639708,
+          "visible": true,
+          "visibleControls": 29
+        }
+      }
+    },
+    {
+      "baseline": {
+        "hiddenReset": {
+          "delta": 364.8095787009801,
+          "dispatchMS": 7.968875,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 242416,
+          "settledMS": 390.295875,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 364.87512579210403,
+          "dispatchMS": 7.661583,
+          "hidden": 2,
+          "page": 2,
+          "settledLiveBytes": 24752,
+          "settledMS": 391.273958,
+          "visible": false,
+          "visibleControls": 29
+        },
+        "ordinary": {
+          "delta": 2.2737367544323206e-13,
+          "dispatchMS": 8.564792,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 141856,
+          "settledMS": 390.287125,
+          "visible": true,
+          "visibleControls": 29
+        }
+      },
+      "candidate": {
+        "hiddenReset": {
+          "delta": 3.6450773090749405e-12,
+          "dispatchMS": 16.931333,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 446304,
+          "settledMS": 405.472833,
+          "visible": true,
+          "visibleControls": 29
+        },
+        "manualZoom": {
+          "delta": 6.424312330702889e-12,
+          "dispatchMS": 12.5715,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 82208,
+          "settledMS": 399.504083,
+          "visible": true,
+          "visibleControls": 28
+        },
+        "ordinary": {
+          "delta": 5.0035125888519785e-12,
+          "dispatchMS": 8.225875,
+          "hidden": 9,
+          "page": 9,
+          "settledLiveBytes": 377200,
+          "settledMS": 374.0795,
+          "visible": true,
+          "visibleControls": 29
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "ordinary": {
+      "dispatchMS": -0.33891700000000036,
+      "settledMS": -5.714875000000006,
+      "settledLiveBytes": 141152,
+      "visibleControls": 0
+    },
+    "hiddenReset": {
+      "dispatchMS": 0.6861680000000003,
+      "settledMS": 5.353834000000006,
+      "settledLiveBytes": 136400,
+      "visibleControls": 0
+    },
+    "manualZoom": {
+      "dispatchMS": 0.7740830000000001,
+      "settledMS": 8.230124999999987,
+      "settledLiveBytes": 72496,
+      "visibleControls": -1
+    }
+  }
+}

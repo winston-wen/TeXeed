@@ -1,0 +1,463 @@
+{
+  "baseline": "83f7601",
+  "pairs": [
+    {
+      "index": 0,
+      "warmup": true,
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.10491667489986867,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 585600,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 998.6758333398029,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      },
+      "candidate": {
+        "measure": {
+          "armHeapBytes": -15824,
+          "armMs": 1.02599999809172,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9744093333138153,
+          "moveDown": 83.93259600317106,
+          "moveUp": -84.85614133253694,
+          "netHeapBytes": 2041872,
+          "paragraphDownY": 358.64250533648465,
+          "paragraphUpY": 273.7863640039477,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 983.6192500079051,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      }
+    },
+    {
+      "index": 1,
+      "warmup": false,
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.9923333418555558,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9662191666429862,
+          "moveDown": 84.64929733518511,
+          "moveUp": -84.16808399837464,
+          "netHeapBytes": 257088,
+          "paragraphDownY": 359.35101650182787,
+          "paragraphUpY": 275.18293250345323,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 961.2791250110604,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      },
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.10954166646115482,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 586752,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 1003.9208333328133,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "warmup": false,
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.1008749968605116,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 585184,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 1007.5784166692756,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      },
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.9493333200225607,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.924694333341904,
+          "moveDown": 88.28825866756961,
+          "moveUp": -89.52100666519254,
+          "netHeapBytes": 2056768,
+          "paragraphDownY": 362.9484530009113,
+          "paragraphUpY": 273.42744633571874,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 974.0920416661538,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      }
+    },
+    {
+      "index": 3,
+      "warmup": false,
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.9662500087870285,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9681876666727476,
+          "moveDown": 85.12476133415475,
+          "moveUp": -83.83270133566111,
+          "netHeapBytes": 255744,
+          "paragraphDownY": 359.8284490008273,
+          "paragraphUpY": 275.99574766516616,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 968.8807083439315,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      },
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.11095833906438202,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 585024,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 991.9190416694619,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "warmup": false,
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.10474999726284295,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 586432,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 978.8977083371719,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      },
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.6849583296570927,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9629148333333433,
+          "moveDown": 84.74138933466747,
+          "moveUp": -84.09401733288541,
+          "netHeapBytes": 248480,
+          "paragraphDownY": 359.4398041680006,
+          "paragraphUpY": 275.3457868351152,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 963.228208333021,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      }
+    },
+    {
+      "index": 5,
+      "warmup": false,
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.7535416661994532,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9680885000270791,
+          "moveDown": 79.28638666402549,
+          "moveUp": -89.67406800296158,
+          "netHeapBytes": 2029296,
+          "paragraphDownY": 353.98997516405234,
+          "paragraphUpY": 264.31590716109076,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 967.0267500041518,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      },
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.09720832167658955,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 583456,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 994.0954583289567,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "warmup": false,
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.1028333354042843,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 585120,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 1005.347583341063,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      },
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.8114166703308001,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.9750088333385065,
+          "moveDown": 83.8779919971712,
+          "moveUp": -85.5583373317495,
+          "netHeapBytes": 2058400,
+          "paragraphDownY": 358.5885008305095,
+          "paragraphUpY": 273.03016349876,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 965.4281666735187,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      }
+    },
+    {
+      "index": 7,
+      "warmup": false,
+      "candidate": {
+        "measure": {
+          "armHeapBytes": 16944,
+          "armMs": 0.9986249933717772,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0.8995371666969731,
+          "moveDown": 90.51850132923573,
+          "moveUp": -85.6558560016565,
+          "netHeapBytes": 2044848,
+          "paragraphDownY": 365.1535384959325,
+          "paragraphUpY": 279.497682494276,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 962.4023333308287,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 69
+        },
+        "nestedWidth": [
+          2320,
+          821
+        ],
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ],
+        "wheelY": 36
+      },
+      "before": {
+        "measure": {
+          "armHeapBytes": 3264,
+          "armMs": 0.11050001194234937,
+          "initialY": 2519.423,
+          "move8": 0,
+          "move12": 0,
+          "move13": 0,
+          "moveDown": 0,
+          "moveUp": 0,
+          "netHeapBytes": 585280,
+          "paragraphDownY": 273.7354999999998,
+          "paragraphUpY": 273.7354999999998,
+          "paragraphY": 273.7354999999998,
+          "settledMs": 998.6872916779248,
+          "visibleViewsAfterExit": 68,
+          "visibleViewsWhileArmed": 68
+        },
+        "source": "Readable synthetic text for scrolling.",
+        "viewport": [
+          850,
+          529
+        ]
+      }
+    }
+  ],
+  "fixtureSHA256": "e7f33217bc34a7e715078cfeebf583c4ebeb9fc6b4897d5a325e4aaa8f1ce1fa",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c"
+}

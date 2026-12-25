@@ -1,0 +1,18 @@
+{
+  "host": "KUMA",
+  "version": "Windows TeXeed 0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "externalModelRequests": 0,
+  "loopbackReplies": 1,
+  "secondTurnOpened": {"visibleRevisionContainers": 2, "sourceEditors": 1, "focusedTurn": 2, "otherTurnShowsDraft": true},
+  "returnToFirst": {"screenClick": [844, 422], "caretUtf16": 3, "focusedTurn": 1, "secondTurnShowsDraft": true},
+  "undoAffectedTurnOnly": true,
+  "escape": {"sourceEditors": 0, "focusedTurn": 1, "focusType": "TurnRevisionEditor"},
+  "save": {"order": [1, 2], "secondScreenClick": [844, 855], "secondCaretUtf16": 3, "newUserRevisionsPerTurn": [1, 1], "otherTurnEditorPreserved": true},
+  "cancel": {"targetTurn": 1, "otherDraftDurable": true, "publishedHistoryUnchanged": true},
+  "ordinarySend": {"visibleRevisionContainersDuringAndAfter": 2, "sourceEditors": 0},
+  "tabReturn": {"sameContainers": true, "scrollDIP": 45.62, "focus": "tab button"},
+  "rawRoot": "C:/Users/winst/Desktop/texeed/artifacts/ai-cross-turn-revision-0629-kuma-20261209/requested-main-window",
+  "raw": ["cross-turn-revision.json", "saved-both-durable-notebook.json", "cancel-first-other-retained-notebook.json"],
+  "screenshots": ["left-click-first-focussed.png", "returned-to-primary-conversation.png"]
+}

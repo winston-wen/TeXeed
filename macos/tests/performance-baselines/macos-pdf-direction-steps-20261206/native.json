@@ -1,0 +1,2602 @@
+{
+  "beforeCommit": "8c5bd12",
+  "fixtureSHA256": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c",
+  "environment": {
+    "macOS": "27.2.1",
+    "architecture": "arm64",
+    "cpu": "Apple M6"
+  },
+  "conditions": "Native PDFKit with no window ordering, optimized Swift and actual TeX build. Per viewport, time six reading keys through position persistence and 60 ms. The held SyncTeX and key-flag checks run outside the timed sequences.",
+  "pairs": [
+    {
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.6175000162329525,
+            "liveBytesChanged": 90064,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 420.4604166734498,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.760833325330168,
+            "liveBytesChanged": 153360,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 428.6960416648071,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      },
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 0.6104166677687317,
+            "liveBytesChanged": 146160,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 424.19624999456573,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.8524166769348085,
+            "liveBytesChanged": 329104,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 437.10854166420177,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 0.606291665462777,
+            "liveBytesChanged": 137616,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 438.53349999699276,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 3.2781666523078457,
+            "liveBytesChanged": 319664,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 443.14800000574905,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      },
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.6002916634315625,
+            "liveBytesChanged": 91680,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 424.69612500281073,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.46587499673478305,
+            "liveBytesChanged": 168544,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 415.3502083354397,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.9267916466342285,
+            "liveBytesChanged": 243920,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 418.5452916572103,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.6655833276454359,
+            "liveBytesChanged": 18720,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 422.0460833312245,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      },
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 0.7802500040270388,
+            "liveBytesChanged": 126304,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 421.3540416676551,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.7822500047041103,
+            "liveBytesChanged": 10816,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 415.54224998981226,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 0.5603333411272615,
+            "liveBytesChanged": 142464,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 422.8222916717641,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 1.3187500007916242,
+            "liveBytesChanged": 5648,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 438.25133332575206,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      },
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.8751249988563359,
+            "liveBytesChanged": 90480,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 418.65762500674464,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.7422083435812965,
+            "liveBytesChanged": 4384,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 429.7377083275933,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.6257083441596478,
+            "liveBytesChanged": 409152,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 430.40120833029505,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.4887083050562069,
+            "liveBytesChanged": 13232,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 413.335500008543,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      },
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 5.882249999558553,
+            "liveBytesChanged": 270528,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 436.32249999791384,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 5.082374991616234,
+            "liveBytesChanged": 13664,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 445.7091666699853,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 1.2937916617374867,
+            "liveBytesChanged": 135840,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 431.6323333332548,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.7438749889843166,
+            "liveBytesChanged": 17200,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 439.80954166909214,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      },
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.646666667307727,
+            "liveBytesChanged": 98000,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 443.71129166393075,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.7597083313157782,
+            "liveBytesChanged": 12848,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 450.0561666645808,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      }
+    },
+    {
+      "candidate": {
+        "boundaryPreserved": true,
+        "geometries": [
+          {
+            "dispatchMS": 0.6459166470449418,
+            "liveBytesChanged": 96560,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  16,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -15.999999999999773
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  16
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -600.9999999999999
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  600.9999999999993
+                ]
+              }
+            ],
+            "settledMS": 429.5608750107931,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 0.8771250140853226,
+            "liveBytesChanged": 10032,
+            "positions": [
+              {
+                "horizontalSaves": 1,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  -15.999999999990791,
+                  4.547473508864641e-13
+                ]
+              },
+              {
+                "horizontalSaves": 1,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 0,
+                "viewportDelta": [
+                  15.999999999999886,
+                  0
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -16.00000000047112
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  15.999999999526153
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -860.9999999999707
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  860.999999999885
+                ]
+              }
+            ],
+            "settledMS": 430.7778749935096,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": true,
+        "keyboardFlagsVerified": true,
+        "partialPageUpViewportDelta": [
+          0,
+          -22.99999999998886
+        ],
+        "sourceFocusPreserved": true
+      },
+      "before": {
+        "boundaryPreserved": false,
+        "geometries": [
+          {
+            "dispatchMS": 0.9464999893680215,
+            "liveBytesChanged": 290256,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  10,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  30.00000000000003,
+                  292.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -550.5
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  550.5000000000005
+                ]
+              }
+            ],
+            "settledMS": 442.3358750063926,
+            "viewport": [
+              473.5,
+              601.0000000000002
+            ],
+            "visibleControls": 36,
+            "zoom": 1.25
+          },
+          {
+            "dispatchMS": 5.003249985747971,
+            "liveBytesChanged": 317056,
+            "positions": [
+              {
+                "horizontalSaves": 0,
+                "key": "Left",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  9.499999999999886,
+                  422.49999999955
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Right",
+                "manualReading": false,
+                "page": 2,
+                "requests": 0,
+                "scrolls": 0,
+                "viewportDelta": [
+                  29.499999999999716,
+                  422.49999999954935
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Up",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -10.000000000472482
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Down",
+                "manualReading": true,
+                "page": 2,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  9.499999999998636
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Up",
+                "manualReading": true,
+                "page": 1,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  -852.0000000002584
+                ]
+              },
+              {
+                "horizontalSaves": 0,
+                "key": "Page Down",
+                "manualReading": true,
+                "page": 3,
+                "requests": 1,
+                "scrolls": 1,
+                "viewportDelta": [
+                  0,
+                  850.9999999998272
+                ]
+              }
+            ],
+            "settledMS": 432.06400000781287,
+            "viewport": [
+              473.499999999985,
+              861
+            ],
+            "visibleControls": 36,
+            "zoom": 1.8
+          }
+        ],
+        "horizontalDidNotClaimReading": true,
+        "horizontalHeldSyncCancelled": false,
+        "keyboardFlagsVerified": false,
+        "partialPageUpViewportDelta": [
+          0,
+          0
+        ],
+        "sourceFocusPreserved": true
+      }
+    }
+  ],
+  "pairedMedianChange": [
+    {
+      "dispatchMS": -0.006000002031214535,
+      "settledMS": -4.1646666650194675,
+      "liveBytesChanged": -45936,
+      "visibleControls": 0
+    },
+    {
+      "dispatchMS": -0.5765416572103277,
+      "settledMS": -8.41249999939464,
+      "liveBytesChanged": -4352,
+      "visibleControls": 0
+    }
+  ]
+}

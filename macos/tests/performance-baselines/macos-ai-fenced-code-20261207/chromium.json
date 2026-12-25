@@ -1,0 +1,692 @@
+{
+  "baseline": "60827fbfb2a61fe1c035604e41f7fa2c81586ea4",
+  "candidate": "0.6.21 (155)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "entry": 2.2999999970197678,
+        "ready": 14,
+        "resizeSync": 2.3000000044703484,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 182912
+      },
+      "before": {
+        "entry": 2.7999999970197678,
+        "ready": 13.199999995529652,
+        "resizeSync": 2.2999999970197678,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": 170224
+      }
+    },
+    {
+      "before": {
+        "entry": 2.2999999970197678,
+        "ready": 13.899999998509884,
+        "resizeSync": 2.1999999955296516,
+        "resizeReady": 16.19999999552965,
+        "controls": 1,
+        "netHeapBytes": -1203404
+      },
+      "candidate": {
+        "entry": 3,
+        "ready": 12.900000005960464,
+        "resizeSync": 2.1999999955296516,
+        "resizeReady": 16,
+        "controls": 1,
+        "netHeapBytes": -1202600
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.4000000059604645,
+        "ready": 14.100000001490116,
+        "resizeSync": 2.2000000029802322,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 207751
+      },
+      "before": {
+        "entry": 2.8000000044703484,
+        "ready": 13.300000004470348,
+        "resizeSync": 2.2000000029802322,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": 194539
+      }
+    },
+    {
+      "before": {
+        "entry": 2.2999999970197678,
+        "ready": 12.599999994039536,
+        "resizeSync": 2,
+        "resizeReady": 16.5,
+        "controls": 1,
+        "netHeapBytes": 192912
+      },
+      "candidate": {
+        "entry": 2.4000000059604645,
+        "ready": 15.5,
+        "resizeSync": 2.1999999955296516,
+        "resizeReady": 14.699999995529652,
+        "controls": 1,
+        "netHeapBytes": 196328
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.2000000029802322,
+        "ready": 14.100000001490116,
+        "resizeSync": 2.100000001490116,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 139272
+      },
+      "before": {
+        "entry": 2.100000001490116,
+        "ready": 15.600000001490116,
+        "resizeSync": 3.100000001490116,
+        "resizeReady": 14.5,
+        "controls": 1,
+        "netHeapBytes": 139264
+      }
+    },
+    {
+      "before": {
+        "entry": 2,
+        "ready": 15.600000001490116,
+        "resizeSync": 2.100000001490116,
+        "resizeReady": 16.30000000447035,
+        "controls": 1,
+        "netHeapBytes": 178836
+      },
+      "candidate": {
+        "entry": 2.5,
+        "ready": 13.400000005960464,
+        "resizeSync": 2.2999999970197678,
+        "resizeReady": 16.299999997019768,
+        "controls": 1,
+        "netHeapBytes": 174512
+      }
+    },
+    {
+      "candidate": {
+        "entry": 2.4000000059604645,
+        "ready": 22.200000002980232,
+        "resizeSync": 2.2999999970197678,
+        "resizeReady": 14.799999997019768,
+        "controls": 1,
+        "netHeapBytes": 183156
+      },
+      "before": {
+        "entry": 2.600000001490116,
+        "ready": 14.700000002980232,
+        "resizeSync": 2.5,
+        "resizeReady": 16.69999999552965,
+        "controls": 1,
+        "netHeapBytes": 178776
+      }
+    }
+  ],
+  "verification": [
+    {
+      "width": 876,
+      "theme": "dark",
+      "rows": [
+        {
+          "w": 741,
+          "h": 51,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "\\frac{1}{2}+x",
+              "x": 70
+            }
+          ],
+          "copied": "\\frac{1}{2}+x"
+        },
+        {
+          "w": 741,
+          "h": 166,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "def total(a, b):",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "    result = a + b",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "    return result",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "# end",
+              "x": 70
+            }
+          ],
+          "copied": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end"
+        },
+        {
+          "w": 741,
+          "h": 120,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+              "x": 70
+            },
+            {
+              "y": 46,
+              "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "x": 70
+            }
+          ],
+          "copied": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+        }
+      ],
+      "focusBefore": "answer",
+      "scroll": 444,
+      "horizontal": 444,
+      "vertical": 449,
+      "tab": "turn-footer",
+      "errors": [],
+      "menuChecks": {
+        "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+        "selectedCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+      }
+    },
+    {
+      "width": 450,
+      "theme": "dark",
+      "rows": [
+        {
+          "w": 315,
+          "h": 51,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "\\frac{1}{2}+x",
+              "x": 70
+            }
+          ],
+          "copied": "\\frac{1}{2}+x"
+        },
+        {
+          "w": 315,
+          "h": 166,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "def total(a, b):",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "    result = a + b",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "    return result",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "# end",
+              "x": 70
+            }
+          ],
+          "copied": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end"
+        },
+        {
+          "w": 315,
+          "h": 258,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(64, 56, 56)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "0123456789ABCDEF0123456789ABCDEF01",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "23456789ABCDEF0123456789ABCDEF0123",
+              "x": 70
+            },
+            {
+              "y": 46,
+              "text": "456789ABCDEF0123456789ABCDEF012345",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "6789ABCDEF0123456789ABCDEF01234567",
+              "x": 70
+            },
+            {
+              "y": 92,
+              "text": "89ABCDEF0123456789ABCDEF",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "alpha beta gamma delta alpha beta ",
+              "x": 70
+            },
+            {
+              "y": 138,
+              "text": "gamma delta alpha beta gamma delta ",
+              "x": 70
+            },
+            {
+              "y": 161,
+              "text": "alpha beta gamma delta alpha beta ",
+              "x": 70
+            },
+            {
+              "y": 184,
+              "text": "gamma delta alpha beta gamma delta ",
+              "x": 70
+            },
+            {
+              "y": 207,
+              "text": "alpha beta gamma delta",
+              "x": 70
+            }
+          ],
+          "copied": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+        }
+      ],
+      "focusBefore": "answer",
+      "scroll": 472,
+      "horizontal": 472,
+      "vertical": 562,
+      "tab": "turn-footer",
+      "errors": [],
+      "menuChecks": {
+        "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+        "selectedCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+      }
+    },
+    {
+      "width": 876,
+      "theme": "light",
+      "rows": [
+        {
+          "w": 741,
+          "h": 51,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "\\frac{1}{2}+x",
+              "x": 70
+            }
+          ],
+          "copied": "\\frac{1}{2}+x"
+        },
+        {
+          "w": 741,
+          "h": 166,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "def total(a, b):",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "    result = a + b",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "    return result",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "# end",
+              "x": 70
+            }
+          ],
+          "copied": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end"
+        },
+        {
+          "w": 741,
+          "h": 120,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            741,
+            741
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF012345",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "6789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+              "x": 70
+            },
+            {
+              "y": 46,
+              "text": "alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma ",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+              "x": 70
+            }
+          ],
+          "copied": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+        }
+      ],
+      "focusBefore": "answer",
+      "scroll": 444,
+      "horizontal": 444,
+      "vertical": 449,
+      "tab": "turn-footer",
+      "errors": [],
+      "menuChecks": {
+        "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+        "selectedCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+      }
+    },
+    {
+      "width": 450,
+      "theme": "light",
+      "rows": [
+        {
+          "w": 315,
+          "h": 51,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "\\frac{1}{2}+x",
+              "x": 70
+            }
+          ],
+          "copied": "\\frac{1}{2}+x"
+        },
+        {
+          "w": 315,
+          "h": 166,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "def total(a, b):",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "    result = a + b",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "    return result",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "# end",
+              "x": 70
+            }
+          ],
+          "copied": "def total(a, b):\n    result = a + b\n\n    return result\n\n# end"
+        },
+        {
+          "w": 315,
+          "h": 258,
+          "x": 56,
+          "codeX": 70,
+          "pad": "14px",
+          "bg": "rgb(234, 238, 242)",
+          "pt": "14px",
+          "lh": "23px",
+          "radius": "8px",
+          "scroll": [
+            315,
+            315
+          ],
+          "before": 10,
+          "after": 14,
+          "localBaseline": 27,
+          "lines": [
+            {
+              "y": 0,
+              "text": "0123456789ABCDEF0123456789ABCDEF01",
+              "x": 70
+            },
+            {
+              "y": 23,
+              "text": "23456789ABCDEF0123456789ABCDEF0123",
+              "x": 70
+            },
+            {
+              "y": 46,
+              "text": "456789ABCDEF0123456789ABCDEF012345",
+              "x": 70
+            },
+            {
+              "y": 69,
+              "text": "6789ABCDEF0123456789ABCDEF01234567",
+              "x": 70
+            },
+            {
+              "y": 92,
+              "text": "89ABCDEF0123456789ABCDEF",
+              "x": 70
+            },
+            {
+              "y": 115,
+              "text": "alpha beta gamma delta alpha beta ",
+              "x": 70
+            },
+            {
+              "y": 138,
+              "text": "gamma delta alpha beta gamma delta ",
+              "x": 70
+            },
+            {
+              "y": 161,
+              "text": "alpha beta gamma delta alpha beta ",
+              "x": 70
+            },
+            {
+              "y": 184,
+              "text": "gamma delta alpha beta gamma delta ",
+              "x": 70
+            },
+            {
+              "y": 207,
+              "text": "alpha beta gamma delta",
+              "x": 70
+            }
+          ],
+          "copied": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+        }
+      ],
+      "focusBefore": "answer",
+      "scroll": 472,
+      "horizontal": 472,
+      "vertical": 562,
+      "tab": "turn-footer",
+      "errors": [],
+      "menuChecks": {
+        "contextCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta",
+        "selectedCopy": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF\nalpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta alpha beta gamma delta"
+      }
+    }
+  ]
+}

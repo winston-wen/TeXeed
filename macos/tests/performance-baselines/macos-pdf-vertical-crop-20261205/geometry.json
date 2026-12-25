@@ -1,0 +1,170 @@
+[
+  {
+    "adjacentGap": 7.9999999999990905,
+    "box": [
+      0,
+      0,
+      132,
+      74
+    ],
+    "displaySize": [
+      478,
+      267.969696969697
+    ],
+    "name": "compressed-load",
+    "netHeapBytes": 20278992,
+    "paintedBlueSamples": 147,
+    "paintedRedSamples": 3024,
+    "settledMilliseconds": 300.448208,
+    "viewport": [
+      520,
+      640
+    ],
+    "visibleControls": 9,
+    "zoom": 2.715909090909091
+  },
+  {
+    "adjacentGap": 8,
+    "box": [
+      33.99999391928705,
+      4,
+      131.99999695964354,
+      274
+    ],
+    "displaySize": [
+      477.9999889902243,
+      992.2121212121237
+    ],
+    "name": "edge-only",
+    "netHeapBytes": 9173872,
+    "paintedBlueSamples": 72,
+    "paintedRedSamples": 1199,
+    "settledMilliseconds": 60.963875,
+    "viewport": [
+      520.0000000000001,
+      640
+    ],
+    "visibleControls": 9,
+    "zoom": 2.715909090909091
+  },
+  {
+    "adjacentGap": 18,
+    "box": [
+      0,
+      0,
+      200,
+      300
+    ],
+    "displaySize": [
+      478.0000000000001,
+      717
+    ],
+    "name": "crop-off",
+    "netHeapBytes": 5966656,
+    "paintedBlueSamples": 53,
+    "paintedRedSamples": 872,
+    "settledMilliseconds": 71.033709,
+    "viewport": [
+      519.9999999999999,
+      640
+    ],
+    "visibleControls": 9,
+    "zoom": 1.7925000000000004
+  },
+  {
+    "adjacentGap": 8,
+    "box": [
+      0,
+      0,
+      132,
+      74
+    ],
+    "displaySize": [
+      478.0000110097758,
+      267.96970314184364
+    ],
+    "name": "recompress-cached",
+    "netHeapBytes": 9349664,
+    "paintedBlueSamples": 226,
+    "paintedRedSamples": 2376,
+    "settledMilliseconds": 78.721584,
+    "viewport": [
+      519.9999999999999,
+      640
+    ],
+    "visibleControls": 9,
+    "zoom": 2.7159091534646356
+  },
+  {
+    "adjacentGap": 7.9999999999990905,
+    "box": [
+      0,
+      0,
+      132,
+      74
+    ],
+    "displaySize": [
+      478,
+      267.969696969697
+    ],
+    "name": "cancel-restored",
+    "netHeapBytes": 8821456,
+    "paintedBlueSamples": 226,
+    "paintedRedSamples": 2376,
+    "settledMilliseconds": 325.867584,
+    "viewport": [
+      520.0000000000001,
+      640
+    ],
+    "visibleControls": 9,
+    "zoom": 2.715909090909091
+  },
+  {
+    "adjacentGap": null,
+    "box": [
+      0,
+      84,
+      200,
+      177
+    ],
+    "displaySize": [
+      478.0000000000001,
+      423.0300000000002
+    ],
+    "name": "protected-vector",
+    "netHeapBytes": 4803216,
+    "paintedBlueSamples": 0,
+    "paintedRedSamples": 0,
+    "settledMilliseconds": 188.155459,
+    "viewport": [
+      520,
+      640
+    ],
+    "visibleControls": 8,
+    "zoom": 1.7925000000000004
+  },
+  {
+    "adjacentGap": null,
+    "box": [
+      34,
+      20,
+      132,
+      260
+    ],
+    "displaySize": [
+      477.9999999999999,
+      242.67692307692312
+    ],
+    "name": "rotated-vector",
+    "netHeapBytes": 9623632,
+    "paintedBlueSamples": 0,
+    "paintedRedSamples": 330,
+    "settledMilliseconds": 209.096291,
+    "viewport": [
+      520,
+      640
+    ],
+    "visibleControls": 8,
+    "zoom": 1.3788461538461538
+  }
+]

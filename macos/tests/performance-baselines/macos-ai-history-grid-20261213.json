@@ -1,0 +1,359 @@
+{
+  "baseline": "31656a29",
+  "pairs": [
+    {
+      "candidate": {
+        "elapsedMs": 0.018084,
+        "controls": 45,
+        "grid": "left",
+        "netHeapBytes": 1939936,
+        "settledMs": 608.567917
+      },
+      "baseline": {
+        "netHeapBytes": 1968528,
+        "controls": 47,
+        "elapsedMs": 0.012417,
+        "settledMs": 619.276875,
+        "grid": "right"
+      }
+    },
+    {
+      "baseline": {
+        "elapsedMs": 0.0155,
+        "controls": 47,
+        "settledMs": 601.733917,
+        "grid": "right",
+        "netHeapBytes": 1985760
+      },
+      "candidate": {
+        "netHeapBytes": 1995808,
+        "grid": "left",
+        "elapsedMs": 0.015333,
+        "settledMs": 511.587458,
+        "controls": 45
+      }
+    },
+    {
+      "candidate": {
+        "settledMs": 605.738708,
+        "elapsedMs": 0.013583,
+        "grid": "left",
+        "netHeapBytes": 1998784,
+        "controls": 45
+      },
+      "baseline": {
+        "settledMs": 534.502,
+        "elapsedMs": 0.012334,
+        "netHeapBytes": 2006576,
+        "grid": "right",
+        "controls": 47
+      }
+    },
+    {
+      "baseline": {
+        "grid": "right",
+        "elapsedMs": 0.016959,
+        "settledMs": 610.664375,
+        "controls": 47,
+        "netHeapBytes": 2014960
+      },
+      "candidate": {
+        "settledMs": 613.595917,
+        "netHeapBytes": 1936864,
+        "controls": 45,
+        "elapsedMs": 0.022375,
+        "grid": "left"
+      }
+    },
+    {
+      "candidate": {
+        "settledMs": 506.967792,
+        "netHeapBytes": 1943568,
+        "elapsedMs": 0.013083,
+        "grid": "left",
+        "controls": 45
+      },
+      "baseline": {
+        "grid": "right",
+        "controls": 47,
+        "elapsedMs": 0.021375,
+        "settledMs": 530.901709,
+        "netHeapBytes": 2083360
+      }
+    },
+    {
+      "baseline": {
+        "grid": "right",
+        "settledMs": 535.333708,
+        "netHeapBytes": 2091712,
+        "controls": 47,
+        "elapsedMs": 0.013875
+      },
+      "candidate": {
+        "grid": "left",
+        "settledMs": 623.343,
+        "controls": 45,
+        "netHeapBytes": 2039216,
+        "elapsedMs": 0.019917
+      }
+    },
+    {
+      "candidate": {
+        "grid": "left",
+        "elapsedMs": 0.014042,
+        "settledMs": 519.146459,
+        "netHeapBytes": 2057024,
+        "controls": 45
+      },
+      "baseline": {
+        "elapsedMs": 0.01075,
+        "settledMs": 531.545875,
+        "netHeapBytes": 2385920,
+        "controls": 47,
+        "grid": "right"
+      }
+    }
+  ],
+  "repeat": [
+    {
+      "candidate": {
+        "controls": 45,
+        "netHeapBytes": 2074400,
+        "settledMs": 605.172625,
+        "grid": "left",
+        "elapsedMs": 0.035125
+      },
+      "baseline": {
+        "controls": 47,
+        "grid": "right",
+        "settledMs": 595.12225,
+        "elapsedMs": 0.022709,
+        "netHeapBytes": 2115632
+      }
+    },
+    {
+      "baseline": {
+        "elapsedMs": 0.020375,
+        "settledMs": 504.7275,
+        "grid": "right",
+        "netHeapBytes": 2095024,
+        "controls": 47
+      },
+      "candidate": {
+        "netHeapBytes": 2045280,
+        "elapsedMs": 0.028458,
+        "controls": 45,
+        "grid": "left",
+        "settledMs": 585.758458
+      }
+    },
+    {
+      "candidate": {
+        "netHeapBytes": 2041056,
+        "settledMs": 599.41975,
+        "controls": 45,
+        "elapsedMs": 0.025292,
+        "grid": "left"
+      },
+      "baseline": {
+        "netHeapBytes": 2100400,
+        "grid": "right",
+        "elapsedMs": 0.022958,
+        "controls": 47,
+        "settledMs": 602.808458
+      }
+    },
+    {
+      "baseline": {
+        "grid": "right",
+        "elapsedMs": 0.019708,
+        "netHeapBytes": 2087024,
+        "settledMs": 570.972458,
+        "controls": 47
+      },
+      "candidate": {
+        "grid": "left",
+        "controls": 45,
+        "netHeapBytes": 2050864,
+        "settledMs": 589.868458,
+        "elapsedMs": 0.023958
+      }
+    },
+    {
+      "candidate": {
+        "settledMs": 519.50925,
+        "grid": "left",
+        "elapsedMs": 0.0285,
+        "controls": 45,
+        "netHeapBytes": 2487712
+      },
+      "baseline": {
+        "controls": 47,
+        "grid": "right",
+        "elapsedMs": 0.031334,
+        "settledMs": 595.797292,
+        "netHeapBytes": 2102624
+      }
+    },
+    {
+      "baseline": {
+        "grid": "right",
+        "settledMs": 530.028167,
+        "netHeapBytes": 2512992,
+        "controls": 47,
+        "elapsedMs": 0.017709
+      },
+      "candidate": {
+        "settledMs": 529.263292,
+        "netHeapBytes": 2502528,
+        "controls": 45,
+        "grid": "left",
+        "elapsedMs": 0.02675
+      }
+    },
+    {
+      "candidate": {
+        "elapsedMs": 0.025709,
+        "grid": "left",
+        "settledMs": 606.055459,
+        "netHeapBytes": 2004704,
+        "controls": 45
+      },
+      "baseline": {
+        "elapsedMs": 0.020333,
+        "controls": 47,
+        "grid": "right",
+        "settledMs": 529.860375,
+        "netHeapBytes": 2552128
+      }
+    },
+    {
+      "baseline": {
+        "grid": "right",
+        "settledMs": 536.303167,
+        "controls": 47,
+        "netHeapBytes": 2531872,
+        "elapsedMs": 0.025167
+      },
+      "candidate": {
+        "controls": 45,
+        "grid": "left",
+        "settledMs": 545.317416,
+        "netHeapBytes": 2445840,
+        "elapsedMs": 0.024958
+      }
+    },
+    {
+      "candidate": {
+        "grid": "left",
+        "controls": 45,
+        "elapsedMs": 0.025791,
+        "settledMs": 498.440083,
+        "netHeapBytes": 2067808
+      },
+      "baseline": {
+        "settledMs": 515.471416,
+        "elapsedMs": 0.021291,
+        "grid": "right",
+        "netHeapBytes": 2090368,
+        "controls": 47
+      }
+    },
+    {
+      "baseline": {
+        "settledMs": 539.907375,
+        "netHeapBytes": 2515056,
+        "grid": "right",
+        "elapsedMs": 0.024542,
+        "controls": 47
+      },
+      "candidate": {
+        "controls": 45,
+        "netHeapBytes": 2481088,
+        "settledMs": 528.23425,
+        "grid": "left",
+        "elapsedMs": 0.023125
+      }
+    },
+    {
+      "candidate": {
+        "controls": 45,
+        "elapsedMs": 0.019084,
+        "settledMs": 651.161125,
+        "grid": "left",
+        "netHeapBytes": 2061984
+      },
+      "baseline": {
+        "grid": "right",
+        "netHeapBytes": 2499840,
+        "elapsedMs": 0.03425,
+        "settledMs": 564.275667,
+        "controls": 47
+      }
+    },
+    {
+      "baseline": {
+        "elapsedMs": 0.023958,
+        "settledMs": 580.577666,
+        "netHeapBytes": 2517408,
+        "grid": "right",
+        "controls": 47
+      },
+      "candidate": {
+        "controls": 45,
+        "netHeapBytes": 2466752,
+        "grid": "left",
+        "elapsedMs": 0.029958,
+        "settledMs": 548.889166
+      }
+    },
+    {
+      "candidate": {
+        "elapsedMs": 0.0225,
+        "grid": "left",
+        "settledMs": 634.919708,
+        "netHeapBytes": 2040032,
+        "controls": 45
+      },
+      "baseline": {
+        "grid": "right",
+        "netHeapBytes": 2750208,
+        "settledMs": 625.284,
+        "controls": 47,
+        "elapsedMs": 0.032333
+      }
+    },
+    {
+      "baseline": {
+        "controls": 47,
+        "netHeapBytes": 2502400,
+        "grid": "right",
+        "elapsedMs": 0.012333,
+        "settledMs": 525.908583
+      },
+      "candidate": {
+        "controls": 45,
+        "elapsedMs": 0.014584,
+        "grid": "left",
+        "netHeapBytes": 2066672,
+        "settledMs": 627.735959
+      }
+    },
+    {
+      "candidate": {
+        "elapsedMs": 0.015792,
+        "grid": "left",
+        "settledMs": 617.471042,
+        "netHeapBytes": 2060288,
+        "controls": 45
+      },
+      "baseline": {
+        "controls": 47,
+        "netHeapBytes": 2072608,
+        "settledMs": 596.085333,
+        "grid": "right",
+        "elapsedMs": 0.012333
+      }
+    }
+  ]
+}

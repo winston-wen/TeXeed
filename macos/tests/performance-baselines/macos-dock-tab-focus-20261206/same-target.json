@@ -1,0 +1,300 @@
+{
+  "pairs": [
+    {
+      "candidateButton": {
+        "closeHeapChange": 513264,
+        "closeMs": 22.887125,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 45.204334,
+        "heapChange": 6505440,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 430.833584
+      },
+      "candidateKey": {
+        "closeHeapChange": 343472,
+        "closeMs": 22.956583,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 42.147709,
+        "heapChange": 5969216,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 441.506042
+      },
+      "previousButton": {
+        "closeHeapChange": 508336,
+        "closeMs": 16.949625,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 44.44775,
+        "heapChange": 3891744,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 434.868916
+      }
+    },
+    {
+      "candidateKey": {
+        "closeHeapChange": 344192,
+        "closeMs": 23.115,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 44.757167,
+        "heapChange": 6308688,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 431.091417
+      },
+      "previousButton": {
+        "closeHeapChange": 509136,
+        "closeMs": 20.623208,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 46.263042,
+        "heapChange": 6400752,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 437.77925
+      },
+      "candidateButton": {
+        "closeHeapChange": 508992,
+        "closeMs": 22.794833,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 48.012292,
+        "heapChange": 6660176,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 434.234834
+      }
+    },
+    {
+      "previousButton": {
+        "closeHeapChange": 511664,
+        "closeMs": 22.754459,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 43.605708,
+        "heapChange": 6201488,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 427.143167
+      },
+      "candidateButton": {
+        "closeHeapChange": 511872,
+        "closeMs": 23.065792,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 44.563833,
+        "heapChange": 6429232,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 425.217166
+      },
+      "candidateKey": {
+        "closeHeapChange": 331920,
+        "closeMs": 30.444958,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 49.093083,
+        "heapChange": 8706128,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 445.588042
+      }
+    },
+    {
+      "candidateButton": {
+        "closeHeapChange": 508752,
+        "closeMs": 23.376584,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 49.559167,
+        "heapChange": 4509904,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 453.433708
+      },
+      "candidateKey": {
+        "closeHeapChange": 340016,
+        "closeMs": 23.003416,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 44.447542,
+        "heapChange": 3577664,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 432.150292
+      },
+      "previousButton": {
+        "closeHeapChange": 514400,
+        "closeMs": 16.993958,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 45.600541,
+        "heapChange": 6248176,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 426.952375
+      }
+    },
+    {
+      "candidateKey": {
+        "closeHeapChange": 344272,
+        "closeMs": 24.68375,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 47.192791,
+        "heapChange": 8431776,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 435.646416
+      },
+      "previousButton": {
+        "closeHeapChange": 518832,
+        "closeMs": 22.795875,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 45.244667,
+        "heapChange": 6356096,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 450.820709
+      },
+      "candidateButton": {
+        "closeHeapChange": 514000,
+        "closeMs": 22.889417,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 49.641417,
+        "heapChange": 8959808,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 455.26125
+      }
+    },
+    {
+      "previousButton": {
+        "closeHeapChange": 509216,
+        "closeMs": 22.402375,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 44.33625,
+        "heapChange": 5946784,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 432.194709
+      },
+      "candidateButton": {
+        "closeHeapChange": 509312,
+        "closeMs": 22.820666,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 46.784333,
+        "heapChange": 6192960,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 438.774458
+      },
+      "candidateKey": {
+        "closeHeapChange": 338912,
+        "closeMs": 31.60575,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 42.807458,
+        "heapChange": 5911424,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 429.612042
+      }
+    },
+    {
+      "candidateButton": {
+        "closeHeapChange": 509264,
+        "closeMs": 23.017167,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 48.436375,
+        "heapChange": 3966896,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 431.065958
+      },
+      "candidateKey": {
+        "closeHeapChange": 338784,
+        "closeMs": 23.123792,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 41.677917,
+        "heapChange": 5949344,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 442.22775
+      },
+      "previousButton": {
+        "closeHeapChange": 508960,
+        "closeMs": 16.7115,
+        "controls": 41,
+        "controlsAfterClose": 29,
+        "dropMs": 45.994041,
+        "heapChange": 6113344,
+        "pdfRetained": false,
+        "settingsRetained": true,
+        "settledMs": 447.68125
+      }
+    }
+  ],
+  "medians": {
+    "dropMs": {
+      "candidateButton": 48.012292,
+      "candidateKey": 44.447542,
+      "previousButton": 45.244667
+    },
+    "settledMs": {
+      "candidateButton": 434.234834,
+      "candidateKey": 435.646416,
+      "previousButton": 434.868916
+    },
+    "heapChange": {
+      "candidateButton": 6429232,
+      "candidateKey": 5969216,
+      "previousButton": 6201488
+    },
+    "controls": {
+      "candidateButton": 41,
+      "candidateKey": 41,
+      "previousButton": 41
+    },
+    "closeMs": {
+      "candidateButton": 22.889417,
+      "candidateKey": 23.123792,
+      "previousButton": 20.623208
+    },
+    "closeHeapChange": {
+      "candidateButton": 509312,
+      "candidateKey": 340016,
+      "previousButton": 509216
+    },
+    "controlsAfterClose": {
+      "candidateButton": 29,
+      "candidateKey": 29,
+      "previousButton": 29
+    }
+  },
+  "previousCommit": "23dedca98476d87d139a234a8dd2ad095b7b0a1a",
+  "bridgeSha256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "conditions": {
+    "windowPoints": [
+      1500,
+      960
+    ],
+    "macOS": "27.2.1 (26B7131)",
+    "presentation": "AppKit hidden window",
+    "swiftOptimization": "-O",
+    "warmupsDiscarded": 1,
+    "rotatingGroupsRetained": 7,
+    "sameTarget": "The single mounted PDF workspace tab in the lower independent dock, AI Settings wizard remains open"
+  }
+}

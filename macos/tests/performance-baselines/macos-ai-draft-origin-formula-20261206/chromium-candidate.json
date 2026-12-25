@@ -1,0 +1,63 @@
+{
+  "records": [
+    {
+      "width": 970,
+      "before": {
+        "x": 0,
+        "viewport": 858,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 906.328125,
+        "outerY": 0
+      },
+      "after": {
+        "x": 150,
+        "viewport": 858,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 906.328125,
+        "outerY": 0
+      }
+    },
+    {
+      "width": 620,
+      "before": {
+        "x": 150,
+        "viewport": 508,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 556.328125,
+        "outerY": 0
+      },
+      "after": {
+        "x": 300,
+        "viewport": 508,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 556.328125,
+        "outerY": 0
+      }
+    },
+    {
+      "width": 970,
+      "before": {
+        "x": 300,
+        "viewport": 858,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 906.328125,
+        "outerY": 0
+      },
+      "after": {
+        "x": 450,
+        "viewport": 858,
+        "required": 2190,
+        "label": "(19)",
+        "labelX": 906.328125,
+        "outerY": 0
+      }
+    }
+  ],
+  "draft": "这条长公式的首轮草稿",
+  "sourceNumber": 19
+}

@@ -1,0 +1,264 @@
+{
+  "dispatchMilliseconds": 2.3044583795126528,
+  "netLiveHeapBytes": 12558464,
+  "samples": [
+    {
+      "fitWidth": false,
+      "forward": [
+        64.00000000000011,
+        40.00000000000318
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        -37.99999999999994,
+        22.000000000001705
+      ],
+      "reversed": [
+        37.999999999999986,
+        22.0000000000017
+      ],
+      "rightFirst": false,
+      "rightReleasedFirst": false,
+      "secondaryActivationRequests": 0,
+      "settled": [
+        37.999999999999986,
+        22.0000000000017
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": false,
+      "forward": [
+        64.00000000000011,
+        40.00000000000319
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        -37.999999999999886,
+        22.000000000001705
+      ],
+      "reversed": [
+        37.99999999999999,
+        22.00000000000171
+      ],
+      "rightFirst": true,
+      "rightReleasedFirst": true,
+      "secondaryActivationRequests": 1,
+      "settled": [
+        37.99999999999999,
+        22.00000000000171
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": false,
+      "forward": [
+        64.0000000000001,
+        40.00000000000318
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        -38,
+        22.00000000000182
+      ],
+      "reversed": [
+        37.999999999999986,
+        22.000000000000433
+      ],
+      "rightFirst": false,
+      "rightReleasedFirst": true,
+      "secondaryActivationRequests": 0,
+      "settled": [
+        37.999999999999986,
+        22.000000000000433
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": false,
+      "forward": [
+        64.00000000000011,
+        40.00000000000319
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        -38,
+        22.000000000001705
+      ],
+      "reversed": [
+        37.99999999999998,
+        22.000000000003094
+      ],
+      "rightFirst": true,
+      "rightReleasedFirst": false,
+      "secondaryActivationRequests": 1,
+      "settled": [
+        37.99999999999998,
+        22.000000000003094
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": true,
+      "forward": [
+        0,
+        39.99999999999909
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        0,
+        21.999999999999545
+      ],
+      "reversed": [
+        0,
+        21.999999999999545
+      ],
+      "rightFirst": false,
+      "rightReleasedFirst": false,
+      "secondaryActivationRequests": 0,
+      "settled": [
+        0,
+        21.999999999999545
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": true,
+      "forward": [
+        0,
+        39.99999999999909
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        0,
+        21.999999999999545
+      ],
+      "reversed": [
+        0,
+        21.99999999999954
+      ],
+      "rightFirst": true,
+      "rightReleasedFirst": true,
+      "secondaryActivationRequests": 1,
+      "settled": [
+        0,
+        21.99999999999954
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": true,
+      "forward": [
+        0,
+        39.99999999999909
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        0,
+        21.999999999999545
+      ],
+      "reversed": [
+        0,
+        21.99999999999954
+      ],
+      "rightFirst": false,
+      "rightReleasedFirst": true,
+      "secondaryActivationRequests": 0,
+      "settled": [
+        0,
+        21.99999999999954
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    },
+    {
+      "fitWidth": true,
+      "forward": [
+        0,
+        39.99999999999909
+      ],
+      "grabbing": true,
+      "grabbingAfterFirstRelease": false,
+      "marker": [
+        0,
+        21.999999999999545
+      ],
+      "reversed": [
+        0,
+        21.99999999999954
+      ],
+      "rightFirst": true,
+      "rightReleasedFirst": false,
+      "secondaryActivationRequests": 1,
+      "settled": [
+        0,
+        21.99999999999954
+      ],
+      "viewportFollowPages": [
+        1,
+        1
+      ],
+      "visiblePages": [
+        1,
+        2
+      ]
+    }
+  ],
+  "settledMilliseconds": 125.30929167405702,
+  "visibleControls": 2
+}

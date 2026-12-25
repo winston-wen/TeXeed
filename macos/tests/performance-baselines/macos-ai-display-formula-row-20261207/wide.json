@@ -1,0 +1,76 @@
+{
+  "actions" : [
+    "saved full annotation",
+    "branched from number",
+    "returned to selected original formula"
+  ],
+  "gesture" : {
+    "directMomentumY" : 2152,
+    "maximumX" : 1561.7229882000001,
+    "momentumY" : 2182,
+    "outerY" : 2268,
+    "verticalY" : 2236
+  },
+  "wide" : [
+    {
+      "afterX" : 150,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 0,
+      "captionBaseline" : 25.119879186581251,
+      "captionTarget" : 25.119879186581251,
+      "dispatchMs" : 0.029000000000000001,
+      "labelX" : 839.341796875,
+      "netLiveBytes" : 484832,
+      "outerY" : 2268,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 869,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 707,
+      "visibleControls" : 25,
+      "width" : 970,
+      "withWaitMs" : 30.157833
+    },
+    {
+      "afterX" : 300,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 150,
+      "captionBaseline" : 25.119879186581251,
+      "captionTarget" : 25.119879186581251,
+      "dispatchMs" : 0.013875,
+      "labelX" : 489.341796875,
+      "netLiveBytes" : -7840,
+      "outerY" : 2268,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 519,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 357,
+      "visibleControls" : 25,
+      "width" : 620,
+      "withWaitMs" : 31.127624999999998
+    },
+    {
+      "afterX" : 450,
+      "artworkHeight" : 17.469758373162499,
+      "artworkWidth" : 2268.7229882000001,
+      "beforeX" : 300,
+      "captionBaseline" : 25.119879186581251,
+      "captionTarget" : 25.119879186581251,
+      "dispatchMs" : 0.014459,
+      "labelX" : 839.341796875,
+      "netLiveBytes" : -1248,
+      "outerY" : 2268,
+      "paneFormulaLeft" : 128,
+      "paneLabelRight" : 869,
+      "rightGap" : 65,
+      "sameLine" : true,
+      "viewportWidth" : 707,
+      "visibleControls" : 25,
+      "width" : 970,
+      "withWaitMs" : 34.045000000000002
+    }
+  ]
+}

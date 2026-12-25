@@ -1,0 +1,108 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "releaseSha256": "0e69eceacaa4bfa3e95c4546a4ebfe92ba34f3c5e77a18e04569b02cd13c63b1",
+  "externalModelRequests": 0,
+  "hyperV": false,
+  "specializedWpfTests": {
+    "turn-input": {
+      "flag": "--ai-turn-input-only",
+      "result": "passed",
+      "method": "Released WPF panel, routed control events, simulated HTTP handler."
+    },
+    "revision-editor": {
+      "flag": "--revision-editor-native",
+      "result": "passed",
+      "method": "Native WPF windows, actual keyboard focus, injected Win32 keys and routed menu actions."
+    },
+    "revision-agent": {
+      "flag": "--ai-revision-agent-only",
+      "result": "passed",
+      "method": "Actual WPF approval dialog with routed button events; synthetic HTTP and bridge-level replay tests."
+    },
+    "revision-table": {
+      "flag": "--ai-revision-table-only",
+      "result": "passed",
+      "method": "Released revision bridge with mock HTTP, protected table fields and rendered WPF cells after reopen."
+    },
+    "forms": {
+      "flag": "--ai-forms-only",
+      "result": "passed",
+      "method": "WPF exercises and isolated data/protocol checks with mock model responses."
+    }
+  },
+  "ordinaryExerciseGrades": {
+    "text:o-short": {
+      "Result": "correct",
+      "Comment": "合成判题标记"
+    },
+    "checkbox:o-flag1": {
+      "Result": "uncertain",
+      "Comment": "合成待核实标记"
+    }
+  },
+  "combinedWorkflow": {
+    "old-graded": {
+      "field": "text:cross-old",
+      "value": "old-answer-42",
+      "feedback": "AI 判定：正确\n合成判题通过"
+    },
+    "later-confirmed": {
+      "sameTurn": true,
+      "requestChoice": "path-b",
+      "Answer": "请选择本轮采用的路线。\n\n{{radio:cross-path:path-a:路线甲}} {{radio:cross-path:path-b:路线乙}}\n\n按实际选择的路线乙继续：乙路线专属结果。",
+      "composerDraft": "unsent-independent-main-draft"
+    },
+    "old-manual-save": {
+      "Answer": "旧题说明初稿。手工校订。\n\n合成旧题答案 {{text:cross-old}}。",
+      "Author": "user",
+      "composerDraft": "unsent-independent-main-draft"
+    },
+    "old-polish-deny": {
+      "receipt": "用户已拒绝本次改稿，原文已保留。",
+      "answer": "旧题说明初稿。手工校订。\n\n合成旧题答案 {{text:cross-old}}。",
+      "history": [
+        "ai",
+        "user"
+      ]
+    },
+    "old-polish-once": {
+      "receipt": "已保存到第 13 轮。已扫描本会话其他已完成轮次。\n未发现需要复核的引用或相关段落。",
+      "answer": "这段说明已按原意润色。\n\n合成旧题答案 {{text:cross-old}}。",
+      "history": [
+        "ai",
+        "user",
+        "ai"
+      ]
+    },
+    "retention-after-save": {
+      "field": "text:cross-old",
+      "value": "old-answer-42",
+      "gradingText": "AI 判定：正确\n合成判题通过",
+      "recordedLaterAnswer": "path-b",
+      "otherDraft": "另一个轮次的未完成整理草稿。"
+    }
+  },
+  "reopened": {
+    "grade": "AI 判定：正确\n合成判题通过",
+    "oldField": "old-answer-42",
+    "confirmed": "path-b",
+    "history": [
+      "ai",
+      "user",
+      "ai"
+    ],
+    "otherDraft": "另一个轮次的未完成整理草稿。",
+    "externalAttempts": 0
+  },
+  "intentProbe": {
+    "producedRevisionTools": false,
+    "prompt": "请润色第 13 轮回答的首段，保留题目控件。",
+    "workingPrompt": "请润色第 13 轮的回答。只改首段，保留题目控件。"
+  },
+  "scope": {
+    "nativeWpf": "Real released MainWindow on private desktops, native message input, real persisted notebook and reopen.",
+    "simulated": "The backend streamed synthetic model text, grading, route-dependent answer text and revision tool invocations. An unrelated unfinished revision draft was staged through the existing draft API before verifying its persistence.",
+    "untested": "Live model grading or follow-up quality, Mac UI, and keyboard focus on the user's interactive Windows desktop."
+  }
+}

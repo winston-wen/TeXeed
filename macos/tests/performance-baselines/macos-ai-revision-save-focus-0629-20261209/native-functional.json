@@ -1,0 +1,451 @@
+{
+  "bridgeSHA256": "90d1fa8ca04bd8d03d60a86e21788a18c315333b000fa64754f68ca6f14097bc",
+  "baseline": null,
+  "results": {
+    "pdf": [
+      {
+        "candidate": {
+          "afterSaveResponder": "SourcePDFView",
+          "dispatchMs": 4.047834,
+          "firstResponder": "SourcePDFView",
+          "focusDispatchMs": 1.435166,
+          "focusNetHeapBytes": 36320,
+          "focusPath": [
+            "SourcePDFView",
+            "PDFPreview",
+            "AdditionalPDFPane",
+            "PDFDockSplit",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "pdf",
+          "netHeapBytes": 586272,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": -1,
+          "settledMs": 1059.414167,
+          "sourceSaved": true,
+          "visibleControls": 52
+        }
+      }
+    ],
+    "pdf-footer": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 3.495,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 1.62575,
+          "focusNetHeapBytes": 15200,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "PDFDockSplit",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "pdf-footer",
+          "netHeapBytes": -234640,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 43,
+          "settledMs": 510.906916,
+          "sourceSaved": false,
+          "visibleControls": 52
+        }
+      }
+    ],
+    "pdf-footer-control": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 0.212583,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 1.714375,
+          "focusNetHeapBytes": 53808,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "PDFDockSplit",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "pdf-footer-control",
+          "netHeapBytes": 329152,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 43,
+          "settledMs": 560.950583,
+          "sourceSaved": false,
+          "visibleControls": 52
+        }
+      }
+    ],
+    "pdf-tab": [
+      {
+        "candidate": {
+          "afterSaveResponder": "PDFDockTab",
+          "dispatchMs": 4.404958,
+          "firstResponder": "PDFDockTab",
+          "focusDispatchMs": 15.746958,
+          "focusNetHeapBytes": 64064,
+          "focusPath": [
+            "PDFDockTab",
+            "WorkspaceTabChip",
+            "NSStackView",
+            "NSClipView",
+            "WorkspaceTabStrip",
+            "AdditionalPDFPane",
+            "PDFDockSplit",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "pdf-tab",
+          "netHeapBytes": 651280,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": -1,
+          "settledMs": 1010.98775,
+          "sourceSaved": true,
+          "visibleControls": 52
+        }
+      }
+    ],
+    "reader": [
+      {
+        "candidate": {
+          "afterSaveResponder": "AIReadingTextView",
+          "dispatchMs": 3.434167,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 41.389625,
+          "focusNetHeapBytes": -14912,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "reader",
+          "netHeapBytes": 2133168,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": 127,
+          "settledMs": 889.990584,
+          "sourceSaved": true,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "composer": [
+      {
+        "candidate": {
+          "afterSaveResponder": "AIComposer",
+          "dispatchMs": 3.319583,
+          "firstResponder": "AIComposer",
+          "focusDispatchMs": 1.086542,
+          "focusNetHeapBytes": 22544,
+          "focusPath": [
+            "AIComposer",
+            "AIComposerClipView",
+            "AIComposerViewport",
+            "NSView",
+            "NSStackView",
+            "NSStackView",
+            "AIComposerFocusPanel",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "composer",
+          "netHeapBytes": 2047552,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": 8,
+          "settledMs": 827.953333,
+          "sourceSaved": true,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "source": [
+      {
+        "candidate": {
+          "afterSaveResponder": "EditorTextView",
+          "dispatchMs": 3.133625,
+          "firstResponder": "EditorTextView",
+          "focusDispatchMs": 1.37925,
+          "focusNetHeapBytes": 27856,
+          "focusPath": [
+            "EditorTextView",
+            "SourceScrollCanvas",
+            "SourceNavigationClipView",
+            "EditorScrollView",
+            "SourceEditor",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": false,
+          "menuEnabled": true,
+          "menuTitle": "保存并编译",
+          "mode": "source",
+          "netHeapBytes": 2049536,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": true,
+          "selectedTextOffset": 15,
+          "settledMs": 854.664667,
+          "sourceSaved": true,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "revision": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 3.351792,
+          "firstResponder": "AIRevisionTextView",
+          "focusDispatchMs": 0.003167,
+          "focusNetHeapBytes": 17520,
+          "focusPath": [
+            "AIRevisionTextView",
+            "NSClipView",
+            "NSScrollView",
+            "AIRevisionPanel",
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "revision",
+          "netHeapBytes": 2018992,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 12,
+          "settledMs": 539.195375,
+          "sourceSaved": false,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "revision-control": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 0.218834,
+          "firstResponder": "AIRevisionTextView",
+          "focusDispatchMs": 0.002084,
+          "focusNetHeapBytes": 2576,
+          "focusPath": [
+            "AIRevisionTextView",
+            "NSClipView",
+            "NSScrollView",
+            "AIRevisionPanel",
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "revision-control",
+          "netHeapBytes": 2323584,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 12,
+          "settledMs": 464.520542,
+          "sourceSaved": false,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "escape": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 3.447708,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 370.704375,
+          "focusNetHeapBytes": 1534800,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "escape",
+          "netHeapBytes": -470080,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 43,
+          "settledMs": 588.344667,
+          "sourceSaved": false,
+          "visibleControls": 49
+        }
+      }
+    ],
+    "escape-control": [
+      {
+        "candidate": {
+          "afterSaveResponder": "ProbeWindow",
+          "dispatchMs": 0.221417,
+          "firstResponder": "AIReadingTextView",
+          "focusDispatchMs": 632.295042,
+          "focusNetHeapBytes": 2213520,
+          "focusPath": [
+            "AIReadingTextView",
+            "NSClipView",
+            "AIWorkspaceReadingScrollView",
+            "NSView",
+            "NSView",
+            "NSStackView",
+            "AIWorkspaceView",
+            "NSView",
+            "NSStackView",
+            "NSView",
+            "NSView",
+            "WorkspaceSplitView",
+            "NSView",
+            "AdditionalPDFDocks",
+            "WorkspaceView",
+            "DropSurface",
+            "NSThemeFrame"
+          ],
+          "historyContainsRevision": true,
+          "menuEnabled": true,
+          "menuTitle": "完成整理",
+          "mode": "escape-control",
+          "netHeapBytes": 41936,
+          "resumedAndCommitted": false,
+          "revisionDraftPreserved": false,
+          "selectedTextOffset": 43,
+          "settledMs": 620.018834,
+          "sourceSaved": false,
+          "visibleControls": 49
+        }
+      }
+    ]
+  }
+}

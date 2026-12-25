@@ -1,0 +1,82 @@
+{
+  "baseline": "e525898",
+  "system": "Apple M6, macOS 27.2.1, AppKit Swift probe with shared .NET Release bridge",
+  "bridgeAppHostSha256": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e",
+  "viewport": [
+    850,
+    650
+  ],
+  "scenario": "Same synthetic mixed composer clipboard, two uploaded PNG snapshots (one legacy), one corrupt legacy image, and file/folder references. Open actual AppKit attachment popover with animations disabled offscreen. Observe layout and deferred decode after 650 ms. Alternate five separately launched pairs after one warmup. Heap growth is process allocator bytes in use.",
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMs": 21.380291669629514,
+        "liveHeapDeltaBytes": 4368400,
+        "loadedImages": 2,
+        "visibleControls": 29
+      },
+      "baseline": {
+        "dispatchMs": 20.13487499789335,
+        "liveHeapDeltaBytes": 4069696,
+        "loadedImages": 0,
+        "visibleControls": 25
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMs": 20.100958332477603,
+        "liveHeapDeltaBytes": 4048368,
+        "loadedImages": 0,
+        "visibleControls": 25
+      },
+      "candidate": {
+        "dispatchMs": 21.088958339532837,
+        "liveHeapDeltaBytes": 4279920,
+        "loadedImages": 2,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 21.117916665389203,
+        "liveHeapDeltaBytes": 4271296,
+        "loadedImages": 2,
+        "visibleControls": 29
+      },
+      "baseline": {
+        "dispatchMs": 20.120458328165114,
+        "liveHeapDeltaBytes": 4064576,
+        "loadedImages": 0,
+        "visibleControls": 25
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMs": 19.996458337118383,
+        "liveHeapDeltaBytes": 4061120,
+        "loadedImages": 0,
+        "visibleControls": 25
+      },
+      "candidate": {
+        "dispatchMs": 21.623041662678588,
+        "liveHeapDeltaBytes": 4304640,
+        "loadedImages": 2,
+        "visibleControls": 29
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMs": 21.898583334404975,
+        "liveHeapDeltaBytes": 4299568,
+        "loadedImages": 2,
+        "visibleControls": 29
+      },
+      "baseline": {
+        "dispatchMs": 20.752583332068752,
+        "liveHeapDeltaBytes": 4035728,
+        "loadedImages": 0,
+        "visibleControls": 25
+      }
+    }
+  ]
+}

@@ -1,0 +1,652 @@
+{
+  "baselineRevision": "d0634d2",
+  "fixtureSHA256": "20381dbe00a3b7669009833dc0f0bf9c8f2b440ea9906e0f8d1fadedda1bedcd",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "macOSBuild": "26B7131",
+  "cpu": "Apple M6",
+  "scenario": "Native query fields, find buttons, paragraph edit menu and saved answer in a two-pane offscreen window. Performance repeats the same four query inputs in 40 mixed-text turns; the visible result sets agree.",
+  "functional": {
+    "baseline": {
+      "leftDraft": "本栏保留的草稿",
+      "lexicalMatches": {
+        "bom-edge": [],
+        "composed": [
+          "a2",
+          "a3"
+        ],
+        "decomposed": [
+          "a2",
+          "a3"
+        ],
+        "greek-mu": [
+          "a2",
+          "a3"
+        ],
+        "lambda": [
+          "a2",
+          "a3"
+        ],
+        "lambda-upper": [
+          "a2",
+          "a3"
+        ],
+        "micro-sign": [
+          "a2",
+          "a3"
+        ],
+        "real-spaces": [
+          "a1",
+          "a3"
+        ],
+        "sharp-s": [
+          "a1",
+          "a2"
+        ],
+        "upper-ss": [
+          "a1",
+          "a2"
+        ],
+        "zero-width-alone": [],
+        "zero-width-edges": [
+          "a1",
+          "a3"
+        ]
+      },
+      "lexicalStatus": {
+        "bom-edge": "0",
+        "composed": "1/2",
+        "decomposed": "1/2",
+        "greek-mu": "1/2",
+        "lambda": "1/2",
+        "lambda-upper": "1/2",
+        "micro-sign": "1/2",
+        "real-spaces": "1/2",
+        "sharp-s": "1/2",
+        "upper-ss": "1/2",
+        "zero-width-alone": "0",
+        "zero-width-edges": "1/2"
+      },
+      "otherPane": [
+        "b1"
+      ],
+      "rightDraft": "另一栏保留的草稿",
+      "savedNewQueryMatches": [
+        "a4"
+      ],
+      "savedOldQueryMatches": [
+        "a4"
+      ],
+      "wrapVisits": [
+        "a1",
+        "a3",
+        "a1"
+      ],
+      "savedAnswer": "改稿新词 · 零宽左​零宽右",
+      "originalAnswerRetainedInHistory": true
+    },
+    "candidate": {
+      "leftDraft": "本栏保留的草稿",
+      "lexicalMatches": {
+        "bom-edge": [],
+        "composed": [
+          "a2"
+        ],
+        "decomposed": [
+          "a3"
+        ],
+        "greek-mu": [
+          "a2",
+          "a3"
+        ],
+        "lambda": [
+          "a2",
+          "a3"
+        ],
+        "lambda-upper": [
+          "a2",
+          "a3"
+        ],
+        "micro-sign": [
+          "a2",
+          "a3"
+        ],
+        "real-spaces": [
+          "a1",
+          "a3"
+        ],
+        "sharp-s": [
+          "a1"
+        ],
+        "upper-ss": [
+          "a2"
+        ],
+        "zero-width-alone": [
+          "a4"
+        ],
+        "zero-width-edges": []
+      },
+      "lexicalStatus": {
+        "bom-edge": "0",
+        "composed": "1/1",
+        "decomposed": "1/1",
+        "greek-mu": "1/2",
+        "lambda": "1/2",
+        "lambda-upper": "1/2",
+        "micro-sign": "2/2",
+        "real-spaces": "1/2",
+        "sharp-s": "1/1",
+        "upper-ss": "1/1",
+        "zero-width-alone": "1/1",
+        "zero-width-edges": "0"
+      },
+      "otherPane": [
+        "b1"
+      ],
+      "rightDraft": "另一栏保留的草稿",
+      "savedNewQueryMatches": [
+        "a4"
+      ],
+      "savedOldQueryMatches": [],
+      "wrapVisits": [
+        "a1",
+        "a3",
+        "a1"
+      ],
+      "savedAnswer": "改稿新词 · 零宽左​零宽右",
+      "originalAnswerRetainedInHistory": true
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 30.171125,
+            "netLiveMallocBytes": 338672,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 29.949459,
+            "netLiveMallocBytes": 793488,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 26.929125,
+            "netLiveMallocBytes": 946592,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 28.511666,
+            "netLiveMallocBytes": 992592,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 5.940583,
+            "netLiveMallocBytes": 204496,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.663791,
+            "netLiveMallocBytes": 706032,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.555208,
+            "netLiveMallocBytes": 825424,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.142709,
+            "netLiveMallocBytes": 835328,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 4.857791,
+            "netLiveMallocBytes": 192368,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.99475,
+            "netLiveMallocBytes": 652944,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.968875,
+            "netLiveMallocBytes": 810256,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.174958,
+            "netLiveMallocBytes": 844512,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 32.067625,
+            "netLiveMallocBytes": 381760,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 25.987,
+            "netLiveMallocBytes": 863504,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 28.115417,
+            "netLiveMallocBytes": 1015856,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 32.26575,
+            "netLiveMallocBytes": 1026640,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 31.208125,
+            "netLiveMallocBytes": 193936,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 26.263417,
+            "netLiveMallocBytes": 654016,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 27.493667,
+            "netLiveMallocBytes": 802016,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 32.49875,
+            "netLiveMallocBytes": 827824,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 4.985041,
+            "netLiveMallocBytes": 194080,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.780583,
+            "netLiveMallocBytes": 673600,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.422833,
+            "netLiveMallocBytes": 828704,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.576459,
+            "netLiveMallocBytes": 854320,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 5.280417,
+            "netLiveMallocBytes": 195600,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.374958,
+            "netLiveMallocBytes": 666336,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.4055,
+            "netLiveMallocBytes": 832784,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.252584,
+            "netLiveMallocBytes": 873264,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 32.021584,
+            "netLiveMallocBytes": 192528,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 24.853417,
+            "netLiveMallocBytes": 657792,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 26.863708,
+            "netLiveMallocBytes": 814384,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 32.32375,
+            "netLiveMallocBytes": 852880,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 32.077,
+            "netLiveMallocBytes": 193008,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 25.927667,
+            "netLiveMallocBytes": 645440,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 27.658125,
+            "netLiveMallocBytes": 805632,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 32.258375,
+            "netLiveMallocBytes": 827680,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 4.655917,
+            "netLiveMallocBytes": 196544,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.20575,
+            "netLiveMallocBytes": 673456,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.2535,
+            "netLiveMallocBytes": 829952,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.330791,
+            "netLiveMallocBytes": 853808,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 4.877,
+            "netLiveMallocBytes": 199216,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.142,
+            "netLiveMallocBytes": 687824,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.662375,
+            "netLiveMallocBytes": 827872,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.270083,
+            "netLiveMallocBytes": 856416,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 32.258666,
+            "netLiveMallocBytes": 383600,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 26.080875,
+            "netLiveMallocBytes": 844960,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 27.753041,
+            "netLiveMallocBytes": 1018272,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 31.827875,
+            "netLiveMallocBytes": 1047328,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 31.656208,
+            "netLiveMallocBytes": 193888,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 27.055625,
+            "netLiveMallocBytes": 687280,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 28.408667,
+            "netLiveMallocBytes": 832176,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 32.947208,
+            "netLiveMallocBytes": 858064,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      },
+      "candidate": {
+        "controlsBefore": 32,
+        "measurements": [
+          {
+            "milliseconds": 5.219791,
+            "netLiveMallocBytes": 199152,
+            "query": "回环词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.928833,
+            "netLiveMallocBytes": 674960,
+            "query": "ASCII-MISSING-2635",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 2.355417,
+            "netLiveMallocBytes": 810704,
+            "query": "没有的汉字检索词",
+            "visibleControls": 32
+          },
+          {
+            "milliseconds": 3.42125,
+            "netLiveMallocBytes": 859152,
+            "query": "ΑΛΛΗΣ",
+            "visibleControls": 32
+          }
+        ]
+      }
+    }
+  ],
+  "warmupPairs": 1,
+  "medians": {
+    "回环词": {
+      "milliseconds": {
+        "baseline": 32.021584,
+        "candidate": 4.985041,
+        "pairedDelta": -26.741166999999997
+      },
+      "netLiveMallocBytes": {
+        "baseline": 193936,
+        "candidate": 196544,
+        "pairedDelta": 144
+      },
+      "visibleControls": {
+        "baseline": 32,
+        "candidate": 32,
+        "pairedDelta": 0
+      }
+    },
+    "ASCII-MISSING-2635": {
+      "milliseconds": {
+        "baseline": 26.080875,
+        "candidate": 2.99475,
+        "pairedDelta": -22.99225
+      },
+      "netLiveMallocBytes": {
+        "baseline": 687280,
+        "candidate": 673600,
+        "pairedDelta": -12320
+      },
+      "visibleControls": {
+        "baseline": 32,
+        "candidate": 32,
+        "pairedDelta": 0
+      }
+    },
+    "没有的汉字检索词": {
+      "milliseconds": {
+        "baseline": 27.658125,
+        "candidate": 2.422833,
+        "pairedDelta": -25.070833999999998
+      },
+      "netLiveMallocBytes": {
+        "baseline": 832176,
+        "candidate": 827872,
+        "pairedDelta": -21472
+      },
+      "visibleControls": {
+        "baseline": 32,
+        "candidate": 32,
+        "pairedDelta": 0
+      }
+    },
+    "ΑΛΛΗΣ": {
+      "milliseconds": {
+        "baseline": 32.26575,
+        "candidate": 3.270083,
+        "pairedDelta": -28.927584
+      },
+      "netLiveMallocBytes": {
+        "baseline": 858064,
+        "candidate": 854320,
+        "pairedDelta": 1088
+      },
+      "visibleControls": {
+        "baseline": 32,
+        "candidate": 32,
+        "pairedDelta": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "verification": {
+    "bounds-876": {
+      "bottom": 6073,
+      "firstExtent": 780,
+      "firstOffset": 0,
+      "groupTop": 663.875,
+      "height": 566.5,
+      "lastLineY": 6479.375,
+      "loadedMs": 314.632291,
+      "longTurnTop": 1452,
+      "netHeapBytes": 2208768,
+      "readings": [],
+      "savedOffset": 0,
+      "settledMs": 314.636,
+      "tailTop": 5953.25,
+      "visibleControls": 22,
+      "visibleViews": 59
+    },
+    "folded-876": {
+      "bottom": 6073,
+      "firstExtent": 2731,
+      "firstOffset": 0,
+      "groupTop": 663.875,
+      "height": 566.5,
+      "lastLineY": 5801.375,
+      "loadedMs": 324.426708,
+      "longTurnTop": 1452,
+      "netHeapBytes": 5792160,
+      "readings": [
+        {
+          "extent": 2731,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 6639.5,
+          "offset": 678,
+          "topLine": "[2 ~ 4]      展开\n",
+          "topLineY": -14.125
+        },
+        {
+          "extent": 6639.5,
+          "offset": 678,
+          "topLine": "[2 ~ 4]      展开\n",
+          "topLineY": -14.125
+        }
+      ],
+      "restoredMs": 337.884458,
+      "savedOffset": 678,
+      "settledMs": 1873.215166,
+      "tailTop": 5953.25,
+      "visibleControls": 24,
+      "visibleViews": 63,
+      "seedOffset": 677.875,
+      "persisted": {
+        "ReadingTurnId": "turn-02",
+        "ReadingTurnOffset": 14.125,
+        "ReadingOffset": 678
+      }
+    },
+    "deep-876": {
+      "bottom": 6073,
+      "firstExtent": 2731,
+      "firstOffset": 0,
+      "groupTop": 663.875,
+      "height": 566.5,
+      "lastLineY": 4531.375,
+      "loadedMs": 303.517083,
+      "longTurnTop": 1452,
+      "netHeapBytes": 5618896,
+      "readings": [
+        {
+          "extent": 2731,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 6639.5,
+          "offset": 1948,
+          "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+          "topLineY": -8
+        },
+        {
+          "extent": 6639.5,
+          "offset": 1948,
+          "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+          "topLineY": -8
+        }
+      ],
+      "restoredMs": 316.271666,
+      "savedOffset": 1948,
+      "settledMs": 1851.810125,
+      "tailTop": 5953.25,
+      "visibleControls": 21,
+      "visibleViews": 60,
+      "seedOffset": 1948,
+      "persisted": {
+        "ReadingTurnId": "turn-07",
+        "ReadingTurnOffset": 496,
+        "ReadingOffset": 1948
+      }
+    },
+    "bottom-876": {
+      "bottom": 6073,
+      "firstExtent": 2731,
+      "firstOffset": 0,
+      "groupTop": 663.875,
+      "height": 566.5,
+      "lastLineY": 405.875,
+      "loadedMs": 312.547417,
+      "longTurnTop": 1452,
+      "netHeapBytes": 5602032,
+      "readings": [
+        {
+          "extent": 2731,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 6639.5,
+          "offset": 6073.5,
+          "topLine": "第 12 轮第 01 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+          "topLineY": -13.5
+        },
+        {
+          "extent": 6639.5,
+          "offset": 6073.5,
+          "topLine": "第 12 轮第 01 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+          "topLineY": -13.5
+        }
+      ],
+      "restoredMs": 345.664,
+      "savedOffset": 6073.5,
+      "settledMs": 1928.9783750000001,
+      "tailTop": 5953.25,
+      "visibleControls": 21,
+      "visibleViews": 60,
+      "seedOffset": 7073,
+      "persisted": {
+        "ReadingTurnId": "turn-12",
+        "ReadingTurnOffset": 120.25,
+        "ReadingOffset": 6073.5
+      }
+    },
+    "new-wheel-876": {
+      "dispatchMs": 0.000125,
+      "initialRelativeY": 1452,
+      "lastOffset": 40,
+      "lastRelativeY": 1412,
+      "loadedMs": 310.068291,
+      "mode": "race",
+      "netHeapBytes": 5137824,
+      "settledMs": 539.912375,
+      "settledRelativeY": 1412,
+      "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+      "visibleControls": 22,
+      "visibleViews": 61,
+      "width": 876
+    },
+    "bounds-520": {
+      "bottom": 9616.5,
+      "firstExtent": 3001,
+      "firstOffset": 0,
+      "groupTop": 1001.375,
+      "height": 566.5,
+      "lastLineY": 9995,
+      "loadedMs": 313.037834,
+      "longTurnTop": 2127,
+      "netHeapBytes": 4707296,
+      "readings": [],
+      "savedOffset": 0,
+      "settledMs": 313.047709,
+      "tailTop": 9159.5,
+      "visibleControls": 22,
+      "visibleViews": 59
+    },
+    "folded-520": {
+      "bottom": 9616.5,
+      "firstExtent": 3001,
+      "firstOffset": 0,
+      "groupTop": 1001.375,
+      "height": 566.5,
+      "lastLineY": 8979.5,
+      "loadedMs": 312.924209,
+      "longTurnTop": 2127,
+      "netHeapBytes": 6017376,
+      "readings": [
+        {
+          "extent": 3001,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 10183,
+          "offset": 1015.5,
+          "topLine": "[2 ~ 4]      展开\n",
+          "topLineY": -14.125
+        },
+        {
+          "extent": 10183,
+          "offset": 1015.5,
+          "topLine": "[2 ~ 4]      展开\n",
+          "topLineY": -14.125
+        }
+      ],
+      "restoredMs": 327.428917,
+      "savedOffset": 1015.5,
+      "settledMs": 1876.255,
+      "tailTop": 9159.5,
+      "visibleControls": 24,
+      "visibleViews": 63,
+      "seedOffset": 1015.375,
+      "persisted": {
+        "ReadingTurnId": "turn-02",
+        "ReadingTurnOffset": 14.125,
+        "ReadingOffset": 1015.5
+      }
+    },
+    "deep-520": {
+      "bottom": 9616.5,
+      "firstExtent": 3001,
+      "firstOffset": 0,
+      "groupTop": 1001.375,
+      "height": 566.5,
+      "lastLineY": 7372,
+      "loadedMs": 300.188791,
+      "longTurnTop": 2127,
+      "netHeapBytes": 5693184,
+      "readings": [
+        {
+          "extent": 3001,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 10183,
+          "offset": 2623,
+          "topLine": "第 07 轮第 06 段，文字用于辨识视口真正显示的",
+          "topLineY": -19.875
+        },
+        {
+          "extent": 10183,
+          "offset": 2623,
+          "topLine": "第 07 轮第 06 段，文字用于辨识视口真正显示的",
+          "topLineY": -19.875
+        }
+      ],
+      "restoredMs": 320.331916,
+      "savedOffset": 2623,
+      "settledMs": 1842.745958,
+      "tailTop": 9159.5,
+      "visibleControls": 21,
+      "visibleViews": 60,
+      "seedOffset": 2623,
+      "persisted": {
+        "ReadingTurnId": "turn-07",
+        "ReadingTurnOffset": 496,
+        "ReadingOffset": 2623
+      }
+    },
+    "bottom-520": {
+      "bottom": 9616.5,
+      "firstExtent": 777.5,
+      "firstOffset": 0,
+      "groupTop": 1001.375,
+      "height": 566.5,
+      "lastLineY": 378.5,
+      "loadedMs": 303.352625,
+      "longTurnTop": 2127,
+      "netHeapBytes": 5452528,
+      "readings": [
+        {
+          "extent": 777.5,
+          "offset": 0,
+          "topLine": "\n",
+          "topLineY": 0
+        },
+        {
+          "extent": 10183,
+          "offset": 9616.5,
+          "topLine": "第 12 轮第 06 段，文字用于辨识视口真正显示的",
+          "topLineY": -19
+        },
+        {
+          "extent": 10183,
+          "offset": 9616.5,
+          "topLine": "第 12 轮第 06 段，文字用于辨识视口真正显示的",
+          "topLineY": -19
+        }
+      ],
+      "restoredMs": 345.501375,
+      "savedOffset": 9616.5,
+      "settledMs": 1913.235375,
+      "tailTop": 9159.5,
+      "visibleControls": 21,
+      "visibleViews": 60,
+      "seedOffset": 10616.5,
+      "persisted": {
+        "ReadingTurnId": "turn-12",
+        "ReadingTurnOffset": 457,
+        "ReadingOffset": 9616.5
+      }
+    },
+    "new-wheel-520": {
+      "dispatchMs": 0.000292,
+      "initialRelativeY": 2127,
+      "lastOffset": 40,
+      "lastRelativeY": 2087,
+      "loadedMs": 313.180959,
+      "mode": "race",
+      "netHeapBytes": 4998112,
+      "settledMs": 542.402459,
+      "settledRelativeY": 2087,
+      "topLine": "2026-12-07 (+0) 00:00:00 发送\n",
+      "visibleControls": 22,
+      "visibleViews": 61,
+      "width": 520
+    }
+  }
+}

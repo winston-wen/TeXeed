@@ -1,0 +1,11 @@
+{
+  "files": {
+    "main.tex": "\\documentclass{article}\n\\begin{document}\nDirectory watcher fixture.\n\\end{document}\n",
+    ".note.txt": "HIDDEN-FILE\n",
+    ".notes/inside.txt": "HIDDEN-CHILD\n",
+    "watched/keep.txt": "KEEP\n"
+  },
+  "windowsHiddenAttributes": [".note.txt", ".notes"],
+  "createdFile": "watched/added.txt",
+  "createdText": "ADDED\n"
+}

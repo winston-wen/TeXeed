@@ -1,0 +1,496 @@
+{
+  "appKitFocus": {
+    "activationObserved": true,
+    "endedFrontmost": true,
+    "startedFrontmost": false
+  },
+  "completedPlain": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      129,
+      11
+    ],
+    "netHeapBytes": 1241920,
+    "openMs": 0.365875,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "finalViews": {
+    "_NSBannerDecorationView": 1,
+    "_NSRulerContentView": 1,
+    "ActionButton": 14,
+    "AIBookmarkBall": 1,
+    "AIBookmarkShelf": 1,
+    "AIComposer": 1,
+    "AIComposerFooter": 1,
+    "AIComposerLineNumbers": 1,
+    "AIComposerResizeHandle": 1,
+    "AIComposerViewport": 1,
+    "AIPracticeControl": 1,
+    "AIPracticeFieldScrollView": 1,
+    "AIPracticeFooterStatus": 1,
+    "AIPracticeMultiline": 1,
+    "AIPracticeMultilineRuler": 1,
+    "AIPracticePanel": 1,
+    "AIReadingTextView": 1,
+    "AITurnFoldOverlay": 1,
+    "AIWorkspaceView": 1,
+    "NSBannerView": 1,
+    "NSButtonImageView": 5,
+    "NSButtonTextField": 10,
+    "NSClipView": 3,
+    "NSHardPocketView": 1,
+    "NSScroller": 2,
+    "NSScrollView": 1,
+    "NSStackView": 10,
+    "NSTextField": 4,
+    "NSTextFieldSimpleLabel": 14,
+    "NSTextView": 1,
+    "NSView": 5
+  },
+  "formula": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      46,
+      1
+    ],
+    "netHeapBytes": 1018880,
+    "openMs": 0.446708,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "gapWithUnrelatedSelection": {
+    "enabled": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      41,
+      0
+    ],
+    "netHeapBytes": 879648,
+    "openMs": 1.240834,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "initialViews": {
+    "_NSBannerDecorationView": 1,
+    "_NSRulerContentView": 1,
+    "ActionButton": 14,
+    "AIBookmarkBall": 1,
+    "AIBookmarkShelf": 1,
+    "AIComposer": 1,
+    "AIComposerFooter": 1,
+    "AIComposerLineNumbers": 1,
+    "AIComposerResizeHandle": 1,
+    "AIComposerViewport": 1,
+    "AIPracticeControl": 1,
+    "AIPracticeFieldScrollView": 1,
+    "AIPracticeFooterStatus": 1,
+    "AIPracticeMultiline": 1,
+    "AIPracticeMultilineRuler": 1,
+    "AIPracticePanel": 1,
+    "AIReadingTextView": 1,
+    "AITurnFoldOverlay": 1,
+    "AIWorkspaceView": 1,
+    "NSBannerView": 1,
+    "NSButtonImageView": 5,
+    "NSButtonTextField": 10,
+    "NSClipView": 3,
+    "NSHardPocketView": 1,
+    "NSScroller": 2,
+    "NSScrollView": 1,
+    "NSStackView": 10,
+    "NSTextField": 4,
+    "NSTextFieldSimpleLabel": 14,
+    "NSTextView": 1,
+    "NSView": 5
+  },
+  "number": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      46,
+      1
+    ],
+    "netHeapBytes": 3490128,
+    "openMs": 17.755166,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "numberAdjacentBlankNarrow": {
+    "enabled": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      46,
+      0
+    ],
+    "netHeapBytes": 801312,
+    "openMs": 0.352,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      14,
+      14
+    ],
+    "visibleViews": 89
+  },
+  "numberNarrow": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      46,
+      1
+    ],
+    "netHeapBytes": 912832,
+    "openMs": 1.620959,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      14,
+      14
+    ],
+    "visibleViews": 89
+  },
+  "numberRightGutterNarrow": {
+    "pointX": 597,
+    "tagMaxX": 148.98828125,
+    "trackingCount": 0,
+    "windowWidth": 620
+  },
+  "numberRightGutterWide": {
+    "pointX": 949,
+    "tagMaxX": 946,
+    "trackingCount": 0,
+    "windowWidth": 970
+  },
+  "numberWarm": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      46,
+      1
+    ],
+    "netHeapBytes": 1035232,
+    "openMs": 0.462166,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落",
+      "整理这一段",
+      "请 AI 改这一轮",
+      "编辑历史"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "plusPrimary": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      11
+    ],
+    "netHeapBytes": 823328,
+    "openMs": 0.384292,
+    "titles": [
+      "上传文件",
+      "引用文件",
+      "引用文件夹",
+      "添加圈点说明",
+      "全选圈点",
+      "清理已完成圈点",
+      "刷新模型",
+      "AI 设置"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "plusSecondary": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      11
+    ],
+    "netHeapBytes": 955664,
+    "openMs": 0.52075,
+    "titles": [
+      "上传文件",
+      "引用文件",
+      "引用文件夹",
+      "添加圈点说明",
+      "全选圈点",
+      "清理已完成圈点",
+      "刷新模型",
+      "AI 设置"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "savedActions": [
+    "批注到当前会话",
+    "添加标签",
+    "开辟新会话",
+    "回源"
+  ],
+  "waiting": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      11
+    ],
+    "netHeapBytes": 821984,
+    "openMs": 0.33525,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "开辟新会话": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      4
+    ],
+    "netHeapBytes": 807744,
+    "openMs": 0.486167,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 92
+  },
+  "批注到当前会话": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      4
+    ],
+    "netHeapBytes": 917264,
+    "openMs": 0.55125,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 89
+  },
+  "添加标签": {
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "location": [
+      213,
+      4
+    ],
+    "netHeapBytes": 866192,
+    "openMs": 0.543584,
+    "titles": [
+      "批注到当前会话",
+      "开辟新会话",
+      "添加标签",
+      "复制所选",
+      "复制所在段落"
+    ],
+    "viewportY": [
+      0,
+      0
+    ],
+    "visibleViews": 92
+  }
+}

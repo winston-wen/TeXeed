@@ -1,0 +1,14 @@
+{
+  "draftAndSelectionPreserved": true,
+  "linkedDirectoryRejected": true,
+  "newAndLegacyRequestsCompleted": true,
+  "relativeAndFileReferencesRejected": true,
+  "savedAndReopened": true,
+  "loopbackRequests": 12,
+  "initialText": "OUTSIDE-DIR-OLD",
+  "currentText": "OUTSIDE-DIR-NEW",
+  "sameHandleAfterEdit": true,
+  "siblingHandleRejected": true,
+  "symlinkChildBlocked": true,
+  "macBuild": 62
+}

@@ -1,0 +1,97 @@
+{
+  "commit": "2235abb",
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixture": "windows-2235abb-ai-footer-citation-fixture/fixture.json",
+  "geometry": [
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 620,
+        "h": 850
+      },
+      "viewportInHost": {
+        "x": 8,
+        "y": 39.29,
+        "w": 576,
+        "h": 671.08
+      },
+      "footer": {
+        "x": 48,
+        "y": 500.15,
+        "w": 524,
+        "h": 43.5
+      },
+      "footerRowInFooter": {
+        "x": 0,
+        "y": 0,
+        "w": 524,
+        "h": 26.5
+      },
+      "dividerInFooter": {
+        "x": 0,
+        "y": 42.5,
+        "w": 524,
+        "h": 1
+      },
+      "stampInkInFooter": {
+        "x": -0.34,
+        "y": 9.02,
+        "w": 187.85,
+        "h": 14.65
+      }
+    },
+    {
+      "host": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 850
+      },
+      "viewportInHost": {
+        "x": 8,
+        "y": 39.29,
+        "w": 386,
+        "h": 645.08
+      },
+      "footer": {
+        "x": 48,
+        "y": 571.58,
+        "w": 334,
+        "h": 43.5
+      },
+      "footerRowInFooter": {
+        "x": 0,
+        "y": 0,
+        "w": 334,
+        "h": 26.5
+      },
+      "dividerInFooter": {
+        "x": 0,
+        "y": 42.5,
+        "w": 334,
+        "h": 1
+      },
+      "stampInkInFooter": {
+        "x": -0.34,
+        "y": 9.02,
+        "w": 187.85,
+        "h": 14.65
+      }
+    }
+  ],
+  "coordinates": {
+    "host": "private WPF Window content top-left",
+    "viewport": "reading ScrollContentPresenter client top-left (excludes scrollbar)",
+    "footerAndCitationRect": "relative to reading viewport",
+    "eventLocal": "each AiReplyStatus footer or citation MarkdownView local",
+    "eventViewport": "posted mouse quantized to native half DIP coordinates in reading viewport",
+    "popup": "top-left and size in reading viewport; MousePoint placement flips on screen boundary",
+    "length": "native WPF document positions include object boundaries, offsets in source UTF-16 given separately"
+  }
+}

@@ -1,0 +1,366 @@
+[
+  {
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.175833,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.187542,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.180416,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.19675,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.180958,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.199167,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.188875,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.187667,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.188875,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.185666,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.186,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.183375,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  },
+  {
+    "baseline": {
+      "stopped": {
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "milliseconds": 0.183541,
+        "netLiveMallocBytes": 8096,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    },
+    "candidate": {
+      "stopped": {
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "milliseconds": 0.270541,
+        "netLiveMallocBytes": 24480,
+        "selection": [
+          342,
+          4
+        ],
+        "titles": [
+          "批注到当前会话",
+          "开辟新会话",
+          "添加标签",
+          "复制所选",
+          "复制所在段落"
+        ],
+        "visibleControls": 28
+      }
+    }
+  }
+]

@@ -1,0 +1,660 @@
+[
+  {
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 84.361,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 1.1775,
+          "wheelNetLiveBytes": 14320,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 72.795,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.093625,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 90.505791,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.046583,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 81.5865,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.101417,
+          "wheelNetLiveBytes": 6672,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 71.327959,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.094875,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 80.957584,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.065875,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 85.788708,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.103833,
+          "wheelNetLiveBytes": 1376,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 82.921667,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.054042,
+          "wheelNetLiveBytes": 736,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 89.146166,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.162708,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 83.008792,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 3.085875,
+          "wheelNetLiveBytes": 14512,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 79.072208,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.043125,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 89.406959,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.04925,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 89.165083,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.376125,
+          "wheelNetLiveBytes": 11024,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 82.330625,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.05775,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 85.16875,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.048958,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 78.119208,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.116875,
+          "wheelNetLiveBytes": 5392,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 86.987542,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.11325,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 84.663709,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.213791,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 70.996291,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.103875,
+          "wheelNetLiveBytes": 1760,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 89.485583,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.075708,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 88.9495,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.1285,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 88.057916,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.474667,
+          "wheelNetLiveBytes": 10768,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 90.638292,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.051667,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 89.216833,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.087167,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 88.222458,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.542708,
+          "wheelNetLiveBytes": -22096,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 79.911917,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.0575,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 86.203375,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.101833,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 84.294125,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.102917,
+          "wheelNetLiveBytes": 5392,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 90.330667,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.038833,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 82.510042,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.151125,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 86.929417,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.105709,
+          "wheelNetLiveBytes": 5392,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 82.75225,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.06075,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 86.501792,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.127,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 81.4915,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.380791,
+          "wheelNetLiveBytes": 11632,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 80.530291,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.090959,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 81.577583,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.091291,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "geometry": [
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 83.048625,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.445041,
+          "wheelNetLiveBytes": -22032,
+          "width": 970
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 80.193209,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.059,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 0,
+          "beforeX": 0,
+          "labelSameLine": false,
+          "labelX": 14,
+          "naturalWidth": 2000,
+          "outerY": 0,
+          "resizeAndScrollMs": 90.775125,
+          "viewport": 0,
+          "visibleControls": 28,
+          "wheelMs": 0.079666,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    },
+    "candidate": {
+      "geometry": [
+        {
+          "afterX": 150,
+          "beforeX": 0,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 76.065333,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.095875,
+          "wheelNetLiveBytes": 4688,
+          "width": 970
+        },
+        {
+          "afterX": 300,
+          "beforeX": 150,
+          "labelSameLine": true,
+          "labelX": 572.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 80.206375,
+          "viewport": 555,
+          "visibleControls": 30,
+          "wheelMs": 0.109792,
+          "wheelNetLiveBytes": 864,
+          "width": 620
+        },
+        {
+          "afterX": 450,
+          "beforeX": 300,
+          "labelSameLine": true,
+          "labelX": 922.25,
+          "naturalWidth": 2268.7229882,
+          "outerY": 0,
+          "resizeAndScrollMs": 87.264375,
+          "viewport": 905,
+          "visibleControls": 30,
+          "wheelMs": 0.095625,
+          "wheelNetLiveBytes": 640,
+          "width": 970
+        }
+      ]
+    }
+  }
+]

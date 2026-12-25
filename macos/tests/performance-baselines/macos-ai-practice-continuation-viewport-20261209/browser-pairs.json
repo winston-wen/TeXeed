@@ -1,0 +1,163 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 876,
+    "height": 727
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "renderMs": 8.900000005960464,
+        "settledMs": 168.5,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3260716
+      },
+      "current": {
+        "renderMs": 8.699999988079071,
+        "settledMs": 175.19999998807907,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3290324
+      }
+    },
+    {
+      "current": {
+        "renderMs": 5,
+        "settledMs": 149.30000001192093,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3318016
+      },
+      "baseline": {
+        "renderMs": 8.900000005960464,
+        "settledMs": 152.90000000596046,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3196364
+      }
+    },
+    {
+      "baseline": {
+        "renderMs": 8.799999982118607,
+        "settledMs": 162.7999999821186,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3357660
+      },
+      "current": {
+        "renderMs": 8.800000011920929,
+        "settledMs": 159.30000001192093,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3257088
+      }
+    },
+    {
+      "current": {
+        "renderMs": 5.5,
+        "settledMs": 173,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3363408
+      },
+      "baseline": {
+        "renderMs": 8.299999982118607,
+        "settledMs": 169.69999998807907,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3199604
+      }
+    },
+    {
+      "baseline": {
+        "renderMs": 9.5,
+        "settledMs": 177.90000000596046,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3288800
+      },
+      "current": {
+        "renderMs": 9.400000005960464,
+        "settledMs": 169.40000000596046,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3279968
+      }
+    },
+    {
+      "current": {
+        "renderMs": 8.900000005960464,
+        "settledMs": 168.90000000596046,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3335136
+      },
+      "baseline": {
+        "renderMs": 9.199999988079071,
+        "settledMs": 170,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3301328
+      }
+    },
+    {
+      "baseline": {
+        "renderMs": 3.199999988079071,
+        "settledMs": 148.09999999403954,
+        "visibleControls": 1,
+        "focusStable": true,
+        "before": 246,
+        "after": 1319.71875,
+        "drift": 1073.71875,
+        "sampledBytes": 3286204
+      },
+      "current": {
+        "renderMs": 3.199999988079071,
+        "settledMs": 158.59999999403954,
+        "visibleControls": 0,
+        "focusStable": true,
+        "before": 246,
+        "after": 245.71875,
+        "drift": -0.28125,
+        "sampledBytes": 3290424
+      }
+    }
+  ]
+}

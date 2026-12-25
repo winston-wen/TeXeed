@@ -1,0 +1,54 @@
+{
+  "commit": "2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "command": "dotnet run --project tests/TeXeed.AppTests -c Release --no-build -- --ai-unlock-viewport-only --offscreen --output <isolated-directory>",
+  "fixtureSource": "tests/TeXeed.AppTests/AiFormUnlockViewportTests.cs",
+  "exit": 0,
+  "seconds": 5.49,
+  "geometrySupplement": {
+    "frames": 15,
+    "fieldYBefore": 130,
+    "fieldYAfter": 130,
+    "maximumDrift": 0
+  },
+  "checks": [
+    "PASS unlock viewport: cancellable formula wait, same-form target, scrolling, failure, sending and retained answers.",
+    "PASS unlock waits: switching between answers with and without pending formulas."
+  ],
+  "retainedSnapshotSupplement": {
+    "remoteDirectory": "native-unlock-markdown-rapid-win-2235abb/native-3-unlock",
+    "exit": 0,
+    "seconds": 7.98,
+    "fieldEvent": "Win32 left click delivered a WPF PreviewMouseUp on the locked field; WPF Automation invoked the popup button",
+    "cancelThenSuccess": {
+      "waitingMessage": "正在排版，稍后解锁",
+      "waitingButton": "取消",
+      "cancelledTaskFinished": {
+        "readOnly": true,
+        "persistedLocked": true,
+        "originalBytesPreserved": true,
+        "writes": []
+      },
+      "successfulRetry": {
+        "bothFieldsUnlocked": true,
+        "valueAndHistoryPreserved": true,
+        "filesystemEvents": [
+          "Deleted",
+          "Renamed"
+        ],
+        "fieldYBefore": 180,
+        "fieldYAfter": 180,
+        "renderFrames": 17,
+        "dispatcherSamples": 10
+      }
+    },
+    "formulaFailure": {
+      "readOnly": true,
+      "persistedLocked": true,
+      "originalBytesPreserved": true,
+      "writes": [],
+      "buttonAfterFailure": "解锁本轮题目"
+    },
+    "rawFile": "native-3-unlock/native-form-wait-lifecycle.json",
+    "turnId": "01a2471e-b1b7-79b0-ba2b-34d3e7cc0c62"
+  }
+}

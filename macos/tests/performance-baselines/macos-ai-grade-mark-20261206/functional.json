@@ -1,0 +1,29 @@
+{
+  "clearedGradeRestoredHelp": true,
+  "correctAndUncertainVerified": true,
+  "dispatchMS": 1.7993333312915638,
+  "fieldFrame": [
+    0,
+    0,
+    612.5,
+    24
+  ],
+  "fieldHelp": "AI 判定：错误\n请重新计算",
+  "liveBytesChanged": 163600,
+  "lockedGradeVisible": true,
+  "longCommentKeptHeight": true,
+  "markFrame": [
+    617.5,
+    2.5,
+    15.5,
+    19
+  ],
+  "markHelp": "AI 判定：错误\n请重新计算",
+  "multilineAndChoiceVerified": true,
+  "rowHeightAfter": 24,
+  "rowHeightBefore": 24,
+  "settledMS": 69.68529167352244,
+  "toolTip": "AI 判定：错误\n请重新计算",
+  "visibleControls": 27,
+  "visualText": "✕"
+}

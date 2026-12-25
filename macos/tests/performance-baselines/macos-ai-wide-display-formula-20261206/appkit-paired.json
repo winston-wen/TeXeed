@@ -1,0 +1,744 @@
+[
+  {
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.0615,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1280,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 33.964584
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.01975,
+          "labelX": 128,
+          "netLiveBytes": -41792,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 35.218041
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.022208,
+          "labelX": 566.01171875,
+          "netLiveBytes": -5328,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 40.097125
+        }
+      ]
+    },
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.040417,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 37.198542
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.021792,
+          "labelX": 566.01171875,
+          "netLiveBytes": -13280,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 33.4395
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.011625,
+          "labelX": 916.01171875,
+          "netLiveBytes": 12048,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 40.0635
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.038209,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 33.83625
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.018583,
+          "labelX": 566.01171875,
+          "netLiveBytes": -12944,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 33.789791
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.012458,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1520,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 37.57325
+        }
+      ]
+    },
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.062083,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1280,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 36.418291
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.016792,
+          "labelX": 128,
+          "netLiveBytes": -40064,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 35.386459
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.015792,
+          "labelX": 566.01171875,
+          "netLiveBytes": -5296,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 38.340625
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.0645,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1280,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 32.828083
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.0195,
+          "labelX": 128,
+          "netLiveBytes": -42096,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 30.763958
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.018125,
+          "labelX": 566.01171875,
+          "netLiveBytes": -6144,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 32.098417
+        }
+      ]
+    },
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.026334,
+          "labelX": 916.01171875,
+          "netLiveBytes": 744592,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 32.059042
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.015208,
+          "labelX": 566.01171875,
+          "netLiveBytes": -20752,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 34.9145
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.012,
+          "labelX": 916.01171875,
+          "netLiveBytes": 12464,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 30.238416
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.033875,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 33.686125
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.029209,
+          "labelX": 566.01171875,
+          "netLiveBytes": -13568,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 40.156417
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.01625,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1520,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 38.615583
+        }
+      ]
+    },
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.060958,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1504,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 32.387666
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.013167,
+          "labelX": 128,
+          "netLiveBytes": -40368,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 32.551209
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.017292,
+          "labelX": 566.01171875,
+          "netLiveBytes": -6144,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 34.240125
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.064458,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1280,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 37.706875
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.017,
+          "labelX": 128,
+          "netLiveBytes": -73024,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 34.444709
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.02,
+          "labelX": 566.01171875,
+          "netLiveBytes": -5488,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 37.042667
+        }
+      ]
+    },
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.037583,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 31.889375
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.013833,
+          "labelX": 566.01171875,
+          "netLiveBytes": -20128,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 34.406041
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.010125,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1936,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 30.468708
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.046208,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 35.534708
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.015041,
+          "labelX": 566.01171875,
+          "netLiveBytes": -10816,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 31.434416
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.01525,
+          "labelX": 916.01171875,
+          "netLiveBytes": -1040,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 34.342708
+        }
+      ]
+    },
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.063875,
+          "labelX": 916.01171875,
+          "netLiveBytes": 6640,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 32.331
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.013791,
+          "labelX": 128,
+          "netLiveBytes": -73328,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 32.153416
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.016917,
+          "labelX": 566.01171875,
+          "netLiveBytes": -6144,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 34.081959
+        }
+      ]
+    }
+  },
+  {
+    "baseline": {
+      "wide": [
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.069625,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1280,
+          "outerY": 2373.5,
+          "rightGap": 24,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 34.558666
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.018667,
+          "labelX": 128,
+          "netLiveBytes": -40176,
+          "outerY": 2459.5,
+          "rightGap": 462.01171875,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 620,
+          "withWaitMs": 32.665459
+        },
+        {
+          "afterX": 0,
+          "artworkHeight": 15.635798194345355,
+          "artworkWidth": 2000,
+          "beforeX": 0,
+          "dispatchMs": 0.018708,
+          "labelX": 566.01171875,
+          "netLiveBytes": -21056,
+          "outerY": 2375.5,
+          "rightGap": 374,
+          "sameLine": false,
+          "viewportWidth": 0,
+          "visibleControls": 28,
+          "width": 970,
+          "withWaitMs": 40.094625
+        }
+      ]
+    },
+    "candidate": {
+      "wide": [
+        {
+          "afterX": 150,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 0,
+          "dispatchMs": 0.040542,
+          "labelX": 916.01171875,
+          "netLiveBytes": 7184,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 34.837
+        },
+        {
+          "afterX": 300,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 150,
+          "dispatchMs": 0.031958,
+          "labelX": 566.01171875,
+          "netLiveBytes": -1504,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 426,
+          "visibleControls": 30,
+          "width": 620,
+          "withWaitMs": 35.798416
+        },
+        {
+          "afterX": 450,
+          "artworkHeight": 17.4697583731625,
+          "artworkWidth": 2268.7229882,
+          "beforeX": 300,
+          "dispatchMs": 0.016375,
+          "labelX": 916.01171875,
+          "netLiveBytes": 1312,
+          "outerY": 2350.5,
+          "rightGap": 24,
+          "sameLine": true,
+          "viewportWidth": 776,
+          "visibleControls": 30,
+          "width": 970,
+          "withWaitMs": 39.623708
+        }
+      ]
+    }
+  }
+]

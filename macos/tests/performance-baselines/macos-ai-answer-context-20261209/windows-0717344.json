@@ -1,0 +1,40 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29",
+  "revision": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "externalModelRequests": 0,
+  "artifactDirectory": "C:/Users/winst/Desktop/texeed/artifacts/ai-heading-pointer-0629-kuma-20261209",
+  "artifactFiles": [
+    "native-03/heading-pointer-matrix.json",
+    "native-keys-and-annotation/heading-pointer-matrix.json",
+    "native-keys-and-annotation/annotation-blank-to-title-drag.png",
+    "link-in-heading/dispatcher-exceptions.txt"
+  ],
+  "pointer": {
+    "ordinary": { "marker": "Hand", "label": "Hand", "formula": "Hand", "foldedHint": "Hand", "trailing": "IBeam" },
+    "marking": { "marker": "Pen", "label": "Pen", "formula": "Pen", "foldedHint": "Pen", "trailing": "Pen" }
+  },
+  "heading": {
+    "single": { "pressFocus": "Hyperlink", "foldChangedOnPress": false, "foldChangedOnRelease": true },
+    "ordinaryDoubleClick": ["fold", "expand"],
+    "markingClick": { "selectionLength": 0, "annotationsAdded": 0 },
+    "markingDragInside": { "selectionLength": 0, "foldChanged": true, "annotationsAdded": 0 },
+    "markingDragFromBlank": {
+      "foldChanged": false, "annotationsAdded": 1, "focus": "annotation TextBox",
+      "excerpt": "标题正文 $x^2+y$ 末尾"
+    }
+  },
+  "secondary": {
+    "initialFocus": "composer",
+    "pressFocus": "MarkdownView",
+    "pressMenuOpen": false,
+    "releaseFocus": "MarkdownView",
+    "releaseMenuOpen": true,
+    "insideSelection": "retained",
+    "outsideSelection": "collapsed",
+    "formula": "whole object or retained enclosing selection",
+    "shiftF10": "opened answer context menu",
+    "isolatedEscape": "menu remained open in the isolated fixture; physical keyboard dismissal unverified",
+    "copyParagraphFromKeyboard": "initially disabled; reused the previous pointer context after a right-click"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "dpi": 192,
+  "paneDIP": [876, 727],
+  "themes": {
+    "ristretto": {"foreground": "#FFC9798C", "hover": "#FF4B4242", "focus": "#FFFFF1F3"},
+    "github-light-default": {"foreground": "#FF0969DA", "hover": "#FFDDF4FF", "focus": "#FF24292F"}
+  },
+  "geometry": {
+    "button": [44.46, 23.4],
+    "baselineOffset": 18.45,
+    "lineHeight": 28.125,
+    "marginLTRB": [3, 0, 3, 0],
+    "adjacentGap": 6,
+    "cornerRadius": 4,
+    "focusInset": 2,
+    "focusStroke": 1,
+    "focusDash": [1, 2]
+  },
+  "containers": {
+    "text": ["FlowDocument", "Paragraph", "InlineUIContainer", "Button"],
+    "table": ["FlowDocument", "Table", "TableRowGroup", "TableRow", "TableCell", "Paragraph", "InlineUIContainer", "Button"],
+    "content": ["Border(Chrome)", "ContentPresenter", "EmojiTextBlock"]
+  },
+  "observations": {
+    "hover": {"cursor": "Hand", "tooltip": "[2]", "opacity": 1.0, "focus": "unchanged"},
+    "mouseDown": {"opacity": 0.7, "focus": "source button", "activated": false, "focusRing": false},
+    "mouseUp": {"activated": true, "targetTopDIP": 0, "focus": "same source button"},
+    "pointerLeave": {"background": "transparent", "focus": "same source button", "pixelIdenticalToInitial": true},
+    "spaceDownOffHover": {"background": "transparent", "opacity": 0.7, "activated": false},
+    "spaceUp": {"activated": true, "targetTopDIP": 0, "focus": "same source button"},
+    "tab": {"focus": "source reply status", "adjacentSourceFocused": false},
+    "assistedKeyboardFocus": {"focusRing": true, "ordinaryTabEntryWasNotTested": true},
+    "disabledStateReachable": false,
+    "pngsIdenticalAcrossRepetitions": 24,
+    "modelRequests": 0
+  },
+  "evidenceRootOnKuma": "artifacts/windows-mac-ai-stream-queue-20261207/runs/",
+  "summaryOnKuma": "inline-link-matrix-summary.json",
+  "runFilesOnKuma": ["inline-link-matrix-dark-rerun-main-window/inline-link-matrix.json", "inline-link-matrix-light-rerun-main-window/inline-link-matrix.json"]
+}

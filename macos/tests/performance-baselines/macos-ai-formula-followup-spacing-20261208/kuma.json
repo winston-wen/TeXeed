@@ -1,0 +1,42 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "dpi": 192,
+  "theme": "ristretto",
+  "panel": [780, 727],
+  "viewport": [8, 39.29, 758, 566.71],
+  "formulaRow": [56, 322.645, 645, 41.4697583731625],
+  "buttonBorderThickness": [0, 0, 0, 0],
+  "paragraphLineHeight": 28.125,
+  "paragraphCharacterHeight": 23.4,
+  "coordinates": "DIP. Horizontal offsets are relative to the AI panel. Vertical offsets are relative to the formula row bottom. Baseline and ink come from painted GlyphRuns.",
+  "states": [
+    {
+      "source": "no-links",
+      "links": [],
+      "caretTop": 13.726908293504152,
+      "firstLineInkTop": 16.732908596136838,
+      "firstGlyphInkTop": 17.362909117478807,
+      "baseline": 32.1769082935042
+    },
+    {
+      "source": "formula-body",
+      "links": [[59, 0.000241626837521, 153.53333333333333, 23.4]],
+      "caretTop": 37.12690829350413,
+      "firstLineInkTop": 40.132908596136815,
+      "firstGlyphInkTop": 40.762909117478785,
+      "baseline": 55.576908293504175,
+      "verifiedAgainMs": 750
+    },
+    {
+      "source": "equation-number",
+      "links": [[59, 0.000241626837521, 153.53333333333333, 23.4], [218.53333333333333, 0.000241626837521, 153.53333333333333, 23.4]],
+      "caretTop": 37.12690829350413,
+      "firstLineInkTop": 40.132908596136815,
+      "firstGlyphInkTop": 40.762909117478785,
+      "baseline": 55.576908293504175,
+      "verifiedAgainMs": 750
+    }
+  ],
+  "captureDirectory": "artifacts/ai-formula-spacing-0629/formula-spacing-main-window"
+}

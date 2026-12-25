@@ -1,0 +1,225 @@
+{
+  "beforeRevision": "a477e897",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 312.921041,
+      "netLiveMallocBytes": 1991376,
+      "typeBytes": 1179840,
+      "typeMS": 16.5575
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 319.260042,
+      "netLiveMallocBytes": 2242176,
+      "typeBytes": 1211872,
+      "typeMS": 21.100916
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 320.672709,
+      "netLiveMallocBytes": 2299680,
+      "typeBytes": 1211920,
+      "typeMS": 18.677917
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 324.300125,
+      "netLiveMallocBytes": 2222176,
+      "typeBytes": 1213440,
+      "typeMS": 17.188333
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 198.422417,
+      "netLiveMallocBytes": 2599584,
+      "typeBytes": 1213472,
+      "typeMS": 13.287333
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 318.591542,
+      "netLiveMallocBytes": 2242096,
+      "typeBytes": 1210864,
+      "typeMS": 13.36575
+    },
+    {
+      "controls": 1,
+      "correct": 30,
+      "failures": [
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}",
+        "\u7532**\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7**\u4e59 got {50, 1} * expected {52, 2}",
+        "\u7532`\u68c0\u67e5\u516c\u5f0f\u7f16\u53f7`\u4e59 got {67, 2} \u68c0\u67e5 expected {69, 2}"
+      ],
+      "milliseconds": 212.579875,
+      "netLiveMallocBytes": 2710400,
+      "typeBytes": 1211872,
+      "typeMS": 13.344625
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 194.946875,
+      "netLiveMallocBytes": 2488128,
+      "typeBytes": 1172432,
+      "typeMS": 37.347125
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 318.19725,
+      "netLiveMallocBytes": 2245312,
+      "typeBytes": 1218464,
+      "typeMS": 17.436875
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 310.28325,
+      "netLiveMallocBytes": 2297008,
+      "typeBytes": 1218400,
+      "typeMS": 18.642208
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 321.250083,
+      "netLiveMallocBytes": 2240560,
+      "typeBytes": 1218528,
+      "typeMS": 16.12125
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 311.736917,
+      "netLiveMallocBytes": 2176448,
+      "typeBytes": 1217520,
+      "typeMS": 13.576541
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 312.006292,
+      "netLiveMallocBytes": 2189040,
+      "typeBytes": 1217472,
+      "typeMS": 13.68525
+    },
+    {
+      "controls": 1,
+      "correct": 40,
+      "failures": [],
+      "milliseconds": 312.797084,
+      "netLiveMallocBytes": 2243744,
+      "typeBytes": 1218272,
+      "typeMS": 17.994167
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 318.591542,
+      "candidateMedian": 312.006292,
+      "pairedDeltaMedian": -3.050041999999962
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 2242176,
+      "candidateMedian": 2243744,
+      "pairedDeltaMedian": -2672
+    },
+    "controls": {
+      "beforeMedian": 1,
+      "candidateMedian": 1,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 16.5575,
+      "candidateMedian": 17.436875,
+      "pairedDeltaMedian": 0.28920800000000035
+    },
+    "typeBytes": {
+      "beforeMedian": 1211872,
+      "candidateMedian": 1218272,
+      "pairedDeltaMedian": 6400
+    }
+  },
+  "control": "word-click"
+}

@@ -1,0 +1,893 @@
+{
+  "baseline": "a1a2cab0",
+  "fixtureSHA256": {
+    "Probe.swift": "8e8df04ebb7fb1d096fd463d86f5151a0772ed995c45b2f80a7686c34e220679"
+  },
+  "warmupPairs": 1,
+  "hardware": "Apple M6",
+  "os": "27.2.1",
+  "pairs": [
+    {
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.819958,
+            "layoutMs": 1.255208,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.7625,
+            "layoutMs": 1.089834,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.778708,
+            "layoutMs": 1.134833,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.8235,
+            "layoutMs": 1.265,
+            "netLiveBytes": 91376,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.811917,
+            "layoutMs": 1.164959,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.749667,
+            "layoutMs": 1.10875,
+            "netLiveBytes": 45904,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.803459,
+            "layoutMs": 1.23825,
+            "netLiveBytes": 88816,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.841,
+            "layoutMs": 1.1915,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.80925,
+            "layoutMs": 1.199,
+            "netLiveBytes": 45904,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 1.077625,
+            "layoutMs": 1.709917,
+            "netLiveBytes": 99872,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.805625,
+            "layoutMs": 1.14225,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.774333,
+            "layoutMs": 1.137875,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.894125,
+            "layoutMs": 1.338667,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.762167,
+            "layoutMs": 1.099042,
+            "netLiveBytes": 29552,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.812833,
+            "layoutMs": 1.250083,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.786208,
+            "layoutMs": 1.214708,
+            "netLiveBytes": 88816,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.775834,
+            "layoutMs": 1.122417,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.758583,
+            "layoutMs": 1.16175,
+            "netLiveBytes": 45968,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.805959,
+            "layoutMs": 1.232167,
+            "netLiveBytes": 88816,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.89925,
+            "layoutMs": 1.378833,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.770459,
+            "layoutMs": 1.1375,
+            "netLiveBytes": 45904,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.822125,
+            "layoutMs": 1.250708,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.77575,
+            "layoutMs": 1.106459,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.811541,
+            "layoutMs": 1.165583,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.827625,
+            "layoutMs": 1.255625,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.776792,
+            "layoutMs": 1.126167,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.813125,
+            "layoutMs": 1.16675,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.798334,
+            "layoutMs": 1.243375,
+            "netLiveBytes": 88816,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.769375,
+            "layoutMs": 1.106667,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.851333,
+            "layoutMs": 1.23775,
+            "netLiveBytes": 45904,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.798958,
+            "layoutMs": 1.223833,
+            "netLiveBytes": 91376,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.784583,
+            "layoutMs": 1.124291,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.75775,
+            "layoutMs": 1.128166,
+            "netLiveBytes": 45904,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.828333,
+            "layoutMs": 1.256292,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.768083,
+            "layoutMs": 1.100833,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.763208,
+            "layoutMs": 1.12075,
+            "netLiveBytes": 46080,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "darkFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          },
+          {
+            "help": "编译有错误",
+            "width": 84.5,
+            "yellowPixels": 49
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 84.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.828458,
+            "layoutMs": 1.253333,
+            "netLiveBytes": 88976,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.782584,
+            "layoutMs": 1.120375,
+            "netLiveBytes": 27056,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.96175,
+            "layoutMs": 1.351542,
+            "netLiveBytes": 45456,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      },
+      "baseline": {
+        "darkFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "frontUnchanged": true,
+        "lightFailure": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "recovered": [
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          },
+          {
+            "help": null,
+            "width": 68.5,
+            "yellowPixels": 0
+          }
+        ],
+        "samples": [
+          {
+            "dispatchMs": 0.784417,
+            "layoutMs": 1.215459,
+            "netLiveBytes": 88816,
+            "success": false,
+            "visibleControls": 26
+          },
+          {
+            "dispatchMs": 0.754459,
+            "layoutMs": 1.100084,
+            "netLiveBytes": 27008,
+            "success": false,
+            "visibleControls": 30
+          },
+          {
+            "dispatchMs": 0.7345,
+            "layoutMs": 1.091083,
+            "netLiveBytes": 46032,
+            "success": true,
+            "visibleControls": 30
+          }
+        ]
+      }
+    }
+  ]
+}

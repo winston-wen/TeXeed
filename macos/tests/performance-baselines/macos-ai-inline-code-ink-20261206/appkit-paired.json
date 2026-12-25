@@ -1,0 +1,492 @@
+{
+  "variantSource": "8dd4d54e",
+  "scene": "dark, window 870\u00d7620, 2\u00d7 real native render, automatic TeX, source link and ordinary inline code",
+  "metrology": "720 ms scheduled settling included; draw samples exclude capture generation and PNG serialization",
+  "warmup": {
+    "after": {
+      "synchronousMs": 22.280291,
+      "settledMs": 748.308333,
+      "firstDrawMs": 2.451917,
+      "warmDrawMs": 0.7175,
+      "drawSamplesMs": [
+        2.451917,
+        1.441042,
+        1.663916,
+        1.035,
+        0.749125,
+        0.685875,
+        0.656833,
+        0.644458,
+        0.66125
+      ],
+      "heapBytes": 3254336,
+      "drawHeapBytes": 93120,
+      "visibleControls": 25,
+      "formulaResolved": true,
+      "formulaBox": [
+        0,
+        -1.1980000539999964,
+        20.36252,
+        17.096458618999996
+      ]
+    },
+    "before": {
+      "synchronousMs": 19.325709,
+      "settledMs": 742.034042,
+      "firstDrawMs": 1.791875,
+      "warmDrawMs": 0.601979,
+      "drawSamplesMs": [
+        1.791875,
+        0.797666,
+        0.745792,
+        0.648041,
+        0.592125,
+        0.566041,
+        0.550625,
+        0.55475,
+        0.611833
+      ],
+      "heapBytes": 2805664,
+      "drawHeapBytes": 77008,
+      "visibleControls": 26,
+      "formulaResolved": true,
+      "formulaBox": [
+        0,
+        -1.1980000539999964,
+        20.36252,
+        17.096458618999996
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "before": {
+        "synchronousMs": 18.817292,
+        "settledMs": 743.139333,
+        "firstDrawMs": 2.400958,
+        "warmDrawMs": 0.7117705000000001,
+        "drawSamplesMs": [
+          2.400958,
+          1.014208,
+          0.788333,
+          0.755125,
+          0.728458,
+          0.66175,
+          0.695083,
+          0.620875,
+          0.613333
+        ],
+        "heapBytes": 2812784,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "after": {
+        "synchronousMs": 20.423667,
+        "settledMs": 768.085834,
+        "firstDrawMs": 2.891416,
+        "warmDrawMs": 0.930875,
+        "drawSamplesMs": [
+          2.891416,
+          0.972666,
+          0.889084,
+          1.339666,
+          1.302125,
+          1.200875,
+          0.853125,
+          0.731542,
+          0.69225
+        ],
+        "heapBytes": 3259184,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 20.460083,
+        "settledMs": 764.981292,
+        "firstDrawMs": 2.212959,
+        "warmDrawMs": 0.6437705,
+        "drawSamplesMs": [
+          2.212959,
+          0.791958,
+          0.69725,
+          0.667333,
+          0.6485,
+          0.639041,
+          0.632958,
+          0.629958,
+          0.583375
+        ],
+        "heapBytes": 3263152,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "before": {
+        "synchronousMs": 19.11975,
+        "settledMs": 768.758833,
+        "firstDrawMs": 2.236084,
+        "warmDrawMs": 0.6750625,
+        "drawSamplesMs": [
+          2.236084,
+          1.298875,
+          0.884875,
+          0.751083,
+          0.69625,
+          0.653875,
+          0.633792,
+          0.586334,
+          0.578084
+        ],
+        "heapBytes": 2820016,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 19.456375,
+        "settledMs": 761.836125,
+        "firstDrawMs": 2.026166,
+        "warmDrawMs": 0.6140005,
+        "drawSamplesMs": [
+          2.026166,
+          0.942375,
+          0.749917,
+          0.646416,
+          0.619792,
+          0.608209,
+          0.607833,
+          0.586917,
+          0.592542
+        ],
+        "heapBytes": 2816512,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "after": {
+        "synchronousMs": 20.247375,
+        "settledMs": 741.424458,
+        "firstDrawMs": 2.946083,
+        "warmDrawMs": 0.8265625000000001,
+        "drawSamplesMs": [
+          2.946083,
+          0.895,
+          0.73175,
+          0.69025,
+          1.361042,
+          1.158291,
+          0.90125,
+          0.758125,
+          0.732375
+        ],
+        "heapBytes": 3259488,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 19.879209,
+        "settledMs": 754.422417,
+        "firstDrawMs": 2.6715,
+        "warmDrawMs": 0.7169375,
+        "drawSamplesMs": [
+          2.6715,
+          0.8775,
+          1.64675,
+          1.093,
+          0.743625,
+          0.69025,
+          0.687792,
+          0.647584,
+          0.67575
+        ],
+        "heapBytes": 3258512,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "before": {
+        "synchronousMs": 19.174292,
+        "settledMs": 762.903125,
+        "firstDrawMs": 2.480334,
+        "warmDrawMs": 0.7621875,
+        "drawSamplesMs": [
+          2.480334,
+          1.036875,
+          0.776375,
+          0.6985,
+          0.728125,
+          1.185875,
+          0.852667,
+          0.726375,
+          0.748
+        ],
+        "heapBytes": 2821968,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 19.363083,
+        "settledMs": 767.066,
+        "firstDrawMs": 2.386584,
+        "warmDrawMs": 0.824479,
+        "drawSamplesMs": [
+          2.386584,
+          1.02025,
+          0.763542,
+          0.703208,
+          0.90375,
+          0.861958,
+          0.787,
+          1.212917,
+          0.66325
+        ],
+        "heapBytes": 2817376,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "after": {
+        "synchronousMs": 19.821334,
+        "settledMs": 759.103334,
+        "firstDrawMs": 2.769459,
+        "warmDrawMs": 0.6914165,
+        "drawSamplesMs": [
+          2.769459,
+          0.904417,
+          0.764,
+          0.712416,
+          0.691083,
+          0.670291,
+          0.69175,
+          0.654666,
+          0.646292
+        ],
+        "heapBytes": 3264672,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "after": {
+        "synchronousMs": 19.89725,
+        "settledMs": 775.063709,
+        "firstDrawMs": 2.887,
+        "warmDrawMs": 0.7526664999999999,
+        "drawSamplesMs": [
+          2.887,
+          0.987459,
+          0.866417,
+          1.033958,
+          0.777708,
+          0.727625,
+          0.692458,
+          0.673375,
+          0.723792
+        ],
+        "heapBytes": 3262608,
+        "drawHeapBytes": 93120,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "before": {
+        "synchronousMs": 18.954917,
+        "settledMs": 773.151542,
+        "firstDrawMs": 1.978667,
+        "warmDrawMs": 0.6448955000000001,
+        "drawSamplesMs": [
+          1.978667,
+          0.932917,
+          0.722375,
+          0.666833,
+          0.693,
+          0.622958,
+          0.601208,
+          0.610333,
+          0.577084
+        ],
+        "heapBytes": 2809280,
+        "drawHeapBytes": 77008,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    },
+    {
+      "before": {
+        "synchronousMs": 18.807125,
+        "settledMs": 765.499042,
+        "firstDrawMs": 1.9675,
+        "warmDrawMs": 0.9517709999999999,
+        "drawSamplesMs": [
+          1.9675,
+          1.301042,
+          0.864459,
+          0.731584,
+          1.064459,
+          1.413208,
+          1.039083,
+          0.717417,
+          0.693125
+        ],
+        "heapBytes": 2808128,
+        "drawHeapBytes": 76784,
+        "visibleControls": 26,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      },
+      "after": {
+        "synchronousMs": 19.462417,
+        "settledMs": 778.213542,
+        "firstDrawMs": 2.561916,
+        "warmDrawMs": 0.7787705,
+        "drawSamplesMs": [
+          2.561916,
+          1.101417,
+          1.1355,
+          0.82525,
+          0.732291,
+          0.724875,
+          0.728959,
+          0.727042,
+          1.064375
+        ],
+        "heapBytes": 3260160,
+        "drawHeapBytes": 92736,
+        "visibleControls": 25,
+        "formulaResolved": true,
+        "formulaBox": [
+          0,
+          -1.1980000539999964,
+          20.36252,
+          17.096458618999996
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "synchronousMs": {
+      "before": 19.11975,
+      "after": 19.89725,
+      "pairedDelta": 0.7910000000000004
+    },
+    "settledMs": {
+      "before": 765.499042,
+      "after": 764.981292,
+      "pairedDelta": -3.7775409999999283
+    },
+    "firstDrawMs": {
+      "before": 2.236084,
+      "after": 2.769459,
+      "pairedDelta": 0.49045799999999984
+    },
+    "warmDrawMs": {
+      "before": 0.7117705000000001,
+      "after": 0.7526664999999999,
+      "pairedDelta": -0.031291999999999986
+    },
+    "heapBytes": {
+      "before": 2816512,
+      "after": 3260160,
+      "pairedDelta": 446400
+    },
+    "drawHeapBytes": {
+      "before": 77008,
+      "after": 93120,
+      "pairedDelta": 16112
+    },
+    "visibleControls": {
+      "before": 26,
+      "after": 25,
+      "pairedDelta": -1
+    }
+  }
+}

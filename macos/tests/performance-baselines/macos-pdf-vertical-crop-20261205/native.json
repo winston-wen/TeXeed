@@ -1,0 +1,447 @@
+[
+  {
+    "after-compressed": [
+      {
+        "action": "load",
+        "heapBytes": 12250256,
+        "paperHeight": 74,
+        "settledMs": 142.517833,
+        "syncMs": 2.285208,
+        "visibleControls": 9,
+        "visiblePages": 3
+      },
+      {
+        "action": "off",
+        "heapBytes": -78256,
+        "paperHeight": 300,
+        "settledMs": 61.527,
+        "syncMs": 2.451875,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 83408,
+        "paperHeight": 74,
+        "settledMs": 59.10525,
+        "syncMs": 2.390875,
+        "visibleControls": 9,
+        "visiblePages": 4
+      }
+    ],
+    "after-edge": [
+      {
+        "action": "load",
+        "heapBytes": 10971520,
+        "paperHeight": 274,
+        "settledMs": 154.625,
+        "syncMs": 2.741833,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 5024,
+        "paperHeight": 300,
+        "settledMs": 61.285083,
+        "syncMs": 2.4835,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 5232,
+        "paperHeight": 274,
+        "settledMs": 235.575625,
+        "syncMs": 1.72025,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "before-edge": [
+      {
+        "action": "load",
+        "heapBytes": 11754160,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 133.953875,
+        "syncMs": 2.450667,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": -1184,
+        "paperHeight": 300,
+        "settledMs": 59.40175,
+        "syncMs": 2.013958,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 21440,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 256.267375,
+        "syncMs": 1.528291,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ]
+  },
+  {
+    "before-edge": [
+      {
+        "action": "load",
+        "heapBytes": 11786192,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 140.628292,
+        "syncMs": 2.279875,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": -2592,
+        "paperHeight": 300,
+        "settledMs": 60.918875,
+        "syncMs": 2.06475,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 23936,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 250.770458,
+        "syncMs": 1.63325,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "after-edge": [
+      {
+        "action": "load",
+        "heapBytes": 11748768,
+        "paperHeight": 274,
+        "settledMs": 144.294792,
+        "syncMs": 2.4605,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 5840,
+        "paperHeight": 300,
+        "settledMs": 61.362208,
+        "syncMs": 2.54525,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 24800,
+        "paperHeight": 274,
+        "settledMs": 243.437875,
+        "syncMs": 1.780333,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "after-compressed": [
+      {
+        "action": "load",
+        "heapBytes": 13031056,
+        "paperHeight": 74,
+        "settledMs": 154.976583,
+        "syncMs": 2.643375,
+        "visibleControls": 9,
+        "visiblePages": 3
+      },
+      {
+        "action": "off",
+        "heapBytes": -72352,
+        "paperHeight": 300,
+        "settledMs": 61.380084,
+        "syncMs": 2.211084,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 83248,
+        "paperHeight": 74,
+        "settledMs": 58.354125,
+        "syncMs": 2.60225,
+        "visibleControls": 9,
+        "visiblePages": 4
+      }
+    ]
+  },
+  {
+    "after-compressed": [
+      {
+        "action": "load",
+        "heapBytes": 12411120,
+        "paperHeight": 74,
+        "settledMs": 155.881875,
+        "syncMs": 2.538667,
+        "visibleControls": 9,
+        "visiblePages": 3
+      },
+      {
+        "action": "off",
+        "heapBytes": -70160,
+        "paperHeight": 300,
+        "settledMs": 61.323292,
+        "syncMs": 2.251125,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 83296,
+        "paperHeight": 74,
+        "settledMs": 61.8175,
+        "syncMs": 2.721625,
+        "visibleControls": 9,
+        "visiblePages": 4
+      }
+    ],
+    "after-edge": [
+      {
+        "action": "load",
+        "heapBytes": 10636688,
+        "paperHeight": 274,
+        "settledMs": 157.250708,
+        "syncMs": 2.77,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 5936,
+        "paperHeight": 300,
+        "settledMs": 61.252166,
+        "syncMs": 2.412458,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": -2656,
+        "paperHeight": 274,
+        "settledMs": 229.077667,
+        "syncMs": 1.800417,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "before-edge": [
+      {
+        "action": "load",
+        "heapBytes": 11554064,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 134.096917,
+        "syncMs": 2.46225,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": -3184,
+        "paperHeight": 300,
+        "settledMs": 60.572959,
+        "syncMs": 1.91625,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 21488,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 259.518292,
+        "syncMs": 1.523208,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ]
+  },
+  {
+    "before-edge": [
+      {
+        "action": "load",
+        "heapBytes": 11721536,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 141.833916,
+        "syncMs": 2.436208,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 11392,
+        "paperHeight": 300,
+        "settledMs": 60.031541,
+        "syncMs": 1.963166,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 10016,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 251.445125,
+        "syncMs": 1.558792,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "after-edge": [
+      {
+        "action": "load",
+        "heapBytes": 10872464,
+        "paperHeight": 274,
+        "settledMs": 144.893041,
+        "syncMs": 2.61975,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 4880,
+        "paperHeight": 300,
+        "settledMs": 61.140791,
+        "syncMs": 2.323208,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 12720,
+        "paperHeight": 274,
+        "settledMs": 238.1545,
+        "syncMs": 1.744167,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "after-compressed": [
+      {
+        "action": "load",
+        "heapBytes": 13261088,
+        "paperHeight": 74,
+        "settledMs": 153.885625,
+        "syncMs": 2.648167,
+        "visibleControls": 9,
+        "visiblePages": 3
+      },
+      {
+        "action": "off",
+        "heapBytes": -76112,
+        "paperHeight": 300,
+        "settledMs": 61.346916,
+        "syncMs": 2.298583,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 83408,
+        "paperHeight": 74,
+        "settledMs": 61.514791,
+        "syncMs": 2.446166,
+        "visibleControls": 9,
+        "visiblePages": 4
+      }
+    ]
+  },
+  {
+    "after-compressed": [
+      {
+        "action": "load",
+        "heapBytes": 13197360,
+        "paperHeight": 74,
+        "settledMs": 768.561875,
+        "syncMs": 3.439792,
+        "visibleControls": 9,
+        "visiblePages": 3
+      },
+      {
+        "action": "off",
+        "heapBytes": -70880,
+        "paperHeight": 300,
+        "settledMs": 59.793292,
+        "syncMs": 2.771959,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 83120,
+        "paperHeight": 74,
+        "settledMs": 58.720292,
+        "syncMs": 2.62275,
+        "visibleControls": 9,
+        "visiblePages": 4
+      }
+    ],
+    "after-edge": [
+      {
+        "action": "load",
+        "heapBytes": 12260688,
+        "paperHeight": 274,
+        "settledMs": 236.378625,
+        "syncMs": 2.759459,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": 5456,
+        "paperHeight": 300,
+        "settledMs": 61.101417,
+        "syncMs": 2.283708,
+        "visibleControls": 9,
+        "visiblePages": 1
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 17600,
+        "paperHeight": 274,
+        "settledMs": 151.060084,
+        "syncMs": 1.8995,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ],
+    "before-edge": [
+      {
+        "action": "load",
+        "heapBytes": 9116864,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 183.745875,
+        "syncMs": 3.02425,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "off",
+        "heapBytes": -470192,
+        "paperHeight": 300,
+        "settledMs": 60.85775,
+        "syncMs": 2.055459,
+        "visibleControls": 9,
+        "visiblePages": 2
+      },
+      {
+        "action": "on-cached",
+        "heapBytes": 498096,
+        "paperHeight": 274.85714285714283,
+        "settledMs": 210.665541,
+        "syncMs": 1.648041,
+        "visibleControls": 9,
+        "visiblePages": 2
+      }
+    ]
+  }
+]

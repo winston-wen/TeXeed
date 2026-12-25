@@ -1,0 +1,184 @@
+{
+  "host": "KUMA",
+  "version": "TeXeed WPF 0.6.20+2235abb6",
+  "unit": "DIP",
+  "DPI": 192,
+  "suite": [
+    "dark/876",
+    "light/876",
+    "dark/450",
+    "light/450"
+  ],
+  "height": 727,
+  "listAt876": [
+    18,
+    120.17,
+    840,
+    545.54
+  ],
+  "bodyInset": 18,
+  "rowHeight": 36,
+  "page1Rows": 15,
+  "frames876": {
+    "search": [
+      18,
+      18,
+      802,
+      30.25
+    ],
+    "搜索历史对话": [
+      828,
+      18,
+      30,
+      30.25
+    ],
+    "刷新": [
+      21,
+      58.25,
+      54,
+      33.29
+    ],
+    "全选": [
+      81,
+      58.25,
+      54,
+      33.29
+    ],
+    "取消选择": [
+      141,
+      58.25,
+      80,
+      33.29
+    ],
+    "删除所选": [
+      227,
+      58.25,
+      80,
+      33.29
+    ],
+    "selected": [
+      791.873,
+      66.25,
+      66.127,
+      17.29
+    ],
+    "hint": [
+      18,
+      99.54,
+      840,
+      14.63
+    ],
+    "checkbox": [
+      18,
+      131.17,
+      28,
+      14
+    ],
+    "title": [
+      46,
+      127.53,
+      767,
+      21.28
+    ],
+    "openBadge": [
+      821,
+      130.855,
+      33,
+      14.63
+    ],
+    "历史页码": [
+      37,
+      675.71,
+      46,
+      33.29
+    ],
+    "count": [
+      89,
+      683.71,
+      109.7,
+      17.29
+    ],
+    "跳转页码": [
+      723.567,
+      675.71,
+      41,
+      33.29
+    ],
+    "上一页": [
+      770.567,
+      675.71,
+      39.217,
+      33.29
+    ],
+    "下一页": [
+      815.783,
+      675.71,
+      39.217,
+      33.29
+    ],
+    "rename": [
+      46,
+      266.17,
+      778,
+      32
+    ],
+    "submit": [
+      828,
+      264.17,
+      30,
+      36
+    ],
+    "empty": [
+      30,
+      132.17,
+      828,
+      533.54
+    ]
+  },
+  "brushNames": [
+    "line",
+    "inputFill",
+    "ink",
+    "muted",
+    "activeTitle"
+  ],
+  "dark": [
+    "#403838",
+    "#211C1C",
+    "#FFF1F3",
+    "#C3B7B8",
+    "#F9CC6C"
+  ],
+  "light": [
+    "#D0D7DE",
+    "#F6F8FA",
+    "#1F2328",
+    "#656D76",
+    "#0969DA"
+  ],
+  "focusedFieldBorder": "#569DE5",
+  "submitContent": [
+    842,
+    273.525,
+    2,
+    17.29
+  ],
+  "tabFromSearch": [
+    "刷新历史",
+    "全选",
+    "取消选择",
+    "会话列表",
+    "01 正在打开",
+    "选择对话：02 Needle42 标题命中",
+    "02 Needle42 标题命中"
+  ],
+  "backTabFromPage": [
+    "跳转页码",
+    "上一页"
+  ],
+  "deleteAfterRelease": true,
+  "windowAfterEscapeRename": true,
+  "windowAfterCommitRename": true,
+  "windowAfterDelete": true,
+  "notes": "Reference titles/fields relative to AiHistoryView. No confirmation window on delete; only explicitly selected closed synthetic ID removed."
+}

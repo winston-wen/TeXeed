@@ -1,0 +1,194 @@
+[
+  {
+    "width": 620,
+    "region": {
+      "left": 8,
+      "width": 598,
+      "client": 598,
+      "scroll": 598
+    },
+    "scroll": {
+      "left": 8,
+      "width": 590,
+      "client": 576,
+      "scroll": 576
+    },
+    "body": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 485
+    },
+    "table": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 504
+    },
+    "question": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "citation": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "citationOnly": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "footer": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    },
+    "startDivider": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    },
+    "ordinalRight": 46,
+    "citationOrdinalRight": 46,
+    "foldedLeft": 8,
+    "foldedLeftHit": [
+      false,
+      true
+    ]
+  },
+  {
+    "width": 430,
+    "region": {
+      "left": 8,
+      "width": 408,
+      "client": 408,
+      "scroll": 408
+    },
+    "scroll": {
+      "left": 8,
+      "width": 400,
+      "client": 386,
+      "scroll": 386
+    },
+    "body": {
+      "left": 56,
+      "width": 295,
+      "client": 295,
+      "scroll": 295
+    },
+    "table": {
+      "left": 56,
+      "width": 295,
+      "client": 295,
+      "scroll": 504
+    },
+    "question": {
+      "left": 56,
+      "width": 321,
+      "client": 321,
+      "scroll": 321
+    },
+    "citation": {
+      "left": 56,
+      "width": 321,
+      "client": 321,
+      "scroll": 321
+    },
+    "citationOnly": {
+      "left": 56,
+      "width": 321,
+      "client": 321,
+      "scroll": 321
+    },
+    "footer": {
+      "left": 56,
+      "width": 334,
+      "client": 334,
+      "scroll": 334
+    },
+    "startDivider": {
+      "left": 56,
+      "width": 334,
+      "client": 334,
+      "scroll": 334
+    },
+    "ordinalRight": 46,
+    "citationOrdinalRight": 46,
+    "foldedLeft": 8,
+    "foldedLeftHit": [
+      false,
+      true
+    ]
+  },
+  {
+    "width": 620,
+    "region": {
+      "left": 8,
+      "width": 598,
+      "client": 598,
+      "scroll": 598
+    },
+    "scroll": {
+      "left": 8,
+      "width": 590,
+      "client": 576,
+      "scroll": 576
+    },
+    "body": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 485
+    },
+    "table": {
+      "left": 56,
+      "width": 485,
+      "client": 485,
+      "scroll": 504
+    },
+    "question": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "citation": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "citationOnly": {
+      "left": 56,
+      "width": 511,
+      "client": 511,
+      "scroll": 511
+    },
+    "footer": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    },
+    "startDivider": {
+      "left": 56,
+      "width": 524,
+      "client": 524,
+      "scroll": 524
+    },
+    "ordinalRight": 46,
+    "citationOrdinalRight": 46,
+    "foldedLeft": 8,
+    "foldedLeftHit": [
+      false,
+      true
+    ]
+  }
+]

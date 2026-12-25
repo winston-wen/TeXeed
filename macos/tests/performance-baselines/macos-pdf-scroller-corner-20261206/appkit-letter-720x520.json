@@ -1,0 +1,154 @@
+{
+  "environment": {
+    "os": "macOS 27.2.1",
+    "window": "offscreen",
+    "foregroundPreserved": true
+  },
+  "fixture": {
+    "widthPDFPoints": 612,
+    "heightPDFPoints": 792,
+    "pages": 1,
+    "cropped": false,
+    "independentlyGenerated": true,
+    "sha256": "dc64079ec97eade3459af982ef327aa037e36b1baa0e56ff06246e2f801854b5",
+    "origin": "tests/performance-fixtures/pdf-crop.py fixture(1, content), then the MediaBox [0 0 200 300] was replaced at equal byte length by [0 0 612 792]",
+    "content": "0 0 0 rg\n20 20 572 752 re f\n"
+  },
+  "zoomRatio": 2,
+  "appkit": {
+    "actualViewport": [
+      -5.684341886080802e-14,
+      0,
+      720,
+      520
+    ],
+    "verticalFrame": [
+      703,
+      0,
+      17,
+      503
+    ],
+    "horizontalFrame": [
+      0,
+      503,
+      703,
+      17
+    ],
+    "viewerRange": [
+      954,
+      2114
+    ],
+    "endpoints": {
+      "atEnd": [
+        1,
+        1
+      ],
+      "corner": [
+        711.5,
+        511.5
+      ],
+      "cornerParts": [
+        0,
+        0
+      ],
+      "hitBothKnobs": false,
+      "hitView": "PDFScrollView",
+      "horizontalKnob": [
+        400.5,
+        511,
+        299.5,
+        6
+      ],
+      "horizontalSlot": [
+        3,
+        511,
+        697,
+        6
+      ],
+      "knobOverlap": [],
+      "slotOverlap": [],
+      "verticalKnob": [
+        711,
+        402,
+        6,
+        98
+      ],
+      "verticalSlot": [
+        711,
+        3,
+        6,
+        497
+      ]
+    }
+  },
+  "nativeDrags": [
+    {
+      "axis": "vertical",
+      "draggedOffset": [
+        0.24999999999998684,
+        0.7492904446547508
+      ],
+      "knobTravel": [
+        [
+          0,
+          3.370092319719896e-15,
+          52
+        ],
+        [
+          0.25,
+          0.2500000000000008,
+          151.5
+        ],
+        [
+          0.5,
+          0.5000000000000195,
+          251.5
+        ],
+        [
+          0.75,
+          0.7499999999999444,
+          351
+        ],
+        [
+          1,
+          0.9999999999998757,
+          451
+        ]
+      ]
+    },
+    {
+      "axis": "horizontal",
+      "draggedOffset": [
+        0.7510482180293484,
+        0.2500000000000963
+      ],
+      "knobTravel": [
+        [
+          0,
+          0,
+          152.75
+        ],
+        [
+          0.25,
+          0.25000000000000444,
+          252.25
+        ],
+        [
+          0.5,
+          0.4999999999999991,
+          351.75
+        ],
+        [
+          0.75,
+          0.7500000000000305,
+          450.75
+        ],
+        [
+          1,
+          1,
+          550.25
+        ]
+      ]
+    }
+  ]
+}

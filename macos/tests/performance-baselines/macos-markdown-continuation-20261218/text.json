@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "6840e0e9",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 499.705542,
+      "milliseconds": 351.385042,
+      "netLiveMallocBytes": 1052592,
+      "typeBytes": 779584,
+      "typeMS": 1199.516792
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 502.501917,
+      "milliseconds": 334.828208,
+      "netLiveMallocBytes": 1297392,
+      "typeBytes": 788592,
+      "typeMS": 1200.403709
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 502.495375,
+      "milliseconds": 325.742542,
+      "netLiveMallocBytes": 1294928,
+      "typeBytes": 793744,
+      "typeMS": 1198.683083
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 501.1015,
+      "milliseconds": 338.049666,
+      "netLiveMallocBytes": 1088352,
+      "typeBytes": 783408,
+      "typeMS": 1203.2565
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 508.887875,
+      "milliseconds": 342.358125,
+      "netLiveMallocBytes": 1094928,
+      "typeBytes": 778208,
+      "typeMS": 1207.685458
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 499.802083,
+      "milliseconds": 329.811375,
+      "netLiveMallocBytes": 1284944,
+      "typeBytes": 782976,
+      "typeMS": 1205.948416
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 497.960375,
+      "milliseconds": 344.844042,
+      "netLiveMallocBytes": 1104000,
+      "typeBytes": 784352,
+      "typeMS": 1205.037791
+    }
+  ],
+  "candidate": [
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.937292,
+      "milliseconds": 342.47725,
+      "netLiveMallocBytes": 1090592,
+      "typeBytes": 49664,
+      "typeMS": 209.22475
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.911125,
+      "milliseconds": 337.907792,
+      "netLiveMallocBytes": 1303472,
+      "typeBytes": 58720,
+      "typeMS": 220.524541
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.93275,
+      "milliseconds": 341.639875,
+      "netLiveMallocBytes": 1305232,
+      "typeBytes": 62352,
+      "typeMS": 211.246417
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.952166,
+      "milliseconds": 331.539416,
+      "netLiveMallocBytes": 1301904,
+      "typeBytes": 50192,
+      "typeMS": 195.490875
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.943792,
+      "milliseconds": 344.992583,
+      "netLiveMallocBytes": 1122160,
+      "typeBytes": 49056,
+      "typeMS": 205.3325
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.885875,
+      "milliseconds": 332.620125,
+      "netLiveMallocBytes": 1286480,
+      "typeBytes": 39744,
+      "typeMS": 201.06075
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 0.882208,
+      "milliseconds": 326.773,
+      "netLiveMallocBytes": 1299024,
+      "typeBytes": 62288,
+      "typeMS": 197.094417
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 338.049666,
+      "candidateMedian": 337.907792,
+      "pairedDeltaMedian": 2.634458000000052
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1104000,
+      "candidateMedian": 1299024,
+      "pairedDeltaMedian": 27232
+    },
+    "controls": {
+      "beforeMedian": 2,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 1203.2565,
+      "candidateMedian": 205.3325,
+      "pairedDeltaMedian": -1002.352958
+    },
+    "typeBytes": {
+      "beforeMedian": 783408,
+      "candidateMedian": 50192,
+      "pairedDeltaMedian": -729920
+    },
+    "immediateMS": {
+      "beforeMedian": 501.1015,
+      "candidateMedian": 0.93275,
+      "pairedDeltaMedian": -500.149334
+    },
+    "clip": {
+      "beforeMedian": -6,
+      "candidateMedian": -6,
+      "pairedDeltaMedian": 0
+    }
+  },
+  "control": "continuation-text"
+}

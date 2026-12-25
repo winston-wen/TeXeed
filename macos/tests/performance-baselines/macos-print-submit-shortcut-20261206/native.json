@@ -1,0 +1,409 @@
+{
+  "baselineRevision": "ef29d2d",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "hardware": "arm64",
+  "macOS": "27.2.1",
+  "macOSBuild": "26B7131",
+  "scenario": "Native transparent owner and print sheet, local tested key and target-action routing. Same three-page PDF, range 3,1, A4, 18 pt margins, one-sided. The real planner and PDF writer stage files in temporary directories with no system spool calls.",
+  "function": {
+    "baseline": {
+      "dispatchMilliseconds": 0.323333,
+      "editorActiveAtDispatch": true,
+      "fieldValueAtDispatch": "3,1",
+      "netLiveMallocBytes": 186720,
+      "pages": [
+        3,
+        1
+      ],
+      "route": "Print button target/action",
+      "stagedAndPreviewMilliseconds": 171.623875,
+      "stagedColors": [
+        "green",
+        "red"
+      ],
+      "startedMilliseconds": 2.560375,
+      "visibleControls": [
+        49,
+        49
+      ]
+    },
+    "candidate": {
+      "additionalChecks": [
+        "Ctrl-P with active input",
+        "repeat consumed before and after completion",
+        "nested Page Setup",
+        "Shift-Command-P not intercepted",
+        "invalid current range rejected"
+      ],
+      "additionalChecksJobs": [
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "dispatchMilliseconds": 0.247416,
+      "editorActiveAtDispatch": true,
+      "fieldValueAtDispatch": "3,1",
+      "netLiveMallocBytes": 350656,
+      "pages": [
+        3,
+        1
+      ],
+      "route": "Command-P AppKit key equivalent",
+      "stagedAndPreviewMilliseconds": 191.217833,
+      "stagedColors": [
+        "green",
+        "red"
+      ],
+      "startedMilliseconds": 5.106958,
+      "visibleControls": [
+        49,
+        49
+      ]
+    }
+  },
+  "sampleOrder": [
+    "baseline first",
+    "candidate first",
+    "baseline first",
+    "candidate first",
+    "baseline first",
+    "candidate first",
+    "baseline first"
+  ],
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "baseline": {
+        "dispatchMilliseconds": 0.376834,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 359600,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 190.292625,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.409667,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.383,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 349360,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 204.601416,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.240208,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.35,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 361024,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 184.100792,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.195084,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "baseline": {
+        "dispatchMilliseconds": 0.379209,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 349152,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 185.499084,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 6.558709,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 0.412292,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 342256,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 186.066125,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 6.189917,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.290208,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 377984,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 181.601041,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 4.806875,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.310417,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 356352,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 188.289625,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.306125,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "baseline": {
+        "dispatchMilliseconds": 0.251333,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 362272,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 185.298458,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 4.6135,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 0.3355,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 349408,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 196.836541,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.637416,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.2895,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 360320,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 190.329334,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 4.822334,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMilliseconds": 0.28675,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 353664,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 190.471792,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 6.333542,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "baseline": {
+        "dispatchMilliseconds": 0.361042,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 391408,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 192.189708,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.158333,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "baseline": {
+        "dispatchMilliseconds": 0.261917,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 374320,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Print button target/action",
+        "stagedAndPreviewMilliseconds": 214.132709,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 4.881959,
+        "visibleControls": [
+          49,
+          49
+        ]
+      },
+      "candidate": {
+        "dispatchMilliseconds": 0.394708,
+        "editorActiveAtDispatch": true,
+        "fieldValueAtDispatch": "3,1",
+        "netLiveMallocBytes": 338992,
+        "pages": [
+          3,
+          1
+        ],
+        "route": "Command-P AppKit key equivalent",
+        "stagedAndPreviewMilliseconds": 183.802541,
+        "stagedColors": [
+          "green",
+          "red"
+        ],
+        "startedMilliseconds": 5.464541,
+        "visibleControls": [
+          49,
+          49
+        ]
+      }
+    }
+  ],
+  "median": {
+    "baseline": {
+      "dispatchMilliseconds": 0.361042,
+      "startedMilliseconds": 5.409667,
+      "stagedAndPreviewMilliseconds": 190.292625,
+      "netLiveMallocBytes": 359600
+    },
+    "candidate": {
+      "dispatchMilliseconds": 0.310417,
+      "startedMilliseconds": 5.240208,
+      "stagedAndPreviewMilliseconds": 188.289625,
+      "netLiveMallocBytes": 356352
+    },
+    "pairedDelta": {
+      "dispatchMilliseconds": -0.02920900000000004,
+      "startedMilliseconds": -0.1694589999999998,
+      "stagedAndPreviewMilliseconds": -1.7179160000000024,
+      "netLiveMallocBytes": -5920
+    }
+  }
+}

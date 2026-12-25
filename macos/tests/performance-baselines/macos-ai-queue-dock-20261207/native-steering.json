@@ -1,0 +1,8 @@
+{
+  "fixture": "real AppKit actions against four loopback requests",
+  "directSteer": {"before": 0, "during": 0, "after": 0},
+  "queueConvert": {"before": 0, "during": 0, "after": 0},
+  "preservedPartialAnswers": true,
+  "independentUnsentDraftPreserved": true,
+  "dispatchingDeleteDisabled": true
+}

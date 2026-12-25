@@ -1,0 +1,418 @@
+{
+  "baselineRevision": "23dedca",
+  "macOS": "27.2.1",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "fixtureSHA256": {
+    "A.tex": "26a2b66efa302aca021bd99681e3854f12d0bb5c2c035943d25a73f65ba1e14c",
+    "B.tex": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c"
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.045,
+          "elapsedMS": 668.783584,
+          "liveBytesChanged": -58560,
+          "preservedInside": true,
+          "settledMS": 668.785792,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.014375,
+          "elapsedMS": 554.061875,
+          "liveBytesChanged": 762400,
+          "preservedInside": true,
+          "settledMS": 554.065708,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.013083,
+          "elapsedMS": 513.531208,
+          "liveBytesChanged": -11264,
+          "preservedInside": true,
+          "settledMS": 513.533583,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014458,
+          "elapsedMS": 670.58925,
+          "liveBytesChanged": 741776,
+          "preservedInside": true,
+          "settledMS": 670.592125,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.013875,
+          "elapsedMS": 684.182041,
+          "liveBytesChanged": -31056,
+          "preservedInside": true,
+          "settledMS": 684.184541,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014333,
+          "elapsedMS": 661.9255,
+          "liveBytesChanged": 747536,
+          "preservedInside": true,
+          "settledMS": 661.927708,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.015583,
+          "elapsedMS": 654.011583,
+          "liveBytesChanged": -28224,
+          "preservedInside": true,
+          "settledMS": 654.013916,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.014708,
+          "elapsedMS": 549.798417,
+          "liveBytesChanged": 735920,
+          "preservedInside": true,
+          "settledMS": 549.800583,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.033875,
+          "elapsedMS": 727.298834,
+          "liveBytesChanged": -8208,
+          "preservedInside": true,
+          "settledMS": 727.301042,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.015625,
+          "elapsedMS": 685.420042,
+          "liveBytesChanged": 729472,
+          "preservedInside": true,
+          "settledMS": 685.422042,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.051916,
+          "elapsedMS": 647.731333,
+          "liveBytesChanged": -41328,
+          "preservedInside": true,
+          "settledMS": 647.733583,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014292,
+          "elapsedMS": 669.105208,
+          "liveBytesChanged": 788304,
+          "preservedInside": true,
+          "settledMS": 669.107667,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014125,
+          "elapsedMS": 674.426083,
+          "liveBytesChanged": -12192,
+          "preservedInside": true,
+          "settledMS": 674.428208,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014417,
+          "elapsedMS": 667.332959,
+          "liveBytesChanged": 741088,
+          "preservedInside": true,
+          "settledMS": 667.334917,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.0155,
+          "elapsedMS": 683.692166,
+          "liveBytesChanged": -27216,
+          "preservedInside": true,
+          "settledMS": 683.6945,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.014417,
+          "elapsedMS": 546.798167,
+          "liveBytesChanged": 747408,
+          "preservedInside": true,
+          "settledMS": 546.800125,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.011916,
+          "elapsedMS": 569.898583,
+          "liveBytesChanged": -44368,
+          "preservedInside": true,
+          "settledMS": 569.900916,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.016,
+          "elapsedMS": 692.240042,
+          "liveBytesChanged": 761520,
+          "preservedInside": true,
+          "settledMS": 692.242042,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.015,
+          "elapsedMS": 688.783167,
+          "liveBytesChanged": -14432,
+          "preservedInside": true,
+          "settledMS": 688.785583,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.0145,
+          "elapsedMS": 672.182708,
+          "liveBytesChanged": 736176,
+          "preservedInside": true,
+          "settledMS": 672.185083,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.014333,
+          "elapsedMS": 676.274083,
+          "liveBytesChanged": -9856,
+          "preservedInside": true,
+          "settledMS": 676.27625,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.013416,
+          "elapsedMS": 679.641,
+          "liveBytesChanged": 770944,
+          "preservedInside": true,
+          "settledMS": 679.643166,
+          "visibleControls": 52
+        }
+      },
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.013458,
+          "elapsedMS": 611.34025,
+          "liveBytesChanged": 24448,
+          "preservedInside": true,
+          "settledMS": 611.342458,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.016333,
+          "elapsedMS": 556.49525,
+          "liveBytesChanged": 720992,
+          "preservedInside": true,
+          "settledMS": 556.497792,
+          "visibleControls": 52
+        }
+      }
+    },
+    {
+      "candidate": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.035875,
+          "elapsedMS": 623.559,
+          "liveBytesChanged": -18720,
+          "preservedInside": true,
+          "settledMS": 623.561167,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": true,
+          "clearedOnPress": true,
+          "dispatchMS": 0.015333,
+          "elapsedMS": 680.775791,
+          "liveBytesChanged": 715120,
+          "preservedInside": true,
+          "settledMS": 680.778125,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "controlClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.023333,
+          "elapsedMS": 672.558125,
+          "liveBytesChanged": -46112,
+          "preservedInside": true,
+          "settledMS": 672.560417,
+          "visibleControls": 52
+        },
+        "rightClick": {
+          "cancelledMenu": true,
+          "clearedAfterCancellation": false,
+          "clearedOnPress": false,
+          "dispatchMS": 0.01575,
+          "elapsedMS": 673.04825,
+          "liveBytesChanged": 800480,
+          "preservedInside": true,
+          "settledMS": 673.050417,
+          "visibleControls": 52
+        }
+      }
+    }
+  ],
+  "summary": {
+    "rightClick": {
+      "dispatchMS": {
+        "before": 0.014417,
+        "candidate": 0.015333,
+        "pairedDelta": 0.00037500000000000033
+      },
+      "elapsedMS": {
+        "before": 670.58925,
+        "candidate": 556.49525,
+        "pairedDelta": -112.12708300000008
+      },
+      "settledMS": {
+        "before": 670.592125,
+        "candidate": 556.497792,
+        "pairedDelta": -112.12712500000009
+      },
+      "liveBytesChanged": {
+        "before": 747536,
+        "candidate": 735920,
+        "pairedDelta": -11616
+      },
+      "visibleControls": {
+        "before": 52,
+        "candidate": 52,
+        "pairedDelta": 0
+      }
+    },
+    "controlClick": {
+      "dispatchMS": {
+        "before": 0.014333,
+        "candidate": 0.015583,
+        "pairedDelta": 0.0013749999999999995
+      },
+      "elapsedMS": {
+        "before": 674.426083,
+        "candidate": 654.011583,
+        "pairedDelta": -30.170458000000053
+      },
+      "settledMS": {
+        "before": 674.428208,
+        "candidate": 654.013916,
+        "pairedDelta": -30.170624999999973
+      },
+      "liveBytesChanged": {
+        "before": -14432,
+        "candidate": -27216,
+        "pairedDelta": 2832
+      },
+      "visibleControls": {
+        "before": 52,
+        "candidate": 52,
+        "pairedDelta": 0
+      }
+    }
+  }
+}

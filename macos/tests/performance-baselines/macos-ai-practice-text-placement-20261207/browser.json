@@ -1,0 +1,120 @@
+{
+  "baseline": "0c2968c1",
+  "chromium": "159.0.8154.6",
+  "selector": ".exercise input[aria-label=\"A 的 a\"]",
+  "scenario": "Focus and edit the same single-line practice field in branching.html; shrink viewport from 1000×800 to 720×800; two animation frames after resize. Two warmups, seven alternating pairs. V8 heap sampling interval 4,096 bytes; CSS/native allocations not included.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMS": 0.20000000298023224,
+        "settledMS": 27.700000002980232,
+        "cpuMS": 2.803999999999995,
+        "sampledBytes": 25264,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.3999999985098839,
+        "settledMS": 28.599999994039536,
+        "cpuMS": 2.5230000000000032,
+        "sampledBytes": 29900,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.30000000447034836,
+        "settledMS": 27.30000000447035,
+        "cpuMS": 2.8669999999999973,
+        "sampledBytes": 33416,
+        "visibleControls": 3
+      },
+      "before": {
+        "dispatchMS": 0.30000000447034836,
+        "settledMS": 27.400000005960464,
+        "cpuMS": 2.7299999999999898,
+        "sampledBytes": 20572,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.29999999701976776,
+        "settledMS": 28.599999994039536,
+        "cpuMS": 2.4569999999999936,
+        "sampledBytes": 38108,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.19999999552965164,
+        "settledMS": 28.899999998509884,
+        "cpuMS": 2.5470000000000113,
+        "sampledBytes": 29692,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.30000000447034836,
+        "settledMS": 28.900000005960464,
+        "cpuMS": 2.7339999999999947,
+        "sampledBytes": 34612,
+        "visibleControls": 3
+      },
+      "before": {
+        "dispatchMS": 0.20000000298023224,
+        "settledMS": 29.399999998509884,
+        "cpuMS": 2.570999999999998,
+        "sampledBytes": 34496,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.29999999701976776,
+        "settledMS": 29.299999997019768,
+        "cpuMS": 2.589999999999989,
+        "sampledBytes": 25284,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.29999999701976776,
+        "settledMS": 29.600000001490116,
+        "cpuMS": 2.5970000000000084,
+        "sampledBytes": 45908,
+        "visibleControls": 3
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 0.20000000298023224,
+        "settledMS": 29.299999997019768,
+        "cpuMS": 2.5239999999999867,
+        "sampledBytes": 38708,
+        "visibleControls": 3
+      },
+      "before": {
+        "dispatchMS": 0.29999999701976776,
+        "settledMS": 29.899999998509884,
+        "cpuMS": 2.592000000000013,
+        "sampledBytes": 13340,
+        "visibleControls": 3
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 0.19999999552965164,
+        "settledMS": 29,
+        "cpuMS": 2.52800000000002,
+        "sampledBytes": 20656,
+        "visibleControls": 3
+      },
+      "candidate": {
+        "dispatchMS": 0.20000000298023224,
+        "settledMS": 28.30000000447035,
+        "cpuMS": 2.521000000000015,
+        "sampledBytes": 29320,
+        "visibleControls": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "host": "KUMA",
+  "release": "TeXeed Windows 0.6.23+f00d9546c5fcb457465fe5be1a6e51ae18d02080",
+  "coordinateSpace": "Panel-local [x, y, width, height] in DIP, from the upper-left of the AI panel.",
+  "panel": [780, 700],
+  "rendererDpi": 192,
+  "navigationHeight": 35.29,
+  "readingMargins": { "standaloneTop": 8, "initializedTop": 4 },
+  "searchControls": [20, 35.29, 746, 30.25],
+  "compactViewportAt440": [8, 39.29, 396, 513.71],
+  "samples": {
+    "standalone": { "viewport": [8, 8, 736, 571] },
+    "initialized": { "viewport": [8, 39.29, 736, 539.71] },
+    "search-open": { "viewport": [8, 77.54, 736, 501.46] },
+    "notice-one": {
+      "viewport": [8, 39.29, 736, 521.08], "noticeText": [26, 564.37, 732, 14.63],
+      "lineHeads": ["这"], "inkY": [[566.5, 577.5]]
+    },
+    "notice-wrap": {
+      "viewport": [8, 39.29, 736, 506.45], "noticeText": [26, 549.74, 732, 29.26],
+      "lineHeads": ["这", "示"], "inkY": [[552, 563], [566.5, 577.5]]
+    },
+    "notice-three": {
+      "viewport": [8, 39.29, 736, 491.82], "noticeText": [26, 535.11, 732, 43.89],
+      "lineHeads": ["这", "示", "态"], "inkY": [[537.5, 548.5], [552, 563], [566.5, 577.5]]
+    },
+    "notice-long": {
+      "viewport": [8, 39.29, 736, 491.71], "noticeText": [26, 535, 732, 44], "unclippedHeight": 73.15,
+      "lineHeads": ["这", "示", "态"], "clippedLineHeads": ["时", "的"],
+      "inkY": [[537.5, 548.5], [552, 563], [566.5, 577.5]], "ellipsis": false, "fullTooltip": true
+    },
+    "missing-connection": {
+      "viewport": [8, 39.29, 736, 521.08], "noticeText": [26, 564.37, 732, 14.63],
+      "message": "请在 AI 设置中激活已配置的连接。", "inkY": [[566.5, 577.5]]
+    },
+    "search-and-notice": { "viewport": [8, 77.54, 736, 468.20], "noticeText": [26, 549.74, 732, 29.26] }
+  },
+  "noticeMixed": {
+    "message": "AI connection timed out；请重试。",
+    "height": 14.63,
+    "darkForeground": "#C3B7B8",
+    "lightForeground": "#656D76"
+  },
+  "artifacts": {
+    "layout": "C:/Users/winst/Desktop/texeed/artifacts/ai-pane-height-0623-kuma-20261208/geometry-readout.json",
+    "mainWindowRendering": "C:/Users/winst/Desktop/texeed/artifacts/ai-pane-height-0623-kuma-20261208/main-03/main-status-closed-wpf.png"
+  }
+}

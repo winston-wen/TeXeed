@@ -1,0 +1,114 @@
+{
+  "baseline": "6030d7eac93eacd402aa70184df7999dd2df54d9",
+  "fixtureSHA256": "bc13c14c2b6aa4acef9ecec5e25852d4305ac4a0f69d17b2b098b042b046a8e6",
+  "bridgeSHA256": "619b7f2f94b687267b600899036a8805493b5bd3365ff1bb51facb4b1f0214ac",
+  "probeSHA256": "f534682cf78612d466e78e1b07175012dc7de53cab5d335076ceabe5909d73aa",
+  "environment": {
+    "os": "27.2.1",
+    "machine": "arm64",
+    "build": "26B7131",
+    "cpu": "Apple M6",
+    "conditions": "Isolated AppKit, 14-page TeX, real conversation tab. Hidden reset uses PDFKit goToFirstPage. Includes 350 ms settle."
+  },
+  "warmup": {
+    "baseline": {
+      "hiddenReset": {
+        "delta": 3.6450773090749405e-12,
+        "dispatchMS": 9.395166,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 134976,
+        "settledMS": 380.131458,
+        "visible": true,
+        "visibleControls": 29
+      },
+      "manualZoom": {
+        "delta": 6.424312330702889e-12,
+        "dispatchMS": 7.535417,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 111968,
+        "settledMS": 387.848125,
+        "visible": true,
+        "visibleControls": 28
+      },
+      "ordinary": {
+        "delta": 5.0035125888519785e-12,
+        "dispatchMS": 7.372167,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 511584,
+        "settledMS": 388.223042,
+        "visible": true,
+        "visibleControls": 29
+      }
+    },
+    "candidate": {
+      "hiddenReset": {
+        "delta": 4.831690603168681e-12,
+        "dispatchMS": 9.177416,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 32304,
+        "settledMS": 385.891583,
+        "visible": true,
+        "visibleControls": 29
+      },
+      "manualZoom": {
+        "delta": 1.1368683772161603e-13,
+        "dispatchMS": 10.110834,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 60336,
+        "settledMS": 371.414625,
+        "visible": true,
+        "visibleControls": 29
+      },
+      "ordinary": {
+        "delta": 2.96459002365857e-12,
+        "dispatchMS": 9.141958,
+        "hidden": 9,
+        "page": 9,
+        "settledLiveBytes": 358416,
+        "settledMS": 387.593417,
+        "visible": true,
+        "visibleControls": 29
+      },
+      "rapid": {
+        "centerErrors": [
+          4.092726157978177e-12,
+          5.084229945850415e-13,
+          2.0408291528629252e-12,
+          6.042538309847401e-13,
+          8.198074455012805e-13,
+          1.091926419138562e-12,
+          2.157056083093525e-12,
+          8.198074455012805e-13,
+          1.042468628537194e-11,
+          1.0679908784854851e-12,
+          7.896940126926099e-13,
+          2.157056083093525e-12
+        ],
+        "delaysMS": [
+          0,
+          16,
+          40,
+          80,
+          320,
+          16,
+          0,
+          30,
+          16,
+          80,
+          40,
+          0
+        ],
+        "draftLength": 74,
+        "page": 11,
+        "zoom": 1.8
+      }
+    }
+  },
+  "paired": [],
+  "pairedMedianDelta": {}
+}

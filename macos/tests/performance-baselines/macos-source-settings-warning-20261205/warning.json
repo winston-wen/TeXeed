@@ -1,0 +1,22 @@
+[
+  {
+    "value": "9",
+    "warningLiveBytes": 1541328,
+    "warningMilliseconds": 275.344542
+  },
+  {
+    "value": "31",
+    "warningLiveBytes": 1286896,
+    "warningMilliseconds": 272.928458
+  },
+  {
+    "value": "abc",
+    "warningLiveBytes": 1261472,
+    "warningMilliseconds": 271.697792
+  },
+  {
+    "value": "10001",
+    "warningLiveBytes": 1265200,
+    "warningMilliseconds": 271.869833
+  }
+]

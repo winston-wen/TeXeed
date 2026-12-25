@@ -1,0 +1,44 @@
+{
+  "before": {
+    "short": [
+      {"action": "manual zoom", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "type 3 and Return", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": false, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 3, "viewportHeight": 521.8750000000111},
+      {"action": "previous from 3", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "previous from 2", "documentHeight": 143, "expectedPage": 1, "field": "1", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": false, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 1, "viewportHeight": 521.8750000000111},
+      {"action": "next from 1", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "next from 2", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": false, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 3, "viewportHeight": 521.8750000000111}
+    ],
+    "tall": [
+      {"action": "manual zoom", "documentHeight": 2568, "expectedPage": 1, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1023.046875000022, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "type 3 and Return", "documentHeight": 2568, "expectedPage": 3, "field": "3", "insets": [0, 0], "mode": "tall", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1718.7499999997463, "selectedPage": 3, "viewportHeight": 521.8749999999186},
+      {"action": "previous from 3", "documentHeight": 2568, "expectedPage": 2, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 862.8906250001672, "selectedPage": 2, "viewportHeight": 521.8750000000113},
+      {"action": "previous from 2", "documentHeight": 2568, "expectedPage": 1, "field": "1", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 1, "prevEnabled": false, "scale": 1.2799999999999998, "scrollY": 7.03125000013089, "selectedPage": 1, "viewportHeight": 521.8750000000111},
+      {"action": "next from 1", "documentHeight": 2568, "expectedPage": 2, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 862.8906250001672, "selectedPage": 2, "viewportHeight": 521.8750000000113},
+      {"action": "next from 2", "documentHeight": 2568, "expectedPage": 3, "field": "3", "insets": [0, 0], "mode": "tall", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1718.7499999998981, "selectedPage": 3, "viewportHeight": 521.8749999999186}
+    ],
+    "pending": [
+      {"action": "type 3 while original tall paper is pending crop, then settle", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 123.31920319714519], "mode": "pending", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.28, "scrollY": -141.2659362511081, "selectedPage": 3, "viewportHeight": 521.8749999999648}
+    ]
+  },
+  "candidate": {
+    "short": [
+      {"action": "manual zoom", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [0, 2.313144397499617], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -188.53392796972906, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "type 3 and Return", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 120.75649279999826], "mode": "short", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -142.26699499999353, "selectedPage": 3, "viewportHeight": 521.8749999999648},
+      {"action": "previous from 3", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [1.5309184000259521, 0], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -190.03551500001572, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "previous from 2", "documentHeight": 143, "expectedPage": 1, "field": "1", "insets": [122.53697280000705, 0], "mode": "short", "nextEnabled": true, "persistedPage": 1, "prevEnabled": false, "scale": 1.2799999999999998, "scrollY": -237.30350500000833, "selectedPage": 1, "viewportHeight": 521.8750000000111},
+      {"action": "next from 1", "documentHeight": 143, "expectedPage": 2, "field": "2", "insets": [1.5309184000041922, 0], "mode": "short", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -190.0378799999979, "selectedPage": 2, "viewportHeight": 521.874999999988},
+      {"action": "next from 2", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 120.75649279999854], "mode": "short", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": -142.2669950000061, "selectedPage": 3, "viewportHeight": 521.8750000000111}
+    ],
+    "tall": [
+      {"action": "manual zoom", "documentHeight": 2568, "expectedPage": 1, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1023.046875000022, "selectedPage": 2, "viewportHeight": 521.8750000000111},
+      {"action": "type 3 and Return", "documentHeight": 2568, "expectedPage": 3, "field": "3", "insets": [0, 0], "mode": "tall", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1718.7499999997463, "selectedPage": 3, "viewportHeight": 521.8749999999186},
+      {"action": "previous from 3", "documentHeight": 2568, "expectedPage": 2, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 862.8906250001672, "selectedPage": 2, "viewportHeight": 521.8750000000113},
+      {"action": "previous from 2", "documentHeight": 2568, "expectedPage": 1, "field": "1", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 1, "prevEnabled": false, "scale": 1.2799999999999998, "scrollY": 7.03125000013089, "selectedPage": 1, "viewportHeight": 521.8750000000111},
+      {"action": "next from 1", "documentHeight": 2568, "expectedPage": 2, "field": "2", "insets": [0, 0], "mode": "tall", "nextEnabled": true, "persistedPage": 2, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 862.8906250001672, "selectedPage": 2, "viewportHeight": 521.8750000000113},
+      {"action": "next from 2", "documentHeight": 2568, "expectedPage": 3, "field": "3", "insets": [0, 0], "mode": "tall", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.2799999999999998, "scrollY": 1718.7499999998981, "selectedPage": 3, "viewportHeight": 521.8749999999186}
+    ],
+    "pending": [
+      {"action": "type 3 while original tall paper is pending crop, then settle", "documentHeight": 143, "expectedPage": 3, "field": "3", "insets": [0, 123.31920319714519], "mode": "pending", "nextEnabled": false, "persistedPage": 3, "prevEnabled": true, "scale": 1.28, "scrollY": -141.2659362511081, "selectedPage": 3, "viewportHeight": 521.8749999999648}
+    ]
+  }
+}

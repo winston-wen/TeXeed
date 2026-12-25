@@ -1,0 +1,130 @@
+{
+  "chromium": "159.0.8154.6",
+  "input": [
+    "Space",
+    "Enter",
+    "Space",
+    "Tab",
+    "Shift+Tab",
+    "Escape"
+  ],
+  "viewport": [
+    780,
+    700
+  ],
+  "warmupPairs": 1,
+  "samples": [
+    {
+      "after": {
+        "dispatchMs": 22.152832999999987,
+        "settledMs": 42.559541999999965,
+        "bytes": 1157528,
+        "count": 8,
+        "focus": "TEXTAREA"
+      },
+      "before": {
+        "dispatchMs": 32.7958339999999,
+        "settledMs": 58.64424999999994,
+        "bytes": 1248220,
+        "count": 8,
+        "focus": "SUMMARY"
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 32.43916599999989,
+        "settledMs": 60.02079099999992,
+        "bytes": 1149556,
+        "count": 8,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "dispatchMs": 22.5943749999999,
+        "settledMs": 41.253917,
+        "bytes": 1169404,
+        "count": 8,
+        "focus": "TEXTAREA"
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 22.57879200000002,
+        "settledMs": 43.33183400000007,
+        "bytes": 1171124,
+        "count": 8,
+        "focus": "TEXTAREA"
+      },
+      "before": {
+        "dispatchMs": 33.219749999999976,
+        "settledMs": 58.15604099999996,
+        "bytes": 1152420,
+        "count": 8,
+        "focus": "SUMMARY"
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 31.541749999999865,
+        "settledMs": 58.535499999999956,
+        "bytes": 1170044,
+        "count": 8,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "dispatchMs": 21.32425000000012,
+        "settledMs": 43.07304199999999,
+        "bytes": 1143512,
+        "count": 8,
+        "focus": "TEXTAREA"
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 21.712165999999797,
+        "settledMs": 43.301540999999816,
+        "bytes": 1159348,
+        "count": 8,
+        "focus": "TEXTAREA"
+      },
+      "before": {
+        "dispatchMs": 32.678707999999915,
+        "settledMs": 59.166375000000244,
+        "bytes": 1228596,
+        "count": 8,
+        "focus": "SUMMARY"
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 32.30429200000026,
+        "settledMs": 63.79200000000037,
+        "bytes": 1226716,
+        "count": 8,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "dispatchMs": 21.157458000000133,
+        "settledMs": 44.03629100000035,
+        "bytes": 1162420,
+        "count": 8,
+        "focus": "TEXTAREA"
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 20.72179099999994,
+        "settledMs": 43.43674999999985,
+        "bytes": 1179536,
+        "count": 8,
+        "focus": "TEXTAREA"
+      },
+      "before": {
+        "dispatchMs": 31.173959000000195,
+        "settledMs": 62.8310419999998,
+        "bytes": 1185040,
+        "count": 8,
+        "focus": "SUMMARY"
+      }
+    }
+  ]
+}

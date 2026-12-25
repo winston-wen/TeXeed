@@ -1,0 +1,95 @@
+{
+  "keyboard": {
+    "backtabCompletes": true,
+    "clickKeepsComposer": true,
+    "composerEscapeFocusBall": true,
+    "escapeFocusBall": true,
+    "escapeKeepsScroll": true,
+    "resetQuery": true,
+    "tableJumpFocusWindow": true,
+    "tableReturnJumps": true,
+    "toggleKeepsBall": true
+  },
+  "queryJumpFocusWindow": true,
+  "geometry": {
+    "clip": [
+      14.180000000000064,
+      114.19999999999996,
+      318,
+      116
+    ],
+    "heading": [
+      13,
+      13.159999999999997,
+      334,
+      19.5
+    ],
+    "order": [
+      227,
+      87.16,
+      120,
+      22
+    ],
+    "query": [
+      13,
+      40.66,
+      334,
+      30.5
+    ],
+    "row0": [
+      14.180000000000064,
+      114.19999999999996,
+      318,
+      39.5
+    ],
+    "row1": [
+      14.180000000000064,
+      153.69999999999996,
+      318,
+      39
+    ]
+  },
+  "mouseJumpTopInset": 24,
+  "narrowSorter": [
+    227,
+    87.16,
+    120,
+    22
+  ],
+  "pages": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      3,
+      78.5
+    ],
+    [
+      5,
+      157
+    ],
+    [
+      4,
+      157
+    ]
+  ],
+  "panel": [
+    400.31999999999994,
+    298.80000000000007,
+    360,
+    244.15999999999997
+  ],
+  "popup": [
+    -0.31999999999993634,
+    21.95999999999998,
+    120,
+    54
+  ],
+  "targetTopInset": 24,
+  "draftPreserved": true
+}

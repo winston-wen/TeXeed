@@ -1,0 +1,9 @@
+{
+  "question": "三次保存用了哪张图？",
+  "draft": "保留历史夹具草稿",
+  "versions": [
+    {"id":"original","author":"ai","timestamp":"2026-12-06T00:00:00Z","marker":"原答","alt":"原图","file":"figures/history-original.png","width":96,"height":48,"color":"E53935"},
+    {"id":"user","author":"user","timestamp":"2026-12-06T00:01:00Z","marker":"用户稿","alt":"用户图","file":"figures/history-user.png","width":96,"height":64,"color":"43A047"},
+    {"id":"ai","author":"ai","timestamp":"2026-12-06T00:02:00Z","marker":"AI稿","alt":"AI图","file":"figures/history-ai.png","width":96,"height":80,"color":"1E88E5"}
+  ]
+}

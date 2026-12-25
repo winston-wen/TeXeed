@@ -1,0 +1,1067 @@
+{
+  "baseline": {
+    "actualFocusRoutes": {
+      "leftClickMoves": true,
+      "rightClickMoves": false
+    },
+    "frontUnchanged": true,
+    "rows": [
+      {
+        "backToPDF": {
+          "leftBody": [
+            296,
+            40,
+            503.5,
+            466
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            40
+          ],
+          "log": [
+            289,
+            500,
+            517.5,
+            201
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            40,
+            478.5,
+            621
+          ],
+          "rightBody": [
+            801.5897435897436,
+            40,
+            478.5,
+            651
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "backToSource": {
+          "leftBody": [
+            296,
+            40,
+            503.5,
+            466
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            40
+          ],
+          "log": [
+            289,
+            500,
+            517.5,
+            201
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            40,
+            478.5,
+            621
+          ],
+          "rightBody": [
+            801.5897435897436,
+            40,
+            478.5,
+            651
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "focusUntouchedByLog": true,
+        "independentHeader": [
+          0,
+          362,
+          1280,
+          42
+        ],
+        "independentPDFBody": [
+          0,
+          404,
+          1280,
+          316
+        ],
+        "leftLog": {
+          "leftBody": [
+            296,
+            40,
+            503.5,
+            466
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            40
+          ],
+          "log": [
+            289,
+            500,
+            517.5,
+            201
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            40,
+            478.5,
+            621
+          ],
+          "rightBody": [
+            801.5897435897436,
+            40,
+            478.5,
+            651
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "netLiveMallocBytes": 393424,
+        "outputDispatchMs": 1.115,
+        "outputSettledMs": 47.425292,
+        "rightSource": {
+          "leftBody": [
+            296,
+            40,
+            503.5,
+            466
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            40
+          ],
+          "log": [
+            289,
+            500,
+            517.5,
+            201
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            40,
+            478.5,
+            621
+          ],
+          "rightBody": [
+            801.5897435897436,
+            40,
+            478.5,
+            651
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            40
+          ],
+          "rightOutputVisible": false,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "rightStatus": null,
+        "sourcePDF": {
+          "leftBody": [
+            296,
+            40,
+            503.5,
+            651
+          ],
+          "leftFooterHeight": 29,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            40
+          ],
+          "log": [],
+          "pdfViewer": [
+            801.5897435897436,
+            40,
+            478.5,
+            621
+          ],
+          "rightBody": [
+            801.5897435897436,
+            40,
+            478.5,
+            651
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "viewport": [
+          1280,
+          720
+        ],
+        "visibleControls": 42,
+        "visibleControlsBefore": 37
+      },
+      {
+        "backToPDF": {
+          "leftBody": [
+            296,
+            40,
+            349.5,
+            156
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            40
+          ],
+          "log": [
+            289,
+            190,
+            363.5,
+            201
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            40,
+            332.5,
+            311
+          ],
+          "rightBody": [
+            647.7435897435898,
+            40,
+            332.5,
+            341
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "backToSource": {
+          "leftBody": [
+            296,
+            40,
+            349.5,
+            156
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            40
+          ],
+          "log": [
+            289,
+            190,
+            363.5,
+            201
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            40,
+            332.5,
+            311
+          ],
+          "rightBody": [
+            647.7435897435898,
+            40,
+            332.5,
+            341
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "focusUntouchedByLog": true,
+        "leftLog": {
+          "leftBody": [
+            296,
+            40,
+            349.5,
+            156
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            40
+          ],
+          "log": [
+            289,
+            190,
+            363.5,
+            201
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            40,
+            332.5,
+            311
+          ],
+          "rightBody": [
+            647.7435897435898,
+            40,
+            332.5,
+            341
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "netLiveMallocBytes": 267120,
+        "outputDispatchMs": 88.964917,
+        "outputSettledMs": 139.166542,
+        "rightSource": {
+          "leftBody": [
+            296,
+            40,
+            349.5,
+            156
+          ],
+          "leftFooterHeight": 13,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            40
+          ],
+          "log": [
+            289,
+            190,
+            363.5,
+            201
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            40,
+            332.5,
+            311
+          ],
+          "rightBody": [
+            647.7435897435898,
+            40,
+            332.5,
+            341
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            40
+          ],
+          "rightOutputVisible": false,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "rightStatus": null,
+        "sourcePDF": {
+          "leftBody": [
+            296,
+            40,
+            349.5,
+            341
+          ],
+          "leftFooterHeight": 29,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            40
+          ],
+          "log": [],
+          "pdfViewer": [
+            647.7435897435898,
+            40,
+            332.5,
+            311
+          ],
+          "rightBody": [
+            647.7435897435898,
+            40,
+            332.5,
+            341
+          ],
+          "rightFooterHeight": 29,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            40
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "viewport": [
+          980,
+          410
+        ],
+        "visibleControls": 42,
+        "visibleControlsBefore": 38
+      }
+    ]
+  },
+  "candidate": {
+    "actualFocusRoutes": {
+      "hiddenOwnerClosesBeforeReopen": true,
+      "leftClickMoves": true,
+      "leftNativeKeyboardFocusAfterClicks": true,
+      "retainedLogPage": true,
+      "rightClickMoves": true
+    },
+    "frontUnchanged": true,
+    "rows": [
+      {
+        "backToPDF": {
+          "leftBody": [
+            296,
+            42,
+            503.5,
+            650
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            42
+          ],
+          "log": [],
+          "pdfViewer": [
+            801.5897435897436,
+            42,
+            478.5,
+            620
+          ],
+          "rightBody": [
+            801.5897435897436,
+            42,
+            478.5,
+            650
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "backToSource": {
+          "leftBody": [
+            296,
+            42,
+            503.5,
+            444
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            42
+          ],
+          "log": [
+            296,
+            486,
+            503.5,
+            206
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            42,
+            478.5,
+            620
+          ],
+          "rightBody": [
+            801.5897435897436,
+            42,
+            478.5,
+            650
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "focusUntouchedByLog": true,
+        "independentHeader": [
+          0,
+          362,
+          1280,
+          42
+        ],
+        "independentPDFBody": [
+          0,
+          404,
+          1280,
+          316
+        ],
+        "leftLog": {
+          "leftBody": [
+            296,
+            42,
+            503.5,
+            444
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            42
+          ],
+          "log": [
+            296,
+            486,
+            503.5,
+            206
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            42,
+            478.5,
+            620
+          ],
+          "rightBody": [
+            801.5897435897436,
+            42,
+            478.5,
+            650
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "netLiveMallocBytes": 427952,
+        "outputDispatchMs": 1.437708,
+        "outputSettledMs": 48.414166,
+        "rightSource": {
+          "leftBody": [
+            296,
+            42,
+            503.5,
+            650
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            42
+          ],
+          "log": [
+            801.5897435897436,
+            486,
+            478.5,
+            206
+          ],
+          "pdfViewer": [
+            801.5897435897436,
+            0,
+            478.5,
+            141
+          ],
+          "rightBody": [
+            801.5897435897436,
+            42,
+            478.5,
+            444
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            42
+          ],
+          "rightOutputVisible": true,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "rightStatus": {
+          "cursorAfter": [
+            1166.5897435897436,
+            699,
+            106.5,
+            14
+          ],
+          "cursorBefore": [
+            1166.5897435897436,
+            699,
+            106.5,
+            14
+          ],
+          "initial": "编译成功 · main.tex · latexmk · 0.1 秒",
+          "leftHint": "收起输出",
+          "statusAfter": [
+            811.5897435897436,
+            699,
+            350,
+            14
+          ],
+          "statusBefore": [
+            811.5897435897436,
+            699,
+            350,
+            14
+          ],
+          "tooltip": "编译输出",
+          "updated": "编译失败 · sections/method.tex · 计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；"
+        },
+        "sourcePDF": {
+          "leftBody": [
+            296,
+            42,
+            503.5,
+            650
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            503.5,
+            42
+          ],
+          "log": [],
+          "pdfViewer": [
+            801.5897435897436,
+            42,
+            478.5,
+            620
+          ],
+          "rightBody": [
+            801.5897435897436,
+            42,
+            478.5,
+            650
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            801.5897435897436,
+            0,
+            478.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            720
+          ]
+        },
+        "viewport": [
+          1280,
+          720
+        ],
+        "visibleControls": 42,
+        "visibleControlsBefore": 38
+      },
+      {
+        "backToPDF": {
+          "leftBody": [
+            296,
+            42,
+            349.5,
+            340
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            42
+          ],
+          "log": [],
+          "pdfViewer": [
+            647.7435897435898,
+            42,
+            332.5,
+            310
+          ],
+          "rightBody": [
+            647.7435897435898,
+            42,
+            332.5,
+            340
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "backToSource": {
+          "leftBody": [
+            296,
+            42,
+            349.5,
+            134
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            42
+          ],
+          "log": [
+            296,
+            176,
+            349.5,
+            206
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            42,
+            332.5,
+            310
+          ],
+          "rightBody": [
+            647.7435897435898,
+            42,
+            332.5,
+            340
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "focusUntouchedByLog": true,
+        "leftLog": {
+          "leftBody": [
+            296,
+            42,
+            349.5,
+            134
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            42
+          ],
+          "log": [
+            296,
+            176,
+            349.5,
+            206
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            42,
+            332.5,
+            310
+          ],
+          "rightBody": [
+            647.7435897435898,
+            42,
+            332.5,
+            340
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "netLiveMallocBytes": 192496,
+        "outputDispatchMs": 78.6875,
+        "outputSettledMs": 128.830417,
+        "rightSource": {
+          "leftBody": [
+            296,
+            42,
+            349.5,
+            340
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            42
+          ],
+          "log": [
+            647.7435897435898,
+            176,
+            332.5,
+            206
+          ],
+          "pdfViewer": [
+            647.7435897435898,
+            0,
+            332.5,
+            168
+          ],
+          "rightBody": [
+            647.7435897435898,
+            42,
+            332.5,
+            134
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            42
+          ],
+          "rightOutputVisible": true,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "rightStatus": {
+          "cursorAfter": [
+            866.7435897435898,
+            389,
+            106.5,
+            14
+          ],
+          "cursorBefore": [
+            866.7435897435898,
+            389,
+            106.5,
+            14
+          ],
+          "initial": "编译成功 · main.tex · latexmk · 0.1 秒",
+          "leftHint": "收起输出",
+          "statusAfter": [
+            657.7435897435898,
+            389,
+            204,
+            14
+          ],
+          "statusBefore": [
+            657.7435897435898,
+            389,
+            204,
+            14
+          ],
+          "tooltip": "编译输出",
+          "updated": "编译失败 · sections/method.tex · 计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；计划记录和文件信息1234；"
+        },
+        "sourcePDF": {
+          "leftBody": [
+            296,
+            42,
+            349.5,
+            340
+          ],
+          "leftFooterHeight": 28,
+          "leftHeader": [
+            296,
+            0,
+            349.5,
+            42
+          ],
+          "log": [],
+          "pdfViewer": [
+            647.7435897435898,
+            42,
+            332.5,
+            310
+          ],
+          "rightBody": [
+            647.7435897435898,
+            42,
+            332.5,
+            340
+          ],
+          "rightFooterHeight": 28,
+          "rightHeader": [
+            647.7435897435898,
+            0,
+            332.5,
+            42
+          ],
+          "rightOutputVisible": null,
+          "sidebar": [
+            42,
+            0,
+            252,
+            410
+          ]
+        },
+        "viewport": [
+          980,
+          410
+        ],
+        "visibleControls": 42,
+        "visibleControlsBefore": 38
+      }
+    ]
+  }
+}

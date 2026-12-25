@@ -1,0 +1,300 @@
+{
+  "before": [
+    {
+      "actions": [
+        "rename:readonly.tex",
+        "priority:readonly.tex"
+      ],
+      "control": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "openedMilliseconds": 3.578917,
+        "selectedRow": 1,
+        "settledLiveHeap": 572016,
+        "settledMilliseconds": 99.936584
+      },
+      "directory": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 0,
+        "settledLiveHeap": 33792,
+        "settledMilliseconds": 75.664208,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "escape": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 569936,
+        "settledMilliseconds": 76.923583,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "extraModifiers": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 592,
+        "settledMilliseconds": 72.054333,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "noSelection": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": -1,
+        "settledLiveHeap": -1584,
+        "settledMilliseconds": 69.142917,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "openAsEntry": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 2032,
+        "settledMilliseconds": 73.839041,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "otherFocus": {
+        "enabled": [],
+        "focusedTable": false,
+        "selectedRow": 1,
+        "settledLiveHeap": -960,
+        "settledMilliseconds": 66.631875,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "priority": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 192,
+        "settledMilliseconds": 68.954583,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "rename": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 512,
+        "settledMilliseconds": 76.236333,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "openedMilliseconds": 0.485917,
+        "selectedRow": 1,
+        "settledLiveHeap": -354256,
+        "settledMilliseconds": 122.0835
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "actions": [
+        "rename:readonly.tex",
+        "entry:loaded.tex",
+        "rename:loaded.tex",
+        "priority:loaded.tex",
+        "priority:readonly.tex"
+      ],
+      "control": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "openedMilliseconds": 1.601375,
+        "selectedRow": 1,
+        "settledLiveHeap": 130096,
+        "settledMilliseconds": 89.283583
+      },
+      "directory": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 0,
+        "settledLiveHeap": 24896,
+        "settledMilliseconds": 80.623875,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "escape": {
+        "dismissal": "cancelTracking",
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 3.537167,
+        "selectedRow": 1,
+        "settledLiveHeap": 952000,
+        "settledMilliseconds": 357.674042,
+        "titles": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "extraModifiers": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": 1,
+        "settledLiveHeap": 304,
+        "settledMilliseconds": 76.04025,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "fileSelectionUnchanged": true,
+      "noSelection": {
+        "enabled": [],
+        "focusedTable": true,
+        "selectedRow": -1,
+        "settledLiveHeap": -1024,
+        "settledMilliseconds": 72.271042,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "openAsEntry": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 1.563583,
+        "selectedRow": 1,
+        "settledLiveHeap": 18144,
+        "settledMilliseconds": 158.264,
+        "titles": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "otherFocus": {
+        "enabled": [],
+        "focusedTable": false,
+        "selectedRow": 1,
+        "settledLiveHeap": -928,
+        "settledMilliseconds": 76.180042,
+        "titles": [],
+        "visibleControls": 14
+      },
+      "priority": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 1.915833,
+        "selectedRow": 1,
+        "settledLiveHeap": 3824,
+        "settledMilliseconds": 152.485583,
+        "titles": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "rename": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "focusedTable": true,
+        "openedMilliseconds": 4.957875,
+        "selectedRow": 1,
+        "settledLiveHeap": 1600,
+        "settledMilliseconds": 169.050875,
+        "titles": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "visibleControls": 14
+      },
+      "right": {
+        "enabled": [
+          [
+            true,
+            true,
+            true
+          ]
+        ],
+        "menus": [
+          [
+            "\u4f5c\u4e3a\u4e3b\u6587\u4ef6\u6253\u5f00",
+            "\u91cd\u547d\u540d",
+            "\u4f18\u5148\u663e\u793a"
+          ]
+        ],
+        "openedMilliseconds": 0.753208,
+        "selectedRow": 1,
+        "settledLiveHeap": -337408,
+        "settledMilliseconds": 123.551042
+      }
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "kind": "temporary candidate with only setInlineFocus disabled",
+  "pairs": [
+    {
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 7.768334,
+          "netHeapBytes": 203424,
+          "settledMs": 172.410834,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 8.925208,
+          "netHeapBytes": 371136,
+          "settledMs": 170.263041,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      },
+      "withProxy": {
+        "body": {
+          "dispatchMs": 7.452541,
+          "netHeapBytes": 202608,
+          "settledMs": 178.493291,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 7.8005,
+          "netHeapBytes": 410912,
+          "settledMs": 176.162125,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      }
+    },
+    {
+      "withProxy": {
+        "body": {
+          "dispatchMs": 7.309458,
+          "netHeapBytes": 210048,
+          "settledMs": 178.349958,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 6.784,
+          "netHeapBytes": 391488,
+          "settledMs": 169.361792,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      },
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 7.004625,
+          "netHeapBytes": 165216,
+          "settledMs": 178.031875,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 7.212333,
+          "netHeapBytes": 389040,
+          "settledMs": 178.254375,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      }
+    },
+    {
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 7.93325,
+          "netHeapBytes": 177072,
+          "settledMs": 174.376083,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 8.695333,
+          "netHeapBytes": 386704,
+          "settledMs": 176.932208,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      },
+      "withProxy": {
+        "body": {
+          "dispatchMs": 8.145083,
+          "netHeapBytes": 173072,
+          "settledMs": 174.230583,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 9.254083,
+          "netHeapBytes": 387440,
+          "settledMs": 178.034083,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      }
+    },
+    {
+      "withProxy": {
+        "body": {
+          "dispatchMs": 8.473333,
+          "netHeapBytes": 168672,
+          "settledMs": 176.997833,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 8.8375,
+          "netHeapBytes": 389536,
+          "settledMs": 177.60325,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      },
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 7.96825,
+          "netHeapBytes": 171008,
+          "settledMs": 179.113458,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 7.556916,
+          "netHeapBytes": 384080,
+          "settledMs": 178.628791,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      }
+    },
+    {
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 8.2465,
+          "netHeapBytes": 166672,
+          "settledMs": 169.170208,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 8.556584,
+          "netHeapBytes": 373744,
+          "settledMs": 178.19,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      },
+      "withProxy": {
+        "body": {
+          "dispatchMs": 7.878333,
+          "netHeapBytes": 171584,
+          "settledMs": 171.78775,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 8.586208,
+          "netHeapBytes": 389104,
+          "settledMs": 179.657333,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      }
+    },
+    {
+      "withProxy": {
+        "body": {
+          "dispatchMs": 8.234291,
+          "netHeapBytes": 167360,
+          "settledMs": 179.281125,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 7.805334,
+          "netHeapBytes": 389280,
+          "settledMs": 178.021667,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      },
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 7.913292,
+          "netHeapBytes": 186528,
+          "settledMs": 170.063167,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 7.459292,
+          "netHeapBytes": 384048,
+          "settledMs": 176.737375,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      }
+    },
+    {
+      "withoutProxy": {
+        "body": {
+          "dispatchMs": 8.386,
+          "netHeapBytes": 176560,
+          "settledMs": 178.15425,
+          "steps": [
+            {
+              "focus": "transcript",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 65
+        },
+        "table": {
+          "dispatchMs": 9.066209,
+          "netHeapBytes": 389104,
+          "settledMs": 169.797417,
+          "steps": [
+            {
+              "focus": "AIReadingTextView",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 23,
+          "visibleViews": 67
+        }
+      },
+      "withProxy": {
+        "body": {
+          "dispatchMs": 7.962417,
+          "netHeapBytes": 169952,
+          "settledMs": 178.991459,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 209.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 66
+        },
+        "table": {
+          "dispatchMs": 7.791166,
+          "netHeapBytes": 373120,
+          "settledMs": 178.333875,
+          "steps": [
+            {
+              "focus": "TeXeed.AI.SameConversationLink",
+              "scroll": 313.375,
+              "step": "click",
+              "targetY": 0
+            }
+          ],
+          "visibleControls": 24,
+          "visibleViews": 68
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "body": {
+      "dispatchMs": 0.2118329999999995,
+      "settledMs": 0.8372090000000014,
+      "netHeapBytes": -2336,
+      "visibleControls": 1,
+      "visibleViews": 1
+    },
+    "table": {
+      "dispatchMs": 0.02962399999999832,
+      "settledMs": 1.284292000000022,
+      "netHeapBytes": 5232,
+      "visibleControls": 1,
+      "visibleViews": 1
+    }
+  }
+}

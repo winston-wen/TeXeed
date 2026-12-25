@@ -1,0 +1,216 @@
+[
+  {
+    "afterScreenY": 397.875,
+    "failed": {
+      "afterY": 1373.875,
+      "anchorBaseline": 22.175,
+      "anchorHeight": 28.125,
+      "box": [
+        48,
+        1217.3,
+        763,
+        140.625
+      ],
+      "drawnLines": [
+        {
+          "text": "[图片] 海盐刻度 Calibration blueprint 2026 左缘标记 first datum point 白鹭样本 maximum",
+          "y": -136.89999999999998
+        },
+        {
+          "text": "width reference 蓝色读数 Screen coordinate 1024 深色边界 alignment verification 第二行末尾",
+          "y": -108.77499999999998
+        },
+        {
+          "text": "figure caption constraint 浅色背景 TextBlock wrapped mixed Latin 数字与冬青中文连续标注",
+          "y": -80.64999999999998
+        },
+        {
+          "text": "baseline measurement 锚点保持 vertical position compare 最后一段 end marker 末尾红线 · 无",
+          "y": -52.52499999999998
+        },
+        {
+          "text": "法读取此图片格式或地址",
+          "y": -21.790000000000077
+        }
+      ],
+      "imageBacked": false
+    },
+    "held": {
+      "afterY": 1373.875,
+      "anchorBaseline": 22.175,
+      "anchorHeight": 28.125,
+      "box": [
+        48,
+        1217.3,
+        763,
+        140.625
+      ],
+      "drawnLines": [
+        {
+          "text": "[图片] 海盐刻度 Calibration blueprint 2026 左缘标记 first datum point 白鹭样本 maximum",
+          "y": -136.89999999999998
+        },
+        {
+          "text": "width reference 蓝色读数 Screen coordinate 1024 深色边界 alignment verification 第二行末尾",
+          "y": -108.77499999999998
+        },
+        {
+          "text": "figure caption constraint 浅色背景 TextBlock wrapped mixed Latin 数字与冬青中文连续标注",
+          "y": -80.64999999999998
+        },
+        {
+          "text": "baseline measurement 锚点保持 vertical position compare 最后一段 end marker 末尾红线 · 正",
+          "y": -52.52499999999998
+        },
+        {
+          "text": "在读取图片",
+          "y": -21.790000000000077
+        }
+      ],
+      "imageBacked": false
+    },
+    "heldMilliseconds": 524.453458,
+    "lightAfterScreenY": 397.875,
+    "netLiveHeapBytes": 29180896,
+    "readyMilliseconds": 608.829542,
+    "settledMilliseconds": 996.804083,
+    "table": {
+      "boxWidth": 62,
+      "clipWidth": 62,
+      "documentWidth": 1052,
+      "lineHeight": 25
+    },
+    "visibleControls": 22,
+    "visibleViews": 64,
+    "width": 876
+  },
+  {
+    "afterScreenY": 371.875,
+    "failed": {
+      "afterY": 1373.875,
+      "anchorBaseline": 22.175,
+      "anchorHeight": 28.125,
+      "box": [
+        48,
+        1048.55,
+        337,
+        309.375
+      ],
+      "drawnLines": [
+        {
+          "text": "[图片] 海盐刻度 Calibration blueprint",
+          "y": -305.65
+        },
+        {
+          "text": "2026 左缘标记 first datum point 白鹭样本",
+          "y": -277.525
+        },
+        {
+          "text": "maximum width reference 蓝色读数",
+          "y": -249.39999999999998
+        },
+        {
+          "text": "Screen coordinate 1024 深色边界",
+          "y": -221.27499999999998
+        },
+        {
+          "text": "alignment verification 第二行末尾 figure",
+          "y": -193.14999999999998
+        },
+        {
+          "text": "caption constraint 浅色背景 TextBlock",
+          "y": -165.02499999999998
+        },
+        {
+          "text": "wrapped mixed Latin 数字与冬青中文连续",
+          "y": -136.89999999999998
+        },
+        {
+          "text": "标注 baseline measurement 锚点保持",
+          "y": -108.77499999999998
+        },
+        {
+          "text": "vertical position compare 最后一段 end",
+          "y": -80.64999999999998
+        },
+        {
+          "text": "marker 末尾红线 · 无法读取此图片格式或",
+          "y": -52.52499999999998
+        },
+        {
+          "text": "地址",
+          "y": -21.790000000000077
+        }
+      ],
+      "imageBacked": false
+    },
+    "held": {
+      "afterY": 1373.875,
+      "anchorBaseline": 22.175,
+      "anchorHeight": 28.125,
+      "box": [
+        48,
+        1076.675,
+        337,
+        281.25
+      ],
+      "drawnLines": [
+        {
+          "text": "[图片] 海盐刻度 Calibration blueprint",
+          "y": -277.525
+        },
+        {
+          "text": "2026 左缘标记 first datum point 白鹭样本",
+          "y": -249.39999999999998
+        },
+        {
+          "text": "maximum width reference 蓝色读数",
+          "y": -221.27499999999998
+        },
+        {
+          "text": "Screen coordinate 1024 深色边界",
+          "y": -193.14999999999998
+        },
+        {
+          "text": "alignment verification 第二行末尾 figure",
+          "y": -165.02499999999998
+        },
+        {
+          "text": "caption constraint 浅色背景 TextBlock",
+          "y": -136.89999999999998
+        },
+        {
+          "text": "wrapped mixed Latin 数字与冬青中文连续",
+          "y": -108.77499999999998
+        },
+        {
+          "text": "标注 baseline measurement 锚点保持",
+          "y": -80.64999999999998
+        },
+        {
+          "text": "vertical position compare 最后一段 end",
+          "y": -52.52499999999998
+        },
+        {
+          "text": "marker 末尾红线 · 正在读取图片",
+          "y": -24.399999999999977
+        }
+      ],
+      "imageBacked": false
+    },
+    "heldMilliseconds": 410.834084,
+    "lightAfterScreenY": 371.875,
+    "netLiveHeapBytes": 32715024,
+    "readyMilliseconds": 522.3865,
+    "settledMilliseconds": 927.542125,
+    "table": {
+      "boxWidth": 62,
+      "clipWidth": 62,
+      "documentWidth": 1052,
+      "lineHeight": 25
+    },
+    "visibleControls": 22,
+    "visibleViews": 64,
+    "width": 450
+  }
+]

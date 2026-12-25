@@ -1,0 +1,258 @@
+{
+  "baseline": "a494f8326b1ba4dfaadf2963a58906ca3a17204b",
+  "candidate": "0.6.21 (154)",
+  "machine": "Mac arm64, macOS 27.2.1 (26B7131)",
+  "warmupPairsDiscarded": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "menuSyncMs": 0.6000000014901161,
+        "menuSettledMs": 13.5,
+        "visibleCommands": 6,
+        "netHeapBytes": 34384
+      },
+      "before": {
+        "menuSyncMs": 0.3999999985098839,
+        "menuSettledMs": 13.899999998509884,
+        "visibleCommands": 6,
+        "netHeapBytes": 26768
+      }
+    },
+    {
+      "before": {
+        "menuSyncMs": 0.30000000447034836,
+        "menuSettledMs": 14.600000001490116,
+        "visibleCommands": 6,
+        "netHeapBytes": 26588
+      },
+      "candidate": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 14.5,
+        "visibleCommands": 6,
+        "netHeapBytes": 27064
+      }
+    },
+    {
+      "candidate": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 14.5,
+        "visibleCommands": 6,
+        "netHeapBytes": 27244
+      },
+      "before": {
+        "menuSyncMs": 0.3999999985098839,
+        "menuSettledMs": 14.100000001490116,
+        "visibleCommands": 6,
+        "netHeapBytes": 26344
+      }
+    },
+    {
+      "before": {
+        "menuSyncMs": 0.3999999985098839,
+        "menuSettledMs": 14.300000004470348,
+        "visibleCommands": 6,
+        "netHeapBytes": 40744
+      },
+      "candidate": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 13.899999998509884,
+        "visibleCommands": 6,
+        "netHeapBytes": 41252
+      }
+    },
+    {
+      "candidate": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 14.300000004470348,
+        "visibleCommands": 6,
+        "netHeapBytes": 27932
+      },
+      "before": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 14.300000004470348,
+        "visibleCommands": 6,
+        "netHeapBytes": 27020
+      }
+    },
+    {
+      "before": {
+        "menuSyncMs": 0.4000000059604645,
+        "menuSettledMs": 14.5,
+        "visibleCommands": 6,
+        "netHeapBytes": 27684
+      },
+      "candidate": {
+        "menuSyncMs": 0.5999999940395355,
+        "menuSettledMs": 14.299999997019768,
+        "visibleCommands": 6,
+        "netHeapBytes": 41040
+      }
+    },
+    {
+      "candidate": {
+        "menuSyncMs": 0.3999999985098839,
+        "menuSettledMs": 14.600000001490116,
+        "visibleCommands": 6,
+        "netHeapBytes": 27348
+      },
+      "before": {
+        "menuSyncMs": 0.5,
+        "menuSettledMs": 14.399999998509884,
+        "visibleCommands": 6,
+        "netHeapBytes": 26360
+      }
+    }
+  ],
+  "verification": [
+    {
+      "theme": "dark",
+      "main": [
+        16,
+        40.25,
+        147.15625,
+        91.296875
+      ],
+      "recent": [
+        144.15625,
+        99.78125,
+        303.375,
+        179.59375
+      ],
+      "rows": [
+        [
+          4,
+          4,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          31.765625,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          59.53125,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          87.296875,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          115.0625,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          147.828125,
+          281.375,
+          27.765625
+        ]
+      ],
+      "tooltips": [
+        [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午",
+          "最后发送：2026-12-07 (+8) 14:02:00"
+        ],
+        [
+          "123456789012345",
+          "最后发送：2026-12-07 (+8) 14:01:00"
+        ],
+        [
+          "1234567890123456-ASCII",
+          "最后发送：2026-12-07 (+8) 14:00:00"
+        ],
+        [
+          "0123456789ABCD👩‍👩‍👧‍👦尾端",
+          "最后发送：2026-12-07 (+8) 13:59:00"
+        ],
+        [
+          "短标题",
+          "最后发送：2026-12-07 (+8) 13:58:00"
+        ]
+      ]
+    },
+    {
+      "theme": "light",
+      "main": [
+        16,
+        40.25,
+        147.15625,
+        91.296875
+      ],
+      "recent": [
+        144.15625,
+        99.78125,
+        303.375,
+        179.59375
+      ],
+      "rows": [
+        [
+          4,
+          4,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          31.765625,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          59.53125,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          87.296875,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          115.0625,
+          281.375,
+          27.765625
+        ],
+        [
+          4,
+          147.828125,
+          281.375,
+          27.765625
+        ]
+      ],
+      "tooltips": [
+        [
+          "甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午",
+          "最后发送：2026-12-07 (+8) 14:02:00"
+        ],
+        [
+          "123456789012345",
+          "最后发送：2026-12-07 (+8) 14:01:00"
+        ],
+        [
+          "1234567890123456-ASCII",
+          "最后发送：2026-12-07 (+8) 14:00:00"
+        ],
+        [
+          "0123456789ABCD👩‍👩‍👧‍👦尾端",
+          "最后发送：2026-12-07 (+8) 13:59:00"
+        ],
+        [
+          "短标题",
+          "最后发送：2026-12-07 (+8) 13:58:00"
+        ]
+      ]
+    }
+  ]
+}

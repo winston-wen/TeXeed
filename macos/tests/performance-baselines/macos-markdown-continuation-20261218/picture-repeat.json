@@ -1,0 +1,172 @@
+{
+  "beforeRevision": "6840e0e9",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 500.662791,
+      "milliseconds": 268.178875,
+      "netLiveMallocBytes": 1791216,
+      "typeBytes": 874000,
+      "typeMS": 1295.469208
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 501.4975,
+      "milliseconds": 264.258958,
+      "netLiveMallocBytes": 1801344,
+      "typeBytes": 865056,
+      "typeMS": 1302.357875
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 504.432625,
+      "milliseconds": 261.643959,
+      "netLiveMallocBytes": 1824992,
+      "typeBytes": 779040,
+      "typeMS": 1301.488292
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 504.679875,
+      "milliseconds": 262.096166,
+      "netLiveMallocBytes": 1782160,
+      "typeBytes": 866288,
+      "typeMS": 1303.647042
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 508.327417,
+      "milliseconds": 271.096,
+      "netLiveMallocBytes": 1814048,
+      "typeBytes": 874496,
+      "typeMS": 1347.596542
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 499.750959,
+      "milliseconds": 244.287917,
+      "netLiveMallocBytes": 1640128,
+      "typeBytes": 1063552,
+      "typeMS": 1312.372875
+    },
+    {
+      "clip": 87,
+      "controls": 2,
+      "immediateMS": 499.55175,
+      "milliseconds": 253.665167,
+      "netLiveMallocBytes": 1769936,
+      "typeBytes": 954208,
+      "typeMS": 1312.559417
+    }
+  ],
+  "candidate": [
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.51525,
+      "milliseconds": 336.116,
+      "netLiveMallocBytes": 1281168,
+      "typeBytes": 375792,
+      "typeMS": 204.324958
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.451125,
+      "milliseconds": 345.427584,
+      "netLiveMallocBytes": 1080304,
+      "typeBytes": 172224,
+      "typeMS": 204.635834
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.36925,
+      "milliseconds": 330.5645,
+      "netLiveMallocBytes": 1276656,
+      "typeBytes": 366736,
+      "typeMS": 213.471667
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.353042,
+      "milliseconds": 343.137792,
+      "netLiveMallocBytes": 1117360,
+      "typeBytes": 371840,
+      "typeMS": 211.901375
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.409042,
+      "milliseconds": 331.703125,
+      "netLiveMallocBytes": 1281936,
+      "typeBytes": 374944,
+      "typeMS": 212.122833
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.439625,
+      "milliseconds": 333.169708,
+      "netLiveMallocBytes": 1296704,
+      "typeBytes": 371120,
+      "typeMS": 213.7795
+    },
+    {
+      "clip": -6,
+      "controls": 2,
+      "immediateMS": 1.427792,
+      "milliseconds": 335.538625,
+      "netLiveMallocBytes": 1270240,
+      "typeBytes": 202368,
+      "typeMS": 206.579833
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 262.096166,
+      "candidateMedian": 335.538625,
+      "pairedDeltaMedian": 81.04162600000001
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1791216,
+      "candidateMedian": 1276656,
+      "pairedDeltaMedian": -532112
+    },
+    "controls": {
+      "beforeMedian": 2,
+      "candidateMedian": 2,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 1303.647042,
+      "candidateMedian": 211.901375,
+      "pairedDeltaMedian": -1097.722041
+    },
+    "typeBytes": {
+      "beforeMedian": 874000,
+      "candidateMedian": 371120,
+      "pairedDeltaMedian": -499552
+    },
+    "immediateMS": {
+      "beforeMedian": 501.4975,
+      "candidateMedian": 1.427792,
+      "pairedDeltaMedian": -500.046375
+    },
+    "clip": {
+      "beforeMedian": 87,
+      "candidateMedian": -6,
+      "pairedDeltaMedian": -93
+    }
+  },
+  "control": "continuation"
+}

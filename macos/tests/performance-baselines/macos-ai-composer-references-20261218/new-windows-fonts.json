@@ -1,0 +1,357 @@
+{
+  "baseline": "47206841",
+  "pixelScale": 4,
+  "warmupPairs": 1,
+  "settleMs": 36,
+  "pairs": [
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 0.8664999986649491,
+          "liveBytes": 1143872,
+          "paneControls": 19,
+          "settledMs": 39.913624998007435
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 78.89029166835826,
+          "liveBytes": 8717792,
+          "paneControls": 19,
+          "settledMs": 115.55745833175024
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.005333335138857365,
+          "liveBytes": -55712,
+          "paneControls": 19,
+          "settledMs": 38.044208333303686
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9853750016191043,
+          "liveBytes": 1014688,
+          "paneControls": 19,
+          "settledMs": 38.02295833156677
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 80.38333333388437,
+          "liveBytes": 8772528,
+          "paneControls": 19,
+          "settledMs": 118.24904166860506
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.006041671440470964,
+          "liveBytes": -1984,
+          "paneControls": 19,
+          "settledMs": 38.737458336981945
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9875416653812863,
+          "liveBytes": 1018800,
+          "paneControls": 19,
+          "settledMs": 42.44387499784352
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 70.86379166867118,
+          "liveBytes": 8780096,
+          "paneControls": 19,
+          "settledMs": 109.0313333334052
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.007083333912305534,
+          "liveBytes": -2496,
+          "paneControls": 19,
+          "settledMs": 40.54208333400311
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 1.3347083367989399,
+          "liveBytes": 1143776,
+          "paneControls": 19,
+          "settledMs": 40.62279166828375
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 71.38941666926257,
+          "liveBytes": 8637328,
+          "paneControls": 19,
+          "settledMs": 111.2157500028843
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.006666668923571706,
+          "liveBytes": 2368,
+          "paneControls": 19,
+          "settledMs": 38.8423333351966
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 0.9424166710232385,
+          "liveBytes": 1146176,
+          "paneControls": 19,
+          "settledMs": 43.978291665553115
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 70.84654166828841,
+          "liveBytes": 8653472,
+          "paneControls": 19,
+          "settledMs": 109.92154166888213
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.006000002031214535,
+          "liveBytes": -6112,
+          "paneControls": 19,
+          "settledMs": 40.8962083311053
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9750833341968246,
+          "liveBytes": 1025040,
+          "paneControls": 19,
+          "settledMs": 42.93816666904604
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 69.66895833465969,
+          "liveBytes": 8759456,
+          "paneControls": 19,
+          "settledMs": 106.37558333110064
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.00587499380344525,
+          "liveBytes": -1952,
+          "paneControls": 19,
+          "settledMs": 41.308208332338836
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9124999996856786,
+          "liveBytes": 1024000,
+          "paneControls": 19,
+          "settledMs": 37.78170833538752
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 70.58374999905936,
+          "liveBytes": 8768704,
+          "paneControls": 19,
+          "settledMs": 107.0501666617929
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.0047083376557566226,
+          "liveBytes": -1984,
+          "paneControls": 19,
+          "settledMs": 38.68795833113836
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 1.3392916662269272,
+          "liveBytes": 1144960,
+          "paneControls": 19,
+          "settledMs": 39.44924999814248
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 72.99133333435748,
+          "liveBytes": 8638128,
+          "paneControls": 19,
+          "settledMs": 112.0535416630446
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.0076666619861498475,
+          "liveBytes": -1808,
+          "paneControls": 19,
+          "settledMs": 41.58683332934743
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 0.9027083360706456,
+          "liveBytes": 1141056,
+          "paneControls": 19,
+          "settledMs": 37.3002083360916
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 70.48170833149925,
+          "liveBytes": 8652096,
+          "paneControls": 19,
+          "settledMs": 110.55120833043475
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.006083333573769778,
+          "liveBytes": -1984,
+          "paneControls": 19,
+          "settledMs": 37.272375004249625
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9579166653566062,
+          "liveBytes": 1007296,
+          "paneControls": 19,
+          "settledMs": 37.732999997388106
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 82.49329166574171,
+          "liveBytes": 8773568,
+          "paneControls": 19,
+          "settledMs": 120.15891666669631
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.006083333573769778,
+          "liveBytes": -1984,
+          "paneControls": 19,
+          "settledMs": 39.34624999965308
+        }
+      }
+    },
+    {
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 1.0320833389414474,
+          "liveBytes": 1019376,
+          "paneControls": 19,
+          "settledMs": 43.481500004418194
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 77.63191666890634,
+          "liveBytes": 8763632,
+          "paneControls": 19,
+          "settledMs": 116.34191666962579
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.006291666068136692,
+          "liveBytes": 2144,
+          "paneControls": 19,
+          "settledMs": 43.23587499675341
+        }
+      },
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 0.9393750005983748,
+          "liveBytes": 1145152,
+          "paneControls": 19,
+          "settledMs": 37.906375000602566
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 82.06733333645388,
+          "liveBytes": 8655232,
+          "paneControls": 19,
+          "settledMs": 119.82429166528163
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.006166665116325021,
+          "liveBytes": -2304,
+          "paneControls": 19,
+          "settledMs": 38.82620833610417
+        }
+      }
+    },
+    {
+      "candidate": {
+        "narrow": {
+          "controls": 10,
+          "layoutMs": 0.9267083369195461,
+          "liveBytes": 1144976,
+          "paneControls": 19,
+          "settledMs": 41.29958333214745
+        },
+        "open": {
+          "controls": 10,
+          "layoutMs": 78.03525000053924,
+          "liveBytes": 8646464,
+          "paneControls": 19,
+          "settledMs": 115.77229166141478
+        },
+        "widen": {
+          "controls": 10,
+          "layoutMs": 0.005458336090669036,
+          "liveBytes": -1728,
+          "paneControls": 19,
+          "settledMs": 42.99312499642838
+        }
+      },
+      "before": {
+        "narrow": {
+          "controls": 12,
+          "layoutMs": 0.9878750061034225,
+          "liveBytes": 1013232,
+          "paneControls": 19,
+          "settledMs": 41.5700416706386
+        },
+        "open": {
+          "controls": 12,
+          "layoutMs": 78.45654166885652,
+          "liveBytes": 8761456,
+          "paneControls": 19,
+          "settledMs": 114.65020833566086
+        },
+        "widen": {
+          "controls": 12,
+          "layoutMs": 0.005374997272156179,
+          "liveBytes": -2096,
+          "paneControls": 19,
+          "settledMs": 41.613374996813945
+        }
+      }
+    }
+  ],
+  "widths": [
+    850,
+    540,
+    380,
+    260
+  ],
+  "captionWidths": [
+    572,
+    490,
+    380,
+    520,
+    260
+  ]
+}

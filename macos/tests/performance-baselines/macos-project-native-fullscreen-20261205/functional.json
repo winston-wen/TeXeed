@@ -1,0 +1,571 @@
+{
+  "switchProjects": {
+    "closeDuringNativeEntry": {
+      "displayedMs": 197.014,
+      "liveMallocBytes": 53968,
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "readyMs": 197.004833,
+      "settledMs": 587.543792,
+      "visibleControls": 34
+    },
+    "firstA": {
+      "displayedMs": 2980.025709,
+      "liveMallocBytes": 1616640,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 2980.003084,
+      "settledMs": 3364.3595,
+      "visibleControls": 34
+    },
+    "firstCMaximized": {
+      "displayedMs": 173.771792,
+      "liveMallocBytes": 96272,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 173.748125,
+      "settledMs": 576.682459,
+      "visibleControls": 34
+    },
+    "firstIndependentB": {
+      "displayedMs": 157.707667,
+      "liveMallocBytes": 365072,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 157.687584,
+      "settledMs": 542.428,
+      "visibleControls": 34
+    },
+    "firstSameFolderIndependent": {
+      "displayedMs": 178.616792,
+      "liveMallocBytes": -113904,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 178.595208,
+      "settledMs": 562.19925,
+      "visibleControls": 34
+    },
+    "firstSharedProject": {
+      "displayedMs": 158.209042,
+      "liveMallocBytes": 163696,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 158.1955,
+      "settledMs": 542.330792,
+      "visibleControls": 34
+    },
+    "fullscreenAfterRetry": {
+      "fullscreen": true,
+      "maximized": false,
+      "ordinaryFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "requests": [
+        [
+          105,
+          345,
+          760,
+          450
+        ],
+        [
+          182,
+          269,
+          760,
+          470
+        ],
+        [
+          105,
+          345,
+          760,
+          450
+        ],
+        [
+          0,
+          77,
+          1352,
+          772
+        ],
+        [
+          105,
+          345,
+          760,
+          450
+        ],
+        [
+          105,
+          345,
+          760,
+          450
+        ],
+        [
+          182,
+          269,
+          760,
+          470
+        ],
+        [
+          182,
+          269,
+          760,
+          470
+        ]
+      ]
+    },
+    "fullScreenTargetWhileInactive": {
+      "displayedMs": 231.446042,
+      "liveMallocBytes": 258288,
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "readyMs": 228.671875,
+      "settledMs": 612.180708,
+      "visibleControls": 34
+    },
+    "knownInvalidMaximized": {
+      "displayedMs": 194.0555,
+      "liveMallocBytes": 252656,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 190.298292,
+      "settledMs": 580.55825,
+      "visibleControls": 34
+    },
+    "knownInvalidNormal": {
+      "displayedMs": 211.468875,
+      "liveMallocBytes": 261968,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 208.864791,
+      "settledMs": 592.614708,
+      "visibleControls": 34
+    },
+    "latestOrdinaryAfterRapidSwitch": {
+      "fullscreen": false,
+      "maximized": false,
+      "ordinaryFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "requests": [
+        [
+          105,
+          345,
+          760,
+          450
+        ],
+        [
+          182,
+          269,
+          760,
+          470
+        ],
+        [
+          105,
+          345,
+          760,
+          450
+        ]
+      ]
+    },
+    "maximizeBeforeEnteringFullscreen": {
+      "displayedMs": 178.02075,
+      "liveMallocBytes": -3872,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 177.989375,
+      "settledMs": 558.608375,
+      "visibleControls": 34
+    },
+    "ordinaryAfterFullscreen": {
+      "fullscreen": false,
+      "maximized": false,
+      "ordinaryFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "requests": [
+        [
+          105,
+          345,
+          760,
+          450
+        ]
+      ]
+    },
+    "ordinaryAfterRetry": {
+      "displayedMs": 191.235209,
+      "liveMallocBytes": -46160,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 191.179167,
+      "settledMs": 577.559042,
+      "visibleControls": 34
+    },
+    "reopenA": {
+      "displayedMs": 167.180292,
+      "liveMallocBytes": -122720,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 167.170542,
+      "settledMs": 549.262667,
+      "visibleControls": 34
+    },
+    "reopenB": {
+      "displayedMs": 168.223958,
+      "liveMallocBytes": 20864,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 168.2155,
+      "settledMs": 553.098833,
+      "visibleControls": 34
+    },
+    "reopenC": {
+      "displayedMs": 158.310125,
+      "liveMallocBytes": -171312,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 158.301333,
+      "settledMs": 563.737083,
+      "visibleControls": 34
+    },
+    "reopenSameFolderIndependent": {
+      "displayedMs": 153.177625,
+      "liveMallocBytes": 24560,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 153.168708,
+      "settledMs": 534.100833,
+      "visibleControls": 34
+    },
+    "reopenSameFolderMain": {
+      "displayedMs": 241.410417,
+      "liveMallocBytes": -203968,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 241.402,
+      "settledMs": 628.336167,
+      "visibleControls": 34
+    },
+    "replacePendingDuringEnter": {
+      "displayedMs": 163.710167,
+      "liveMallocBytes": 281872,
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "readyMs": 163.663417,
+      "settledMs": 543.94775,
+      "visibleControls": 34
+    },
+    "replacePendingDuringExit": {
+      "displayedMs": 183.091875,
+      "liveMallocBytes": 69408,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 183.079125,
+      "settledMs": 564.227666,
+      "visibleControls": 34
+    },
+    "restoreWhileNativeFullscreen": {
+      "displayedMs": 227.79025,
+      "liveMallocBytes": -294432,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 227.756959,
+      "settledMs": 610.671959,
+      "visibleControls": 34
+    },
+    "sameProjectEntry": {
+      "displayedMs": 147.058417,
+      "liveMallocBytes": 469552,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 147.03025,
+      "settledMs": 537.369084,
+      "visibleControls": 41
+    },
+    "switchBetweenSavedFullscreenProjects": {
+      "displayedMs": 202.462,
+      "liveMallocBytes": 40576,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 202.438792,
+      "settledMs": 587.65375,
+      "visibleControls": 34
+    },
+    "unknownInheritsFullscreen": {
+      "displayedMs": 175.581875,
+      "liveMallocBytes": 185280,
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "readyMs": 175.55475,
+      "settledMs": 579.388416,
+      "visibleControls": 34
+    }
+  },
+  "minimizedThenClosed": {
+    "minimizedProjectE": {
+      "displayedMs": 194.734208,
+      "liveMallocBytes": 502528,
+      "outerFrame": [
+        105,
+        312,
+        800,
+        450
+      ],
+      "readyMs": 194.719417,
+      "settledMs": 581.226375,
+      "visibleControls": 34
+    }
+  },
+  "fullscreenThenClosed": {
+    "fullscreenBeforeClose": {
+      "fullscreen": true,
+      "maximized": false,
+      "ordinaryFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "requests": []
+    },
+    "fullscreenProjectD": {
+      "displayedMs": 225.893125,
+      "liveMallocBytes": 457504,
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "readyMs": 225.866666,
+      "settledMs": 621.490208,
+      "visibleControls": 34
+    }
+  },
+  "coldLaunchA": {
+    "coldOpen": {
+      "displayedMs": 237.042375,
+      "liveMallocBytes": 5867280,
+      "outerFrame": [
+        145,
+        204,
+        910,
+        565
+      ],
+      "readyMs": 237.022667,
+      "settledMs": 619.972333,
+      "visibleControls": 34
+    }
+  },
+  "coldLaunchB": {
+    "coldOpen": {
+      "displayedMs": 233.60275,
+      "liveMallocBytes": 7588160,
+      "outerFrame": [
+        0,
+        77,
+        1352,
+        772
+      ],
+      "readyMs": 233.592917,
+      "settledMs": 639.034959,
+      "visibleControls": 34
+    }
+  },
+  "coldLaunchD": {
+    "coldLaunchEntered": {
+      "fullscreen": true,
+      "maximized": false,
+      "ordinaryFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "outerFrame": [
+        105,
+        345,
+        760,
+        450
+      ],
+      "requests": [
+        [
+          182,
+          269,
+          760,
+          470
+        ]
+      ]
+    },
+    "coldLaunchExited": {
+      "fullscreen": false,
+      "maximized": false,
+      "ordinaryFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "requests": [
+        [
+          182,
+          269,
+          760,
+          470
+        ]
+      ]
+    },
+    "coldOpenFullscreen": {
+      "displayedMs": 261.569458,
+      "liveMallocBytes": 5885136,
+      "outerFrame": [
+        182,
+        269,
+        760,
+        470
+      ],
+      "readyMs": 261.559291,
+      "settledMs": 650.84475,
+      "visibleControls": 34
+    }
+  },
+  "coldLaunchE": {
+    "coldOpen": {
+      "displayedMs": 195.595375,
+      "liveMallocBytes": 5935152,
+      "outerFrame": [
+        105,
+        312,
+        800,
+        450
+      ],
+      "readyMs": 192.467459,
+      "settledMs": 575.948417,
+      "visibleControls": 34
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "machine": "KUMA",
+  "release": "TeXeed 0.6.20 / 2235abb6",
+  "dpi": 192,
+  "origin": "GetWindowRect upper left including DWM outside resize edge; intervals are half-open DIP",
+  "ordinaryOuter": [700, 354.5],
+  "ordinaryClient": [6.5, 29, 687, 319],
+  "maximizedOuter": [1933, 952],
+  "maximumWidthRim": [6.5, 6.5],
+  "zones": {
+    "systemMenu": [6.5, 6.5, 17.5, 22],
+    "mainDrag": [24, 6.5, 564, 22],
+    "betweenMinimizeAndMaximize": [622.5, 6.5, 1, 22],
+    "minimize": [588, 6.5, 34.5, 22],
+    "maximize": [623.5, 6.5, 34.5, 22],
+    "close": [658, 6.5, 35.5, 22]
+  },
+  "printWindowGlyphCenters": [
+    {"kind": "minimize", "center": [578, 14.5], "actualHit": "HTCAPTION"},
+    {"kind": "maximize", "center": [623.5, 14.5], "actualHit": "HTMAXBUTTON"},
+    {"kind": "close", "center": [670, 14.5], "actualHit": "HTCLOSE"}
+  ],
+  "notes": [
+    "PrintWindow's title painting and native input were captured together but did not align at minimize. The isolated desktop DC did not yield a readable real-screen caption.",
+    "Title double-click maximizes and restores without taking key focus away from the decision window.",
+    "Minimize affects only the decision window and gives its owner key focus; restoring gives it back.",
+    "The app icon is the green sprout and book. WM_CONTEXTMENU on it opened the system menu. Native icon double-click closed the tool and returned no choice.",
+    "No project commands executed; isolated loopback."
+  ]
+}

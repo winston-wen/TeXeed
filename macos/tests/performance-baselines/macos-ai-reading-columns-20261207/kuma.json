@@ -1,0 +1,1549 @@
+{
+  "machine": "KUMA",
+  "version": "0.6.20+2235abb6fdc1bee8175420078b3f5ffaff6cbe6a",
+  "sha256": "0E69ECEACAA4BFA3E95C4546A4EBFE92BA34F3C5E77A18E04569B02CD13C63B1",
+  "dpi": 192,
+  "theme": "ristretto",
+  "backendRequests": 0,
+  "layouts": [
+    {
+      "name": "wide",
+      "width": 876,
+      "markdownWidth": 785,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          22,
+          77.303333
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          392.5,
+          77.303333
+        ],
+        [
+          392.5,
+          115.43
+        ],
+        [
+          5,
+          182.556667
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "selectionKept": false,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Table",
+          "text": null,
+          "caretBox": null,
+          "margin": [
+            0,
+            4,
+            0,
+            12
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": 12,
+          "columns": [
+            {
+              "width": 1,
+              "unit": "Star"
+            },
+            {
+              "width": 1,
+              "unit": "Star"
+            }
+          ],
+          "children": [
+            {
+              "type": "TableRowGroup",
+              "text": null,
+              "caretBox": null,
+              "margin": null,
+              "padding": null,
+              "border": null,
+              "cellSpacing": null,
+              "columns": null,
+              "children": [
+                {
+                  "type": "TableRow",
+                  "text": null,
+                  "caretBox": null,
+                  "margin": null,
+                  "padding": null,
+                  "border": null,
+                  "cellSpacing": null,
+                  "columns": null,
+                  "children": [
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 Alpha 首行。",
+                          "caretBox": [
+                            22,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 A2。",
+                          "caretBox": [
+                            22,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 Beta 首行。",
+                          "caretBox": [
+                            392.5,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 B2。",
+                          "caretBox": [
+                            392.5,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            164.10666666666665,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "threshold-plus",
+      "width": 652,
+      "markdownWidth": 561,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          22,
+          77.303333
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          280.5,
+          77.303333
+        ],
+        [
+          280.5,
+          115.43
+        ],
+        [
+          5,
+          182.556667
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "selectionKept": true,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Table",
+          "text": null,
+          "caretBox": null,
+          "margin": [
+            0,
+            4,
+            0,
+            12
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": 12,
+          "columns": [
+            {
+              "width": 1,
+              "unit": "Star"
+            },
+            {
+              "width": 1,
+              "unit": "Star"
+            }
+          ],
+          "children": [
+            {
+              "type": "TableRowGroup",
+              "text": null,
+              "caretBox": null,
+              "margin": null,
+              "padding": null,
+              "border": null,
+              "cellSpacing": null,
+              "columns": null,
+              "children": [
+                {
+                  "type": "TableRow",
+                  "text": null,
+                  "caretBox": null,
+                  "margin": null,
+                  "padding": null,
+                  "border": null,
+                  "cellSpacing": null,
+                  "columns": null,
+                  "children": [
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 Alpha 首行。",
+                          "caretBox": [
+                            22,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 A2。",
+                          "caretBox": [
+                            22,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 Beta 首行。",
+                          "caretBox": [
+                            280.5,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 B2。",
+                          "caretBox": [
+                            280.5,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            164.10666666666665,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "at-threshold",
+      "width": 651,
+      "markdownWidth": 560,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          22,
+          77.303333
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          280,
+          77.303333
+        ],
+        [
+          280,
+          115.43
+        ],
+        [
+          5,
+          182.556667
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "selectionKept": true,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Table",
+          "text": null,
+          "caretBox": null,
+          "margin": [
+            0,
+            4,
+            0,
+            12
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": 12,
+          "columns": [
+            {
+              "width": 1,
+              "unit": "Star"
+            },
+            {
+              "width": 1,
+              "unit": "Star"
+            }
+          ],
+          "children": [
+            {
+              "type": "TableRowGroup",
+              "text": null,
+              "caretBox": null,
+              "margin": null,
+              "padding": null,
+              "border": null,
+              "cellSpacing": null,
+              "columns": null,
+              "children": [
+                {
+                  "type": "TableRow",
+                  "text": null,
+                  "caretBox": null,
+                  "margin": null,
+                  "padding": null,
+                  "border": null,
+                  "cellSpacing": null,
+                  "columns": null,
+                  "children": [
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 Alpha 首行。",
+                          "caretBox": [
+                            22,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 A2。",
+                          "caretBox": [
+                            22,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 Beta 首行。",
+                          "caretBox": [
+                            280,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 B2。",
+                          "caretBox": [
+                            280,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            164.10666666666665,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "threshold-minus",
+      "width": 650,
+      "markdownWidth": 559,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          5,
+          60.303333
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.556667
+        ],
+        [
+          5,
+          174.683333
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "selectionKept": false,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 Alpha 首行。",
+          "caretBox": [
+            5,
+            41.85333333333333,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 A2。",
+          "caretBox": [
+            5,
+            79.98,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 Beta 首行。",
+          "caretBox": [
+            5,
+            118.10666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 B2。",
+          "caretBox": [
+            5,
+            156.23333333333332,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            194.35999999999999,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "pane-560",
+      "width": 560,
+      "markdownWidth": 469,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          5,
+          60.303333
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.556667
+        ],
+        [
+          5,
+          174.683333
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "selectionKept": true,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 Alpha 首行。",
+          "caretBox": [
+            5,
+            41.85333333333333,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 A2。",
+          "caretBox": [
+            5,
+            79.98,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 Beta 首行。",
+          "caretBox": [
+            5,
+            118.10666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 B2。",
+          "caretBox": [
+            5,
+            156.23333333333332,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            194.35999999999999,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "narrow",
+      "width": 450,
+      "markdownWidth": 359,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          5,
+          60.303333
+        ],
+        [
+          5,
+          98.43
+        ],
+        [
+          5,
+          136.556667
+        ],
+        [
+          5,
+          174.683333
+        ],
+        [
+          5,
+          212.81
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。",
+      "selectionKept": true,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 Alpha 首行。",
+          "caretBox": [
+            5,
+            41.85333333333333,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "左栏 A2。",
+          "caretBox": [
+            5,
+            79.98,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 Beta 首行。",
+          "caretBox": [
+            5,
+            118.10666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "右栏 B2。",
+          "caretBox": [
+            5,
+            156.23333333333332,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            194.35999999999999,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    },
+    {
+      "name": "return-wide",
+      "width": 876,
+      "markdownWidth": 785,
+      "words": [
+        [
+          5,
+          22.176667
+        ],
+        [
+          22,
+          77.303333
+        ],
+        [
+          22,
+          115.43
+        ],
+        [
+          392.5,
+          77.303333
+        ],
+        [
+          392.5,
+          115.43
+        ],
+        [
+          5,
+          182.556667
+        ]
+      ],
+      "clipboard": "引头 Before。\n左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n末段 After。",
+      "columnsClipboard": "左栏 Alpha 首行。\n左栏 A2。\n右栏 Beta 首行。\n右栏 B2。\n",
+      "selectionKept": false,
+      "tree": [
+        {
+          "type": "Paragraph",
+          "text": "引头 Before。",
+          "caretBox": [
+            5,
+            3.726666666666667,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        },
+        {
+          "type": "Table",
+          "text": null,
+          "caretBox": null,
+          "margin": [
+            0,
+            4,
+            0,
+            12
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": 12,
+          "columns": [
+            {
+              "width": 1,
+              "unit": "Star"
+            },
+            {
+              "width": 1,
+              "unit": "Star"
+            }
+          ],
+          "children": [
+            {
+              "type": "TableRowGroup",
+              "text": null,
+              "caretBox": null,
+              "margin": null,
+              "padding": null,
+              "border": null,
+              "cellSpacing": null,
+              "columns": null,
+              "children": [
+                {
+                  "type": "TableRow",
+                  "text": null,
+                  "caretBox": null,
+                  "margin": null,
+                  "padding": null,
+                  "border": null,
+                  "cellSpacing": null,
+                  "columns": null,
+                  "children": [
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 Alpha 首行。",
+                          "caretBox": [
+                            22,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "左栏 A2。",
+                          "caretBox": [
+                            22,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TableCell",
+                      "text": null,
+                      "caretBox": null,
+                      "margin": null,
+                      "padding": [
+                        10,
+                        10,
+                        10,
+                        10
+                      ],
+                      "border": [
+                        1,
+                        1,
+                        1,
+                        1
+                      ],
+                      "cellSpacing": null,
+                      "columns": null,
+                      "children": [
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 Beta 首行。",
+                          "caretBox": [
+                            392.5,
+                            58.85333333333333,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        },
+                        {
+                          "type": "Paragraph",
+                          "text": "右栏 B2。",
+                          "caretBox": [
+                            392.5,
+                            96.97999999999999,
+                            0,
+                            23.400000000000002
+                          ],
+                          "margin": [
+                            0,
+                            0,
+                            0,
+                            10
+                          ],
+                          "padding": null,
+                          "border": null,
+                          "cellSpacing": null,
+                          "columns": null,
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Paragraph",
+          "text": "末段 After。",
+          "caretBox": [
+            5,
+            164.10666666666665,
+            0,
+            23.400000000000002
+          ],
+          "margin": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "padding": null,
+          "border": null,
+          "cellSpacing": null,
+          "columns": null,
+          "children": []
+        }
+      ],
+      "originInPanel": [
+        51,
+        116.19
+      ]
+    }
+  ],
+  "coordinates": "Glyphs and caret boxes are FlowDocumentView-relative DIP. Drawing rectangles are panel-relative DIP."
+}

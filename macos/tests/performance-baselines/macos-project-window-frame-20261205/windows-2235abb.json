@@ -1,0 +1,1439 @@
+{
+  "commit": "2235abb",
+  "method": "Private native HWND, actual WPF MainWindow, disposable TeX fixtures and shared isolated profile on a single 192-DPI screen",
+  "dpi": 192,
+  "core": [
+    {
+      "step": "first A",
+      "route": "OpenAsync",
+      "target": "A/main.tex",
+      "active": "A/main.tex",
+      "state": "Normal",
+      "fullscreen": false,
+      "normalDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "restoreBoundsDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "currentPropertiesDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "actualLayoutDip": [
+        910,
+        565
+      ],
+      "actualHwndPx": [
+        290,
+        160,
+        2110,
+        1290
+      ],
+      "nativePlacement": {
+        "ShowCommand": 1,
+        "Flags": 0,
+        "normalPx": [
+          290,
+          160,
+          2110,
+          1290
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "A/main.tex",
+          "historyPath": "reading-history/0AB5E136A80F6989ECBB65F966770133F4C6D7288B5B307C139ECC923DBF4863.json",
+          "exists": false,
+          "normalDip": null,
+          "maximized": null,
+          "fullscreen": null
+        }
+      ],
+      "ms": 526.97
+    },
+    {
+      "step": "first B inherits A",
+      "route": "OpenSeparateProjectAsync",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Normal",
+      "fullscreen": false,
+      "normalDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "restoreBoundsDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "currentPropertiesDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "actualLayoutDip": [
+        910,
+        565
+      ],
+      "actualHwndPx": [
+        290,
+        160,
+        2110,
+        1290
+      ],
+      "nativePlacement": {
+        "ShowCommand": 1,
+        "Flags": 0,
+        "normalPx": [
+          290,
+          160,
+          2110,
+          1290
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "A/main.tex",
+          "historyPath": "reading-history/0AB5E136A80F6989ECBB65F966770133F4C6D7288B5B307C139ECC923DBF4863.json",
+          "exists": true,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "maximized": false,
+          "fullscreen": false
+        },
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": false,
+          "normalDip": null,
+          "maximized": null,
+          "fullscreen": null
+        }
+      ],
+      "ms": 736.51
+    },
+    {
+      "step": "B normal resized",
+      "route": "WPF Window position and dimensions",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Normal",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "actualLayoutDip": [
+        820,
+        480
+      ],
+      "actualHwndPx": [
+        120,
+        90,
+        1760,
+        1050
+      ],
+      "nativePlacement": {
+        "ShowCommand": 1,
+        "Flags": 0,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": false,
+          "normalDip": null,
+          "maximized": null,
+          "fullscreen": null
+        }
+      ],
+      "ms": 905.01
+    },
+    {
+      "step": "B maximized",
+      "route": "SystemCommands.MaximizeWindow",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Maximized",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "actualLayoutDip": [
+        1352,
+        687
+      ],
+      "actualHwndPx": [
+        0,
+        0,
+        2704,
+        1374
+      ],
+      "nativePlacement": {
+        "ShowCommand": 3,
+        "Flags": 2,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": false,
+          "normalDip": null,
+          "maximized": null,
+          "fullscreen": null
+        }
+      ],
+      "ms": 1008.8
+    },
+    {
+      "step": "first C inherits B",
+      "route": "OpenAsync",
+      "target": "C/main.tex",
+      "active": "C/main.tex",
+      "state": "Maximized",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "actualLayoutDip": [
+        1352,
+        687
+      ],
+      "actualHwndPx": [
+        0,
+        0,
+        2704,
+        1374
+      ],
+      "nativePlacement": {
+        "ShowCommand": 3,
+        "Flags": 2,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": true,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "maximized": true,
+          "fullscreen": false
+        },
+        {
+          "path": "C/main.tex",
+          "historyPath": "reading-history/1279757382661A18C94C1170F9887324E6AB44DF999AAB2627750EF07E4BD251.json",
+          "exists": false,
+          "normalDip": null,
+          "maximized": null,
+          "fullscreen": null
+        }
+      ],
+      "ms": 1121.17
+    },
+    {
+      "step": "return A",
+      "route": "OpenSeparateProjectAsync",
+      "target": "A/main.tex",
+      "active": "A/main.tex",
+      "state": "Normal",
+      "fullscreen": false,
+      "normalDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "restoreBoundsDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "currentPropertiesDip": [
+        145,
+        80,
+        910,
+        565
+      ],
+      "actualLayoutDip": [
+        910,
+        565
+      ],
+      "actualHwndPx": [
+        290,
+        160,
+        2110,
+        1290
+      ],
+      "nativePlacement": {
+        "ShowCommand": 1,
+        "Flags": 0,
+        "normalPx": [
+          290,
+          160,
+          2110,
+          1290
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "A/main.tex",
+          "historyPath": "reading-history/0AB5E136A80F6989ECBB65F966770133F4C6D7288B5B307C139ECC923DBF4863.json",
+          "exists": true,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "maximized": false,
+          "fullscreen": false
+        },
+        {
+          "path": "C/main.tex",
+          "historyPath": "reading-history/1279757382661A18C94C1170F9887324E6AB44DF999AAB2627750EF07E4BD251.json",
+          "exists": true,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "maximized": true,
+          "fullscreen": false
+        }
+      ],
+      "ms": 1264.21
+    },
+    {
+      "step": "return B",
+      "route": "OpenAsync",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Maximized",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        1352,
+        687
+      ],
+      "actualLayoutDip": [
+        1352,
+        687
+      ],
+      "actualHwndPx": [
+        0,
+        0,
+        2704,
+        1374
+      ],
+      "nativePlacement": {
+        "ShowCommand": 3,
+        "Flags": 2,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "A/main.tex",
+          "historyPath": "reading-history/0AB5E136A80F6989ECBB65F966770133F4C6D7288B5B307C139ECC923DBF4863.json",
+          "exists": true,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "maximized": false,
+          "fullscreen": false
+        },
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": true,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "maximized": true,
+          "fullscreen": false
+        }
+      ],
+      "ms": 1407.02
+    },
+    {
+      "step": "B restore normal",
+      "route": "SystemCommands.RestoreWindow",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Normal",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "actualLayoutDip": [
+        820,
+        480
+      ],
+      "actualHwndPx": [
+        120,
+        90,
+        1760,
+        1050
+      ],
+      "nativePlacement": {
+        "ShowCommand": 1,
+        "Flags": 0,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": true,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "maximized": true,
+          "fullscreen": false
+        }
+      ],
+      "ms": 1524.28
+    },
+    {
+      "step": "B before close",
+      "route": "SystemCommands.MaximizeWindow",
+      "target": "B/main.tex",
+      "active": "B/main.tex",
+      "state": "Maximized",
+      "fullscreen": false,
+      "normalDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "restoreBoundsDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "currentPropertiesDip": [
+        60,
+        45,
+        820,
+        480
+      ],
+      "actualLayoutDip": [
+        1352,
+        687
+      ],
+      "actualHwndPx": [
+        0,
+        0,
+        2704,
+        1374
+      ],
+      "nativePlacement": {
+        "ShowCommand": 3,
+        "Flags": 2,
+        "normalPx": [
+          120,
+          90,
+          1760,
+          1050
+        ]
+      },
+      "fullscreenReturnState": null,
+      "saved": [
+        {
+          "path": "B/main.tex",
+          "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+          "exists": true,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "maximized": true,
+          "fullscreen": false
+        }
+      ],
+      "ms": 1636.2
+    },
+    {
+      "step": "close maximized B",
+      "route": "WM_CLOSE -> WPF Closing/Closed",
+      "target": "B/main.tex",
+      "stateBefore": "Maximized",
+      "fullscreenBefore": false,
+      "hwndPxBefore": [
+        0,
+        0,
+        2704,
+        1374
+      ],
+      "hwndExistsAfter": false,
+      "notifications": [
+        {
+          "evt": "Closing",
+          "Cancel": true,
+          "state": "Maximized",
+          "full": false
+        },
+        {
+          "evt": "Closing",
+          "Cancel": false,
+          "state": "Maximized",
+          "full": false
+        },
+        {
+          "evt": "Closed"
+        }
+      ],
+      "saved": {
+        "path": "B/main.tex",
+        "historyPath": "reading-history/CFE85135CB30F0CE40E4A929196C7A5EE78F43FF9E306C957B2F1975BB219779.json",
+        "exists": true,
+        "normalDip": [
+          60,
+          45,
+          820,
+          480
+        ],
+        "maximized": true,
+        "fullscreen": false
+      },
+      "ms": 1655.37
+    }
+  ],
+  "separateRuns": {
+    "cold-A": {
+      "pid": 8436,
+      "dpi": 192,
+      "rows": [
+        {
+          "step": "cold open A",
+          "target": "A/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "restoreBoundsDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "actualHwndPx": [
+            290,
+            160,
+            2110,
+            1290
+          ],
+          "hwndExistsAfter": null
+        },
+        {
+          "step": "close cold A",
+          "target": "A/main.tex",
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false
+        }
+      ],
+      "differences": []
+    },
+    "cold-B": {
+      "pid": 14200,
+      "dpi": 192,
+      "rows": [
+        {
+          "step": "cold open B",
+          "target": "B/main.tex",
+          "state": "Maximized",
+          "fullscreen": false,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "restoreBoundsDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "actualHwndPx": [
+            0,
+            0,
+            2704,
+            1374
+          ],
+          "hwndExistsAfter": null
+        },
+        {
+          "step": "cold B restore normal",
+          "target": "B/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "restoreBoundsDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "actualHwndPx": [
+            120,
+            90,
+            1760,
+            1050
+          ],
+          "hwndExistsAfter": null
+        },
+        {
+          "step": "close cold B",
+          "target": "B/main.tex",
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false
+        }
+      ],
+      "differences": []
+    },
+    "cold-D": {
+      "pid": 7024,
+      "screen": {
+        "virtualDip": [
+          0,
+          0,
+          1352,
+          735
+        ],
+        "workDip": [
+          0,
+          0,
+          1352,
+          687
+        ],
+        "monitorPx": [
+          0,
+          0,
+          2704,
+          1470
+        ],
+        "workPx": [
+          0,
+          0,
+          2704,
+          1374
+        ]
+      },
+      "rows": [
+        {
+          "step": "cold open D",
+          "target": "D/main.tex",
+          "active": "D/main.tex",
+          "state": "Maximized",
+          "fullscreen": true,
+          "normalDip": [
+            182,
+            110,
+            760,
+            470
+          ],
+          "restoreBoundsDip": [
+            182,
+            110,
+            760,
+            470
+          ],
+          "actualHwndPx": [
+            0,
+            0,
+            2704,
+            1470
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "cold D exit fullscreen",
+          "target": "D/main.tex",
+          "active": "D/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            182,
+            110,
+            760,
+            470
+          ],
+          "restoreBoundsDip": [
+            182,
+            110,
+            760,
+            470
+          ],
+          "actualHwndPx": [
+            364,
+            220,
+            1884,
+            1160
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "close cold D",
+          "target": "D/main.tex",
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false,
+          "editor": null,
+          "otherHistoryExists": null
+        }
+      ],
+      "differences": []
+    },
+    "seed-E": {
+      "pid": 11720,
+      "screen": {
+        "virtualDip": [
+          0,
+          0,
+          1352,
+          735
+        ],
+        "workDip": [
+          0,
+          0,
+          1352,
+          687
+        ],
+        "monitorPx": [
+          0,
+          0,
+          2704,
+          1470
+        ],
+        "workPx": [
+          0,
+          0,
+          2704,
+          1374
+        ]
+      },
+      "rows": [
+        {
+          "step": "E normal",
+          "target": "E/main.tex",
+          "active": "E/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "restoreBoundsDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "actualHwndPx": [
+            210,
+            174,
+            1810,
+            1074
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "E before minimized close",
+          "target": "E/main.tex",
+          "active": "E/main.tex",
+          "state": "Minimized",
+          "fullscreen": false,
+          "normalDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "restoreBoundsDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "actualHwndPx": [
+            0,
+            1346,
+            45,
+            1374
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "close minimized E",
+          "target": "E/main.tex",
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false,
+          "editor": null,
+          "otherHistoryExists": null
+        }
+      ],
+      "differences": []
+    },
+    "cold-E": {
+      "pid": 5988,
+      "screen": {
+        "virtualDip": [
+          0,
+          0,
+          1352,
+          735
+        ],
+        "workDip": [
+          0,
+          0,
+          1352,
+          687
+        ],
+        "monitorPx": [
+          0,
+          0,
+          2704,
+          1470
+        ],
+        "workPx": [
+          0,
+          0,
+          2704,
+          1374
+        ]
+      },
+      "rows": [
+        {
+          "step": "cold open E",
+          "target": "E/main.tex",
+          "active": "E/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "restoreBoundsDip": [
+            105,
+            87,
+            800,
+            450
+          ],
+          "actualHwndPx": [
+            210,
+            174,
+            1810,
+            1074
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "close cold E",
+          "target": "E/main.tex",
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false,
+          "editor": null,
+          "otherHistoryExists": null
+        }
+      ],
+      "differences": []
+    },
+    "same-dir": {
+      "pid": 4924,
+      "screen": {
+        "virtualDip": [
+          0,
+          0,
+          1352,
+          735
+        ],
+        "workDip": [
+          0,
+          0,
+          1352,
+          687
+        ],
+        "monitorPx": [
+          0,
+          0,
+          2704,
+          1470
+        ],
+        "workPx": [
+          0,
+          0,
+          2704,
+          1374
+        ]
+      },
+      "rows": [
+        {
+          "step": "S initial main",
+          "target": "S/main.tex",
+          "active": "S/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "restoreBoundsDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "actualHwndPx": [
+            290,
+            160,
+            2110,
+            1290
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "S other as in-project entry",
+          "target": "S/other.tex",
+          "active": "S/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "restoreBoundsDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "actualHwndPx": [
+            290,
+            160,
+            2110,
+            1290
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "in-project containment",
+          "target": "S/other.tex",
+          "active": "S/main.tex",
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": null,
+          "editor": "S/other.tex",
+          "otherHistoryExists": false
+        },
+        {
+          "step": "S other as separate project first open",
+          "target": "S/other.tex",
+          "active": "S/other.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "restoreBoundsDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "actualHwndPx": [
+            290,
+            160,
+            2110,
+            1290
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "S other maximized",
+          "target": "S/other.tex",
+          "active": "S/other.tex",
+          "state": "Maximized",
+          "fullscreen": false,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "restoreBoundsDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "actualHwndPx": [
+            0,
+            0,
+            2704,
+            1374
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "S main explicitly separate again",
+          "target": "S/main.tex",
+          "active": "S/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "restoreBoundsDip": [
+            145,
+            80,
+            910,
+            565
+          ],
+          "actualHwndPx": [
+            290,
+            160,
+            2110,
+            1290
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "S other explicitly separate again",
+          "target": "S/other.tex",
+          "active": "S/other.tex",
+          "state": "Maximized",
+          "fullscreen": false,
+          "normalDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "restoreBoundsDip": [
+            60,
+            45,
+            820,
+            480
+          ],
+          "actualHwndPx": [
+            0,
+            0,
+            2704,
+            1374
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "close S other maximized",
+          "target": "S/other.tex",
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false,
+          "editor": null,
+          "otherHistoryExists": null
+        }
+      ],
+      "differences": []
+    },
+    "bounds": {
+      "pid": 10508,
+      "screen": {
+        "virtualDip": [
+          0,
+          0,
+          1352,
+          735
+        ],
+        "workDip": [
+          0,
+          0,
+          1352,
+          687
+        ],
+        "monitorPx": [
+          0,
+          0,
+          2704,
+          1470
+        ],
+        "workPx": [
+          0,
+          0,
+          2704,
+          1374
+        ]
+      },
+      "rows": [
+        {
+          "step": "seed synthetic bounds",
+          "target": null,
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "F upper-right clamp",
+          "target": "F/main.tex",
+          "active": "F/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            712,
+            330,
+            640,
+            405
+          ],
+          "restoreBoundsDip": [
+            712,
+            330,
+            640,
+            405
+          ],
+          "actualHwndPx": [
+            1424,
+            660,
+            2704,
+            1470
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "G lower-left clamp",
+          "target": "G/main.tex",
+          "active": "G/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            0,
+            0,
+            800,
+            430
+          ],
+          "restoreBoundsDip": [
+            0,
+            0,
+            800,
+            430
+          ],
+          "actualHwndPx": [
+            0,
+            0,
+            1600,
+            860
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "H prior frame",
+          "target": "G/main.tex",
+          "active": "G/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            93,
+            80,
+            840,
+            460
+          ],
+          "restoreBoundsDip": [
+            93,
+            80,
+            840,
+            460
+          ],
+          "actualHwndPx": [
+            186,
+            160,
+            1866,
+            1080
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "H fully offscreen",
+          "target": "H/main.tex",
+          "active": "H/main.tex",
+          "state": "Normal",
+          "fullscreen": false,
+          "normalDip": [
+            93,
+            80,
+            840,
+            460
+          ],
+          "restoreBoundsDip": [
+            93,
+            80,
+            840,
+            460
+          ],
+          "actualHwndPx": [
+            186,
+            160,
+            1866,
+            1080
+          ],
+          "hwndExistsAfter": null,
+          "editor": null,
+          "otherHistoryExists": null
+        },
+        {
+          "step": "close H",
+          "target": "H/main.tex",
+          "active": null,
+          "state": null,
+          "fullscreen": null,
+          "normalDip": null,
+          "restoreBoundsDip": null,
+          "actualHwndPx": null,
+          "hwndExistsAfter": false,
+          "editor": null,
+          "otherHistoryExists": null
+        }
+      ],
+      "differences": []
+    }
+  },
+  "wallTimes": [
+    "core pid=1112 EXIT 0; wall 5.38 s",
+    "cold-A pid=8436 EXIT 0; wall 2.14 s",
+    "cold-B pid=14200 EXIT 0; wall 2.39 s",
+    "seed-D pid=3040 EXIT 0; wall 2.58 s",
+    "cold-D pid=7024 EXIT 0; wall 3.51 s",
+    "seed-E pid=11720 EXIT 0; wall 2.58 s",
+    "cold-E pid=5988 EXIT 0; wall 2.15 s",
+    "same-dir pid=4924 EXIT 0; wall 3.31 s",
+    "bounds pid=10508 EXIT 0; wall 2.99 s"
+  ]
+}

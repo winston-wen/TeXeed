@@ -1,0 +1,302 @@
+{
+  "before": {
+    "blankHover": {
+      "hand": false,
+      "tip": ""
+    },
+    "focusAfterClick": true,
+    "hoverCleared": {
+      "hand": false,
+      "tip": ""
+    },
+    "initialWindowFocus": true,
+    "keyboard": [
+      {
+        "selected": "根会话 ROOT",
+        "x": 64
+      },
+      {
+        "selected": "子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断",
+        "x": 64
+      },
+      {
+        "selected": "孙会话 GRANDCHILD",
+        "x": 106
+      }
+    ],
+    "nodeHover": {
+      "hand": false,
+      "tip": ""
+    },
+    "openedWindowFocus": true,
+    "pageOffset": null,
+    "returned": {
+      "focusIsGraph": false,
+      "focusIsTab": false,
+      "x": 106
+    },
+    "samples": [
+      {
+        "canvas": [
+          468,
+          336
+        ],
+        "help": [
+          18,
+          40,
+          81.5,
+          16
+        ],
+        "helpFont": ".AppleSystemUIFont",
+        "horizontalScroller": null,
+        "panel": [
+          620,
+          695
+        ],
+        "title": [
+          18,
+          16,
+          71.5,
+          20
+        ],
+        "titleFont": ".AppleSystemUIFont",
+        "viewport": [
+          0,
+          56,
+          620,
+          639
+        ]
+      },
+      {
+        "canvas": [
+          468,
+          336
+        ],
+        "help": [
+          18,
+          40,
+          81.5,
+          16
+        ],
+        "helpFont": ".AppleSystemUIFont",
+        "horizontalScroller": [
+          0,
+          678,
+          322.5,
+          17
+        ],
+        "panel": [
+          330,
+          695
+        ],
+        "title": [
+          18,
+          16,
+          71.5,
+          20
+        ],
+        "titleFont": ".AppleSystemUIFont",
+        "viewport": [
+          0,
+          56,
+          330,
+          639
+        ]
+      }
+    ],
+    "selection": "子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断",
+    "singleClickOffset": 64
+  },
+  "candidate": {
+    "blankHover": {
+      "hand": false,
+      "tip": ""
+    },
+    "focusAfterClick": true,
+    "hoverCleared": {
+      "hand": false,
+      "tip": ""
+    },
+    "initialWindowFocus": true,
+    "keyboard": [
+      {
+        "selected": "根会话 ROOT",
+        "x": 22
+      },
+      {
+        "selected": "子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断",
+        "x": 64
+      },
+      {
+        "selected": "孙会话 GRANDCHILD",
+        "x": 106
+      }
+    ],
+    "nodeHover": {
+      "hand": true,
+      "tip": "子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断"
+    },
+    "openedWindowFocus": true,
+    "pageOffset": 138,
+    "returned": {
+      "focusIsGraph": false,
+      "focusIsTab": true,
+      "x": 106
+    },
+    "samples": [
+      {
+        "canvas": [
+          468,
+          336
+        ],
+        "help": [
+          20,
+          42.61,
+          580,
+          15.96
+        ],
+        "helpFont": "MicrosoftYaHeiUI",
+        "horizontalScroller": null,
+        "nodes": [
+          {
+            "frame": [
+              92,
+              82.57,
+              260,
+              54
+            ],
+            "id": "root",
+            "visibleWidth": 260
+          },
+          {
+            "frame": [
+              134,
+              160.57,
+              260,
+              54
+            ],
+            "id": "child",
+            "visibleWidth": 260
+          },
+          {
+            "frame": [
+              176,
+              238.57,
+              260,
+              54
+            ],
+            "id": "grandchild",
+            "visibleWidth": 260
+          },
+          {
+            "frame": [
+              134,
+              316.57,
+              260,
+              54
+            ],
+            "id": "sibling",
+            "visibleWidth": 260
+          }
+        ],
+        "panel": [
+          620,
+          695
+        ],
+        "title": [
+          20,
+          16,
+          580,
+          22.61
+        ],
+        "titleFont": "MicrosoftYaHeiUI",
+        "viewport": [
+          0,
+          58.49999999999995,
+          620,
+          636.5
+        ]
+      },
+      {
+        "canvas": [
+          468,
+          336
+        ],
+        "help": [
+          20,
+          42.61,
+          290,
+          15.96
+        ],
+        "helpFont": "MicrosoftYaHeiUI",
+        "horizontalScroller": [
+          0,
+          683,
+          330,
+          12
+        ],
+        "nodes": [
+          {
+            "frame": [
+              92,
+              82.57,
+              260,
+              54
+            ],
+            "id": "root",
+            "visibleWidth": 238
+          },
+          {
+            "frame": [
+              134,
+              160.57,
+              260,
+              54
+            ],
+            "id": "child",
+            "visibleWidth": 196
+          },
+          {
+            "frame": [
+              176,
+              238.57,
+              260,
+              54
+            ],
+            "id": "grandchild",
+            "visibleWidth": 154
+          },
+          {
+            "frame": [
+              134,
+              316.57,
+              260,
+              54
+            ],
+            "id": "sibling",
+            "visibleWidth": 196
+          }
+        ],
+        "panel": [
+          330,
+          695
+        ],
+        "title": [
+          20,
+          16,
+          290,
+          22.61
+        ],
+        "titleFont": "MicrosoftYaHeiUI",
+        "viewport": [
+          0,
+          58.49999999999995,
+          330,
+          624.5
+        ]
+      }
+    ],
+    "selection": "子会话 CHILD 很长的标题用于测试鼠标提示、折行规则与截断",
+    "singleClickOffset": 0
+  }
+}

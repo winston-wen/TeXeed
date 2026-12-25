@@ -1,0 +1,166 @@
+{
+  "baseline": "54aa4faf",
+  "deltas": {
+    "pressMilliseconds": -0.07041699999999995,
+    "savedMilliseconds": -0.5209180000000515,
+    "settledMilliseconds": 6.010708999999963,
+    "heapDeltaBytes": -3184,
+    "visibleControls": 0
+  },
+  "samples": [
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "heapDeltaBytes": 189648,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 4.528167,
+      "savedMilliseconds": 324.347875,
+      "settledMilliseconds": 333.908667,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "heapDeltaBytes": 196976,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.562917,
+      "savedMilliseconds": 310.676917,
+      "settledMilliseconds": 311.629417,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "heapDeltaBytes": 273024,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.591916,
+      "savedMilliseconds": 306.012,
+      "settledMilliseconds": 306.938208,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "heapDeltaBytes": 183968,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.690292,
+      "savedMilliseconds": 313.220834,
+      "settledMilliseconds": 321.462375,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "heapDeltaBytes": 280976,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.43075,
+      "savedMilliseconds": 307.326959,
+      "settledMilliseconds": 315.994334,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "heapDeltaBytes": 198128,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.501167,
+      "savedMilliseconds": 309.607209,
+      "settledMilliseconds": 309.983625,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "heapDeltaBytes": 166272,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 4.485,
+      "savedMilliseconds": 314.124417,
+      "settledMilliseconds": 323.521834,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "heapDeltaBytes": 194976,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.51225,
+      "savedMilliseconds": 302.789084,
+      "settledMilliseconds": 305.797709,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "heapDeltaBytes": 172480,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.486666,
+      "savedMilliseconds": 310.802916,
+      "settledMilliseconds": 318.870625,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "heapDeltaBytes": 169568,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.765375,
+      "savedMilliseconds": 319.036916,
+      "settledMilliseconds": 325.972708,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 6,
+      "variant": "baseline",
+      "heapDeltaBytes": 187472,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.678834,
+      "savedMilliseconds": 308.880709,
+      "settledMilliseconds": 318.834834,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 6,
+      "variant": "candidate",
+      "heapDeltaBytes": 155648,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.482041,
+      "savedMilliseconds": 308.359791,
+      "settledMilliseconds": 315.801416,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 7,
+      "variant": "candidate",
+      "heapDeltaBytes": 272944,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 4.233375,
+      "savedMilliseconds": 313.669667,
+      "settledMilliseconds": 323.720625,
+      "unlockRequests": true,
+      "visibleControls": 5
+    },
+    {
+      "pair": 7,
+      "variant": "baseline",
+      "heapDeltaBytes": 276128,
+      "mode": "measure-multiline",
+      "pressMilliseconds": 2.427208,
+      "savedMilliseconds": 306.966083,
+      "settledMilliseconds": 308.505458,
+      "unlockRequests": true,
+      "visibleControls": 5
+    }
+  ]
+}

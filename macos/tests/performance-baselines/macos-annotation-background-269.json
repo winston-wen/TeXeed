@@ -1,0 +1,242 @@
+{
+  "initial": {
+    "beforeRevision": "c636d710",
+    "warmupPairs": 1,
+    "before": [
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 287184,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 257.530041,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 185040,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 246.190708,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 57808,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 224.644,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 771936,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 782.589208,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 193520,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 264.241417,
+        "oldPin": true
+      }
+    ],
+    "candidate": [
+      {
+        "active": "target",
+        "bytes": 248960,
+        "controls": 3,
+        "first": "target",
+        "ms": 279.523291,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 200560,
+        "controls": 3,
+        "first": "target",
+        "ms": 313.978167,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 186720,
+        "controls": 3,
+        "first": "target",
+        "ms": 503.775959,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 194032,
+        "controls": 3,
+        "first": "target",
+        "ms": 424.0915,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 200128,
+        "controls": 3,
+        "first": "target",
+        "ms": 253.498292,
+        "oldPin": false
+      }
+    ]
+  },
+  "isolated": {
+    "beforeRevision": "c636d710",
+    "warmupPairs": 1,
+    "before": [
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 221968,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 166.409583,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 117840,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 162.52075,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 206672,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 258.633584,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 292528,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 230.542417,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 198384,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 261.765791,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 322960,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 231.431166,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 331600,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 236.816042,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 181104,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 164.029125,
+        "oldPin": true
+      },
+      {
+        "active": "source-annotation-fixture",
+        "bytes": 242128,
+        "controls": 3,
+        "first": "source-annotation-fixture",
+        "ms": 165.032292,
+        "oldPin": true
+      }
+    ],
+    "candidate": [
+      {
+        "active": "target",
+        "bytes": 235600,
+        "controls": 3,
+        "first": "target",
+        "ms": 259.115167,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 172864,
+        "controls": 3,
+        "first": "target",
+        "ms": 307.099292,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 218928,
+        "controls": 3,
+        "first": "target",
+        "ms": 267.65275,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 234144,
+        "controls": 3,
+        "first": "target",
+        "ms": 362.054667,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 262560,
+        "controls": 3,
+        "first": "target",
+        "ms": 320.468708,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 279056,
+        "controls": 3,
+        "first": "target",
+        "ms": 253.6895,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 176736,
+        "controls": 3,
+        "first": "target",
+        "ms": 253.139041,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 213360,
+        "controls": 3,
+        "first": "target",
+        "ms": 345.681375,
+        "oldPin": false
+      },
+      {
+        "active": "target",
+        "bytes": 116288,
+        "controls": 3,
+        "first": "target",
+        "ms": 249.361292,
+        "oldPin": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "defaultProjectName": {
+    "reenableLivePreview": {
+      "debounceMS": 1000,
+      "elapsedMS": 1821.127459,
+      "liveBytesChanged": 3181328,
+      "otherSourceUnchanged": true,
+      "settledMS": 1821.127584,
+      "updatedPDF": true,
+      "visibleControls": 53,
+      "wroteSource": true
+    },
+    "rightContextThenOutput": {
+      "controls": [
+        "跳转到源码",
+        "AI 圈点"
+      ],
+      "elapsedMS": 15.497875,
+      "entry": "B.tex",
+      "exportName": "fixture.pdf",
+      "exportURL": "B.pdf",
+      "liveBytesChanged": 130464,
+      "printPage": 2,
+      "printPages": 3,
+      "printURL": "B.pdf",
+      "settledMS": 15.498125,
+      "visibleControls": 53
+    },
+    "showProjectMainPreview": {
+      "elapsedMS": 9.557167,
+      "entry": "A.tex",
+      "liveBytesChanged": 789040,
+      "mainTabReopened": true,
+      "settledMS": 9.557292,
+      "visibleControls": 52
+    }
+  },
+  "configuredProjectName": {
+    "reenableLivePreview": {
+      "debounceMS": 1000,
+      "elapsedMS": 1836.313792,
+      "liveBytesChanged": 3181456,
+      "otherSourceUnchanged": true,
+      "settledMS": 1836.314,
+      "updatedPDF": true,
+      "visibleControls": 53,
+      "wroteSource": true
+    },
+    "rightContextThenOutput": {
+      "controls": [
+        "跳转到源码",
+        "AI 圈点"
+      ],
+      "elapsedMS": 15.356,
+      "entry": "B.tex",
+      "exportName": "Named project.pdf.pdf",
+      "exportURL": "B.pdf",
+      "liveBytesChanged": 130624,
+      "printPage": 2,
+      "printPages": 3,
+      "printURL": "B.pdf",
+      "settledMS": 15.356167,
+      "visibleControls": 53
+    },
+    "showProjectMainPreview": {
+      "elapsedMS": 7.034083,
+      "entry": "A.tex",
+      "liveBytesChanged": 795312,
+      "mainTabReopened": true,
+      "settledMS": 7.034208,
+      "visibleControls": 52
+    }
+  }
+}

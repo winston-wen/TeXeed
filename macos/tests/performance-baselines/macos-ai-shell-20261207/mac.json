@@ -1,0 +1,555 @@
+{
+  "environment": "Mac18,1 arm64 macOS 27.2.1 (26B7131)",
+  "baseline": "4544ecb0 / 0.6.21 build 165",
+  "candidate": "0.6.21 build 166",
+  "runtime": {
+    "reference": "https://github.com/PowerShell/PowerShell/releases/tag/v7.6.9",
+    "arm64SHA256": "a1c7e98ac403da4be5ba75c1c5855af272de7787a91d478c4267466fe58fc1af",
+    "coldMilliseconds": [
+      365.0865000090562,
+      363.43341699102893,
+      363.01250000542495,
+      365.45683299482334,
+      361.49654199834913,
+      363.5490419983398,
+      359.69445800583344
+    ],
+    "medianMilliseconds": 363.43341699102893
+  },
+  "windowMaxDelta": 0.5,
+  "approved": {
+    "layoutAndRuns": {
+      "expanded": {
+        "client": [
+          687,
+          359
+        ],
+        "roles": [
+          {
+            "frame": [
+              0,
+              0,
+              687,
+              359
+            ],
+            "role": "TeXeed.AI.ShellApproval.Scroll"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              319
+            ],
+            "role": "TeXeed.AI.ShellApproval.Stack"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              138.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Question"
+          },
+          {
+            "frame": [
+              20,
+              172.5,
+              647,
+              117
+            ],
+            "role": "TeXeed.AI.ShellApproval.Detail"
+          },
+          {
+            "frame": [
+              21,
+              173.5,
+              645,
+              25
+            ],
+            "role": "查看命令全文"
+          },
+          {
+            "frame": [
+              21,
+              198.5,
+              645,
+              90
+            ],
+            "role": "TeXeed.AI.ShellApproval.PreviewPane"
+          },
+          {
+            "frame": [
+              49,
+              206.5,
+              609,
+              74
+            ],
+            "role": "TeXeed.AI.ShellApproval.Preview"
+          },
+          {
+            "frame": [
+              341,
+              301.5,
+              326,
+              37.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Choices"
+          },
+          {
+            "frame": [
+              341,
+              305.5,
+              56,
+              33.5
+            ],
+            "role": "拒绝"
+          },
+          {
+            "frame": [
+              405,
+              305.5,
+              82,
+              33.5
+            ],
+            "role": "允许一次"
+          },
+          {
+            "frame": [
+              495,
+              305.5,
+              82,
+              33.5
+            ],
+            "role": "允许类似"
+          },
+          {
+            "frame": [
+              585,
+              305.5,
+              82,
+              33.5
+            ],
+            "role": "其他意见"
+          }
+        ]
+      },
+      "feedback": {
+        "client": [
+          687,
+          402
+        ],
+        "roles": [
+          {
+            "frame": [
+              0,
+              0,
+              687,
+              402
+            ],
+            "role": "TeXeed.AI.ShellApproval.Scroll"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              362
+            ],
+            "role": "TeXeed.AI.ShellApproval.Stack"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              138.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Question"
+          },
+          {
+            "frame": [
+              20,
+              172.5,
+              647,
+              27
+            ],
+            "role": "TeXeed.AI.ShellApproval.Detail"
+          },
+          {
+            "frame": [
+              21,
+              173.5,
+              645,
+              25
+            ],
+            "role": "查看命令全文"
+          },
+          {
+            "frame": [
+              341,
+              211.5,
+              326,
+              37.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Choices"
+          },
+          {
+            "frame": [
+              341,
+              215.5,
+              56,
+              33.5
+            ],
+            "role": "拒绝"
+          },
+          {
+            "frame": [
+              405,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "允许一次"
+          },
+          {
+            "frame": [
+              495,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "允许类似"
+          },
+          {
+            "frame": [
+              585,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "其他意见"
+          },
+          {
+            "frame": [
+              20,
+              261,
+              647,
+              121
+            ],
+            "role": "TeXeed.AI.ShellApproval.Opinion"
+          },
+          {
+            "frame": [
+              21,
+              262,
+              645,
+              78
+            ],
+            "role": "TeXeed.AI.ShellApproval.OpinionScroll"
+          },
+          {
+            "frame": [
+              21,
+              262,
+              645,
+              78
+            ],
+            "role": "TeXeed.AI.ShellApproval.Feedback"
+          },
+          {
+            "frame": [
+              607,
+              349,
+              60,
+              33
+            ],
+            "role": "提交"
+          }
+        ]
+      },
+      "initial": {
+        "client": [
+          687,
+          269
+        ],
+        "roles": [
+          {
+            "frame": [
+              0,
+              0,
+              687,
+              269
+            ],
+            "role": "TeXeed.AI.ShellApproval.Scroll"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              229
+            ],
+            "role": "TeXeed.AI.ShellApproval.Stack"
+          },
+          {
+            "frame": [
+              20,
+              20,
+              647,
+              138.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Question"
+          },
+          {
+            "frame": [
+              20,
+              172.5,
+              647,
+              27
+            ],
+            "role": "TeXeed.AI.ShellApproval.Detail"
+          },
+          {
+            "frame": [
+              21,
+              173.5,
+              645,
+              25
+            ],
+            "role": "查看命令全文"
+          },
+          {
+            "frame": [
+              341,
+              211.5,
+              326,
+              37.5
+            ],
+            "role": "TeXeed.AI.ShellApproval.Choices"
+          },
+          {
+            "frame": [
+              341,
+              215.5,
+              56,
+              33.5
+            ],
+            "role": "拒绝"
+          },
+          {
+            "frame": [
+              405,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "允许一次"
+          },
+          {
+            "frame": [
+              495,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "允许类似"
+          },
+          {
+            "frame": [
+              585,
+              215.5,
+              82,
+              33.5
+            ],
+            "role": "其他意见"
+          }
+        ]
+      },
+      "step-1": {
+        "milliseconds": 1708.1542920000002,
+        "netHeap": 6518320,
+        "runs": 1,
+        "visibleControls": 5
+      },
+      "step-2": {
+        "milliseconds": 1846.5965,
+        "netHeap": 1107808,
+        "runs": 2,
+        "visibleControls": 5
+      },
+      "step-3": {
+        "milliseconds": 2175.243958,
+        "netHeap": 716560,
+        "runs": 3,
+        "visibleControls": 0
+      },
+      "step-4": {
+        "milliseconds": 1263.868375,
+        "netHeap": 1543776,
+        "runs": 3,
+        "visibleControls": 5
+      },
+      "step-5": {
+        "milliseconds": 1075.526791,
+        "netHeap": 418960,
+        "runs": 3,
+        "visibleControls": 5
+      },
+      "step-6": {
+        "milliseconds": 1802.1335410000002,
+        "netHeap": 1174336,
+        "runs": 4,
+        "visibleControls": 5
+      },
+      "step-7": {
+        "milliseconds": 2049.723416,
+        "netHeap": 669392,
+        "runs": 5,
+        "visibleControls": 0
+      },
+      "step-8": {
+        "milliseconds": 1318.936167,
+        "netHeap": 769488,
+        "runs": 5,
+        "visibleControls": 5
+      },
+      "step-9": {
+        "milliseconds": 1804.379792,
+        "netHeap": 667328,
+        "runs": 6,
+        "visibleControls": 5
+      }
+    },
+    "results": [
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\nSYNTHETIC-SHELL-ONCE-731\n\n标准错误：\n",
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\nSYNTHETIC-SHELL-ONCE-731\n\n标准错误：\n",
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\nSYNTHETIC-SHELL-ONCE-731\n\n标准错误：\n",
+      "命令未执行。用户意见：先给只读结果\n不要修改数据库\n请据此调整下一步；这不是批准原命令。",
+      "操作被用户拒绝：此命令未执行，不得换写法绕过拒绝。",
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\n86a0232 SYNTHETIC-HISTORY\n\n标准错误：\n",
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\n86a0232 SYNTHETIC-HISTORY\n\n标准错误：\n",
+      "操作被用户拒绝：此命令未执行，不得换写法绕过拒绝。",
+      "Shell 退出码：0\n工作目录：<isolated>/texeed-ai-shell-t_0qyw0w\n标准输出：\nEDITED-FIXTURE\n\n标准错误：\n"
+    ]
+  },
+  "readonly": {
+    "layoutAndRuns": {
+      "step-1": {
+        "milliseconds": 834.83475,
+        "netHeap": 3024720,
+        "runs": 0,
+        "visibleControls": 0
+      }
+    },
+    "results": [
+      "操作失败：当前会话权限不允许此工具：shell"
+    ]
+  },
+  "pairs": [
+    {
+      "before": {
+        "milliseconds": 845.247708,
+        "netHeap": 3081696,
+        "runs": 0,
+        "visibleControls": 0
+      },
+      "after": {
+        "milliseconds": 1654.044084,
+        "netHeap": 6250544,
+        "runs": 1,
+        "visibleControls": 5
+      }
+    },
+    {
+      "after": {
+        "milliseconds": 1648.109792,
+        "netHeap": 6244016,
+        "runs": 1,
+        "visibleControls": 5
+      },
+      "before": {
+        "milliseconds": 837.48225,
+        "netHeap": 3064000,
+        "runs": 0,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "milliseconds": 839.413917,
+        "netHeap": 3047776,
+        "runs": 0,
+        "visibleControls": 0
+      },
+      "after": {
+        "milliseconds": 1641.929791,
+        "netHeap": 6281088,
+        "runs": 1,
+        "visibleControls": 5
+      }
+    },
+    {
+      "after": {
+        "milliseconds": 1646.3718330000002,
+        "netHeap": 6235216,
+        "runs": 1,
+        "visibleControls": 5
+      },
+      "before": {
+        "milliseconds": 839.0465,
+        "netHeap": 3062176,
+        "runs": 0,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "milliseconds": 842.515042,
+        "netHeap": 3050720,
+        "runs": 0,
+        "visibleControls": 0
+      },
+      "after": {
+        "milliseconds": 1653.19525,
+        "netHeap": 6256272,
+        "runs": 1,
+        "visibleControls": 5
+      }
+    },
+    {
+      "after": {
+        "milliseconds": 1652.0416249999998,
+        "netHeap": 6368592,
+        "runs": 1,
+        "visibleControls": 5
+      },
+      "before": {
+        "milliseconds": 938.426042,
+        "netHeap": 3061184,
+        "runs": 0,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "milliseconds": 840.997083,
+        "netHeap": 3063648,
+        "runs": 0,
+        "visibleControls": 0
+      },
+      "after": {
+        "milliseconds": 1643.8215420000001,
+        "netHeap": 6257728,
+        "runs": 1,
+        "visibleControls": 5
+      }
+    }
+  ],
+  "pairedMedian": {
+    "milliseconds": 807.3253330000001,
+    "netHeap": 3194080,
+    "visibleControls": 5
+  }
+}

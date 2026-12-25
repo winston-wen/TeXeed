@@ -1,0 +1,101 @@
+{
+  "baseline": "e28d596",
+  "system": "Apple M6, macOS 27.2.1 (26B7131), AppKit arm64; same Release bridge from Build 15",
+  "viewport": [
+    840,
+    720
+  ],
+  "scenario": "Reopen the saved draft and confirm an earlier user-input turn twice while the same loopback reply is held. One warmup pair, five separately launched alternating pairs. Settled timing includes durable confirmation, bridge request dispatch, 8 ms polling and 40 ms for deferred layout. Visible reader controls exclude the status lamp itself. Live heap is the change in allocator bytes in use, not cumulative allocation.",
+  "pairs": [
+    {
+      "current": {
+        "activeLights": 1,
+        "inputMs": 0.01995833736145869,
+        "liveHeapDeltaBytes": 173936,
+        "outerDelta": 0,
+        "settledMs": 351.09570833446924,
+        "visibleReaderControls": 6
+      },
+      "baseline": {
+        "activeLights": 0,
+        "inputMs": 0.021916668629273772,
+        "liveHeapDeltaBytes": 87664,
+        "outerDelta": 1692.5,
+        "settledMs": 365.39658333640546,
+        "visibleReaderControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "activeLights": 0,
+        "inputMs": 0.020875006157439202,
+        "liveHeapDeltaBytes": 298816,
+        "outerDelta": 1692.5,
+        "settledMs": 365.88175000360934,
+        "visibleReaderControls": 0
+      },
+      "current": {
+        "activeLights": 1,
+        "inputMs": 0.022791668015997857,
+        "liveHeapDeltaBytes": 186912,
+        "outerDelta": 0,
+        "settledMs": 421.959583334683,
+        "visibleReaderControls": 6
+      }
+    },
+    {
+      "current": {
+        "activeLights": 1,
+        "inputMs": 0.021708336134906858,
+        "liveHeapDeltaBytes": 196336,
+        "outerDelta": 0,
+        "settledMs": 390.7127083366504,
+        "visibleReaderControls": 6
+      },
+      "baseline": {
+        "activeLights": 0,
+        "inputMs": 0.020666666387114674,
+        "liveHeapDeltaBytes": 287312,
+        "outerDelta": 1692.5,
+        "settledMs": 493.5866250016261,
+        "visibleReaderControls": 0
+      }
+    },
+    {
+      "baseline": {
+        "activeLights": 0,
+        "inputMs": 0.016416663129348308,
+        "liveHeapDeltaBytes": 269376,
+        "outerDelta": 1692.5,
+        "settledMs": 367.259999999078,
+        "visibleReaderControls": 0
+      },
+      "current": {
+        "activeLights": 1,
+        "inputMs": 0.019583334506023675,
+        "liveHeapDeltaBytes": 185808,
+        "outerDelta": 0,
+        "settledMs": 354.44887499761535,
+        "visibleReaderControls": 6
+      }
+    },
+    {
+      "current": {
+        "activeLights": 1,
+        "inputMs": 0.01962499663932249,
+        "liveHeapDeltaBytes": 181520,
+        "outerDelta": 0,
+        "settledMs": 357.3807083303109,
+        "visibleReaderControls": 6
+      },
+      "baseline": {
+        "activeLights": 0,
+        "inputMs": 0.022791660740040243,
+        "liveHeapDeltaBytes": 272352,
+        "outerDelta": 1692.5,
+        "settledMs": 378.3550833322806,
+        "visibleReaderControls": 0
+      }
+    }
+  ]
+}

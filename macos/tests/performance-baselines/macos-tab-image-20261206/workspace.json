@@ -1,0 +1,139 @@
+{
+  "warmupPairs": 0,
+  "pairs": [
+    {
+      "candidate": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "dragBitmapCount": 0,
+          "dragComponentCount": 0,
+          "launchMs": 0.343375,
+          "netLiveMallocBytes": 743360,
+          "settledMs": 495.977542,
+          "started": true,
+          "syncThroughDropMs": 65.49975,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 0,
+          "dragComponentCount": 0,
+          "launchMs": 0.22225,
+          "netLiveMallocBytes": 4945360,
+          "settledMs": 517.458167,
+          "started": true,
+          "syncThroughDropMs": 79.973292,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 0,
+          "dragComponentCount": 0,
+          "launchMs": 0.222833,
+          "netLiveMallocBytes": 4582048,
+          "settledMs": 507.408875,
+          "started": true,
+          "syncThroughDropMs": 81.071541,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "dragBitmapCount": 0,
+          "dragComponentCount": 0,
+          "launchMs": 0.27775,
+          "netLiveMallocBytes": -55744,
+          "settledMs": 454.8755,
+          "started": true,
+          "syncThroughDropMs": 21.206917,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 0,
+          "dragComponentCount": 0,
+          "launchMs": 1.385667,
+          "netLiveMallocBytes": 7539040,
+          "settledMs": 512.50425,
+          "started": true,
+          "syncThroughDropMs": 102.396417,
+          "visibleControls": 52
+        }
+      },
+      "before": {
+        "dockPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 51,
+          "dragBitmapCount": 1,
+          "dragComponentCount": 1,
+          "launchMs": 1.27375,
+          "netLiveMallocBytes": 756656,
+          "settledMs": 476.335667,
+          "started": true,
+          "syncThroughDropMs": 66.070209,
+          "visibleControls": 52
+        },
+        "iconsDidNotDrag": true,
+        "leftPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 1,
+          "dragComponentCount": 1,
+          "launchMs": 1.940542,
+          "netLiveMallocBytes": 5250368,
+          "settledMs": 496.126917,
+          "started": true,
+          "syncThroughDropMs": 84.516208,
+          "visibleControls": 52
+        },
+        "paddingClickFocusedGroup": true,
+        "preservedDraftAndDisk": true,
+        "previous": false,
+        "rightPadding": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 1,
+          "dragComponentCount": 1,
+          "launchMs": 1.138792,
+          "netLiveMallocBytes": 4745728,
+          "settledMs": 494.444875,
+          "started": true,
+          "syncThroughDropMs": 82.375542,
+          "visibleControls": 52
+        },
+        "sourceIntoExisting": {
+          "baseFocusBefore": "left",
+          "controlsBefore": 52,
+          "dragBitmapCount": 1,
+          "dragComponentCount": 1,
+          "launchMs": 1.464792,
+          "netLiveMallocBytes": -33648,
+          "settledMs": 438.791792,
+          "started": true,
+          "syncThroughDropMs": 25.682833,
+          "visibleControls": 42
+        },
+        "title": {
+          "baseFocusBefore": "right",
+          "controlsBefore": 42,
+          "dragBitmapCount": 1,
+          "dragComponentCount": 1,
+          "launchMs": 2.558542,
+          "netLiveMallocBytes": 7608832,
+          "settledMs": 517.373417,
+          "started": true,
+          "syncThroughDropMs": 106.764667,
+          "visibleControls": 52
+        }
+      }
+    }
+  ]
+}

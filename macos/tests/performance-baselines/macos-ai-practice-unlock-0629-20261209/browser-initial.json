@@ -1,0 +1,108 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": {
+    "width": 1000,
+    "height": 800
+  },
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "after": {
+        "settledMilliseconds": 19.054333000000042,
+        "cpuMilliseconds": 3.575000000000003,
+        "visibleControls": 13,
+        "sampledBytes": 168344
+      },
+      "before": {
+        "settledMilliseconds": 21.06016599999998,
+        "cpuMilliseconds": 3.183000000000007,
+        "visibleControls": 13,
+        "sampledBytes": 160292
+      }
+    },
+    {
+      "before": {
+        "settledMilliseconds": 20.326291999999967,
+        "cpuMilliseconds": 3.3289999999999935,
+        "visibleControls": 13,
+        "sampledBytes": 209708
+      },
+      "after": {
+        "settledMilliseconds": 22.735084000000143,
+        "cpuMilliseconds": 2.8770000000000095,
+        "visibleControls": 13,
+        "sampledBytes": 122564
+      }
+    },
+    {
+      "after": {
+        "settledMilliseconds": 22.556249999999864,
+        "cpuMilliseconds": 2.6400000000000006,
+        "visibleControls": 13,
+        "sampledBytes": 164352
+      },
+      "before": {
+        "settledMilliseconds": 12.399333999999726,
+        "cpuMilliseconds": 2.5690000000000026,
+        "visibleControls": 13,
+        "sampledBytes": 170844
+      }
+    },
+    {
+      "before": {
+        "settledMilliseconds": 20.395125000000007,
+        "cpuMilliseconds": 2.6119999999999948,
+        "visibleControls": 13,
+        "sampledBytes": 181200
+      },
+      "after": {
+        "settledMilliseconds": 20.793542000000343,
+        "cpuMilliseconds": 2.894999999999996,
+        "visibleControls": 13,
+        "sampledBytes": 167896
+      }
+    },
+    {
+      "after": {
+        "settledMilliseconds": 19.838792000000012,
+        "cpuMilliseconds": 3.271000000000001,
+        "visibleControls": 13,
+        "sampledBytes": 209136
+      },
+      "before": {
+        "settledMilliseconds": 11.702874999999949,
+        "cpuMilliseconds": 2.5889999999999986,
+        "visibleControls": 13,
+        "sampledBytes": 172604
+      }
+    },
+    {
+      "before": {
+        "settledMilliseconds": 12.65383299999985,
+        "cpuMilliseconds": 2.6310000000000144,
+        "visibleControls": 13,
+        "sampledBytes": 172240
+      },
+      "after": {
+        "settledMilliseconds": 22.690624999999727,
+        "cpuMilliseconds": 2.862000000000009,
+        "visibleControls": 13,
+        "sampledBytes": 159100
+      }
+    },
+    {
+      "after": {
+        "settledMilliseconds": 22.120458999999755,
+        "cpuMilliseconds": 2.6799999999999784,
+        "visibleControls": 13,
+        "sampledBytes": 147720
+      },
+      "before": {
+        "settledMilliseconds": 12.11808400000018,
+        "cpuMilliseconds": 2.589999999999989,
+        "visibleControls": 13,
+        "sampledBytes": 180508
+      }
+    }
+  ]
+}

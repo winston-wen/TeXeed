@@ -1,0 +1,106 @@
+{
+  "beforeRevision": "0f6423b0",
+  "warmupPairs": 1,
+  "before": [
+    {
+      "controls": 0,
+      "milliseconds": 205.755083,
+      "netLiveMallocBytes": 1775440,
+      "repeatBytes": 621648,
+      "repeatMS": 1637.917292,
+      "savedTag": true,
+      "typeBytes": 2232864,
+      "typeMS": 199.700042
+    },
+    {
+      "controls": 0,
+      "milliseconds": 203.199875,
+      "netLiveMallocBytes": 1725744,
+      "repeatBytes": 620400,
+      "repeatMS": 1619.109583,
+      "savedTag": true,
+      "typeBytes": 781168,
+      "typeMS": 201.310084
+    },
+    {
+      "controls": 0,
+      "milliseconds": 214.127292,
+      "netLiveMallocBytes": 2119808,
+      "repeatBytes": 628288,
+      "repeatMS": 1638.04175,
+      "savedTag": true,
+      "typeBytes": 1856448,
+      "typeMS": 202.568875
+    }
+  ],
+  "candidate": [
+    {
+      "controls": 0,
+      "milliseconds": 200.337167,
+      "netLiveMallocBytes": 2469824,
+      "repeatBytes": 655104,
+      "repeatMS": 1652.083375,
+      "savedTag": true,
+      "typeBytes": 436032,
+      "typeMS": 197.97075
+    },
+    {
+      "controls": 0,
+      "milliseconds": 211.920083,
+      "netLiveMallocBytes": 2171552,
+      "repeatBytes": 670768,
+      "repeatMS": 1644.769125,
+      "savedTag": true,
+      "typeBytes": 2580880,
+      "typeMS": 197.768125
+    },
+    {
+      "controls": 0,
+      "milliseconds": 204.246917,
+      "netLiveMallocBytes": 2510224,
+      "repeatBytes": 670256,
+      "repeatMS": 1683.425416,
+      "savedTag": true,
+      "typeBytes": 2220336,
+      "typeMS": 198.410917
+    }
+  ],
+  "measures": {
+    "milliseconds": {
+      "beforeMedian": 205.755083,
+      "candidateMedian": 204.246917,
+      "pairedDeltaMedian": -5.4179160000000195
+    },
+    "netLiveMallocBytes": {
+      "beforeMedian": 1775440,
+      "candidateMedian": 2469824,
+      "pairedDeltaMedian": 445808
+    },
+    "controls": {
+      "beforeMedian": 0,
+      "candidateMedian": 0,
+      "pairedDeltaMedian": 0
+    },
+    "typeMS": {
+      "beforeMedian": 201.310084,
+      "candidateMedian": 197.97075,
+      "pairedDeltaMedian": -3.5419589999999914
+    },
+    "typeBytes": {
+      "beforeMedian": 1856448,
+      "candidateMedian": 2220336,
+      "pairedDeltaMedian": 363888
+    },
+    "repeatMS": {
+      "beforeMedian": 1637.917292,
+      "candidateMedian": 1652.083375,
+      "pairedDeltaMedian": 25.6595420000001
+    },
+    "repeatBytes": {
+      "beforeMedian": 621648,
+      "candidateMedian": 670256,
+      "pairedDeltaMedian": 41968
+    }
+  },
+  "control": "literal"
+}

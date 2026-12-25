@@ -1,0 +1,1041 @@
+{
+  "baseline": "d01edf8",
+  "browser": "159.0.8154.6",
+  "widths": [
+    850,
+    390
+  ],
+  "dpr": 2,
+  "warmups": 2,
+  "stages": {
+    "reset": "",
+    "rows5": "123\n123\n123\n123\n123",
+    "rows10": "123\n123\n123\n123\n123\n123\n123\n123\n123\n123",
+    "soft95": "123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 ",
+    "mixed": "123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 \n456"
+  },
+  "pairs": [
+    {
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 28.899999991059303,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.5,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 31.80000001192093,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.70000000298023,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.400000005960464,
+          "heapDelta": 1948,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.6000000089407,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.599999994039536,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1800,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1816,
+          "controls": 13
+        }
+      },
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.20000000298023,
+          "heapDelta": 1536,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 33.70000000298023,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.5999999940395355,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2748,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.5,
+          "heapDelta": 1960,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.599999994039536,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1820,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.5,
+          "heapDelta": 1792,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 31,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 34.6000000089407,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 31.200000002980232,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 34.20000000298023,
+          "heapDelta": 1916,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.700000002980232,
+          "heapDelta": 1744,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.5,
+          "settledMs": 32.1000000089407,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 32.69999998807907,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.20000000298023,
+          "heapDelta": 1820,
+          "controls": 13
+        }
+      },
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 22.299999997019768,
+          "heapDelta": 1632,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 31.700000002980232,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 33.5,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.099999994039536,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.70000000298023,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1812,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 1828,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 29.799999997019768,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.20000000298023,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.900000005960464,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 30.799999997019768,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 34.5,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 30.100000008940697,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.1000000089407,
+          "heapDelta": 1812,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.79999999701977,
+          "heapDelta": 1828,
+          "controls": 13
+        }
+      },
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.70000000298023,
+          "heapDelta": 1560,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.70000000298023,
+          "heapDelta": 2036,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 31.299999997019768,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 34.30000001192093,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 30.100000008940697,
+          "heapDelta": 1732,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 33,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.400000005960464,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.3999999910593,
+          "heapDelta": 1820,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 27.899999991059303,
+          "heapDelta": 1720,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 33,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.5,
+          "settledMs": 34.70000000298023,
+          "heapDelta": 1896,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 33,
+          "heapDelta": 1916,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.899999991059303,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.900000005960464,
+          "heapDelta": 1832,
+          "controls": 13
+        }
+      },
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.09999999403953552,
+          "settledMs": 22.299999997019768,
+          "heapDelta": 1632,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.599999994039536,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 1916,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 29.799999997019768,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.900000005960464,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 33,
+          "heapDelta": 1812,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 31.299999997019768,
+          "heapDelta": 1828,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 30.700000002980232,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.6000000089407,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 1.1000000089406967,
+          "settledMs": 31.600000008940697,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 1,
+          "settledMs": 32,
+          "heapDelta": 1860,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 1,
+          "settledMs": 32.1000000089407,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.7999999970197678,
+          "settledMs": 23.099999994039536,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.5,
+          "settledMs": 32.599999994039536,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.5,
+          "settledMs": 32.69999998807907,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1812,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 30.900000005960464,
+          "heapDelta": 1816,
+          "controls": 13
+        }
+      },
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 18.700000002980232,
+          "heapDelta": 1620,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 33.599999994039536,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.600000008940697,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.900000005960464,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.5,
+          "settledMs": 32,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 33.80000001192093,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 1832,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.400000005960464,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.1000000089407,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 33.5,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.799999997019768,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.599999994039536,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 34.1000000089407,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.29999999701977,
+          "heapDelta": 1832,
+          "controls": 13
+        }
+      },
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 19.599999994039536,
+          "heapDelta": 1620,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 33.80000001192093,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.3999999910593033,
+          "settledMs": 32.099999994039536,
+          "heapDelta": 1908,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.20000000298023,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.30000001192092896,
+          "settledMs": 29.700000002980232,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 31.700000002980232,
+          "heapDelta": 2036,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 34.20000000298023,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 1812,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.20000000298023,
+          "heapDelta": 1816,
+          "controls": 13
+        }
+      }
+    },
+    {
+      "before": {
+        "850-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 30.69999998807907,
+          "heapDelta": 1744,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 128,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 31.400000005960464,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 200,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 34.099999994039536,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 104,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 32.80000001192093,
+          "heapDelta": 2304,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 1904,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 80,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 28.69999998807907,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 128,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.900000005960464,
+          "heapDelta": 2772,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 200,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.8999999910593,
+          "heapDelta": 1800,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 104,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 31.400000005960464,
+          "heapDelta": 1816,
+          "controls": 13
+        }
+      },
+      "candidate": {
+        "850-reset": {
+          "height": 81,
+          "layoutMs": 0.20000000298023224,
+          "settledMs": 18.100000008940697,
+          "heapDelta": 1632,
+          "controls": 13
+        },
+        "850-rows5": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.400000005960464,
+          "heapDelta": 2048,
+          "controls": 13
+        },
+        "850-rows10": {
+          "height": 202,
+          "layoutMs": 0.4000000059604645,
+          "settledMs": 32.70000000298023,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "850-soft95": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2320,
+          "controls": 13
+        },
+        "850-mixed": {
+          "height": 81,
+          "layoutMs": 0.19999998807907104,
+          "settledMs": 32.69999998807907,
+          "heapDelta": 1928,
+          "controls": 13
+        },
+        "390-reset": {
+          "height": 81,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 29.299999997019768,
+          "heapDelta": 1756,
+          "controls": 13
+        },
+        "390-rows5": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 33.099999994039536,
+          "heapDelta": 2060,
+          "controls": 13
+        },
+        "390-rows10": {
+          "height": 202,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 2760,
+          "controls": 13
+        },
+        "390-soft95": {
+          "height": 202,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.79999999701977,
+          "heapDelta": 1920,
+          "controls": 13
+        },
+        "390-mixed": {
+          "height": 127,
+          "layoutMs": 0.29999999701976776,
+          "settledMs": 32.400000005960464,
+          "heapDelta": 1832,
+          "controls": 13
+        }
+      }
+    }
+  ]
+}

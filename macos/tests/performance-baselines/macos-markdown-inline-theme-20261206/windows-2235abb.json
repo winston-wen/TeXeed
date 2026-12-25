@@ -1,0 +1,43 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "target": "Win11HyperV WPF Release",
+  "elapsedSeconds": 4.02,
+  "fixtureSHA256": "288fb7df7f844e7d829d0bc6105ecfc8b5f10ee1ec55fb0442c185e4196ab4ed",
+  "route": "视图 → 主题",
+  "rendering": "AvalonEdit VisualLineText.TextRunProperties",
+  "link": {
+    "label": "示例链接",
+    "sourceOffsetUTF16": 22,
+    "underlined": true
+  },
+  "code": {
+    "text": "inline code",
+    "sourceOffsetUTF16": 60,
+    "fontFamilies": [
+      "Cascadia Mono",
+      "Consolas",
+      "Microsoft YaHei UI"
+    ]
+  },
+  "dark": {
+    "theme": "One Dark Pro Ristretto",
+    "linkForegroundARGB": "#FFF9CC6C",
+    "inlineCodeBackgroundARGB": "#FF403838"
+  },
+  "light": {
+    "theme": "GitHub Light Default",
+    "linkForegroundARGB": "#FF0969DA",
+    "inlineCodeBackgroundARGB": "#FFEAEEF2"
+  },
+  "sourceCaret": {
+    "line": 5,
+    "column": 1,
+    "offsetUTF16": 75,
+    "selectionLength": 0
+  },
+  "originalBytesPreserved": true,
+  "originalModificationTimePreserved": true,
+  "linkOpened": false,
+  "rawEvents": "C:\\Users\\wojtek\\Documents\\Codex\\2026-12-04\\new-chat\\work\\page-unicode-theme-win-2235abb-1796499566167\\theme-r1\\markdown-theme-events.jsonl"
+}

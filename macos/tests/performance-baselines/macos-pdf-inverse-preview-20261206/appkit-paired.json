@@ -1,0 +1,388 @@
+{
+  "beforeCommit": "a055657285e036bf082f08523c94ef2c535af147",
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "architecture": "arm64",
+    "cpu": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+  },
+  "fixtureSha256": {
+    "A.tex": "26a2b66efa302aca021bd99681e3854f12d0bb5c2c035943d25a73f65ba1e14c",
+    "B.tex": "94d1a29ae1ad1954f011ade439a491ce81cc85eed9cf14e1686c8a0719b9980c",
+    "B-expected-live.tex": "3cd7cb262c4609d2e8d88dd1d95b71afaaf012793da0c2e7d5d0e42ab3418ed6"
+  },
+  "conditions": {
+    "application": "Never-ordered AppKit window in a prohibited-activation process, optimized Swift and fixture-only TeX",
+    "output": "Command-click and the inverse menu command use the same actual B.pdf text point. Both resolve through the real SyncTeX bridge. Capture the subsequent print source before showing the panel.",
+    "settledMS": "Through the pending index update and workspace reading-position persistence",
+    "visibleControls": "NSControl frames intersecting the workspace content root, excluding hidden ancestors",
+    "liveBytesChanged": "Difference in current malloc-zone bytes, including AppKit caches"
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 242.002875,
+          "line": 8,
+          "liveBytesChanged": 150944,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 486.372667,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 302.231917,
+          "line": 8,
+          "liveBytesChanged": 43312,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 531.765459,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "elapsedMS": 304.028666,
+          "line": 8,
+          "liveBytesChanged": 103984,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 304.031833,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 294.519583,
+          "line": 8,
+          "liveBytesChanged": 77008,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 664.620167,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "elapsedMS": 286.3935,
+          "line": 8,
+          "liveBytesChanged": 119920,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 286.396584,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 285.71125,
+          "line": 8,
+          "liveBytesChanged": 78160,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 501.832291,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 294.03425,
+          "line": 8,
+          "liveBytesChanged": 118464,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 491.748625,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 254.413709,
+          "line": 8,
+          "liveBytesChanged": 46272,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 486.560584,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 297.524333,
+          "line": 8,
+          "liveBytesChanged": 126576,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 514.887375,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 298.673916,
+          "line": 8,
+          "liveBytesChanged": 43952,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 523.416166,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "elapsedMS": 284.4155,
+          "line": 8,
+          "liveBytesChanged": 102640,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 284.418583,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 277.201292,
+          "line": 8,
+          "liveBytesChanged": 72304,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 521.944208,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "elapsedMS": 285.229,
+          "line": 8,
+          "liveBytesChanged": 99792,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 285.232125,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 257.636916,
+          "line": 8,
+          "liveBytesChanged": 49536,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 497.01,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 282.729292,
+          "line": 8,
+          "liveBytesChanged": 114208,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 504.486584,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 299.854375,
+          "line": 8,
+          "liveBytesChanged": 51824,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 515.318,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 233.201333,
+          "line": 8,
+          "liveBytesChanged": -920160,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 523.480167,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 231.356083,
+          "line": 8,
+          "liveBytesChanged": 73712,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 531.32125,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "elapsedMS": 279.150584,
+          "line": 8,
+          "liveBytesChanged": 100848,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 279.153875,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 295.184792,
+          "line": 8,
+          "liveBytesChanged": 60384,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 529.771583,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "before": {
+        "commandClick": {
+          "elapsedMS": 284.372542,
+          "line": 8,
+          "liveBytesChanged": 99792,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 284.375667,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 285.760917,
+          "line": 8,
+          "liveBytesChanged": 50992,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 500.23275,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 265.772375,
+          "line": 8,
+          "liveBytesChanged": 128800,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 482.239875,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 247.177083,
+          "line": 8,
+          "liveBytesChanged": 62944,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 520.791708,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    },
+    {
+      "candidate": {
+        "commandClick": {
+          "elapsedMS": 297.178041,
+          "line": 8,
+          "liveBytesChanged": 120320,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 531.955458,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 285.599667,
+          "line": 8,
+          "liveBytesChanged": 70960,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 528.713417,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      },
+      "before": {
+        "commandClick": {
+          "elapsedMS": 292.108125,
+          "line": 8,
+          "liveBytesChanged": 101392,
+          "printPage": 1,
+          "printPages": 1,
+          "printURL": "A.pdf",
+          "settledMS": 292.11125,
+          "source": "B.tex",
+          "visibleControls": 53
+        },
+        "contextCommand": {
+          "elapsedMS": 290.172958,
+          "line": 8,
+          "liveBytesChanged": 51024,
+          "printPage": 2,
+          "printPages": 3,
+          "printURL": "B.pdf",
+          "settledMS": 505.981625,
+          "source": "B.tex",
+          "visibleControls": 53
+        }
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "commandClick": {
+      "elapsedMS": -2.4997079999999983,
+      "settledMS": 219.254459,
+      "liveBytesChanged": 18928,
+      "visibleControls": 0
+    },
+    "contextCommand": {
+      "elapsedMS": -4.573290999999983,
+      "settledMS": 1.5496669999999995,
+      "liveBytesChanged": 2288,
+      "visibleControls": 0
+    }
+  }
+}

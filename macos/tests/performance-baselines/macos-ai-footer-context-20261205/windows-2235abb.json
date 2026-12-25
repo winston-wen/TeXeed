@@ -1,0 +1,3121 @@
+{
+  "product": {
+    "app": "TeXeed",
+    "platform": "Windows WPF",
+    "version": "0.6.20",
+    "revision": "2235abb"
+  },
+  "fixture": "windows-2235abb-ai-footer-citation-fixture/fixture.json",
+  "coordinates": {
+    "host": "private WPF Window content top-left",
+    "viewport": "reading ScrollContentPresenter client top-left (excludes scrollbar)",
+    "footerAndCitationRect": "relative to reading viewport",
+    "eventLocal": "each AiReplyStatus footer or citation MarkdownView local",
+    "eventViewport": "posted mouse quantized to native half DIP coordinates in reading viewport",
+    "popup": "top-left and size in reading viewport; MousePoint placement flips on screen boundary",
+    "length": "native WPF document positions include object boundaries, offsets in source UTF-16 given separately"
+  },
+  "nativeFinal": {
+    "exit": 0,
+    "wallSeconds": 12.74,
+    "rightClicks": 29,
+    "eventRoute": "private HWND right button and actual WPF context menus; some selections seeded WPF TextSelection.Select and others Win32 left drag; all-select invoked WPF command without writing shared clipboard",
+    "windowsHeightNote": "850 DIP set as minimum on isolated host after initial WPF implicit 750 DIP height clamp",
+    "modelRequests": 0,
+    "sharedClipboardWrites": 0,
+    "persisted": {
+      "origin": {
+        "Id": "context-origin",
+        "Question": "这是引文来源。",
+        "segment": "context-origin-body",
+        "originMarkdown": "来源段落。\n\n北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n\n来源后记。",
+        "sha256": "3C2A511017FB38F2719CCE4C21230389441D6ACC33F0738E741D7821697F18E5"
+      },
+      "citing": {
+        "Id": "context-citing",
+        "Prompt": "请复核这段引文。",
+        "segment": "context-citing-body",
+        "citingAnswer": "已收到引用，这里是本轮回答的正文。",
+        "SentAt": "1970-01-01T08:00:00+08:00",
+        "AnsweredAt": "1970-01-01T08:00:45+08:00",
+        "EndedAt": "1970-01-01T08:00:45+08:00",
+        "Incomplete": false
+      },
+      "citation": {
+        "Id": "context-citation",
+        "Number": 1,
+        "Question": "",
+        "AnswerAnchor": {
+          "TurnId": "context-origin",
+          "SegmentId": "context-origin-body",
+          "Offset": 11,
+          "Length": 61,
+          "Quote": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。",
+          "Revision": "3C2A511017FB38F2719CCE4C21230389441D6ACC33F0738E741D7821697F18E5",
+          "TextOffset": 7,
+          "CapturedRevisionId": "original"
+        },
+        "sourceUtf16": [
+          7,
+          68
+        ]
+      }
+    },
+    "geometry": [
+      {
+        "host": {
+          "x": 0,
+          "y": 0,
+          "w": 620,
+          "h": 850
+        },
+        "requestedWindowHeight": 850,
+        "workArea": {
+          "x": 0,
+          "y": 0,
+          "w": 1352,
+          "h": 687
+        },
+        "readingAreaInHost": {
+          "x": 8,
+          "y": 35.29,
+          "w": 598,
+          "h": 675.08
+        },
+        "viewportInHost": {
+          "x": 8,
+          "y": 39.29,
+          "w": 576,
+          "h": 671.08
+        },
+        "viewportScreenPx": {
+          "x": 176,
+          "y": 89
+        },
+        "footer": {
+          "x": 48,
+          "y": 500.15,
+          "w": 524,
+          "h": 43.5
+        },
+        "citation": {
+          "x": 43,
+          "y": 347.16,
+          "w": 521,
+          "h": 84.37
+        },
+        "footerRowInFooter": {
+          "x": 0,
+          "y": 0,
+          "w": 524,
+          "h": 26.5
+        },
+        "dividerInFooter": {
+          "x": 0,
+          "y": 42.5,
+          "w": 524,
+          "h": 1
+        },
+        "stampInkInFooter": {
+          "x": -0.34,
+          "y": 9.02,
+          "w": 187.85,
+          "h": 14.65
+        },
+        "numberRectangle": {
+          "x": 5,
+          "y": 0,
+          "w": 10.8,
+          "h": 23.4
+        },
+        "firstCharacter": {
+          "x": 24.94,
+          "y": 0,
+          "w": 18,
+          "h": 23.4
+        },
+        "lastCharacter": {
+          "x": 95,
+          "y": 56.25,
+          "w": 18,
+          "h": 23.4
+        },
+        "lines": [
+          {
+            "start": 0,
+            "end": 27,
+            "text": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥",
+            "bounds": {
+              "x": 24.94,
+              "y": 0,
+              "w": 486,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 27,
+            "end": 55,
+            "text": "和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽",
+            "bounds": {
+              "x": 5,
+              "y": 28.12,
+              "w": 504,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 55,
+            "end": 61,
+            "text": "度自然折行。",
+            "bounds": {
+              "x": 5,
+              "y": 56.25,
+              "w": 108,
+              "h": 23.4
+            }
+          }
+        ]
+      },
+      {
+        "host": {
+          "x": 0,
+          "y": 0,
+          "w": 430,
+          "h": 850
+        },
+        "requestedWindowHeight": 850,
+        "workArea": {
+          "x": 0,
+          "y": 0,
+          "w": 1352,
+          "h": 687
+        },
+        "readingAreaInHost": {
+          "x": 8,
+          "y": 35.29,
+          "w": 408,
+          "h": 649.08
+        },
+        "viewportInHost": {
+          "x": 8,
+          "y": 39.29,
+          "w": 386,
+          "h": 645.08
+        },
+        "viewportScreenPx": {
+          "x": 176,
+          "y": 89
+        },
+        "footer": {
+          "x": 48,
+          "y": 571.58,
+          "w": 334,
+          "h": 43.5
+        },
+        "citation": {
+          "x": 43,
+          "y": 362.33,
+          "w": 331,
+          "h": 112.49
+        },
+        "footerRowInFooter": {
+          "x": 0,
+          "y": 0,
+          "w": 334,
+          "h": 26.5
+        },
+        "dividerInFooter": {
+          "x": 0,
+          "y": 42.5,
+          "w": 334,
+          "h": 1
+        },
+        "stampInkInFooter": {
+          "x": -0.34,
+          "y": 9.02,
+          "w": 187.85,
+          "h": 14.65
+        },
+        "numberRectangle": {
+          "x": 5,
+          "y": 0,
+          "w": 10.8,
+          "h": 23.4
+        },
+        "firstCharacter": {
+          "x": 24.94,
+          "y": 0,
+          "w": 18,
+          "h": 23.4
+        },
+        "lastCharacter": {
+          "x": 185,
+          "y": 84.37,
+          "w": 18,
+          "h": 23.4
+        },
+        "lines": [
+          {
+            "start": 0,
+            "end": 16,
+            "text": "北岸的观察记录从清晨开始，沿着河",
+            "bounds": {
+              "x": 24.94,
+              "y": 0,
+              "w": 288,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 16,
+            "end": 33,
+            "text": "谷继续向东，经过两座桥和一段石阶，",
+            "bounds": {
+              "x": 5,
+              "y": 28.12,
+              "w": 306,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 33,
+            "end": 50,
+            "text": "最后在山脚的旧路牌旁结束。这段话需",
+            "bounds": {
+              "x": 5,
+              "y": 56.25,
+              "w": 306,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 50,
+            "end": 61,
+            "text": "要随窗口宽度自然折行。",
+            "bounds": {
+              "x": 5,
+              "y": 84.37,
+              "w": 198,
+              "h": 23.4
+            }
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "w": "620",
+        "t": "footer-stamp-glyph",
+        "p": {
+          "x": 173.04,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 221,
+          "y": 516.71
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 221,
+          "y": 516.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.04,
+          "y": -0.1
+        },
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "footer-end-of-stamp-row",
+        "p": {
+          "x": 355.76,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 403.5,
+          "y": 516.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 403.5,
+          "y": 516.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.26,
+          "y": -0.1
+        },
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "footer-under-text",
+        "p": {
+          "x": 40,
+          "y": 34.5
+        },
+        "vp": {
+          "x": 88,
+          "y": 534.21
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 88,
+          "y": 534.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -0.44
+        },
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "footer-divider",
+        "p": {
+          "x": 314.4,
+          "y": 42.85
+        },
+        "vp": {
+          "x": 362,
+          "y": 542.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 362,
+          "y": 542.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.4,
+          "y": -0.29
+        },
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "outside-footer-left",
+        "p": {
+          "x": -14,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 34,
+          "y": 516.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "n": 0,
+        "at": null,
+        "delta": null,
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "outside-footer-below",
+        "p": {
+          "x": 60,
+          "y": 52.5
+        },
+        "vp": {
+          "x": 108,
+          "y": 552.21
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "n": 0,
+        "at": null,
+        "delta": null,
+        "seed": null,
+        "f": "Window->Window->Window",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "footer-stamp-with-answer-selected",
+        "p": {
+          "x": 173.04,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 221,
+          "y": 516.71
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 221,
+          "y": 516.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.04,
+          "y": -0.1
+        },
+        "seed": "Win32 left drag",
+        "f": "MarkdownView[answer]->MarkdownView[answer]->MarkdownView[answer]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "收到引用",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-no-selection",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 358.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 358.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.14
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-inside-selection",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 358.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 358.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.14
+        },
+        "seed": "WPF TextSelection.Select",
+        "f": "Hyperlink->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          18,
+          22
+        ],
+        "copy": "清晨开始",
+        "q": "",
+        "a": "",
+        "e": "+为所选内容添加标签,+复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-other-wrapped-line",
+        "p": {
+          "x": 51.17,
+          "y": 68.46
+        },
+        "vp": {
+          "x": 94,
+          "y": 415.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 94,
+          "y": 415.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.17,
+          "y": -0.4
+        },
+        "seed": "Win32 left drag",
+        "f": "Hyperlink->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          18,
+          22
+        ],
+        "copy": "清晨开始",
+        "q": "",
+        "a": "",
+        "e": "+为所选内容添加标签,+复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-number",
+        "p": {
+          "x": 10.17,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 53,
+          "y": 358.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 53,
+          "y": 358.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.17,
+          "y": -0.14
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-last-line-tail",
+        "p": {
+          "x": 315,
+          "y": 67.95
+        },
+        "vp": {
+          "x": 358,
+          "y": 414.71
+        },
+        "hit": "Paragraph",
+        "n": 1,
+        "at": {
+          "x": 358,
+          "y": 414.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -0.39
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-between-lines",
+        "p": {
+          "x": 40,
+          "y": 25.76
+        },
+        "vp": {
+          "x": 83,
+          "y": 372.71
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 83,
+          "y": 372.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -0.21
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "620",
+        "t": "citation-with-ordinary-prompt-selected",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 358.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 358.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.14
+        },
+        "seed": "Win32 left drag",
+        "f": "MarkdownView[prompt]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "复核这段",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "footer-stamp-glyph",
+        "p": {
+          "x": 173.04,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 221,
+          "y": 588.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 221,
+          "y": 502.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.04,
+          "y": -85.53
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "footer-end-of-stamp-row",
+        "p": {
+          "x": 260.76,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 308.5,
+          "y": 588.21
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 308.5,
+          "y": 502.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.26,
+          "y": -85.53
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "footer-under-text",
+        "p": {
+          "x": 40,
+          "y": 34.5
+        },
+        "vp": {
+          "x": 88,
+          "y": 605.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 88,
+          "y": 520.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -85.87
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "footer-divider",
+        "p": {
+          "x": 200.4,
+          "y": 42.85
+        },
+        "vp": {
+          "x": 248,
+          "y": 614.21
+        },
+        "hit": "AiReplyStatus[footer]",
+        "n": 1,
+        "at": {
+          "x": 248,
+          "y": 528.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.4,
+          "y": -85.72
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "outside-footer-left",
+        "p": {
+          "x": -14,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 34,
+          "y": 588.21
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "n": 0,
+        "at": null,
+        "delta": null,
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "outside-footer-below",
+        "p": {
+          "x": 60,
+          "y": 52.5
+        },
+        "vp": {
+          "x": 108,
+          "y": 623.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "n": 0,
+        "at": null,
+        "delta": null,
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "footer-stamp-with-answer-selected",
+        "p": {
+          "x": 173.04,
+          "y": 16.66
+        },
+        "vp": {
+          "x": 221,
+          "y": 588.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 221,
+          "y": 502.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.04,
+          "y": -85.53
+        },
+        "seed": "Win32 left drag",
+        "f": "MarkdownView[answer]->MarkdownView[answer]->MarkdownView[answer]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "收到引用",
+        "e": "+整理这一轮,+请 AI 改这一轮,+编辑历史",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-no-selection",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 373.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 373.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.31
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-inside-selection",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 414.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 414.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.39
+        },
+        "seed": "WPF TextSelection.Select",
+        "f": "Hyperlink->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          18,
+          22
+        ],
+        "copy": "清晨开始",
+        "q": "",
+        "a": "",
+        "e": "+为所选内容添加标签,+复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-other-wrapped-line",
+        "p": {
+          "x": 49.61,
+          "y": 95.56
+        },
+        "vp": {
+          "x": 92.5,
+          "y": 498.71
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 92.5,
+          "y": 498.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.11,
+          "y": -0.26
+        },
+        "seed": "Win32 left drag",
+        "f": "Hyperlink->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          18,
+          22
+        ],
+        "copy": "清晨开始",
+        "q": "",
+        "a": "",
+        "e": "+为所选内容添加标签,+复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-number",
+        "p": {
+          "x": 10.17,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 53,
+          "y": 414.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 53,
+          "y": 414.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.17,
+          "y": -0.39
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-last-line-tail",
+        "p": {
+          "x": 265,
+          "y": 96.07
+        },
+        "vp": {
+          "x": 308,
+          "y": 499.21
+        },
+        "hit": "Paragraph",
+        "n": 1,
+        "at": {
+          "x": 308,
+          "y": 499.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -0.27
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-between-lines",
+        "p": {
+          "x": 40,
+          "y": 25.76
+        },
+        "vp": {
+          "x": 83,
+          "y": 428.71
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 83,
+          "y": 428.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": 0,
+          "y": -0.46
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-with-ordinary-prompt-selected",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 414.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 414.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.39
+        },
+        "seed": "Win32 left drag",
+        "f": "MarkdownView[prompt]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "复核这段",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": null
+      },
+      {
+        "w": "430",
+        "t": "citation-select-all",
+        "p": {
+          "x": 195.55,
+          "y": 11.19
+        },
+        "vp": {
+          "x": 238.5,
+          "y": 414.21
+        },
+        "hit": "Run",
+        "n": 1,
+        "at": {
+          "x": 238.5,
+          "y": 414.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "delta": {
+          "x": -0.05,
+          "y": -0.39
+        },
+        "seed": null,
+        "f": "MarkdownView[citation]->MarkdownView[citation]->MarkdownView[citation]",
+        "c": [
+          3,
+          3
+        ],
+        "copy": "",
+        "q": "",
+        "a": "",
+        "e": "-为所选内容添加标签,-复制,+全选",
+        "all": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n"
+      }
+    ]
+  },
+  "initialContextStates": {
+    "exit": 0,
+    "wallSeconds": 12.99,
+    "windowHeight": 750,
+    "geometry": [
+      {
+        "host": {
+          "x": 0,
+          "y": 0,
+          "w": 620,
+          "h": 750
+        },
+        "readingAreaInHost": {
+          "x": 8,
+          "y": 35.29,
+          "w": 598,
+          "h": 575.08
+        },
+        "viewportInHost": {
+          "x": 8,
+          "y": 39.29,
+          "w": 576,
+          "h": 571.08
+        },
+        "footer": {
+          "x": 48,
+          "y": 497.58,
+          "w": 524,
+          "h": 43.5
+        },
+        "citation": {
+          "x": 43,
+          "y": 344.58,
+          "w": 521,
+          "h": 84.37
+        },
+        "Text": "1970-01-01 (+0) 00:00:45 答复",
+        "citationRender": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n",
+        "lines": [
+          {
+            "start": 0,
+            "end": 27,
+            "text": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥",
+            "bounds": {
+              "x": 24.94,
+              "y": 0,
+              "w": 486,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 27,
+            "end": 55,
+            "text": "和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽",
+            "bounds": {
+              "x": 5,
+              "y": 28.12,
+              "w": 504,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 55,
+            "end": 61,
+            "text": "度自然折行。",
+            "bounds": {
+              "x": 5,
+              "y": 56.25,
+              "w": 108,
+              "h": 23.4
+            }
+          }
+        ]
+      },
+      {
+        "host": {
+          "x": 0,
+          "y": 0,
+          "w": 430,
+          "h": 750
+        },
+        "readingAreaInHost": {
+          "x": 8,
+          "y": 35.29,
+          "w": 408,
+          "h": 549.08
+        },
+        "viewportInHost": {
+          "x": 8,
+          "y": 39.29,
+          "w": 386,
+          "h": 545.08
+        },
+        "footer": {
+          "x": 48,
+          "y": 471.58,
+          "w": 334,
+          "h": 43.5
+        },
+        "citation": {
+          "x": 43,
+          "y": 262.33,
+          "w": 331,
+          "h": 112.49
+        },
+        "Text": "1970-01-01 (+0) 00:00:45 答复",
+        "citationRender": "北岸的观察记录从清晨开始，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结束。这段话需要随窗口宽度自然折行。\n",
+        "lines": [
+          {
+            "start": 0,
+            "end": 16,
+            "text": "北岸的观察记录从清晨开始，沿着河",
+            "bounds": {
+              "x": 24.94,
+              "y": 0,
+              "w": 288,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 16,
+            "end": 33,
+            "text": "谷继续向东，经过两座桥和一段石阶，",
+            "bounds": {
+              "x": 5,
+              "y": 28.12,
+              "w": 306,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 33,
+            "end": 50,
+            "text": "最后在山脚的旧路牌旁结束。这段话需",
+            "bounds": {
+              "x": 5,
+              "y": 56.25,
+              "w": 306,
+              "h": 23.4
+            }
+          },
+          {
+            "start": 50,
+            "end": 61,
+            "text": "要随窗口宽度自然折行。",
+            "bounds": {
+              "x": 5,
+              "y": 84.37,
+              "w": 198,
+              "h": 23.4
+            }
+          }
+        ]
+      }
+    ],
+    "observedDetailedStates": [
+      {
+        "id": "620/footer-stamp-glyph",
+        "local": {
+          "x": 173.64,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 221.5,
+          "y": 513.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 221.5,
+          "y": 428.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.14,
+          "y": -85.71
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/footer-end-of-stamp-row",
+        "local": {
+          "x": 355.76,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 403.5,
+          "y": 513.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 403.5,
+          "y": 428.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.26,
+          "y": -85.71
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/footer-under-text",
+        "local": {
+          "x": 40,
+          "y": 34.5
+        },
+        "viewport": {
+          "x": 88,
+          "y": 531.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 88,
+          "y": 446.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -85.87
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/footer-divider",
+        "local": {
+          "x": 314.4,
+          "y": 42.85
+        },
+        "viewport": {
+          "x": 362,
+          "y": 540.21
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 362,
+          "y": 454.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.4,
+          "y": -85.72
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/outside-footer-left",
+        "local": {
+          "x": -14,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 34,
+          "y": 513.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "plc": null,
+        "menu": null,
+        "rel": null,
+        "items": ":",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/outside-footer-below",
+        "local": {
+          "x": 60,
+          "y": 52.5
+        },
+        "viewport": {
+          "x": 108,
+          "y": 549.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "plc": null,
+        "menu": null,
+        "rel": null,
+        "items": ":",
+        "seed": null,
+        "beforeF": "Window",
+        "openF": "Window",
+        "afterF": "Window",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/footer-stamp-with-answer-selected",
+        "local": {
+          "x": 173.64,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 221.5,
+          "y": 513.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 221.5,
+          "y": 428.21,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.14,
+          "y": -85.71
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": "Win32 left drag",
+        "beforeF": "MarkdownView[answer]",
+        "openF": "MarkdownView[answer]",
+        "afterF": "MarkdownView[answer]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": false,
+          "wpf": [
+            3,
+            7
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "收到引用",
+          "copy": "收到引用",
+          "canonical": "收到引用",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-no-selection",
+        "local": {
+          "x": 195.94,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 238.5,
+          "y": 356.21
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 238.5,
+          "y": 356.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.44,
+          "y": -0.07
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-inside-selection",
+        "local": {
+          "x": 195.94,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 238.5,
+          "y": 358.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 238.5,
+          "y": 358.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.44,
+          "y": -0.15
+        },
+        "items": "True:为所选内容添加标签,True:复制,True:全选",
+        "seed": "WPF TextSelection.Select",
+        "beforeF": "Hyperlink",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": false,
+          "wpf": [
+            18,
+            22
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-other-wrapped-line",
+        "local": {
+          "x": 50,
+          "y": 67.95
+        },
+        "viewport": {
+          "x": 93,
+          "y": 414.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 93,
+          "y": 414.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -0.39
+        },
+        "items": "True:为所选内容添加标签,True:复制,True:全选",
+        "seed": "Win32 left drag",
+        "beforeF": "Hyperlink",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": false,
+          "wpf": [
+            18,
+            22
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-number",
+        "local": {
+          "x": 10.4,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 53,
+          "y": 358.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 53,
+          "y": 358.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.4,
+          "y": -0.15
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-last-line-tail",
+        "local": {
+          "x": 315,
+          "y": 67.95
+        },
+        "viewport": {
+          "x": 358,
+          "y": 414.71
+        },
+        "hit": "Paragraph",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 358,
+          "y": 414.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -0.39
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-between-lines",
+        "local": {
+          "x": 40,
+          "y": 25.76
+        },
+        "viewport": {
+          "x": 83,
+          "y": 372.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 83,
+          "y": 372.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -0.21
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "620/citation-with-ordinary-prompt-selected",
+        "local": {
+          "x": 195.94,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 238.5,
+          "y": 358.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 238.5,
+          "y": 358.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.44,
+          "y": -0.15
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": "Win32 left drag",
+        "beforeF": "MarkdownView[prompt]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": false,
+          "wpf": [
+            3,
+            7
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "复核这段",
+          "copy": "复核这段",
+          "canonical": "复核这段",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/footer-stamp-glyph",
+        "local": {
+          "x": 173.64,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 221.5,
+          "y": 487.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 221.5,
+          "y": 487.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.14,
+          "y": -0.21
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/footer-end-of-stamp-row",
+        "local": {
+          "x": 260.76,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 308.5,
+          "y": 487.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 308.5,
+          "y": 487.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.26,
+          "y": -0.21
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/footer-under-text",
+        "local": {
+          "x": 40,
+          "y": 34.5
+        },
+        "viewport": {
+          "x": 88,
+          "y": 505.71
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 88,
+          "y": 505.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -0.37
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/footer-divider",
+        "local": {
+          "x": 200.4,
+          "y": 42.85
+        },
+        "viewport": {
+          "x": 248,
+          "y": 514.21
+        },
+        "hit": "AiReplyStatus[footer]",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 248,
+          "y": 428.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.4,
+          "y": -85.72
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/outside-footer-left",
+        "local": {
+          "x": -14,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 34,
+          "y": 487.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "plc": null,
+        "menu": null,
+        "rel": null,
+        "items": ":",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/outside-footer-below",
+        "local": {
+          "x": 60,
+          "y": 52.5
+        },
+        "viewport": {
+          "x": 108,
+          "y": 523.71
+        },
+        "hit": "ChatScrollViewer#MessagesScroll",
+        "plc": null,
+        "menu": null,
+        "rel": null,
+        "items": ":",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/footer-stamp-with-answer-selected",
+        "local": {
+          "x": 173.64,
+          "y": 16.34
+        },
+        "viewport": {
+          "x": 221.5,
+          "y": 487.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 221.5,
+          "y": 487.71,
+          "w": 149,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.14,
+          "y": -0.21
+        },
+        "items": "True:整理这一轮,True:请 AI 改这一轮,True:编辑历史",
+        "seed": "Win32 left drag",
+        "beforeF": "MarkdownView[answer]",
+        "openF": "MarkdownView[answer]",
+        "afterF": "MarkdownView[answer]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": false,
+          "wpf": [
+            3,
+            7
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "收到引用",
+          "copy": "收到引用",
+          "canonical": "收到引用",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "all": null
+      },
+      {
+        "id": "430/citation-no-selection",
+        "local": {
+          "x": 195.94,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 238.5,
+          "y": 273.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 238.5,
+          "y": 273.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.44,
+          "y": -0.32
+        },
+        "items": "False:为所选内容添加标签,False:复制,True:全选",
+        "seed": null,
+        "beforeF": "MarkdownView[citation]",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": true,
+          "wpf": [
+            3,
+            3
+          ],
+          "startParent": "Paragraph",
+          "endParent": "Paragraph",
+          "textRange": "\t",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/citation-inside-selection",
+        "local": {
+          "x": 195.94,
+          "y": 11.7
+        },
+        "viewport": {
+          "x": 238.5,
+          "y": 414.71
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 238.5,
+          "y": 414.71,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": -0.44,
+          "y": -0.4
+        },
+        "items": "True:为所选内容添加标签,True:复制,True:全选",
+        "seed": "WPF TextSelection.Select",
+        "beforeF": "Hyperlink",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": false,
+          "wpf": [
+            18,
+            22
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      },
+      {
+        "id": "430/citation-other-wrapped-line",
+        "local": {
+          "x": 50,
+          "y": 96.07
+        },
+        "viewport": {
+          "x": 93,
+          "y": 499.21
+        },
+        "hit": "Run",
+        "plc": "MousePoint",
+        "menu": {
+          "x": 93,
+          "y": 499.21,
+          "w": 178,
+          "h": 85.5
+        },
+        "rel": {
+          "x": 0,
+          "y": -0.27
+        },
+        "items": "True:为所选内容添加标签,True:复制,True:全选",
+        "seed": "Win32 left drag",
+        "beforeF": "Hyperlink",
+        "openF": "MarkdownView[citation]",
+        "afterF": "MarkdownView[citation]",
+        "c": {
+          "empty": false,
+          "wpf": [
+            18,
+            22
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "清晨开始",
+          "copy": "清晨开始",
+          "canonical": "清晨开始",
+          "keyboardWithin": true,
+          "active": true
+        },
+        "q": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "a": {
+          "empty": true,
+          "wpf": [
+            2,
+            2
+          ],
+          "startParent": "Run",
+          "endParent": "Run",
+          "textRange": "",
+          "copy": "",
+          "canonical": "",
+          "keyboardWithin": false,
+          "active": false
+        },
+        "all": null
+      }
+    ]
+  }
+}

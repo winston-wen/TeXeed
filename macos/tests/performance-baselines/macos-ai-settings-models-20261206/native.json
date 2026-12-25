@@ -1,0 +1,364 @@
+{
+  "environment": {
+    "baseline": "6cb14d2",
+    "processor": "Apple M6",
+    "system": "27.2.1",
+    "settingsPoints": [
+      890,
+      680
+    ],
+    "loopback": "two isolated Magpie directories, same Runtime, one warmup and seven alternating pairs"
+  },
+  "samples": [
+    {
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 140.8231249898672,
+          "netHeapBytes": -255680,
+          "profilePersistedMs": 96.0012916624546,
+          "responseMs": 268.94579166173935,
+          "settledMs": 407.72720831632614,
+          "visibleControls": 16,
+          "visibleRowsMs": 336.0387083142996
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 108.94537499547005,
+          "netHeapBytes": 1712688,
+          "responseMs": 248.6379583477974,
+          "settledMs": 337.1292083263397,
+          "visibleControls": 16,
+          "visibleRowsMs": 262.2647500038147
+        }
+      },
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 112.53433333337307,
+          "netHeapBytes": -284032,
+          "profilePersistedMs": 97.78341665863991,
+          "responseMs": 240.17808333039284,
+          "settledMs": 311.062041670084,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 116.13645833730698,
+          "netHeapBytes": 1943312,
+          "responseMs": 252.12208333611488,
+          "settledMs": 326.899124994874,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      }
+    },
+    {
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 142.17125000059605,
+          "netHeapBytes": -303680,
+          "profilePersistedMs": 96.90366666018963,
+          "responseMs": 265.5265833288431,
+          "settledMs": 340.3265833258629,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 114.38254165649414,
+          "netHeapBytes": 1948400,
+          "responseMs": 253.08345833420753,
+          "settledMs": 327.8647083193064,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      },
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 109.55762501060963,
+          "netHeapBytes": -264016,
+          "profilePersistedMs": 92.50108334422112,
+          "responseMs": 240.21549999713898,
+          "settledMs": 379.14249999821186,
+          "visibleControls": 16,
+          "visibleRowsMs": 304.34962499141693
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 87.787000015378,
+          "netHeapBytes": 1925088,
+          "responseMs": 236.83875000476837,
+          "settledMs": 319.1430000066757,
+          "visibleControls": 16,
+          "visibleRowsMs": 247.88512501120567
+        }
+      }
+    },
+    {
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 204.13591668009758,
+          "netHeapBytes": -310736,
+          "profilePersistedMs": 140.4699166715145,
+          "responseMs": 328.6692500114441,
+          "settledMs": 412.03620833158493,
+          "visibleControls": 16,
+          "visibleRowsMs": 338.45529167354107
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 162.2320416867733,
+          "netHeapBytes": 1914576,
+          "responseMs": 297.04416666924953,
+          "settledMs": 386.0247916728258,
+          "visibleControls": 16,
+          "visibleRowsMs": 311.2855416685343
+        }
+      },
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 109.2107916623354,
+          "netHeapBytes": -263104,
+          "profilePersistedMs": 90.3762499988079,
+          "responseMs": 237.8056250065565,
+          "settledMs": 311.2782083302736,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 111.59141665697098,
+          "netHeapBytes": 1945936,
+          "responseMs": 250.20633332431316,
+          "settledMs": 322.72199998795986,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      }
+    },
+    {
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 112.73154166340828,
+          "netHeapBytes": -234032,
+          "profilePersistedMs": 98.07999999821186,
+          "responseMs": 284.1680416613817,
+          "settledMs": 358.9016666710377,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 107.2036249935627,
+          "netHeapBytes": 1762848,
+          "responseMs": 244.65345832705498,
+          "settledMs": 316.8826249986887,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      },
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 144.3137499988079,
+          "netHeapBytes": -262208,
+          "profilePersistedMs": 86.67820835113525,
+          "responseMs": 287.2211666703224,
+          "settledMs": 412.56179167330265,
+          "visibleControls": 16,
+          "visibleRowsMs": 338.59816667437553
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 125.37941667437553,
+          "netHeapBytes": 1892800,
+          "responseMs": 269.46083334088326,
+          "settledMs": 357.03291667997837,
+          "visibleControls": 16,
+          "visibleRowsMs": 283.85525001585484
+        }
+      }
+    },
+    {
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 145.17420832812786,
+          "netHeapBytes": -250672,
+          "profilePersistedMs": 93.96987499296665,
+          "responseMs": 274.72620832920074,
+          "settledMs": 408.8860833346844,
+          "visibleControls": 16,
+          "visibleRowsMs": 334.13991667330265
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 122.55641666054726,
+          "netHeapBytes": 1893472,
+          "responseMs": 262.8666249960661,
+          "settledMs": 342.4868749976158,
+          "visibleControls": 16,
+          "visibleRowsMs": 271.4283749908209
+        }
+      },
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 107.95866668224335,
+          "netHeapBytes": -280496,
+          "profilePersistedMs": 97.94995833933353,
+          "responseMs": 239.92291668057442,
+          "settledMs": 314.68845833837986,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 77.67904165387154,
+          "netHeapBytes": 1759008,
+          "responseMs": 216.7421249896288,
+          "settledMs": 288.0192916691303,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      }
+    },
+    {
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 104.9767083376646,
+          "netHeapBytes": -281344,
+          "profilePersistedMs": 87.39837500452995,
+          "responseMs": 226.11208333075047,
+          "settledMs": 299.3259583413601,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 117.45483334362507,
+          "netHeapBytes": 1943200,
+          "responseMs": 253.18600000441074,
+          "settledMs": 326.334333345294,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      },
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 148.61649999022484,
+          "netHeapBytes": -242736,
+          "profilePersistedMs": 97.70816665887833,
+          "responseMs": 273.6842916607857,
+          "settledMs": 355.2221249938011,
+          "visibleControls": 16,
+          "visibleRowsMs": 283.33708332479
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 79.94195833802223,
+          "netHeapBytes": 1699040,
+          "responseMs": 215.60458335280418,
+          "settledMs": 300.3132916688919,
+          "visibleControls": 16,
+          "visibleRowsMs": 227.10508334636688
+        }
+      }
+    },
+    {
+      "candidate": {
+        "activated": {
+          "choices": [
+            "b-first",
+            "b-second"
+          ],
+          "editorMs": 141.22929166257381,
+          "netHeapBytes": -298864,
+          "profilePersistedMs": 93.18749998509884,
+          "responseMs": 272.62233331799507,
+          "settledMs": 406.650499984622,
+          "visibleControls": 16,
+          "visibleRowsMs": 331.949249997735
+        },
+        "cold": {
+          "choices": [
+            "a-first",
+            "a-second"
+          ],
+          "editorMs": 115.56174997985363,
+          "netHeapBytes": 1897952,
+          "responseMs": 255.32254165410995,
+          "settledMs": 339.5786666572094,
+          "visibleControls": 16,
+          "visibleRowsMs": 264.8088749945164
+        }
+      },
+      "baseline": {
+        "activated": {
+          "choices": [],
+          "editorMs": 78.248625010252,
+          "netHeapBytes": -285696,
+          "profilePersistedMs": 59.954000011086464,
+          "responseMs": 210.5707916766405,
+          "settledMs": 281.8952916711569,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        },
+        "cold": {
+          "choices": [],
+          "editorMs": 115.13633333146572,
+          "netHeapBytes": 1954560,
+          "responseMs": 259.530791670084,
+          "settledMs": 334.1528749912977,
+          "visibleControls": 16,
+          "visibleRowsMs": null
+        }
+      }
+    }
+  ]
+}

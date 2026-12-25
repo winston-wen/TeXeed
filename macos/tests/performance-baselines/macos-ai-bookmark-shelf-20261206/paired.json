@@ -1,0 +1,447 @@
+{
+  "baseline": "ef29d2d",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 337.021459,
+        "openPanelMs": 27.462584,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8313568,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "baseline": true,
+        "openMs": 329.188958,
+        "restControls": 26,
+        "restNetHeap": 8043776
+      }
+    },
+    {
+      "baseline": {
+        "baseline": true,
+        "openMs": 356.282875,
+        "restControls": 26,
+        "restNetHeap": 8199904
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 356.784625,
+        "openPanelMs": 23.253625,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8233664,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 344.753667,
+        "openPanelMs": 18.937667,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8299232,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "baseline": true,
+        "openMs": 335.975875,
+        "restControls": 26,
+        "restNetHeap": 8041664
+      }
+    },
+    {
+      "baseline": {
+        "baseline": true,
+        "openMs": 342.547083,
+        "restControls": 26,
+        "restNetHeap": 8024544
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 342.217792,
+        "openPanelMs": 23.077834,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8294496,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 328.210083,
+        "openPanelMs": 21.263625,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8312944,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "baseline": true,
+        "openMs": 320.696417,
+        "restControls": 26,
+        "restNetHeap": 8074688
+      }
+    },
+    {
+      "baseline": {
+        "baseline": true,
+        "openMs": 346.290708,
+        "restControls": 26,
+        "restNetHeap": 8041056
+      },
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 332.793667,
+        "openPanelMs": 22.08075,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8313552,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      }
+    },
+    {
+      "candidate": {
+        "alphabeticalOrder": [
+          "表格",
+          "第2问",
+          "公式",
+          "末节",
+          "Alpha",
+          "B 书签",
+          "Gamma",
+          "Zulu"
+        ],
+        "ball": [
+          768.3199999999999,
+          298.8,
+          36,
+          36
+        ],
+        "baseline": false,
+        "coldBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "documentOrder": [
+          "Zulu",
+          "B 书签",
+          "第2问",
+          "Gamma",
+          "Alpha",
+          "公式",
+          "表格",
+          "末节"
+        ],
+        "draftPreserved": true,
+        "draggedBall": [
+          668.3199999999999,
+          343.8,
+          36,
+          36
+        ],
+        "openMs": 332.609542,
+        "openPanelMs": 18.032541,
+        "panel": [
+          400.31999999999994,
+          298.79999999999995,
+          360,
+          244
+        ],
+        "panelControls": 46,
+        "restControls": 26,
+        "restNetHeap": 8310256,
+        "targetTopInset": 24,
+        "newFormulaQuote": "$$a+b\\tag{1}$$"
+      },
+      "baseline": {
+        "baseline": true,
+        "openMs": 337.983917,
+        "restControls": 26,
+        "restNetHeap": 8051392
+      }
+    }
+  ]
+}

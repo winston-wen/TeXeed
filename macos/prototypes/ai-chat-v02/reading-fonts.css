@@ -1,0 +1,155 @@
+@font-face {
+  font-family: 'TeXeed Plex Sans';
+  src: url('fonts/IBMPlexSans-Regular.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'TeXeed Hiragino W3';
+  src: local('Hiragino Sans GB W3'), url('fonts/local/Hiragino_Sans_GB.ttc') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'TeXeed Hiragino W6';
+  src: local('Hiragino Sans GB W6'), local('HiraginoSansGB-W6');
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'TeXeed Cascadia Mono';
+  src: url('fonts/CascadiaMono.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 700;
+}
+
+@font-face {
+  font-family: 'TeXeed Noto Emoji';
+  src: url('fonts/Noto-COLRv1.ttf') format('truetype');
+  size-adjust: 80.31372549%;
+  unicode-range: U+1F000-1F1E5,U+1F200-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
+@font-face {
+  font-family: 'TeXeed Twemoji';
+  src: url('fonts/TeXeedTwemojiVector.ttf') format('truetype');
+  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
+@font-face {
+  font-family: 'TeXeed Noto Emoji Mono';
+  src: url('fonts/TeXeedEmojiPreview.ttf') format('truetype');
+  font-weight: 300 700;
+  size-adjust: 105.5%;
+  unicode-range: U+1F000-1FAFF,U+2300-23FF,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+200D,U+20E3,U+E0020-E007F;
+}
+
+:root {
+  --reading-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', 'TeXeed Noto Emoji', 'TeXeed Twemoji', sans-serif;
+  --reading-font: 18px;
+  --reading-line: 28.125px;
+  --reading-math-display: calc(1.15 * var(--reading-font));
+  --reading-ink-axis: calc(.42 * var(--reading-font));
+  --reading-link-ink: #c9798c;
+  --reading-preview-face: 'TeXeed Plex Sans', 'TeXeed Hiragino W3', 'Microsoft YaHei', 'TeXeed Noto Emoji Mono', sans-serif;
+}
+
+.thread, .transcript { --ordinal-gutter: 36px; }
+:is(.thread, .transcript):has(> .turn:nth-child(10)) { --ordinal-gutter: 47px; }
+:is(.thread, .transcript):has(> .turn:nth-child(100)) { --ordinal-gutter: 58px; }
+:is(.thread, .transcript):has(> .turn:nth-child(1000)) { --ordinal-gutter: 69px; }
+
+.question, .answer, .snapshot-scroll, .turn-number, .branch-origin-view,
+.sent-summary, .streaming-answer, .turn-time, .process-log,
+.transcript, .transcript .time, .transcript .quoted,
+.answer table, .snapshot-scroll table, .initial-source-table table {
+  font-family: var(--reading-face);
+  font-feature-settings: 'ss04' 1;
+  font-synthesis: none;
+}
+
+.turn-number, .answer :is(h1, h2, h3, h4, h5, h6), .transcript .passage-heading {
+  font-weight: 400;
+}
+
+/* KaTeX and the depth on each TeX SVG supply the math baseline. */
+.math[data-display=false],
+:is(.answer, .question, .snapshot-scroll, .branch-origin-view, .streaming-answer, .transcript .passage, .initial-source)
+  .katex:not(.katex-display > .katex, .math > .katex) {
+  font-size: var(--reading-font);
+  vertical-align: baseline;
+}
+
+.math > .katex { font-size: inherit; }
+/* Use the KaTeX strut for the formula box. Keep the one-pixel drawing inset
+   outside the ascent and descent already reserved by the reading line. */
+.answer p .math[data-display=false]:has(> .katex) { padding-inline: 1px; }
+.answer p .math[data-display=false]:not(.wrapped-math):has(> .katex) {
+  line-height: 0;
+  padding-block: 1px;
+  margin-block: -1px;
+}
+.answer p .math[data-display=false]:not(.wrapped-math) > .katex { line-height: 0; }
+.math.wrapped-math, .katex.wrapped-math { display: inline; white-space: normal; }
+.wrapped-math .math-chunk { display: inline-block; white-space: nowrap; vertical-align: baseline; }
+/* Let unclipped reference formulas paint their italic overhangs. */
+.quote-math-window:has(+ .quote-math-more[hidden]) { overflow: visible; }
+.math[data-display=true],
+:is(.answer, .question, .snapshot-scroll, .branch-origin-view, .streaming-answer, .transcript .passage, .initial-source)
+  .katex-display > .katex { font-size: var(--reading-math-display); }
+
+/* The Noto outline's stroked ink is centered .491em above its viewBox bottom. */
+.reading-bubble {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: calc(var(--reading-ink-axis) - .491em);
+  color: transparent;
+  background: url('assets/reading-speech-bubble.svg') center / contain no-repeat;
+}
+
+.branch-origin-view, .sent-summary, .entry-context-body, .reference-preview {
+  font-family: var(--reading-preview-face);
+}
+
+.reading-shell .same-turn-link, .transcript .associated {
+  color: var(--reading-link-ink);
+  margin-inline: 3px;
+}
+
+.katex, .katex * { font-feature-settings: normal; }
+.katex .cjk_fallback {
+  font-family: 'Source Han Serif SC', '思源宋体', 'Noto Serif CJK SC', 'Noto Serif SC', SimSun, '宋体', serif;
+}
+
+.reading-shell :is(input, textarea, pre, code),
+.transcript :is(input, textarea, pre, code, .exercise-line-numbers, .exercise-line-mirror) {
+  font-feature-settings: normal;
+}
+
+.transcript .exercise :is(input[type=text], textarea, .exercise-line-numbers, .exercise-line-mirror) {
+  font-family: var(--serif);
+}
+
+.reading-font-notice { flex: none; padding: 3px 0; color: var(--muted); font: 12px/1.5 var(--sans); }
+.reader-view:has(> .reading-font-notice:not([hidden])) { display: flex; flex-direction: column; }
+.reader-view:has(> .reading-font-notice:not([hidden])) > .reader { height: auto; min-height: 0; flex: 1; }
+
+/* MarkdownView reaches 560 DIP at a 629-DIP conversation pane. The shell
+   already excludes its 8 px leading margin and contains the scrollbar. */
+.reading-shell :is([data-reading-columns], .reading-column, .reading-column-extra) { display:contents }
+.reading-shell :is(.reading-column, .reading-column-extra) > :is(p,h1,h2,h3,h4,h5,h6) { margin-block:0 10px }
+.reading-shell [data-reading-columns] > :last-child > :last-child { margin-bottom:0 }
+@container (min-width:621px) {
+  .reading-shell [data-reading-columns] { display:grid; grid-template-columns:repeat(var(--reading-column-count),minmax(0,1fr));
+    gap:12px; padding:6px; min-width:0 }
+  .reading-shell .reading-column { display:block; min-width:0; padding:10px; border:1px solid var(--guide) }
+  .reading-shell [data-reading-columns] > :last-child > :is(p,h1,h2,h3,h4,h5,h6):last-child { margin-bottom:10px }
+  .reading-shell [data-reading-columns] > .reading-column-extra { display:none }
+  .answer > .passage:has(> .passage-body > [data-reading-columns]):not(:last-child) { margin-block:4px 12px }
+}
+.reading-shell [data-reading-columns] [hidden] { display:none !important }

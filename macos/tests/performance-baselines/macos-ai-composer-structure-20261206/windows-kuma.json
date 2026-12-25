@@ -1,0 +1,175 @@
+{
+  "platform": "Windows / KUMA",
+  "commit": "2235abb6",
+  "version": "0.6.20",
+  "DPI": 192,
+  "scale": 2,
+  "windowDIP": [
+    860,
+    820
+  ],
+  "panelDIP": [
+    847,
+    784.5
+  ],
+  "fixture": "artifacts/windows-mac-ai-reference-20261206/capture",
+  "releaseDllSha256": "0e69eceacaa4bfa3e95c4546a4ebfe92ba34f3c5e77a18e04569b02cd13c63b1",
+  "layoutFramesInAIPanelDIP": {
+    "ReadingArea": [
+      8,
+      0,
+      825,
+      644.87
+    ],
+    "MessagesScroll": [
+      8,
+      8,
+      817,
+      636.87
+    ],
+    "ComposerBorder": [
+      0,
+      663.5,
+      847,
+      121
+    ],
+    "ComposerEditor": [
+      21,
+      664.5,
+      811,
+      81
+    ],
+    "ComposerLines": [
+      21,
+      664.5,
+      33,
+      81
+    ],
+    "Composer": [
+      54,
+      664.5,
+      743,
+      81
+    ],
+    "SteerButton": [
+      797,
+      672.5,
+      24,
+      24
+    ],
+    "QueueButton": [
+      797,
+      703.5,
+      24,
+      24
+    ],
+    "ComposerResize": [
+      21,
+      664.5,
+      811,
+      4
+    ],
+    "ComposerToolbar": [
+      21,
+      745.5,
+      811,
+      39
+    ],
+    "AddButton": [
+      32,
+      749.5,
+      24,
+      24
+    ],
+    "PermissionPicker": [
+      64,
+      749.5,
+      68,
+      24
+    ],
+    "ModelPicker": [
+      609,
+      749.5,
+      94,
+      24
+    ],
+    "EffortPicker": [
+      708,
+      749.5,
+      81,
+      24
+    ],
+    "SendOrStop": [
+      797,
+      749.5,
+      24,
+      24
+    ]
+  },
+  "composerFirstBaselineWithinViewport": 15.44,
+  "composerLineHeight": 20,
+  "composerDarkFont": "Sarasa Mono SC Light / 300",
+  "composerLightFont": "Sarasa Mono SC Regular / 400",
+  "composerFocusedBorder": "#C9798C",
+  "composerOverflowOffsetMax": 180,
+  "readingScrollSampleOffset": 230,
+  "processing": {
+    "sendVisible": false,
+    "stopVisible": true,
+    "modelEnabled": false,
+    "effortEnabled": false,
+    "permissionEnabled": false,
+    "addEnabled": true,
+    "queueEnabled": true,
+    "steerEnabled": true
+  },
+  "idle": {
+    "sendVisible": true,
+    "stopVisible": false,
+    "queueEnabled": false,
+    "steerEnabled": false
+  },
+  "selectedReadingRunBaselinesDIP": {
+    "中文提问": [
+      56,
+      34.45
+    ],
+    "层级编号": [
+      56,
+      107.064432291667
+    ],
+    "混排标题": [
+      103.27,
+      107.076666666667
+    ],
+    "普通正文": [
+      56,
+      141.476666666667
+    ],
+    "let x = 0": [
+      271.646666666667,
+      141.476666666667
+    ],
+    "fixture.tex:2": [
+      412.456666666667,
+      141.476666666667
+    ],
+    "列表第一项": [
+      83,
+      183.326666666667
+    ],
+    "列表第二项": [
+      83,
+      211.453333333333
+    ]
+  },
+  "readingFontFamilies": {
+    "latin": "IBM Plex Sans Regular",
+    "han": "Microsoft YaHei (KUMA 上冬青 W3 未参与此夹具的字体回退)",
+    "code": "Cascadia Mono Regular 2407.024 / 14 DIP"
+  },
+  "windowsTerminalFontSha256": "08026f617eea315caca59898784e999f6cdb2d0c34d2040deeb042bcdc359fa2",
+  "upstreamZipSha256": "e67a68ee3386db63f48b9054bd196ea752bc6a4ebb4df35adce6733da50c8474",
+  "upstreamAsset": "https://github.com/microsoft/cascadia-code/releases/tag/v2407.24",
+  "limit": "本摘要包含 KUMA 真实 WPF 窗口数据；弹窗键盘、程序坞、同场景 Mac 阅读位置不在该 Windows 记录中。"
+}

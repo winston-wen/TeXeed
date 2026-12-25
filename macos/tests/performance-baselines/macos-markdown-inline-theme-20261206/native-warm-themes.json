@@ -1,0 +1,335 @@
+{
+  "before": "10a4983",
+  "fixtureSHA256": "288fb7df7f844e7d829d0bc6105ecfc8b5f10ee1ec55fb0442c185e4196ab4ed",
+  "warmThemes": true,
+  "macOS": "27.2.1",
+  "pairs": [
+    {
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 88352,
+        "selection": 75,
+        "settledMs": 2.9845,
+        "syncMs": 2.461625
+      },
+      "candidate": {
+        "appearanceHeap": 10448,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 101968,
+        "selection": 75,
+        "settledMs": 7.695042,
+        "syncMs": 2.83175
+      }
+    },
+    {
+      "candidate": {
+        "appearanceHeap": 10448,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 104784,
+        "selection": 75,
+        "settledMs": 7.388583,
+        "syncMs": 2.284708
+      },
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 86736,
+        "selection": 75,
+        "settledMs": 2.870959,
+        "syncMs": 2.084084
+      }
+    },
+    {
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 85680,
+        "selection": 75,
+        "settledMs": 8.232833,
+        "syncMs": 3.055125
+      },
+      "candidate": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 105152,
+        "selection": 75,
+        "settledMs": 6.498083,
+        "syncMs": 2.683125
+      }
+    },
+    {
+      "candidate": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 99408,
+        "selection": 75,
+        "settledMs": 7.794875,
+        "syncMs": 2.63925
+      },
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 87040,
+        "selection": 75,
+        "settledMs": 3.894333,
+        "syncMs": 2.368375
+      }
+    },
+    {
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 87984,
+        "selection": 75,
+        "settledMs": 3.133541,
+        "syncMs": 2.346833
+      },
+      "candidate": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 105072,
+        "selection": 75,
+        "settledMs": 4.388125,
+        "syncMs": 2.73725
+      }
+    },
+    {
+      "candidate": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 101024,
+        "selection": 75,
+        "settledMs": 5.393167,
+        "syncMs": 3.079208
+      },
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 85456,
+        "selection": 75,
+        "settledMs": 8.14225,
+        "syncMs": 2.922625
+      }
+    },
+    {
+      "before": {
+        "appearanceHeap": 10512,
+        "attributesHeap": 1728,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "D8CCC814",
+          "link": "419CFFFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 6224,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "1F232814",
+          "link": "0068DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 103456,
+        "selection": 75,
+        "settledMs": 4.065167,
+        "syncMs": 2.531792
+      },
+      "candidate": {
+        "appearanceHeap": 10448,
+        "attributesHeap": 379344,
+        "dark": {
+          "body": "D8CCC8FF",
+          "code": "403838FF",
+          "link": "F9CC6CFF",
+          "visibleControls": 0
+        },
+        "glyphHeap": 2128,
+        "inspectionHeap": 272,
+        "light": {
+          "body": "1F2328FF",
+          "code": "EAEEF2FF",
+          "link": "0969DAFF",
+          "visibleControls": 0
+        },
+        "netLiveHeap": 106064,
+        "selection": 75,
+        "settledMs": 8.246833,
+        "syncMs": 3.054833
+      }
+    }
+  ],
+  "pairedMedian": {
+    "syncMs": 0.2708750000000002,
+    "settledMs": 3.900542,
+    "netLiveHeap": 15568
+  }
+}

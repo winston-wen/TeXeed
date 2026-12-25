@@ -1,0 +1,75 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "nativeProbe": "--native-markdown-undo-source-only",
+  "events": {
+    "source": "markdown-native-undo-win-2235abb-1796503692975/source-verified/events.jsonl",
+    "cell": "markdown-native-undo-win-2235abb-1796503692975/table-cell/events.jsonl",
+    "document": "markdown-native-undo-win-2235abb-1796503692975/table-document/events.jsonl"
+  },
+  "fixture": {
+    "main.md": "# 主文稿\n\n正文 **原样**。\n",
+    "sibling.md": "# 同目录\n\n第二份 Markdown。\n"
+  },
+  "sourceCases": {
+    "unchangedTab": {
+      "undo": "Ctrl+Z restores 正文, with the original Markdown markup preserved",
+      "redo": "Ctrl+Y restores 新正文 and the original draft caret at UTF-16 offset 8",
+      "caretUtf16": [
+        8,
+        7,
+        8
+      ],
+      "status": [
+        "已修改",
+        "已保存",
+        "已修改"
+      ]
+    },
+    "returnedMainTab": {
+      "undo": "Ctrl+Z restores 正文, with the original Markdown markup preserved",
+      "redo": "Ctrl+Y restores 新正文 and the original main draft caret at UTF-16 offset 8",
+      "caretUtf16": [
+        8,
+        7,
+        8
+      ],
+      "status": [
+        "已修改",
+        "已保存",
+        "已修改"
+      ]
+    }
+  },
+  "editMenu": {
+    "nativeTopLevelMenuHasUndoOrRedo": false,
+    "sourceUndoMenuLocation": "source right-click menu; routed to the corresponding source TextArea"
+  },
+  "runtime": {
+    "authenticode": "NotSigned",
+    "dllHashesMatchInstalled2235abb": true,
+    "evidence": "markdown-native-undo-win-2235abb-1796503692975/formal-authenticode.json"
+  },
+  "table": {
+    "input": "Select all in the original cell, type 已 and 改 as two native character events, then Escape and switch away and back",
+    "undoKeys": [
+      "Ctrl+Z",
+      "Ctrl+Z"
+    ],
+    "observed": [
+      "已改",
+      "已",
+      "原样"
+    ],
+    "completedInSourceAndReopenedCell": true,
+    "macFixtureDifference": "Mac appends one character 改 to the original cell and verifies one undo and one redo after saving",
+    "documentCaretOnReturn": 38,
+    "documentCaretAfterSecondUndo": 0,
+    "cellCaretAfterSecondUndo": 0
+  },
+  "result": "All three native cases exited successfully",
+  "durationSeconds": {
+    "source": 3.9,
+    "cell": 3.34,
+    "document": 3.16
+  }
+}

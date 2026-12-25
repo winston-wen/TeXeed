@@ -1,0 +1,286 @@
+{
+  "baseline": "B84 a055657",
+  "mode": "Same B84 runtime, Apple M6, macOS 27.2.1, 2× AppKit ruler bitmaps. Alternating order after one warmup pair. Empty, native text input, and undo are rasterized, then the probe waits 60 ms. Process malloc in-use bytes are net changes.",
+  "themes": {
+    "light": {
+      "summary": {
+        "syncMilliseconds": {
+          "baseline": 18.164417,
+          "candidate": 19.220375,
+          "pairedDelta": 0.8175419999999995,
+          "range": [
+            -2.777417,
+            3.220251000000001
+          ]
+        },
+        "settledMilliseconds": {
+          "baseline": 80.187833,
+          "candidate": 82.773583,
+          "pairedDelta": 2.3412090000000063,
+          "range": [
+            -9.334166999999994,
+            8.468626
+          ]
+        },
+        "liveHeapBytes": {
+          "baseline": 2133456,
+          "candidate": 2132880,
+          "pairedDelta": -5904,
+          "range": [
+            -11488,
+            8784
+          ]
+        },
+        "visibleNativeViews": {
+          "baseline": 11,
+          "candidate": 11,
+          "pairedDelta": 0,
+          "range": [
+            0,
+            0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "candidate": {
+            "syncMilliseconds": 21.775583,
+            "settledMilliseconds": 82.929541,
+            "liveHeapBytes": 2134512,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 22.52075,
+            "settledMilliseconds": 90.554458,
+            "liveHeapBytes": 2141392,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 18.164417,
+            "settledMilliseconds": 79.646542,
+            "liveHeapBytes": 2138784,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 21.191541,
+            "settledMilliseconds": 83.496125,
+            "liveHeapBytes": 2132880,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 17.566167,
+            "settledMilliseconds": 86.906209,
+            "liveHeapBytes": 2127104,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 18.25975,
+            "settledMilliseconds": 78.437583,
+            "liveHeapBytes": 2133456,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 21.993167,
+            "settledMilliseconds": 92.10775,
+            "liveHeapBytes": 2140992,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 19.21575,
+            "settledMilliseconds": 82.773583,
+            "liveHeapBytes": 2129504,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 19.220375,
+            "settledMilliseconds": 82.529042,
+            "liveHeapBytes": 2132928,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 17.763666,
+            "settledMilliseconds": 80.187833,
+            "liveHeapBytes": 2131712,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 17.810833,
+            "settledMilliseconds": 81.737208,
+            "liveHeapBytes": 2132080,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 21.031084,
+            "settledMilliseconds": 82.338292,
+            "liveHeapBytes": 2128240,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 18.283875,
+            "settledMilliseconds": 82.048042,
+            "liveHeapBytes": 2137008,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 17.466333,
+            "settledMilliseconds": 78.85725,
+            "liveHeapBytes": 2128224,
+            "visibleNativeViews": 11
+          }
+        }
+      ]
+    },
+    "dark": {
+      "summary": {
+        "syncMilliseconds": {
+          "baseline": 10.552667,
+          "candidate": 10.537916,
+          "pairedDelta": -0.014751000000000403,
+          "range": [
+            -0.5271670000000004,
+            0.6459589999999995
+          ]
+        },
+        "settledMilliseconds": {
+          "baseline": 73.583209,
+          "candidate": 71.664959,
+          "pairedDelta": -0.500124999999997,
+          "range": [
+            -10.071916000000002,
+            6.454749000000007
+          ]
+        },
+        "liveHeapBytes": {
+          "baseline": 508848,
+          "candidate": 509136,
+          "pairedDelta": 4560,
+          "range": [
+            -20144,
+            14880
+          ]
+        },
+        "visibleNativeViews": {
+          "baseline": 11,
+          "candidate": 11,
+          "pairedDelta": 0,
+          "range": [
+            0,
+            0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "candidate": {
+            "syncMilliseconds": 10.379417,
+            "settledMilliseconds": 71.664959,
+            "liveHeapBytes": 508848,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 10.906584,
+            "settledMilliseconds": 72.582292,
+            "liveHeapBytes": 509168,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 10.174875,
+            "settledMilliseconds": 70.446667,
+            "liveHeapBytes": 504368,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 10.48525,
+            "settledMilliseconds": 71.229292,
+            "liveHeapBytes": 513200,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 10.839917,
+            "settledMilliseconds": 73.277167,
+            "liveHeapBytes": 509136,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 10.193958,
+            "settledMilliseconds": 73.777292,
+            "liveHeapBytes": 503120,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 11.097291,
+            "settledMilliseconds": 81.166458,
+            "liveHeapBytes": 509168,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 10.902625,
+            "settledMilliseconds": 71.094542,
+            "liveHeapBytes": 509872,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 10.427958,
+            "settledMilliseconds": 77.592,
+            "liveHeapBytes": 503904,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 10.867916,
+            "settledMilliseconds": 72.258416,
+            "liveHeapBytes": 524048,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "baseline": {
+            "syncMilliseconds": 10.552667,
+            "settledMilliseconds": 80.638958,
+            "liveHeapBytes": 508848,
+            "visibleNativeViews": 11
+          },
+          "candidate": {
+            "syncMilliseconds": 10.537916,
+            "settledMilliseconds": 71.556208,
+            "liveHeapBytes": 523728,
+            "visibleNativeViews": 11
+          }
+        },
+        {
+          "candidate": {
+            "syncMilliseconds": 10.633,
+            "settledMilliseconds": 80.037958,
+            "liveHeapBytes": 507632,
+            "visibleNativeViews": 11
+          },
+          "baseline": {
+            "syncMilliseconds": 10.314334,
+            "settledMilliseconds": 73.583209,
+            "liveHeapBytes": 503072,
+            "visibleNativeViews": 11
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "folder": "outside/live-dir",
+  "file": "read.txt",
+  "originalText": "OUTSIDE-DIR-OLD",
+  "changedText": "OUTSIDE-DIR-NEW",
+  "unattachedFile": "untouched.txt",
+  "unattachedText": "OUTSIDE-UNATTACHED",
+  "draft": "保留草稿并重新读取目录。"
+}

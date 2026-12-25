@@ -1,0 +1,22 @@
+{
+  "host": "KUMA",
+  "version": "0.6.29",
+  "commit": "07173444",
+  "fixture": {"pages": 6, "pageSizePoints": [600, 800], "vector": true},
+  "pointerMovementDip": [[-64, -40], [26, 18], [-25, -12]],
+  "mode": {
+    "230%": {"initial": [558, 4915.667], "afterDrag": [622, 4955.667], "afterReverse": [596, 4937.667]},
+    "fitWidth": {"initial": [0, 1939.667], "afterDrag": [0, 1979.667], "afterReverse": [0, 1961.667]}
+  },
+  "geometry": {"centerPage": [2, 3], "page3TopDip": [353, 313, 331], "pressReleaseCombinationsPerMode": 4},
+  "activation": {"focusedPane": ["source", "preview"], "changesOnFirstPress": true, "preservesEachPaneTab": true},
+  "selection": {"rightFirstPreservesExistingBoxDip": [136, 103], "leftFirstClearsBox": true},
+  "cursor": ["arrow", "grabbing", "arrow"],
+  "trailingReleaseMovesViewport": false,
+  "follow": {"centerPage": [3, 4], "syncTeXLine": 180, "sourceCaret": [14, 1],
+    "splitSourceVisibleLines": [163, 181], "sameGridSourceVisibleLinesAfterSwitch": [163, 197], "sameGridKeepsPdfTabActive": true},
+  "artifactsOnKuma": [
+    "artifacts/pdf-dual-button-0629-kuma/geometry-main-window/pdf-drag-geometry.json",
+    "artifacts/pdf-dual-button-0629-kuma/follow-main-window/pdf-drag-follow.json"
+  ]
+}

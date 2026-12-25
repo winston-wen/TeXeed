@@ -1,0 +1,28 @@
+{
+  "initialDraft": "本栏保留的草稿",
+  "otherDraft": "另一栏保留的草稿",
+  "revisedTerm": "改稿新词",
+  "turns": [
+    {"id": "a1", "question": "Straße", "answer": "回环词"},
+    {"id": "a2", "question": "STRASSE", "answer": "CAFÉ · µ · Λ", "foldGroup": "search-fold"},
+    {"id": "a3", "question": "第三问", "answer": "cafe\u0301 · μ · λ · 回环词", "foldGroup": "search-fold"},
+    {"id": "a4", "question": "第四问", "answer": "撤稿旧词 · 零宽左\u200b零宽右"}
+  ],
+  "otherTurns": [
+    {"id": "b1", "question": "另一栏的问题", "answer": "另一栏专属"}
+  ],
+  "queries": [
+    {"id": "upper-ss", "text": "STRASSE", "expected": ["a2"], "before": ["a1", "a2"]},
+    {"id": "sharp-s", "text": "Straße", "expected": ["a1"], "before": ["a1", "a2"]},
+    {"id": "composed", "text": "CAFÉ", "expected": ["a2"], "before": ["a2", "a3"]},
+    {"id": "decomposed", "text": "cafe\u0301", "expected": ["a3"], "before": ["a2", "a3"]},
+    {"id": "micro-sign", "text": "µ", "expected": ["a2", "a3"], "before": ["a2", "a3"]},
+    {"id": "greek-mu", "text": "μ", "expected": ["a2", "a3"], "before": ["a2", "a3"]},
+    {"id": "lambda-upper", "text": "Λ", "expected": ["a2", "a3"], "before": ["a2", "a3"]},
+    {"id": "lambda", "text": "λ", "expected": ["a2", "a3"], "before": ["a2", "a3"]},
+    {"id": "zero-width-edges", "text": "\u200b回环词\u200b", "expected": [], "before": ["a1", "a3"]},
+    {"id": "zero-width-alone", "text": "\u200b", "expected": ["a4"], "before": []},
+    {"id": "real-spaces", "text": "\u00a0回环词\u3000", "expected": ["a1", "a3"], "before": ["a1", "a3"]},
+    {"id": "bom-edge", "text": "\ufeff回环词", "expected": [], "before": []}
+  ]
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "candidate": {
+      "dispatchMs": 0.038333339034579694,
+      "liveHeapDeltaBytes": -252112,
+      "settledMs": 95.34770833852235,
+      "visibleControls": 13
+    },
+    "baseline": {
+      "dispatchMs": 0.054916657973080873,
+      "liveHeapDeltaBytes": -302384,
+      "settledMs": 89.86654166074004,
+      "visibleControls": 13
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.03291666507720947,
+      "liveHeapDeltaBytes": -305552,
+      "settledMs": 88.07979166158475,
+      "visibleControls": 13
+    },
+    "candidate": {
+      "dispatchMs": 0.03479167935438454,
+      "liveHeapDeltaBytes": -233376,
+      "settledMs": 89.99629167374223,
+      "visibleControls": 13
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.0329999893438071,
+      "liveHeapDeltaBytes": -282048,
+      "settledMs": 91.75733332813252,
+      "visibleControls": 13
+    },
+    "baseline": {
+      "dispatchMs": 0.05787498957943171,
+      "liveHeapDeltaBytes": -301776,
+      "settledMs": 93.46670833474491,
+      "visibleControls": 13
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.04016666207462549,
+      "liveHeapDeltaBytes": -204160,
+      "settledMs": 88.64108333364129,
+      "visibleControls": 13
+    },
+    "candidate": {
+      "dispatchMs": 0.037791673094034195,
+      "liveHeapDeltaBytes": -259936,
+      "settledMs": 94.80987500865012,
+      "visibleControls": 13
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.037250007153488696,
+      "liveHeapDeltaBytes": -164688,
+      "settledMs": 90.46000000671484,
+      "visibleControls": 13
+    },
+    "baseline": {
+      "dispatchMs": 0.03849998756777495,
+      "liveHeapDeltaBytes": -251424,
+      "settledMs": 90.17079166369513,
+      "visibleControls": 13
+    }
+  },
+  {
+    "baseline": {
+      "dispatchMs": 0.034166674595326185,
+      "liveHeapDeltaBytes": -280240,
+      "settledMs": 106.18562500167172,
+      "visibleControls": 13
+    },
+    "candidate": {
+      "dispatchMs": 0.03587499668356031,
+      "liveHeapDeltaBytes": -234048,
+      "settledMs": 97.26554166991264,
+      "visibleControls": 13
+    }
+  },
+  {
+    "candidate": {
+      "dispatchMs": 0.03741667023859918,
+      "liveHeapDeltaBytes": -272384,
+      "settledMs": 89.69408333359752,
+      "visibleControls": 13
+    },
+    "baseline": {
+      "dispatchMs": 0.03720833046827465,
+      "liveHeapDeltaBytes": -284816,
+      "settledMs": 91.75891666382086,
+      "visibleControls": 13
+    }
+  }
+]

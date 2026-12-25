@@ -1,0 +1,35 @@
+{
+  "method": "Same AppKit fixture and wide reader before opening either popup. Enumerate visible NSControl instances and compare native classes, parents, titles and accessibility identifiers.",
+  "existingVisibleControls": 25,
+  "candidateVisibleControls": 29,
+  "newNativeControls": [
+    {
+      "className": "ActionButton",
+      "parentClassName": "AITurnFoldOverlay",
+      "title": "1",
+      "accessibility": "answer annotation pin",
+      "count": 1
+    },
+    {
+      "className": "NSButtonTextField",
+      "parentClassName": "ActionButton",
+      "title": "1",
+      "accessibility": "",
+      "count": 1
+    },
+    {
+      "className": "ActionButton",
+      "parentClassName": "AITurnFoldOverlay",
+      "title": "2",
+      "accessibility": "answer annotation pin",
+      "count": 1
+    },
+    {
+      "className": "NSButtonTextField",
+      "parentClassName": "ActionButton",
+      "title": "2",
+      "accessibility": "",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "host": "KUMA",
+  "version": "TeXeed WPF 0.6.20+2235abb6",
+  "dpi": 192,
+  "selection": "甲 Aa 汉字 斜体 ItalA，ItalB 斜字。\n乙 Aa 汉字 强调 BoldA，BoldB 粗字。\n丙 Aa 汉字 单波浪 TildA，删除线 TildB。\n丁 Aa 汉字 上标 Sup，双加号 Plus，高亮 Mark。\n戊 Aa 汉字 邻链 ItalC本地 Link $x^2+1$ 邻式 BoldC，终点 END。",
+  "themes": {
+    "dark": {
+      "ink": "#FFF1F3",
+      "emphasis": "#55C7EE",
+      "link": "#F9CC6C"
+    },
+    "light": {
+      "ink": "#1F2328",
+      "emphasis": "#006B66",
+      "link": "#0969DA"
+    }
+  },
+  "strike": {
+    "height": 1.08,
+    "aboveBaseline": 5.563,
+    "fragments": {
+      "876": [
+        [
+          92.946667,
+          192.863333,
+          98.43
+        ],
+        [
+          210.863333,
+          310.996667,
+          98.43
+        ]
+      ],
+      "450": [
+        [
+          92.946667,
+          192.863333,
+          98.43
+        ],
+        [
+          210.863333,
+          264.863333,
+          98.43
+        ],
+        [
+          5,
+          46.886667,
+          126.556667
+        ]
+      ]
+    }
+  },
+  "formulaBaseline": {
+    "450": 227.208,
+    "876": 170.955
+  },
+  "mixedTextBaseline": {
+    "450": 227.21,
+    "876": 170.957
+  },
+  "italicShear": 0.33984375,
+  "italicAngle": 18.77,
+  "italicOutlineSamples": [
+    {
+      "face": "IBM Plex Sans Regular",
+      "glyph": "A",
+      "normal": [
+        6.732,
+        -12.563999
+      ],
+      "italic": [
+        11.001797,
+        -12.563999
+      ]
+    },
+    {
+      "face": "Hiragino Sans GB W3",
+      "glyph": "斜",
+      "normal": [
+        5.31,
+        -15.084
+      ],
+      "italic": [
+        10.436203,
+        -15.084
+      ]
+    }
+  ],
+  "baselines": {
+    "876": [
+      22.176667,
+      60.303333,
+      98.43,
+      136.556667,
+      170.956667
+    ],
+    "450": [
+      22.176667,
+      60.303333,
+      98.43,
+      164.683333,
+      227.21
+    ]
+  },
+  "mixedX": {
+    "italic": 92.946667,
+    "link": 172.396667,
+    "formula": 245.87,
+    "following": 297.233333
+  },
+  "formulaSize": [
+    51.36239,
+    18.398453
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "boundaryPreserved": true,
+  "geometries": [
+    {
+      "dispatchMS": 0.4602083208737895,
+      "liveBytesChanged": 87056,
+      "positions": [
+        {
+          "horizontalSaves": 1,
+          "key": "Left",
+          "manualReading": false,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 0,
+          "viewportDelta": [
+            -16,
+            0
+          ]
+        },
+        {
+          "horizontalSaves": 1,
+          "key": "Right",
+          "manualReading": false,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 0,
+          "viewportDelta": [
+            16,
+            0
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Up",
+          "manualReading": true,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            -15.999999999999773
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Down",
+          "manualReading": true,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            16
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Page Up",
+          "manualReading": true,
+          "page": 1,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            -600.9999999999999
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Page Down",
+          "manualReading": true,
+          "page": 3,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            600.9999999999993
+          ]
+        }
+      ],
+      "settledMS": 427.34245833707973,
+      "viewport": [
+        473.5,
+        601.0000000000002
+      ],
+      "visibleControls": 36,
+      "zoom": 1.25
+    },
+    {
+      "dispatchMS": 0.6488333019660786,
+      "liveBytesChanged": 11632,
+      "positions": [
+        {
+          "horizontalSaves": 1,
+          "key": "Left",
+          "manualReading": false,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 0,
+          "viewportDelta": [
+            -15.999999999990791,
+            4.547473508864641e-13
+          ]
+        },
+        {
+          "horizontalSaves": 1,
+          "key": "Right",
+          "manualReading": false,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 0,
+          "viewportDelta": [
+            15.999999999999886,
+            0
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Up",
+          "manualReading": true,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            -16.00000000047112
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Down",
+          "manualReading": true,
+          "page": 2,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            15.999999999526153
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Page Up",
+          "manualReading": true,
+          "page": 1,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            -860.9999999999707
+          ]
+        },
+        {
+          "horizontalSaves": 0,
+          "key": "Page Down",
+          "manualReading": true,
+          "page": 3,
+          "requests": 1,
+          "scrolls": 1,
+          "viewportDelta": [
+            0,
+            860.999999999885
+          ]
+        }
+      ],
+      "settledMS": 442.11774998984765,
+      "viewport": [
+        473.499999999985,
+        861
+      ],
+      "visibleControls": 36,
+      "zoom": 1.8
+    }
+  ],
+  "horizontalDidNotClaimReading": true,
+  "horizontalHeldSyncCancelled": true,
+  "keyboardFlagsVerified": true,
+  "partialPageUpViewportDelta": [
+    0,
+    -22.99999999998886
+  ],
+  "sourceFocusPreserved": true
+}

@@ -1,0 +1,223 @@
+{
+  "before": "e35c2c65",
+  "macOS": "27.2.1",
+  "machine": "arm64",
+  "pairs": [
+    {
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10500624,
+        "secondReadyMs": 524.841459,
+        "visibleControls": 5,
+        "windowsSettledMs": 693.967542
+      },
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 11297680,
+        "secondReadyMs": 501.678167,
+        "visibleControls": 5,
+        "windowsSettledMs": 709.383959
+      }
+    },
+    {
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10500016,
+        "secondReadyMs": 503.063125,
+        "visibleControls": 5,
+        "windowsSettledMs": 700.836292
+      },
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10570096,
+        "secondReadyMs": 519.883,
+        "visibleControls": 5,
+        "windowsSettledMs": 709.042041
+      }
+    },
+    {
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10512304,
+        "secondReadyMs": 519.929584,
+        "visibleControls": 5,
+        "windowsSettledMs": 696.452292
+      },
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 11319120,
+        "secondReadyMs": 500.526708,
+        "visibleControls": 5,
+        "windowsSettledMs": 692.398
+      }
+    },
+    {
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10481408,
+        "secondReadyMs": 502.472458,
+        "visibleControls": 5,
+        "windowsSettledMs": 709.803792
+      },
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10511584,
+        "secondReadyMs": 524.798166,
+        "visibleControls": 5,
+        "windowsSettledMs": 703.492541
+      }
+    },
+    {
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 13381824,
+        "secondReadyMs": 525.324541,
+        "visibleControls": 5,
+        "windowsSettledMs": 725.46325
+      },
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 13342320,
+        "secondReadyMs": 507.521292,
+        "visibleControls": 5,
+        "windowsSettledMs": 702.133042
+      }
+    },
+    {
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10482512,
+        "secondReadyMs": 496.985875,
+        "visibleControls": 5,
+        "windowsSettledMs": 690.241833
+      },
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10535488,
+        "secondReadyMs": 523.588417,
+        "visibleControls": 5,
+        "windowsSettledMs": 708.896917
+      }
+    },
+    {
+      "candidate": {
+        "firstOpenedWhileHeld": true,
+        "keyAfterClose": "第 1 轮 · 编辑历史",
+        "keyAfterRelease": "第 2 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 1 轮 · 编辑历史",
+          "第 2 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 10509456,
+        "secondReadyMs": 523.343167,
+        "visibleControls": 5,
+        "windowsSettledMs": 712.103792
+      },
+      "before": {
+        "firstOpenedWhileHeld": false,
+        "keyAfterClose": "第 2 轮 · 编辑历史",
+        "keyAfterRelease": "第 1 轮 · 编辑历史",
+        "keyBeforeRelease": "第 2 轮 · 编辑历史",
+        "keyOrder": [
+          "第 2 轮 · 编辑历史",
+          "第 1 轮 · 编辑历史"
+        ],
+        "netHeapBytes": 11296496,
+        "secondReadyMs": 500.98525,
+        "visibleControls": 5,
+        "windowsSettledMs": 696.723958
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "secondReadyMs": 22.32570800000002,
+    "windowsSettledMs": 8.205749000000083,
+    "netHeapBytes": 30176,
+    "visibleControls": 0
+  }
+}

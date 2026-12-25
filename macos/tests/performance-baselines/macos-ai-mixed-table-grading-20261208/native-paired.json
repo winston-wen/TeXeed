@@ -1,0 +1,133 @@
+{
+  "baseline": "29357f34",
+  "root": "Mac M6, macOS 27.2.1",
+  "scenario": "Release identical loopback grading response while reading the wide table, sample 12 delayed layouts, then visit all three tables.",
+  "pairs": [
+    {
+      "candidate": {
+        "netHeapBytes": 279232,
+        "replyMilliseconds": 155.539833,
+        "settledMilliseconds": 1086.766833,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      },
+      "baseline": {
+        "netHeapBytes": 489152,
+        "replyMilliseconds": 165.403958,
+        "settledMilliseconds": 1110.007416,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "baseline": {
+        "netHeapBytes": 493456,
+        "replyMilliseconds": 154.625,
+        "settledMilliseconds": 1097.087542,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      },
+      "candidate": {
+        "netHeapBytes": -47712,
+        "replyMilliseconds": 163.927792,
+        "settledMilliseconds": 1098.5045,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "candidate": {
+        "netHeapBytes": -90000,
+        "replyMilliseconds": 154.044083,
+        "settledMilliseconds": 1093.763833,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      },
+      "baseline": {
+        "netHeapBytes": 493296,
+        "replyMilliseconds": 155.687542,
+        "settledMilliseconds": 1092.460875,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "baseline": {
+        "netHeapBytes": -130448,
+        "replyMilliseconds": 154.584583,
+        "settledMilliseconds": 1088.74075,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      },
+      "candidate": {
+        "netHeapBytes": 270080,
+        "replyMilliseconds": 158.801875,
+        "settledMilliseconds": 1088.923042,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "candidate": {
+        "netHeapBytes": 239824,
+        "replyMilliseconds": 156.016166,
+        "settledMilliseconds": 1088.037333,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      },
+      "baseline": {
+        "netHeapBytes": 467568,
+        "replyMilliseconds": 153.680125,
+        "settledMilliseconds": 1090.562375,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "baseline": {
+        "netHeapBytes": 484928,
+        "replyMilliseconds": 151.290958,
+        "settledMilliseconds": 1091.820416,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      },
+      "candidate": {
+        "netHeapBytes": -18000,
+        "replyMilliseconds": 154.7945,
+        "settledMilliseconds": 1079.627541,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      }
+    },
+    {
+      "candidate": {
+        "netHeapBytes": 235808,
+        "replyMilliseconds": 155.330125,
+        "settledMilliseconds": 1091.062792,
+        "visibleControls": 3,
+        "visibleViews": 11,
+        "gradeDisplacement": 0
+      },
+      "baseline": {
+        "netHeapBytes": 477168,
+        "replyMilliseconds": 161.706542,
+        "settledMilliseconds": 1106.926583,
+        "visibleControls": 3,
+        "visibleViews": 13,
+        "gradeDisplacement": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "machine": "KUMA",
+  "release": "0.6.29+071734447796fb5ddc3f5a233f7c6531f8758687",
+  "dpi": 192,
+  "turn": "01a2579b-a3aa-7173-bc5c-2f6f8056d2bd",
+  "source": "artifacts/ai-project-decision-focus-0629-kuma-20261209",
+  "input": "native Windows isolated desktop with a local Responses fixture",
+  "externalModelRequests": 0,
+  "geometry": {
+    "initialClient": [
+      687,
+      319
+    ],
+    "expandedClient": [
+      687,
+      452.5
+    ],
+    "feedback": [
+      647,
+      80
+    ],
+    "buttonRows": 2,
+    "buttonCount": 4
+  },
+  "keys": {
+    "tab": [
+      "其他意见输入框",
+      "提交",
+      "第一项"
+    ],
+    "reverseTab": [
+      "提交",
+      "其他意见输入框",
+      "其他意见"
+    ],
+    "enter": "insert newline",
+    "escape": "keep prompt and opinion"
+  },
+  "minimize": {
+    "waitingForDecision": true,
+    "ownerStillNormal": true,
+    "ownerReceivedKeyboardFocus": false,
+    "globalForegroundObservable": false
+  },
+  "restore": {
+    "focus": "TextBox:DecisionFeedback",
+    "selection": "第一行：只",
+    "lineCount": 2
+  },
+  "backgroundStop": {
+    "activeWindow": "other project",
+    "focus": "other project source editor",
+    "primaryEndReason": "user",
+    "requestsAfterStop": 0
+  },
+  "captionClose": {
+    "focus": "primary project window",
+    "toolResult": "用户关闭了询问，未作决定；不要擅自代选。",
+    "sameTurn": true
+  }
+}

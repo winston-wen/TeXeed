@@ -1,0 +1,856 @@
+{
+  "baselineRev": "23dedca",
+  "pairs": [
+    {
+      "check": [
+        {
+          "dispatchMs": 77.165834,
+          "settledMs": 139.305959,
+          "liveHeapAfter60Ms": -654256,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.626292,
+          "settledMs": 138.615292,
+          "liveHeapAfter60Ms": 121904,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.013417,
+          "settledMs": 136.723375,
+          "liveHeapAfter60Ms": -459792,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 69.298167,
+          "settledMs": 134.050375,
+          "liveHeapAfter60Ms": -512400,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 82.16125,
+          "settledMs": 147.913,
+          "liveHeapAfter60Ms": -514176,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 83.499917,
+          "settledMs": 147.903917,
+          "liveHeapAfter60Ms": -516960,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.724667,
+          "settledMs": 138.687084,
+          "liveHeapAfter60Ms": -515792,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ],
+      "before": [
+        {
+          "dispatchMs": 81.751583,
+          "settledMs": 151.102666,
+          "liveHeapAfter60Ms": -634288,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 73.954625,
+          "settledMs": 143.142958,
+          "liveHeapAfter60Ms": 132144,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 76.914041,
+          "settledMs": 141.01575,
+          "liveHeapAfter60Ms": -468544,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 79.151125,
+          "settledMs": 143.280375,
+          "liveHeapAfter60Ms": -505440,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 63.216292,
+          "settledMs": 127.306417,
+          "liveHeapAfter60Ms": -494512,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 68.367083,
+          "settledMs": 132.461291,
+          "liveHeapAfter60Ms": -492752,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 75.757292,
+          "settledMs": 138.988167,
+          "liveHeapAfter60Ms": -509248,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "dispatchMs": 72.941459,
+          "settledMs": 142.867584,
+          "liveHeapAfter60Ms": -634768,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 71.810542,
+          "settledMs": 133.169959,
+          "liveHeapAfter60Ms": 139824,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 78.786875,
+          "settledMs": 144.796042,
+          "liveHeapAfter60Ms": -457792,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 66.209875,
+          "settledMs": 129.690125,
+          "liveHeapAfter60Ms": -502768,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 78.71075,
+          "settledMs": 142.799375,
+          "liveHeapAfter60Ms": -494400,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 69.410667,
+          "settledMs": 135.273917,
+          "liveHeapAfter60Ms": -498880,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 63.880791,
+          "settledMs": 128.368666,
+          "liveHeapAfter60Ms": -509632,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ],
+      "check": [
+        {
+          "dispatchMs": 72.360625,
+          "settledMs": 136.163667,
+          "liveHeapAfter60Ms": -654912,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 62.492834,
+          "settledMs": 125.972459,
+          "liveHeapAfter60Ms": 97824,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 80.457291,
+          "settledMs": 142.723083,
+          "liveHeapAfter60Ms": -466624,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 67.216459,
+          "settledMs": 128.507709,
+          "liveHeapAfter60Ms": -502672,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 68.79125,
+          "settledMs": 131.375875,
+          "liveHeapAfter60Ms": -522720,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 72.463958,
+          "settledMs": 134.876666,
+          "liveHeapAfter60Ms": -508656,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 71.478875,
+          "settledMs": 133.730334,
+          "liveHeapAfter60Ms": -520720,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ]
+    },
+    {
+      "check": [
+        {
+          "dispatchMs": 75.207959,
+          "settledMs": 145.076334,
+          "liveHeapAfter60Ms": -654848,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 79.526042,
+          "settledMs": 140.054584,
+          "liveHeapAfter60Ms": 128272,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 81.129791,
+          "settledMs": 144.691125,
+          "liveHeapAfter60Ms": -457040,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.304875,
+          "settledMs": 140.388291,
+          "liveHeapAfter60Ms": -515648,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 74.738958,
+          "settledMs": 138.855083,
+          "liveHeapAfter60Ms": -528544,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 74.541542,
+          "settledMs": 136.654167,
+          "liveHeapAfter60Ms": -517744,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 62.801292,
+          "settledMs": 129.111292,
+          "liveHeapAfter60Ms": -524832,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ],
+      "before": [
+        {
+          "dispatchMs": 77.407958,
+          "settledMs": 140.118208,
+          "liveHeapAfter60Ms": -632880,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 71.602417,
+          "settledMs": 133.242292,
+          "liveHeapAfter60Ms": 133200,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 82.954208,
+          "settledMs": 145.02575,
+          "liveHeapAfter60Ms": -451472,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 72.195292,
+          "settledMs": 135.947417,
+          "liveHeapAfter60Ms": -490224,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 63.661875,
+          "settledMs": 133.3855,
+          "liveHeapAfter60Ms": -492448,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 69.665666,
+          "settledMs": 135.683416,
+          "liveHeapAfter60Ms": -494704,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 79.700917,
+          "settledMs": 145.3455,
+          "liveHeapAfter60Ms": -495712,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "dispatchMs": 77.037792,
+          "settledMs": 137.749875,
+          "liveHeapAfter60Ms": -633776,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 77.146417,
+          "settledMs": 141.359459,
+          "liveHeapAfter60Ms": 125120,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 72.281541,
+          "settledMs": 133.226,
+          "liveHeapAfter60Ms": -462288,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 75.14175,
+          "settledMs": 139.927708,
+          "liveHeapAfter60Ms": -496848,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 70.534208,
+          "settledMs": 134.187458,
+          "liveHeapAfter60Ms": -495760,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 82.853042,
+          "settledMs": 144.939417,
+          "liveHeapAfter60Ms": -500112,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 67.521042,
+          "settledMs": 130.740375,
+          "liveHeapAfter60Ms": -500592,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ],
+      "check": [
+        {
+          "dispatchMs": 67.231042,
+          "settledMs": 133.321,
+          "liveHeapAfter60Ms": -654304,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 78.519209,
+          "settledMs": 142.618167,
+          "liveHeapAfter60Ms": 101648,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 78.844666,
+          "settledMs": 142.922041,
+          "liveHeapAfter60Ms": -459776,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 67.301458,
+          "settledMs": 132.7255,
+          "liveHeapAfter60Ms": -512304,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 79.18825,
+          "settledMs": 143.304334,
+          "liveHeapAfter60Ms": -515568,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 71.926042,
+          "settledMs": 136.034459,
+          "liveHeapAfter60Ms": -512288,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 70.194917,
+          "settledMs": 131.935083,
+          "liveHeapAfter60Ms": -513024,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ]
+    },
+    {
+      "check": [
+        {
+          "dispatchMs": 77.4965,
+          "settledMs": 141.599042,
+          "liveHeapAfter60Ms": -654432,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 79.203333,
+          "settledMs": 144.280833,
+          "liveHeapAfter60Ms": 116800,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 67.984042,
+          "settledMs": 132.066792,
+          "liveHeapAfter60Ms": -488512,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 74.2705,
+          "settledMs": 137.535,
+          "liveHeapAfter60Ms": -511888,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 73.645042,
+          "settledMs": 137.680542,
+          "liveHeapAfter60Ms": -515984,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.616791,
+          "settledMs": 140.722125,
+          "liveHeapAfter60Ms": -520544,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 64.673959,
+          "settledMs": 127.472959,
+          "liveHeapAfter60Ms": -520176,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ],
+      "before": [
+        {
+          "dispatchMs": 72.149917,
+          "settledMs": 135.097084,
+          "liveHeapAfter60Ms": -638048,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 61.379084,
+          "settledMs": 128.515667,
+          "liveHeapAfter60Ms": 120672,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 71.713,
+          "settledMs": 135.8505,
+          "liveHeapAfter60Ms": -462528,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 79.287584,
+          "settledMs": 142.140042,
+          "liveHeapAfter60Ms": -483008,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 75.897875,
+          "settledMs": 136.59225,
+          "liveHeapAfter60Ms": -494256,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 66.744709,
+          "settledMs": 130.844459,
+          "liveHeapAfter60Ms": -496416,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 77.173875,
+          "settledMs": 138.261625,
+          "liveHeapAfter60Ms": -498832,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ]
+    },
+    {
+      "before": [
+        {
+          "dispatchMs": 76.127042,
+          "settledMs": 140.369834,
+          "liveHeapAfter60Ms": -637936,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 73.735208,
+          "settledMs": 138.278208,
+          "liveHeapAfter60Ms": 112352,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 82.175708,
+          "settledMs": 142.299708,
+          "liveHeapAfter60Ms": -439504,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 63.936667,
+          "settledMs": 125.847584,
+          "liveHeapAfter60Ms": -495376,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 76.51625,
+          "settledMs": 141.562334,
+          "liveHeapAfter60Ms": -502832,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 80.402917,
+          "settledMs": 146.25575,
+          "liveHeapAfter60Ms": -501168,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 73.076708,
+          "settledMs": 136.182458,
+          "liveHeapAfter60Ms": -497312,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ],
+      "check": [
+        {
+          "dispatchMs": 79.889708,
+          "settledMs": 149.031208,
+          "liveHeapAfter60Ms": -650800,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.584291,
+          "settledMs": 140.96975,
+          "liveHeapAfter60Ms": 91552,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 67.742,
+          "settledMs": 131.843625,
+          "liveHeapAfter60Ms": -467344,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 60.594458,
+          "settledMs": 125.448542,
+          "liveHeapAfter60Ms": -510208,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 76.104375,
+          "settledMs": 139.911625,
+          "liveHeapAfter60Ms": -513728,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 69.618625,
+          "settledMs": 133.342667,
+          "liveHeapAfter60Ms": -502256,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 74.305166,
+          "settledMs": 137.721125,
+          "liveHeapAfter60Ms": -517616,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ]
+    },
+    {
+      "check": [
+        {
+          "dispatchMs": 61.167375,
+          "settledMs": 123.561667,
+          "liveHeapAfter60Ms": -649552,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 72.970083,
+          "settledMs": 135.537417,
+          "liveHeapAfter60Ms": 84016,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 73.308417,
+          "settledMs": 139.469042,
+          "liveHeapAfter60Ms": -475552,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 77.261333,
+          "settledMs": 140.76875,
+          "liveHeapAfter60Ms": -492640,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 73.652375,
+          "settledMs": 136.20875,
+          "liveHeapAfter60Ms": -509136,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 73.985166,
+          "settledMs": 138.091083,
+          "liveHeapAfter60Ms": -523472,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        },
+        {
+          "dispatchMs": 70.224833,
+          "settledMs": 134.319458,
+          "liveHeapAfter60Ms": -525792,
+          "visibleControls": 40,
+          "outlineFocused": true,
+          "searchFocused": true
+        }
+      ],
+      "before": [
+        {
+          "dispatchMs": 77.960083,
+          "settledMs": 147.970083,
+          "liveHeapAfter60Ms": -637904,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 74.363125,
+          "settledMs": 136.010292,
+          "liveHeapAfter60Ms": 126720,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 79.60875,
+          "settledMs": 143.717125,
+          "liveHeapAfter60Ms": -469680,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 76.633542,
+          "settledMs": 138.702542,
+          "liveHeapAfter60Ms": -480512,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 67.092959,
+          "settledMs": 133.709917,
+          "liveHeapAfter60Ms": -496560,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 69.617958,
+          "settledMs": 133.375875,
+          "liveHeapAfter60Ms": -498800,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        },
+        {
+          "dispatchMs": 67.415709,
+          "settledMs": 132.37225,
+          "liveHeapAfter60Ms": -504176,
+          "visibleControls": 40,
+          "outlineFocused": false,
+          "searchFocused": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "dispatchMs": {
+      "before": 74.363125,
+      "candidate": 74.2705,
+      "pairedDelta": -0.33166699999999594
+    },
+    "settledMs": {
+      "before": 136.010292,
+      "candidate": 137.680542,
+      "pairedDelta": -1.5435830000000124
+    },
+    "liveHeapAfter60Ms": {
+      "before": -496560,
+      "candidate": -512304,
+      "pairedDelta": -15456
+    },
+    "visibleControls": {
+      "before": 40,
+      "candidate": 40,
+      "pairedDelta": 0
+    }
+  },
+  "fixtureMainSHA256": "22634410c517a628fd1acb6f4c22520ae32a8ce181d79a366a40ae14c0869dd3",
+  "warmupPairs": 1,
+  "stepsPerProcess": 7
+}

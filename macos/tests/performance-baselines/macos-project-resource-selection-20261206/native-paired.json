@@ -1,0 +1,616 @@
+{
+  "baseline": "b3f5fe1",
+  "hardware": "arm64",
+  "macOS": "27.2.1",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+  "fixtureSHA256": {
+    "main.tex": "07fd6b98371a961c7426afd44fb3c18faad2cdf6c9835666c989dd8666d93a12",
+    "note.txt": "bcf09b2013145f7a34005cebba4cda66427af1c5368837e2385baae30d2e903f",
+    "figure.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+    "loose.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7"
+  },
+  "medians": {
+    "baseline": {
+      "referenced": {
+        "dispatchMilliseconds": 1.112,
+        "liveHeapDelta": 114096,
+        "settledMilliseconds": 1.113,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.279,
+        "liveHeapDelta": -39200,
+        "settledMilliseconds": 73.354,
+        "visibleControls": 19
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.101,
+        "liveHeapDelta": 10352,
+        "settledMilliseconds": 0.103,
+        "visibleControls": 18
+      },
+      "editable": {
+        "dispatchMilliseconds": 2.162,
+        "liveHeapDelta": 526832,
+        "settledMilliseconds": 80.859,
+        "visibleControls": 21
+      }
+    },
+    "candidate": {
+      "referenced": {
+        "dispatchMilliseconds": 2.775,
+        "liveHeapDelta": 121696,
+        "settledMilliseconds": 2.777,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.769,
+        "liveHeapDelta": 11744,
+        "settledMilliseconds": 76.981,
+        "visibleControls": 19
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.155,
+        "liveHeapDelta": 18816,
+        "settledMilliseconds": 0.157,
+        "visibleControls": 18
+      },
+      "editable": {
+        "dispatchMilliseconds": 2.255,
+        "liveHeapDelta": 526816,
+        "settledMilliseconds": 87.603,
+        "visibleControls": 21
+      }
+    }
+  },
+  "samples": [
+    {
+      "variant": "baseline",
+      "round": 1,
+      "warmup": true,
+      "editable": {
+        "dispatchMilliseconds": 1.881583,
+        "liveHeapDelta": 507456,
+        "settledMilliseconds": 85.831083,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.113916,
+        "liveHeapDelta": 10032,
+        "settledMilliseconds": 0.115166,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.657792,
+        "liveHeapDelta": 114352,
+        "settledMilliseconds": 2.65975,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.442,
+        "liveHeapDelta": -46592,
+        "settledMilliseconds": 76.209666,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 1,
+      "warmup": true,
+      "editable": {
+        "dispatchMilliseconds": 2.095167,
+        "liveHeapDelta": 288384,
+        "settledMilliseconds": 68.986667,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.103458,
+        "liveHeapDelta": 18560,
+        "settledMilliseconds": 0.104541,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.767916,
+        "liveHeapDelta": 120480,
+        "settledMilliseconds": 0.769416,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.748208,
+        "liveHeapDelta": 15984,
+        "settledMilliseconds": 70.862458,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 2,
+      "warmup": true,
+      "editable": {
+        "dispatchMilliseconds": 1.857875,
+        "liveHeapDelta": 568736,
+        "settledMilliseconds": 72.528458,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.136833,
+        "liveHeapDelta": 22656,
+        "settledMilliseconds": 0.138375,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.267375,
+        "liveHeapDelta": 122560,
+        "settledMilliseconds": 2.269792,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.892625,
+        "liveHeapDelta": 9648,
+        "settledMilliseconds": 85.818,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 2,
+      "warmup": true,
+      "editable": {
+        "dispatchMilliseconds": 2.123167,
+        "liveHeapDelta": 504032,
+        "settledMilliseconds": 89.410584,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.130125,
+        "liveHeapDelta": 10272,
+        "settledMilliseconds": 0.1315,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.986917,
+        "liveHeapDelta": 134320,
+        "settledMilliseconds": 0.988792,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.281209,
+        "liveHeapDelta": -48064,
+        "settledMilliseconds": 64.555209,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 3,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.131375,
+        "liveHeapDelta": 605584,
+        "settledMilliseconds": 88.893916,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.089708,
+        "liveHeapDelta": 9904,
+        "settledMilliseconds": 0.090916,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 1.111667,
+        "liveHeapDelta": 136080,
+        "settledMilliseconds": 1.113084,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.265583,
+        "liveHeapDelta": -20656,
+        "settledMilliseconds": 73.416333,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 3,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.254584,
+        "liveHeapDelta": 273616,
+        "settledMilliseconds": 82.451042,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.134333,
+        "liveHeapDelta": 18112,
+        "settledMilliseconds": 0.135708,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 3.708041,
+        "liveHeapDelta": 121696,
+        "settledMilliseconds": 3.70975,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.722625,
+        "liveHeapDelta": 7248,
+        "settledMilliseconds": 81.421791,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 4,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 1.921208,
+        "liveHeapDelta": 526816,
+        "settledMilliseconds": 88.144458,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.216833,
+        "liveHeapDelta": 18816,
+        "settledMilliseconds": 0.218417,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.968708,
+        "liveHeapDelta": 140544,
+        "settledMilliseconds": 2.970916,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.948875,
+        "liveHeapDelta": 16608,
+        "settledMilliseconds": 76.955041,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 4,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.427709,
+        "liveHeapDelta": 598896,
+        "settledMilliseconds": 90.308,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.109667,
+        "liveHeapDelta": 10464,
+        "settledMilliseconds": 0.111042,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.881792,
+        "liveHeapDelta": 107456,
+        "settledMilliseconds": 0.883334,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.232375,
+        "liveHeapDelta": -138224,
+        "settledMilliseconds": 72.433917,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 5,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.3115,
+        "liveHeapDelta": 605760,
+        "settledMilliseconds": 75.127959,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.095417,
+        "liveHeapDelta": 10352,
+        "settledMilliseconds": 0.096625,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 1.05275,
+        "liveHeapDelta": 134144,
+        "settledMilliseconds": 1.054458,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.223209,
+        "liveHeapDelta": -4688,
+        "settledMilliseconds": 66.6215,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 5,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.909958,
+        "liveHeapDelta": 608224,
+        "settledMilliseconds": 78.952916,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.1555,
+        "liveHeapDelta": 22656,
+        "settledMilliseconds": 0.157459,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.775375,
+        "liveHeapDelta": 122064,
+        "settledMilliseconds": 2.777459,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.901166,
+        "liveHeapDelta": -656,
+        "settledMilliseconds": 69.025625,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 6,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 3.99725,
+        "liveHeapDelta": 593152,
+        "settledMilliseconds": 90.739375,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.174541,
+        "liveHeapDelta": 22656,
+        "settledMilliseconds": 0.175833,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.915166,
+        "liveHeapDelta": 120528,
+        "settledMilliseconds": 0.916916,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.697417,
+        "liveHeapDelta": 19616,
+        "settledMilliseconds": 99.862709,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 6,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.772583,
+        "liveHeapDelta": 526832,
+        "settledMilliseconds": 86.12975,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.117917,
+        "liveHeapDelta": 10352,
+        "settledMilliseconds": 0.11925,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 3.678333,
+        "liveHeapDelta": 114000,
+        "settledMilliseconds": 3.680583,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.306875,
+        "liveHeapDelta": -33552,
+        "settledMilliseconds": 73.353792,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 7,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.162292,
+        "liveHeapDelta": 348416,
+        "settledMilliseconds": 80.859,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.093291,
+        "liveHeapDelta": 10352,
+        "settledMilliseconds": 0.0945,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.98475,
+        "liveHeapDelta": 108464,
+        "settledMilliseconds": 0.986458,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.376125,
+        "liveHeapDelta": -136160,
+        "settledMilliseconds": 74.168875,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 7,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 1.996042,
+        "liveHeapDelta": 514272,
+        "settledMilliseconds": 87.04675,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.142709,
+        "liveHeapDelta": 18816,
+        "settledMilliseconds": 0.144375,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 3.220792,
+        "liveHeapDelta": 121456,
+        "settledMilliseconds": 3.222583,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.921541,
+        "liveHeapDelta": 7408,
+        "settledMilliseconds": 76.9805,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 8,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 4.150792,
+        "liveHeapDelta": 535552,
+        "settledMilliseconds": 87.6905,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.144667,
+        "liveHeapDelta": 18560,
+        "settledMilliseconds": 0.146167,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.051292,
+        "liveHeapDelta": 121344,
+        "settledMilliseconds": 2.053042,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.769084,
+        "liveHeapDelta": 11744,
+        "settledMilliseconds": 79.155709,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 8,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.107667,
+        "liveHeapDelta": 301104,
+        "settledMilliseconds": 70.904209,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.101208,
+        "liveHeapDelta": 10352,
+        "settledMilliseconds": 0.102583,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 1.168542,
+        "liveHeapDelta": 114096,
+        "settledMilliseconds": 1.17025,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.278875,
+        "liveHeapDelta": -49024,
+        "settledMilliseconds": 63.6505,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "baseline",
+      "round": 9,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 1.749083,
+        "liveHeapDelta": 374848,
+        "settledMilliseconds": 72.766583,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.203083,
+        "liveHeapDelta": 14464,
+        "settledMilliseconds": 0.204833,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 1.92025,
+        "liveHeapDelta": 146256,
+        "settledMilliseconds": 1.922292,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.361417,
+        "liveHeapDelta": -39200,
+        "settledMilliseconds": 77.637875,
+        "visibleControls": 19
+      }
+    },
+    {
+      "variant": "candidate",
+      "round": 9,
+      "warmup": false,
+      "editable": {
+        "dispatchMilliseconds": 2.166958,
+        "liveHeapDelta": 511488,
+        "settledMilliseconds": 87.603291,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.161875,
+        "liveHeapDelta": 18560,
+        "settledMilliseconds": 0.163208,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 0.941541,
+        "liveHeapDelta": 142144,
+        "settledMilliseconds": 0.943166,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.557167,
+        "liveHeapDelta": 11744,
+        "settledMilliseconds": 65.644125,
+        "visibleControls": 19
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "referenced": {
+      "dispatchMilliseconds": 1.723,
+      "liveHeapDelta": 6528,
+      "settledMilliseconds": 1.723,
+      "visibleControls": 0
+    },
+    "unreferenced": {
+      "dispatchMilliseconds": 0.49,
+      "liveHeapDelta": 53168,
+      "settledMilliseconds": 4.521,
+      "visibleControls": 0
+    },
+    "pinned": {
+      "dispatchMilliseconds": 0.049,
+      "liveHeapDelta": 8352,
+      "settledMilliseconds": 0.05,
+      "visibleControls": 0
+    },
+    "editable": {
+      "dispatchMilliseconds": 0.418,
+      "liveHeapDelta": 66320,
+      "settledMilliseconds": 4.61,
+      "visibleControls": 0
+    }
+  }
+}

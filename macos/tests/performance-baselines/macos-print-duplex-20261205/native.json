@@ -1,0 +1,517 @@
+{
+  "beforeRevision": "3bc6224",
+  "samplingOrder": "Eight pairs of independent processes, alternating before/candidate and candidate/before.",
+  "conditions": {
+    "scenario": "No configured printers. Same three colored PDF pages, A4 automatic, all pages and default fit. Open window, select manual long edge, manual short edge, and return to single. Actual preview raster.",
+    "elapsed": "Continuous monotonic time through a fresh raster after production debounce. Polling at 4 ms.",
+    "allocation": "Signed net live native malloc bytes from malloc_zone_statistics before and after each milestone; not total allocation traffic. The previous image is retained across a selection sample.",
+    "controls": "AppKit NSControls with nonempty visibleRect and no hidden ancestor. Native popup items are separate.",
+    "physicalJobs": 0
+  },
+  "environment": {
+    "macOS": "27.2.1",
+    "macOSBuild": "26B7131",
+    "machine": "arm64",
+    "cpu": "Apple M6",
+    "swift": "Target: arm64-apple-macosx27.2.0"
+  },
+  "fixture": {
+    "sha256": "d1c3025403ed17082597f9f2e1065501a5361066e6b92cdeab3f524ff02bdd15",
+    "pageSizesPoints": [
+      [
+        612,
+        792
+      ],
+      [
+        792,
+        612
+      ],
+      [
+        288,
+        432
+      ]
+    ]
+  },
+  "cupsLoopbackModes": {
+    "Fixture-Both": [
+      1,
+      2
+    ],
+    "Fixture-Unreported": [],
+    "Fixture-Short": [
+      2
+    ],
+    "Fixture-Long": [
+      1
+    ],
+    "Fixture-Single": []
+  },
+  "candidate": [
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2567808,
+        "rasterMilliseconds": 141.210625,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 173648,
+        "rasterMilliseconds": 137.050041,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23082800,
+        "rasterMilliseconds": 176.341375,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -20208,
+        "rasterMilliseconds": 140.287042,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2578976,
+        "rasterMilliseconds": 141.194083,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 166976,
+        "rasterMilliseconds": 138.719083,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23101024,
+        "rasterMilliseconds": 178.69775,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -3888,
+        "rasterMilliseconds": 137.893625,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 9524080,
+        "rasterMilliseconds": 143.831792,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 15904,
+        "rasterMilliseconds": 139.720375,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16429680,
+        "rasterMilliseconds": 168.240333,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -7776,
+        "rasterMilliseconds": 139.992208,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2704352,
+        "rasterMilliseconds": 137.228833,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 7504,
+        "rasterMilliseconds": 133.522,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16430080,
+        "rasterMilliseconds": 168.698042,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -5232,
+        "rasterMilliseconds": 140.76975,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2671008,
+        "rasterMilliseconds": 137.365208,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 6352,
+        "rasterMilliseconds": 136.515541,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16457952,
+        "rasterMilliseconds": 170.341791,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": 7024,
+        "rasterMilliseconds": 137.088792,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2872928,
+        "rasterMilliseconds": 146.034916,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 15792,
+        "rasterMilliseconds": 137.612833,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23066720,
+        "rasterMilliseconds": 202.173791,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -20256,
+        "rasterMilliseconds": 139.558,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2881696,
+        "rasterMilliseconds": 148.547792,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 17184,
+        "rasterMilliseconds": 140.347375,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23089824,
+        "rasterMilliseconds": 202.55525,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -11296,
+        "rasterMilliseconds": 133.852459,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "手动 · 长边",
+        "手动 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2712816,
+        "rasterMilliseconds": 135.937334,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 14240,
+        "rasterMilliseconds": 136.313916,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16405264,
+        "rasterMilliseconds": 189.80825,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -10128,
+        "rasterMilliseconds": 133.615584,
+        "visibleNativeControls": 52
+      }
+    }
+  ],
+  "before": [
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2855888,
+        "rasterMilliseconds": 146.504875,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 9840,
+        "rasterMilliseconds": 138.020834,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23170928,
+        "rasterMilliseconds": 175.539833,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -23584,
+        "rasterMilliseconds": 141.968167,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2663216,
+        "rasterMilliseconds": 136.812959,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 992,
+        "rasterMilliseconds": 136.491292,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16505392,
+        "rasterMilliseconds": 166.151167,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -21360,
+        "rasterMilliseconds": 140.777125,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2865184,
+        "rasterMilliseconds": 147.025125,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 9824,
+        "rasterMilliseconds": 136.034416,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23181696,
+        "rasterMilliseconds": 174.554917,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": 7200,
+        "rasterMilliseconds": 139.394917,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2568816,
+        "rasterMilliseconds": 141.692042,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 161568,
+        "rasterMilliseconds": 137.524333,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23156720,
+        "rasterMilliseconds": 176.694667,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -12672,
+        "rasterMilliseconds": 144.512666,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2866304,
+        "rasterMilliseconds": 147.732084,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 7568,
+        "rasterMilliseconds": 138.638667,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23165120,
+        "rasterMilliseconds": 176.473792,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -8000,
+        "rasterMilliseconds": 140.791584,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2858496,
+        "rasterMilliseconds": 146.768583,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 9856,
+        "rasterMilliseconds": 137.516834,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23166304,
+        "rasterMilliseconds": 193.750292,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -6480,
+        "rasterMilliseconds": 133.13625,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2866304,
+        "rasterMilliseconds": 145.670333,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 10928,
+        "rasterMilliseconds": 132.471959,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 23165456,
+        "rasterMilliseconds": 201.059333,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -13904,
+        "rasterMilliseconds": 136.904125,
+        "visibleNativeControls": 52
+      }
+    },
+    {
+      "choices": [
+        "单面",
+        "自动双面 · 长边",
+        "自动双面 · 短边",
+        "手动双面 · 长边",
+        "手动双面 · 短边"
+      ],
+      "exportFaces": 4,
+      "manualLong": {
+        "netLiveMallocBytes": 2731760,
+        "rasterMilliseconds": 136.87075,
+        "visibleNativeControls": 54
+      },
+      "manualShort": {
+        "netLiveMallocBytes": 2512,
+        "rasterMilliseconds": 137.090916,
+        "visibleNativeControls": 54
+      },
+      "open": {
+        "netLiveMallocBytes": 16475936,
+        "rasterMilliseconds": 199.740917,
+        "visibleNativeControls": 52
+      },
+      "single": {
+        "netLiveMallocBytes": -23264,
+        "rasterMilliseconds": 138.797541,
+        "visibleNativeControls": 52
+      }
+    }
+  ]
+}

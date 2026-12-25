@@ -1,0 +1,502 @@
+{
+  "dark": {
+    "answer": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 7,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          89,
+          15
+        ],
+        "ink": [
+          33.15234375,
+          12.126153125000005,
+          83.58984375,
+          11.75390625
+        ],
+        "textOrigin": 33,
+        "title": "批注到当前会话"
+      },
+      {
+        "baseline": 97.9067,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 4,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          85.46000000000001,
+          52,
+          15.5
+        ],
+        "ink": [
+          33.15234375,
+          87.881309375,
+          47.66015625,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "复制所选"
+      },
+      {
+        "baseline": 97.9067,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          103,
+          85.46000000000001,
+          41,
+          15.5
+        ],
+        "ink": [
+          105.5859375,
+          88.314903125,
+          35.970703125,
+          9.744140625
+        ],
+        "textOrigin": 105,
+        "title": "Ctrl+C"
+      }
+    ],
+    "question": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 9,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          112,
+          15
+        ],
+        "ink": [
+          33.421875,
+          12.173028125000005,
+          107.42578125,
+          11.70703125
+        ],
+        "textOrigin": 33,
+        "title": "为所选内容添加标签"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 2,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          34.98000000000002,
+          75,
+          15.5
+        ],
+        "ink": [
+          33.15234375,
+          37.40130937500001,
+          23.0390625,
+          11.66015625
+        ],
+        "textOrigin": 33,
+        "title": "复制"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          126,
+          34.98000000000002,
+          41,
+          15.5
+        ],
+        "ink": [
+          128.5859375,
+          37.83490312500001,
+          35.970703125,
+          9.744140625
+        ],
+        "textOrigin": 128,
+        "title": "Ctrl+C"
+      }
+    ],
+    "reply-footer": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 5,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          83,
+          15
+        ],
+        "ink": [
+          33.046875,
+          12.137871875000005,
+          59.7890625,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "整理这一轮"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 9,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          34.98000000000002,
+          83,
+          15.5
+        ],
+        "ink": [
+          33.22265625,
+          37.37787187500001,
+          78.685546875,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "请 AI 改这一轮"
+      }
+    ],
+    "composer-edit": [
+      {
+        "baseline": 19.9933,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 5,
+            "points": 12
+          }
+        ],
+        "frame": [
+          37,
+          6.5,
+          50,
+          15
+        ],
+        "ink": [
+          39.29296875,
+          9.956190625000001,
+          37.728515625,
+          12.099609375
+        ],
+        "textOrigin": 39,
+        "title": "剪切(T)"
+      },
+      {
+        "baseline": 19.9933,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          107,
+          6.5,
+          41.5,
+          15
+        ],
+        "ink": [
+          109.5859375,
+          10.401503125000001,
+          36.15234375,
+          9.744140625
+        ],
+        "textOrigin": 109,
+        "title": "Ctrl+X"
+      }
+    ]
+  },
+  "light": {
+    "answer": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 7,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          89,
+          15
+        ],
+        "ink": [
+          33.15234375,
+          12.126153125000005,
+          83.58984375,
+          11.75390625
+        ],
+        "textOrigin": 33,
+        "title": "批注到当前会话"
+      },
+      {
+        "baseline": 97.9067,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 4,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          85.46000000000001,
+          52,
+          15.5
+        ],
+        "ink": [
+          33.15234375,
+          87.881309375,
+          47.66015625,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "复制所选"
+      },
+      {
+        "baseline": 97.9067,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          103,
+          85.46000000000001,
+          41,
+          15.5
+        ],
+        "ink": [
+          105.5859375,
+          88.314903125,
+          35.970703125,
+          9.744140625
+        ],
+        "textOrigin": 105,
+        "title": "Ctrl+C"
+      }
+    ],
+    "question": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 9,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          112,
+          15
+        ],
+        "ink": [
+          33.421875,
+          12.173028125000005,
+          107.42578125,
+          11.70703125
+        ],
+        "textOrigin": 33,
+        "title": "为所选内容添加标签"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 2,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          34.98000000000002,
+          75,
+          15.5
+        ],
+        "ink": [
+          33.15234375,
+          37.40130937500001,
+          23.0390625,
+          11.66015625
+        ],
+        "textOrigin": 33,
+        "title": "复制"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          126,
+          34.98000000000002,
+          41,
+          15.5
+        ],
+        "ink": [
+          128.5859375,
+          37.83490312500001,
+          35.970703125,
+          9.744140625
+        ],
+        "textOrigin": 128,
+        "title": "Ctrl+C"
+      }
+    ],
+    "reply-footer": [
+      {
+        "baseline": 22.186700000000005,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 5,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          10.240000000000009,
+          83,
+          15
+        ],
+        "ink": [
+          33.046875,
+          12.137871875000005,
+          59.7890625,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "整理这一轮"
+      },
+      {
+        "baseline": 47.42670000000001,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 9,
+            "points": 12
+          }
+        ],
+        "frame": [
+          31,
+          34.98000000000002,
+          83,
+          15.5
+        ],
+        "ink": [
+          33.22265625,
+          37.37787187500001,
+          78.685546875,
+          11.671875
+        ],
+        "textOrigin": 33,
+        "title": "请 AI 改这一轮"
+      }
+    ],
+    "composer-edit": [
+      {
+        "baseline": 19.9933,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 5,
+            "points": 12
+          }
+        ],
+        "frame": [
+          37,
+          6.5,
+          50,
+          15
+        ],
+        "ink": [
+          39.29296875,
+          9.956190625000001,
+          37.728515625,
+          12.099609375
+        ],
+        "textOrigin": 39,
+        "title": "剪切(T)"
+      },
+      {
+        "baseline": 19.9933,
+        "fontRuns": [
+          {
+            "font": "MicrosoftYaHeiUI",
+            "glyphs": 6,
+            "points": 12
+          }
+        ],
+        "frame": [
+          107,
+          6.5,
+          41.5,
+          15
+        ],
+        "ink": [
+          109.5859375,
+          10.401503125000001,
+          36.15234375,
+          9.744140625
+        ],
+        "textOrigin": 109,
+        "title": "Ctrl+X"
+      }
+    ]
+  }
+}

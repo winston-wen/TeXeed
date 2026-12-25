@@ -1,0 +1,133 @@
+{
+  "baseline": "7f82f904",
+  "chromium": "151.0.7922.34",
+  "method": "Same physical Tab from B b to B c, initial scrollLeft 25; viewport 560 × 800. Two warmups, seven alternating pairs. Chromium measurements include two animation frames. V8 sampling interval 4 KiB.",
+  "pairs": [
+    {
+      "before": {
+        "dispatchMs": 0.7000000178813934,
+        "settledMs": 12.800000011920929,
+        "cpuMs": 1.1380000000000052,
+        "sampledBytes": 33852,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "after": {
+        "dispatchMs": 0.5999999940395355,
+        "settledMs": 10.900000005960464,
+        "cpuMs": 1.0670000000000002,
+        "sampledBytes": 38252,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 0.800000011920929,
+        "settledMs": 13.100000023841858,
+        "cpuMs": 1.027000000000001,
+        "sampledBytes": 17052,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "before": {
+        "dispatchMs": 1.0999999940395355,
+        "settledMs": 12.599999994039536,
+        "cpuMs": 1.2039999999999935,
+        "sampledBytes": 21744,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.5999999940395355,
+        "settledMs": 12.800000011920929,
+        "cpuMs": 1.0020000000000095,
+        "sampledBytes": 21684,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "after": {
+        "dispatchMs": 1,
+        "settledMs": 12,
+        "cpuMs": 1.2920000000000016,
+        "sampledBytes": 28880,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 0.800000011920929,
+        "settledMs": 11.400000005960464,
+        "cpuMs": 1.2270000000000039,
+        "sampledBytes": 29336,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "before": {
+        "dispatchMs": 0.6000000238418579,
+        "settledMs": 12.200000017881393,
+        "cpuMs": 0.8900000000000006,
+        "sampledBytes": 33468,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.800000011920929,
+        "settledMs": 12.900000005960464,
+        "cpuMs": 1.0450000000000017,
+        "sampledBytes": 21148,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "after": {
+        "dispatchMs": 0.699999988079071,
+        "settledMs": 10.400000005960464,
+        "cpuMs": 1.1719999999999828,
+        "sampledBytes": 34376,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "after": {
+        "dispatchMs": 0.6000000238418579,
+        "settledMs": 12.900000005960464,
+        "cpuMs": 1.1280000000000001,
+        "sampledBytes": 20724,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "before": {
+        "dispatchMs": 0.7000000178813934,
+        "settledMs": 12.5,
+        "cpuMs": 1.0050000000000097,
+        "sampledBytes": 29384,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    },
+    {
+      "before": {
+        "dispatchMs": 0.6000000238418579,
+        "settledMs": 14.200000017881393,
+        "cpuMs": 1.1039999999999992,
+        "sampledBytes": 17580,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      },
+      "after": {
+        "dispatchMs": 1.0999999940395355,
+        "settledMs": 19,
+        "cpuMs": 1.1939999999999884,
+        "sampledBytes": 25624,
+        "visibleControls": 3,
+        "scrollLeft": 48
+      }
+    }
+  ]
+}

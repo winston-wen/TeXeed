@@ -1,0 +1,48 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "target": "Win11HyperV original WPF on private desktop",
+  "exitCode": 0,
+  "elapsedSeconds": 5.4,
+  "folder": "watched",
+  "initialQuery": "deferred",
+  "initialVisibleRows": [],
+  "initialStatus": "没有匹配的文件",
+  "externalWrite": {
+    "path": "watched/deferred.txt",
+    "events": [
+      "Created",
+      "Changed"
+    ],
+    "observedAfterMS": 588,
+    "visibleRows": [],
+    "retainedOriginalDirectorySnapshot": true,
+    "dirty": true,
+    "refreshTimerStarted": false
+  },
+  "queryChange": {
+    "query": "deferred.txt",
+    "timerMS": 250,
+    "visibleAfterMS": 285,
+    "rows": [
+      "watched",
+      "watched/deferred.txt"
+    ]
+  },
+  "clearWithEscape": {
+    "watchedExpanded": true,
+    "visibleFiles": [
+      "deferred.txt",
+      "keep.txt"
+    ]
+  },
+  "sourceCaret": {
+    "line": 3,
+    "column": 8,
+    "offsetUTF16": 48,
+    "selectionLength": 0
+  },
+  "fixtureFrom": "watch-r1 without added.txt",
+  "rawEvents": "C:/Users/wojtek/Documents/Codex/2026-12-04/new-chat/work/file-tree-deferred-filter-win-2235abb-1796501274627/native/events.jsonl",
+  "externalWriteScript": "C:/Users/wojtek/Documents/Codex/2026-12-04/new-chat/work/file-tree-deferred-filter-win-2235abb-1796501274627/create-deferred.ps1"
+}

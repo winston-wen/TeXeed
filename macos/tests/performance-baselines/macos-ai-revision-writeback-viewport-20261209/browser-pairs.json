@@ -1,0 +1,163 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": [
+    970,
+    790
+  ],
+  "pairs": [
+    {
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 5,
+        "settledMs": 14.300000011920929,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 540756
+      },
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6.0999999940395355,
+        "settledMs": 16.599999994039536,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 509280
+      }
+    },
+    {
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6.199999988079071,
+        "settledMs": 11.5,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 495680
+      },
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 4.9000000059604645,
+        "settledMs": 12.199999988079071,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 525548
+      }
+    },
+    {
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 5.200000017881393,
+        "settledMs": 12.800000011920929,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 489912
+      },
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6.199999988079071,
+        "settledMs": 12.800000011920929,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 499828
+      }
+    },
+    {
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 5.800000011920929,
+        "settledMs": 13.300000011920929,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 499280
+      },
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 5,
+        "settledMs": 13.599999994039536,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 509744
+      }
+    },
+    {
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 5.0999999940395355,
+        "settledMs": 12.400000005960464,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 529916
+      },
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6.300000011920929,
+        "settledMs": 13.200000017881393,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 505272
+      }
+    },
+    {
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6.4000000059604645,
+        "settledMs": 11.5,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 521800
+      },
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 4.5999999940395355,
+        "settledMs": 14.400000005960464,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 510832
+      }
+    },
+    {
+      "baseline": {
+        "before": 195.5,
+        "after": 645.5,
+        "actionMs": 4.5999999940395355,
+        "settledMs": 14.699999988079071,
+        "visibleControls": 0,
+        "focus": false,
+        "selection": "",
+        "sampledBytes": 507256
+      },
+      "candidate": {
+        "before": 195.5,
+        "after": 195.5,
+        "actionMs": 6,
+        "settledMs": 8.299999982118607,
+        "visibleControls": 0,
+        "focus": true,
+        "selection": "无关答复的第 18 段。",
+        "sampledBytes": 533488
+      }
+    }
+  ]
+}

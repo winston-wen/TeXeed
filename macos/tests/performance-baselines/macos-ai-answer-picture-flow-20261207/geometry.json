@@ -1,0 +1,74 @@
+[
+  {
+    "baselines": [
+      -28.0000182390213,
+      22.17500000000001,
+      60.30000000000001,
+      98.42500000000001
+    ],
+    "leading": false,
+    "pixelBands": [
+      [
+        0.07774129973518029,
+        59.99440796640184
+      ]
+    ],
+    "relativeFrame": [
+      48,
+      0,
+      96,
+      60.30000000000001
+    ],
+    "startsWithImage": false,
+    "surface": "TeXeed.AI.Answer.Picture",
+    "width": 720
+  },
+  {
+    "baselines": [
+      -28.0000182390213,
+      22.17500000000001,
+      136.55,
+      174.675
+    ],
+    "leading": true,
+    "pixelBands": [
+      [
+        56.9985746330685,
+        135.8888524108463
+      ]
+    ],
+    "relativeFrame": [
+      48,
+      56.55000000000001,
+      96,
+      80
+    ],
+    "startsWithImage": false,
+    "surface": "TeXeed.AI.Answer.Picture",
+    "width": 720
+  },
+  {
+    "baselines": [
+      -28.0000182390213,
+      22.17500000000001,
+      22.17500000000001,
+      60.30000000000001
+    ],
+    "leading": false,
+    "pixelBands": [
+      [
+        0.07774129973518029,
+        22.047185744179615
+      ]
+    ],
+    "relativeFrame": [
+      48,
+      0,
+      96,
+      22.17500000000001
+    ],
+    "startsWithImage": true,
+    "surface": "TeXeed.AI.Answer.Picture",
+    "width": 720
+  }
+]

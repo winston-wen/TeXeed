@@ -1,0 +1,74 @@
+{
+  "draft": {
+    "phase": "draft",
+    "approvals": [],
+    "primaryHistory": 2,
+    "relatedHistory": 3,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "persistedReplayNoNewWrite": true,
+    "relatedRequests": 6,
+    "foregroundUnchanged": true
+  },
+  "ask": {
+    "phase": "ask",
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "persistedReplayNoNewWrite": true,
+    "relatedRequests": 6,
+    "foregroundUnchanged": true
+  },
+  "direction": {
+    "phase": "direction",
+    "approvals": [
+      "primary-direction",
+      "primary-feedback",
+      "primary",
+      "related-direction",
+      "related-feedback",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "reopenedLatestPrimaryFromOriginalBranch": true,
+    "persistedReplayNoNewWrite": true,
+    "relatedRequests": 8,
+    "foregroundUnchanged": true
+  },
+  "deny": {
+    "phase": "deny",
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 0,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 6,
+    "foregroundUnchanged": true
+  },
+  "version": {
+    "phase": "version",
+    "approvals": [
+      "primary",
+      "related-2"
+    ],
+    "primaryHistory": 2,
+    "relatedHistory": 2,
+    "noUnrelatedWrites": true,
+    "originalChildSnapshot": true,
+    "relatedRequests": 6,
+    "foregroundUnchanged": true
+  }
+}

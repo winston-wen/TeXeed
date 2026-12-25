@@ -1,0 +1,198 @@
+{
+  "beforeRevision": null,
+  "warmupPairs": 0,
+  "before": [],
+  "candidate": [
+    {
+      "controls": 1,
+      "immediateMS": 3.714792,
+      "milliseconds": 201.004458,
+      "netLiveMallocBytes": 1185872,
+      "objects": 1,
+      "series": [
+        {
+          "after": 24734160,
+          "before": 23923248,
+          "delta": 810912,
+          "kind": "image"
+        },
+        {
+          "after": 25333120,
+          "before": 24518960,
+          "delta": 814160,
+          "kind": "image"
+        },
+        {
+          "after": 25330176,
+          "before": 24519344,
+          "delta": 810832,
+          "kind": "image"
+        },
+        {
+          "after": 25330832,
+          "before": 24519904,
+          "delta": 810928,
+          "kind": "image"
+        },
+        {
+          "after": 25330208,
+          "before": 24520176,
+          "delta": 810032,
+          "kind": "image"
+        },
+        {
+          "after": 25330768,
+          "before": 24520720,
+          "delta": 810048,
+          "kind": "image"
+        },
+        {
+          "after": 25331280,
+          "before": 24521312,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25331872,
+          "before": 24521824,
+          "delta": 810048,
+          "kind": "image"
+        },
+        {
+          "after": 25332384,
+          "before": 24522416,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25332960,
+          "before": 24522992,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25325664,
+          "before": 24524000,
+          "delta": 801664,
+          "kind": "text"
+        },
+        {
+          "after": 25300960,
+          "before": 24529520,
+          "delta": 771440,
+          "kind": "text"
+        },
+        {
+          "after": 25298768,
+          "before": 24510224,
+          "delta": 788544,
+          "kind": "text"
+        },
+        {
+          "after": 25291440,
+          "before": 24510736,
+          "delta": 780704,
+          "kind": "text"
+        },
+        {
+          "after": 25291920,
+          "before": 24500672,
+          "delta": 791248,
+          "kind": "text"
+        },
+        {
+          "after": 25292176,
+          "before": 24501184,
+          "delta": 790992,
+          "kind": "text"
+        },
+        {
+          "after": 25292688,
+          "before": 24501376,
+          "delta": 791312,
+          "kind": "text"
+        },
+        {
+          "after": 25293424,
+          "before": 24496144,
+          "delta": 797280,
+          "kind": "text"
+        },
+        {
+          "after": 25294032,
+          "before": 24502704,
+          "delta": 791328,
+          "kind": "text"
+        },
+        {
+          "after": 25294544,
+          "before": 24503296,
+          "delta": 791248,
+          "kind": "text"
+        },
+        {
+          "after": 25314064,
+          "before": 24503616,
+          "delta": 810448,
+          "kind": "image"
+        },
+        {
+          "after": 25314608,
+          "before": 24504576,
+          "delta": 810032,
+          "kind": "image"
+        },
+        {
+          "after": 25315088,
+          "before": 24505088,
+          "delta": 810000,
+          "kind": "image"
+        },
+        {
+          "after": 25314512,
+          "before": 24505328,
+          "delta": 809184,
+          "kind": "image"
+        },
+        {
+          "after": 25315184,
+          "before": 24505216,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25315696,
+          "before": 24505728,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25343056,
+          "before": 24533088,
+          "delta": 809968,
+          "kind": "image"
+        },
+        {
+          "after": 25344464,
+          "before": 24533600,
+          "delta": 810864,
+          "kind": "image"
+        },
+        {
+          "after": 25344976,
+          "before": 24534112,
+          "delta": 810864,
+          "kind": "image"
+        },
+        {
+          "after": 25353600,
+          "before": 24534624,
+          "delta": 818976,
+          "kind": "image"
+        }
+      ],
+      "typeBytes": 2216688,
+      "typeMS": 204.222375
+    }
+  ]
+}

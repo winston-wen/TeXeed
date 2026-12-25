@@ -1,0 +1,30 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "method": "Original WPF project files sidebar on the private Windows desktop",
+  "elapsedSeconds": 4.57,
+  "oracle": {
+    "runtime": ".NET 10.0.15",
+    "sdk": "10.0.404",
+    "useNls": false,
+    "caseAliases": 1470,
+    "trimScalars": 25,
+    "utf8LfBytes": 21749,
+    "sha256": "FE4F9B2D362F9F3E5F08DA23DDCB9353228F7CA90877E1BD535A5D6450921DE6"
+  },
+  "verifiedExamples": [
+    ["Straße uppercase as SS", "no match"],
+    ["Straße uppercase as ẞ", "no match"],
+    ["oﬀice searched as OFFICE", "no match"],
+    ["Cafe followed by combining acute searched as CAFE", "match"],
+    ["Cafe followed by combining acute searched as CAFÉ", "no match"],
+    ["ſcope searched as SCOPE", "no match"],
+    ["Deseret uppercase searched against the lowercase name", "match"],
+    ["Zero-width space alone or inserted into a search word", "no match"]
+  ],
+  "emptyDirectory": {
+    "trigger": "External move of the only loaded main file, followed by a native directory watcher refresh",
+    "message": "目录为空"
+  },
+  "directoryScopeControl": "A new hidden-only.txt with the Windows Hidden attribute appeared after refresh",
+  "rawEvents": "page-unicode-theme-win-2235abb-1796499566167/files-final/file-name-events.jsonl"
+}

@@ -1,0 +1,198 @@
+[
+  {
+    "candidate": {
+      "loadedMilliseconds": 328.778083,
+      "netHeapBytes": 1643136,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 698.1615,
+      "syncWheelMilliseconds": 3.931124000000001,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "baseline": {
+      "loadedMilliseconds": 315.981833,
+      "netHeapBytes": 2083728,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 705.874583,
+      "syncWheelMilliseconds": 3.6578729999999995,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 317.414291,
+      "netHeapBytes": 1931968,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 696.99625,
+      "syncWheelMilliseconds": 3.44658,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "candidate": {
+      "loadedMilliseconds": 329.796,
+      "netHeapBytes": 1695232,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 724.18325,
+      "syncWheelMilliseconds": 4.042457,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 329.717833,
+      "netHeapBytes": 1967408,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 719.785375,
+      "syncWheelMilliseconds": 4.299499999999999,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "baseline": {
+      "loadedMilliseconds": 314.087125,
+      "netHeapBytes": 2280784,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 716.3325,
+      "syncWheelMilliseconds": 3.716374999999998,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 314.153417,
+      "netHeapBytes": 1908080,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 674.99975,
+      "syncWheelMilliseconds": 3.2375069999999995,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "candidate": {
+      "loadedMilliseconds": 326.478417,
+      "netHeapBytes": 1661984,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 699.1695,
+      "syncWheelMilliseconds": 3.631546000000001,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 327.345875,
+      "netHeapBytes": 1671232,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 702.747375,
+      "syncWheelMilliseconds": 3.7967069999999996,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "baseline": {
+      "loadedMilliseconds": 322.092166,
+      "netHeapBytes": 1702624,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 715.814583,
+      "syncWheelMilliseconds": 4.113797000000002,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "baseline": {
+      "loadedMilliseconds": 328.226583,
+      "netHeapBytes": 1783856,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 711.322209,
+      "syncWheelMilliseconds": 3.646661,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "candidate": {
+      "loadedMilliseconds": 321.825417,
+      "netHeapBytes": 1891568,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 729.605542,
+      "syncWheelMilliseconds": 3.8606719999999983,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  },
+  {
+    "candidate": {
+      "loadedMilliseconds": 319.682459,
+      "netHeapBytes": 1849552,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 730.316,
+      "syncWheelMilliseconds": 4.3141240000000005,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    },
+    "baseline": {
+      "loadedMilliseconds": 328.717458,
+      "netHeapBytes": 1866720,
+      "postReleaseDriftPoints": 0,
+      "pulses": 72,
+      "settledWheelMilliseconds": 706.866833,
+      "syncWheelMilliseconds": 3.937249999999999,
+      "textWidth": 824,
+      "viewportHeight": 566.5,
+      "viewportWidth": 832,
+      "visibleReaderControls": 1,
+      "visibleReaderViews": 4
+    }
+  }
+]

@@ -1,0 +1,276 @@
+{
+  "priorCommit": "1cf4980",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+  "batches": {
+    "prior": [
+      [
+        {
+          "residentHeapChangeBytes": 933904,
+          "visibleControls": 9,
+          "switchMilliseconds": 16.916041,
+          "openMilliseconds": 15.698208
+        },
+        {
+          "residentHeapChangeBytes": 947152,
+          "visibleControls": 9,
+          "switchMilliseconds": 16.741,
+          "openMilliseconds": 15.829541
+        },
+        {
+          "openMilliseconds": 15.654208,
+          "visibleControls": 9,
+          "residentHeapChangeBytes": 929520,
+          "switchMilliseconds": 16.846583
+        },
+        {
+          "openMilliseconds": 15.691,
+          "visibleControls": 9,
+          "residentHeapChangeBytes": 925360,
+          "switchMilliseconds": 16.870208
+        },
+        {
+          "openMilliseconds": 15.848416,
+          "visibleControls": 9,
+          "residentHeapChangeBytes": 960560,
+          "switchMilliseconds": 16.743292
+        },
+        {
+          "openMilliseconds": 15.67975,
+          "visibleControls": 9,
+          "residentHeapChangeBytes": 960128,
+          "switchMilliseconds": 16.926417
+        },
+        {
+          "openMilliseconds": 15.6105,
+          "visibleControls": 9,
+          "residentHeapChangeBytes": 914224,
+          "switchMilliseconds": 16.887417
+        }
+      ],
+      [
+        {
+          "switchMilliseconds": 18.610458,
+          "openMilliseconds": 15.933375,
+          "residentHeapChangeBytes": 928720,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 18.031291,
+          "openMilliseconds": 16.153666,
+          "residentHeapChangeBytes": 930768,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 17.14,
+          "openMilliseconds": 15.846292,
+          "residentHeapChangeBytes": 927920,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 17.102875,
+          "openMilliseconds": 15.735667,
+          "residentHeapChangeBytes": 922480,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 17.524667,
+          "openMilliseconds": 16.54875,
+          "residentHeapChangeBytes": 952720,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 17.218708,
+          "openMilliseconds": 16.175458,
+          "residentHeapChangeBytes": 934816,
+          "visibleControls": 9
+        },
+        {
+          "switchMilliseconds": 17.017958,
+          "openMilliseconds": 16.012708,
+          "residentHeapChangeBytes": 924464,
+          "visibleControls": 9
+        }
+      ],
+      [
+        {
+          "openMilliseconds": 16.091792,
+          "residentHeapChangeBytes": 936528,
+          "switchMilliseconds": 17.187125,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 16.13775,
+          "residentHeapChangeBytes": 941968,
+          "switchMilliseconds": 17.048833,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 15.859291,
+          "residentHeapChangeBytes": 939760,
+          "switchMilliseconds": 17.114375,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 15.882292,
+          "residentHeapChangeBytes": 930288,
+          "switchMilliseconds": 17.12525,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 15.750667,
+          "residentHeapChangeBytes": 939920,
+          "switchMilliseconds": 17.166708,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 15.790167,
+          "residentHeapChangeBytes": 929632,
+          "switchMilliseconds": 16.84775,
+          "visibleControls": 9
+        },
+        {
+          "openMilliseconds": 16.060542,
+          "residentHeapChangeBytes": 939504,
+          "switchMilliseconds": 17.009833,
+          "visibleControls": 9
+        }
+      ]
+    ],
+    "current": [
+      [
+        {
+          "visibleControls": 16,
+          "openMilliseconds": 18.217667,
+          "switchMilliseconds": 15.750708,
+          "residentHeapChangeBytes": 1011920
+        },
+        {
+          "visibleControls": 16,
+          "openMilliseconds": 18.159,
+          "switchMilliseconds": 15.836792,
+          "residentHeapChangeBytes": 1005440
+        },
+        {
+          "visibleControls": 16,
+          "openMilliseconds": 18.15025,
+          "switchMilliseconds": 15.995416,
+          "residentHeapChangeBytes": 995200
+        },
+        {
+          "visibleControls": 16,
+          "openMilliseconds": 18.155334,
+          "switchMilliseconds": 15.904375,
+          "residentHeapChangeBytes": 1012736
+        },
+        {
+          "visibleControls": 16,
+          "openMilliseconds": 18.187584,
+          "switchMilliseconds": 15.859708,
+          "residentHeapChangeBytes": 1031280
+        },
+        {
+          "residentHeapChangeBytes": 1002944,
+          "openMilliseconds": 18.141375,
+          "visibleControls": 16,
+          "switchMilliseconds": 15.83275
+        },
+        {
+          "residentHeapChangeBytes": 977728,
+          "openMilliseconds": 18.218,
+          "visibleControls": 16,
+          "switchMilliseconds": 15.84875
+        }
+      ],
+      [
+        {
+          "switchMilliseconds": 15.933833,
+          "visibleControls": 16,
+          "openMilliseconds": 18.208667,
+          "residentHeapChangeBytes": 1006992
+        },
+        {
+          "switchMilliseconds": 15.947167,
+          "visibleControls": 16,
+          "openMilliseconds": 18.072792,
+          "residentHeapChangeBytes": 1008000
+        },
+        {
+          "switchMilliseconds": 15.902208,
+          "visibleControls": 16,
+          "openMilliseconds": 18.293584,
+          "residentHeapChangeBytes": 995200
+        },
+        {
+          "switchMilliseconds": 15.976792,
+          "visibleControls": 16,
+          "openMilliseconds": 18.209584,
+          "residentHeapChangeBytes": 1012672
+        },
+        {
+          "switchMilliseconds": 15.766167,
+          "visibleControls": 16,
+          "openMilliseconds": 18.118416,
+          "residentHeapChangeBytes": 1010608
+        },
+        {
+          "switchMilliseconds": 15.799666,
+          "visibleControls": 16,
+          "openMilliseconds": 18.312708,
+          "residentHeapChangeBytes": 1013312
+        },
+        {
+          "switchMilliseconds": 16.006416,
+          "visibleControls": 16,
+          "openMilliseconds": 18.191292,
+          "residentHeapChangeBytes": 1002368
+        }
+      ],
+      [
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 15.967083,
+          "openMilliseconds": 18.285333,
+          "residentHeapChangeBytes": 1016144
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 16.153875,
+          "openMilliseconds": 18.445333,
+          "residentHeapChangeBytes": 1007936
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 16.044542,
+          "openMilliseconds": 18.671666,
+          "residentHeapChangeBytes": 997760
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 16.041791,
+          "openMilliseconds": 18.323167,
+          "residentHeapChangeBytes": 997504
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 16.125083,
+          "openMilliseconds": 18.416875,
+          "residentHeapChangeBytes": 1000368
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 15.981833,
+          "openMilliseconds": 18.209291,
+          "residentHeapChangeBytes": 1023424
+        },
+        {
+          "visibleControls": 16,
+          "switchMilliseconds": 16.075416,
+          "openMilliseconds": 18.424042,
+          "residentHeapChangeBytes": 987200
+        }
+      ]
+    ]
+  }
+}

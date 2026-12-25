@@ -1,0 +1,24 @@
+{
+  "cropPixels": [
+    16,
+    620,
+    1024,
+    1330
+  ],
+  "samples": {
+    "normal": {
+      "gradientEnergy": 12613.56219915417,
+      "gradient90": 0.8392156862745098
+    },
+    "old-paper-filter": {
+      "gradientEnergy": 3929.659985127096,
+      "gradient90": 0.3372093023255814,
+      "pointwiseRGBRMSE": 14.702745660906672
+    },
+    "native-dark": {
+      "gradientEnergy": 12475.084437533802,
+      "gradient90": 0.8372093023255813,
+      "pointwiseRGBRMSE": 0.6071897859822145
+    }
+  }
+}

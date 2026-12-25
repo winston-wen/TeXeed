@@ -1,0 +1,270 @@
+{
+  "baseline": "10b20bcb",
+  "medians": {
+    "previous": {
+      "controlsAfterResize": 24,
+      "heapAfterResize": 130816,
+      "heapAtOpen": 212800,
+      "narrowLayoutMs": 2.0354166626930237,
+      "openControls": 24,
+      "openMs": 273.26620833575726,
+      "wideLayoutMs": 1.3579583317041397
+    },
+    "candidate": {
+      "controlsAfterResize": 26,
+      "heapAfterResize": 825440,
+      "heapAtOpen": 943408,
+      "narrowLayoutMs": 1.8790416717529297,
+      "openControls": 26,
+      "openMs": 275.30079167336226,
+      "wideLayoutMs": 1.1334166750311852
+    }
+  },
+  "pairs": [
+    {
+      "warmup": true,
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 103776,
+          "heapAtOpen": 214192,
+          "narrowLayoutMs": 3.7874166667461395,
+          "openControls": 24,
+          "openMs": 270.61899999529123,
+          "wideLayoutMs": 2.3272083327174187
+        }
+      },
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 834144,
+          "heapAtOpen": 949472,
+          "narrowLayoutMs": 1.7933749929070473,
+          "openControls": 26,
+          "openMs": 271.324333332479,
+          "wideLayoutMs": 1.104833334684372
+        }
+      }
+    },
+    {
+      "warmup": true,
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 846816,
+          "heapAtOpen": 950976,
+          "narrowLayoutMs": 1.762833334505558,
+          "openControls": 26,
+          "openMs": 274.5661666691303,
+          "wideLayoutMs": 1.011916659772396
+        }
+      },
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 134192,
+          "heapAtOpen": 204432,
+          "narrowLayoutMs": 4.779708340764046,
+          "openControls": 24,
+          "openMs": 272.6860833391547,
+          "wideLayoutMs": 2.067374996840954
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 138640,
+          "heapAtOpen": 215744,
+          "narrowLayoutMs": 4.0921249985694885,
+          "openControls": 24,
+          "openMs": 270.2357499971986,
+          "wideLayoutMs": 1.9606250002980232
+        }
+      },
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 828912,
+          "heapAtOpen": 936256,
+          "narrowLayoutMs": 1.7753333300352097,
+          "openControls": 26,
+          "openMs": 267.999916665256,
+          "wideLayoutMs": 0.9937083348631859
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 819344,
+          "heapAtOpen": 941088,
+          "narrowLayoutMs": 1.7860000059008598,
+          "openControls": 26,
+          "openMs": 275.2365000024438,
+          "wideLayoutMs": 1.0028750002384186
+        }
+      },
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 136400,
+          "heapAtOpen": 209072,
+          "narrowLayoutMs": 3.7154166623950005,
+          "openControls": 24,
+          "openMs": 270.8439166620374,
+          "wideLayoutMs": 2.6649999991059303
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 130816,
+          "heapAtOpen": 206896,
+          "narrowLayoutMs": 1.9419583305716515,
+          "openControls": 24,
+          "openMs": 273.26620833575726,
+          "wideLayoutMs": 1.2330416589975357
+        }
+      },
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 828128,
+          "heapAtOpen": 943408,
+          "narrowLayoutMs": 1.8790416717529297,
+          "openControls": 26,
+          "openMs": 304.08041666448116,
+          "wideLayoutMs": 1.2072083353996277
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 843600,
+          "heapAtOpen": 946768,
+          "narrowLayoutMs": 1.8323749974370003,
+          "openControls": 26,
+          "openMs": 275.30079167336226,
+          "wideLayoutMs": 1.089999996125698
+        }
+      },
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 115280,
+          "heapAtOpen": 235584,
+          "narrowLayoutMs": 1.9693333357572556,
+          "openControls": 24,
+          "openMs": 299.852249994874,
+          "wideLayoutMs": 1.3811250030994415
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 81104,
+          "heapAtOpen": 202224,
+          "narrowLayoutMs": 1.9556249976158142,
+          "openControls": 24,
+          "openMs": 296.3204999938607,
+          "wideLayoutMs": 1.2847499996423721
+        }
+      },
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 825440,
+          "heapAtOpen": 948128,
+          "narrowLayoutMs": 1.8804166615009308,
+          "openControls": 26,
+          "openMs": 300.12395833432674,
+          "wideLayoutMs": 1.1334166750311852
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 814912,
+          "heapAtOpen": 950416,
+          "narrowLayoutMs": 2.0059166699647903,
+          "openControls": 26,
+          "openMs": 274.7190833315253,
+          "wideLayoutMs": 1.2338333278894424
+        }
+      },
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 135664,
+          "heapAtOpen": 212800,
+          "narrowLayoutMs": 2.173666663467884,
+          "openControls": 24,
+          "openMs": 273.22854167222977,
+          "wideLayoutMs": 1.16737499833107
+        }
+      }
+    },
+    {
+      "warmup": false,
+      "previous": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 24,
+          "heapAfterResize": 114464,
+          "heapAtOpen": 227920,
+          "narrowLayoutMs": 2.0354166626930237,
+          "openControls": 24,
+          "openMs": 319.74345833808184,
+          "wideLayoutMs": 1.3579583317041397
+        }
+      },
+      "candidate": {
+        "geometry": {},
+        "measurement": {
+          "controlsAfterResize": 26,
+          "heapAfterResize": 815376,
+          "heapAtOpen": 790864,
+          "narrowLayoutMs": 2.181999996304512,
+          "openControls": 26,
+          "openMs": 381.50954166799784,
+          "wideLayoutMs": 1.1376666650176048
+        }
+      }
+    }
+  ],
+  "hardware": "Apple M6",
+  "macOS": "27.2.1"
+}

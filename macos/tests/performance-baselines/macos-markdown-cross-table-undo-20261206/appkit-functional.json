@@ -1,0 +1,353 @@
+{
+  "baselineCommit": "4384b3f",
+  "macOS": "27.2.1",
+  "cpu": "Apple M6",
+  "window": "hidden AppKit window",
+  "layout": "real .NET bridge from the Build 89 package",
+  "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "closeTabFixtureSHA256": "b4f7eb5e009a3846783ea11e52f9740ebdc3cdf466a25b30a6b83145d0b7968a",
+  "baseline": {
+    "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+    "history": {
+      "beforeGateRelease": [
+        "A11",
+        "后"
+      ],
+      "firstUndoMS": 13.793666675686836,
+      "netLiveHeapAfter300MS": 692624,
+      "secondCellRetainedFocus": true,
+      "settlementMS": 102.75783334672451,
+      "undoThenRedo": [
+        [
+          "已",
+          "后"
+        ],
+        [
+          "A11",
+          "后"
+        ],
+        [
+          "A11",
+          "B11"
+        ],
+        [
+          "A11",
+          "后"
+        ],
+        [
+          "已",
+          "后"
+        ]
+      ],
+      "visibleControls": 4
+    },
+    "earlyUndo": {
+      "beforeGateRelease": [
+        "A11",
+        "B11"
+      ],
+      "firstUndoMS": 4.166364669799805e-05,
+      "netLiveHeapAfter300MS": 1014768,
+      "secondCellRetainedFocus": true,
+      "settlementMS": 127.8266666829586,
+      "undoThenRedo": [
+        [
+          "已",
+          "B11"
+        ]
+      ],
+      "visibleControls": 4
+    }
+  },
+  "candidate": {
+    "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+    "history": {
+      "beforeGateRelease": [
+        "A11",
+        "B11"
+      ],
+      "closedAndReopenedTab": false,
+      "firstUndoMS": 114.72958333790302,
+      "independentDocumentFinishedBeforeRelease": false,
+      "netLiveHeapAfter300MS": 1064624,
+      "secondCellRetainedFocus": true,
+      "settlementMS": 235.74625000357628,
+      "undoThenRedo": [
+        [
+          "已",
+          "后"
+        ],
+        [
+          "已",
+          "B11"
+        ],
+        [
+          "A11",
+          "B11"
+        ],
+        [
+          "已",
+          "B11"
+        ],
+        [
+          "已",
+          "后"
+        ]
+      ],
+      "visibleControls": 4
+    },
+    "earlyUndo": {
+      "beforeGateRelease": [
+        "A11",
+        "B11"
+      ],
+      "closedAndReopenedTab": false,
+      "firstUndoMS": 0,
+      "independentDocumentFinishedBeforeRelease": false,
+      "netLiveHeapAfter300MS": 252256,
+      "secondCellRetainedFocus": true,
+      "settlementMS": 210.61054168641567,
+      "undoThenRedo": [
+        [
+          "A11",
+          "B11"
+        ]
+      ],
+      "visibleControls": 4
+    },
+    "closeTab": {
+      "beforeGateRelease": [
+        "A11",
+        "B11"
+      ],
+      "closedAndReopenedTab": true,
+      "firstUndoMS": 127.30979166924953,
+      "independentDocumentFinishedBeforeRelease": true,
+      "netLiveHeapAfter300MS": 1571680,
+      "secondCellRetainedFocus": true,
+      "settlementMS": 367.75358332693577,
+      "undoThenRedo": [
+        [
+          "已",
+          "后"
+        ],
+        [
+          "已",
+          "B11"
+        ],
+        [
+          "A11",
+          "B11"
+        ],
+        [
+          "已",
+          "B11"
+        ],
+        [
+          "已",
+          "后"
+        ]
+      ],
+      "visibleControls": 4
+    }
+  },
+  "existingRegressions": {
+    "tabs": {
+      "fixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+      "uninterrupted": {
+        "bridgeGateUsed": false,
+        "completeDraft": "# Two tables\n\n| First | V-new |\n| --- | --- |\n| A11-edited | Alpha-done |\n\nBetween the tables.\n\n| Second | Value |\n| --- | --- |\n| B11 | Bravo |\n\nFinal paragraph.\n",
+        "diskUntouched": true,
+        "dispatchMS": 11.336874976754189,
+        "finalCaretUTF16": 74,
+        "focusedSourceImmediately": true,
+        "immediateCaretUTF16": 62,
+        "liveBytesChanged": 314272,
+        "settledMS": 2298.7656666636467,
+        "tabs": [
+          {
+            "cell": "Value",
+            "selectionUTF16": [
+              0,
+              5
+            ],
+            "visibleSelectionRect": [
+              428.5,
+              542.5,
+              41.69638633728027,
+              18
+            ]
+          },
+          {
+            "cell": "A11",
+            "selectionUTF16": [
+              0,
+              3
+            ],
+            "visibleSelectionRect": [
+              34.5,
+              507,
+              24.140625,
+              18
+            ]
+          },
+          {
+            "cell": "Alpha",
+            "selectionUTF16": [
+              0,
+              5
+            ],
+            "visibleSelectionRect": [
+              428.5,
+              507,
+              41.2734375,
+              18
+            ]
+          }
+        ],
+        "visibleControls": 3,
+        "visibleControlsBefore": 4
+      },
+      "pendingProductionBridge": {
+        "bridgeGateUsed": true,
+        "completeDraft": "# Two tables\n\n| First | V-new |\n| --- | --- |\n| A11-edited | Alpha-done |\n\nBetween the tables.\n\n| Second | Value |\n| --- | --- |\n| B11 | Bravo |\n\nFinal paragraph.\n",
+        "diskUntouched": true,
+        "dispatchMS": 39.95174999535084,
+        "finalCaretUTF16": 74,
+        "focusedSourceImmediately": true,
+        "immediateCaretUTF16": 62,
+        "liveBytesChanged": 350256,
+        "settledMS": 3046.6711666733027,
+        "tabs": [
+          {
+            "cell": "Value",
+            "selectionUTF16": [
+              0,
+              5
+            ],
+            "visibleSelectionRect": [
+              428.5,
+              542.5,
+              41.69638633728027,
+              18
+            ]
+          },
+          {
+            "cell": "A11",
+            "selectionUTF16": [
+              0,
+              3
+            ],
+            "visibleSelectionRect": [
+              34.5,
+              507,
+              24.140625,
+              18
+            ]
+          },
+          {
+            "cell": "Alpha",
+            "selectionUTF16": [
+              0,
+              5
+            ],
+            "visibleSelectionRect": [
+              428.5,
+              507,
+              41.2734375,
+              18
+            ]
+          }
+        ],
+        "visibleControls": 3,
+        "visibleControlsBefore": 4
+      },
+      "leavingFirstCell": {
+        "activeCellEditor": false,
+        "caretRect": [
+          25,
+          474,
+          0,
+          18
+        ],
+        "clickedCell": "First",
+        "diskUntouched": true,
+        "draftUntouched": true,
+        "immediateCaretUTF16": 62,
+        "settledCaretUTF16": 62,
+        "sourceFocusedImmediately": true
+      },
+      "crossingRowAndBack": {
+        "activeCellEditor": true,
+        "backward": {
+          "cell": "Value",
+          "selectionUTF16": [
+            0,
+            5
+          ],
+          "visibleSelectionRect": [
+            428.5,
+            542.5,
+            41.69638633728027,
+            18
+          ]
+        },
+        "clickedCell": "Value",
+        "diskUntouched": true,
+        "draftUntouched": true,
+        "forward": {
+          "cell": "A11",
+          "selectionUTF16": [
+            0,
+            3
+          ],
+          "visibleSelectionRect": [
+            34.5,
+            507,
+            24.140625,
+            18
+          ]
+        },
+        "returnedCellFocusAndSelectionRetained": true
+      }
+    },
+    "cellExit": {
+      "escapeAlone": {
+        "caretUTF16": 69,
+        "diskUntouched": true,
+        "dispatchMS": 0.48612500727176666,
+        "draft": "A11-edited",
+        "liveBytesChanged": -104688,
+        "newDestinationKept": true,
+        "settledMS": 391.7931250035763,
+        "sourceFocusedImmediately": true,
+        "visibleControls": 3,
+        "visibleControlsBefore": 4
+      },
+      "escapeThenSecondTable": {
+        "caretUTF16": 69,
+        "diskUntouched": true,
+        "dispatchMS": 4.033833339810371,
+        "draft": "A11-edited",
+        "liveBytesChanged": 335648,
+        "newDestinationKept": true,
+        "settledMS": 395.0641250014305,
+        "sourceFocusedImmediately": true,
+        "visibleControls": 4,
+        "visibleControlsBefore": 4
+      },
+      "returnThenParagraph": {
+        "caretUTF16": 150,
+        "diskUntouched": true,
+        "dispatchMS": 4.63966666162014,
+        "draft": "A11-edited",
+        "liveBytesChanged": 7824,
+        "newDestinationKept": true,
+        "settledMS": 391.6183749884367,
+        "sourceFocusedImmediately": true,
+        "visibleControls": 3,
+        "visibleControlsBefore": 4
+      }
+    }
+  }
+}

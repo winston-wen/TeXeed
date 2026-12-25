@@ -1,0 +1,162 @@
+{
+  "bridgeSHA256": "e3e3dd6687fd7c62e77868d25c56a3ec1c30e3ce8801bad258b7d2f0feb97d9e",
+  "baseline": "a6620d65",
+  "results": {
+    "welcome-agy": [
+      {
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.137583,
+          "mode": "welcome-agy",
+          "netHeapBytes": 79472,
+          "settledMs": 48.213583,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        },
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.542125,
+          "mode": "welcome-agy",
+          "netHeapBytes": -67776,
+          "settledMs": 47.633625,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.77475,
+          "mode": "welcome-agy",
+          "netHeapBytes": 426832,
+          "settledMs": 47.859083,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.280584,
+          "mode": "welcome-agy",
+          "netHeapBytes": 560144,
+          "settledMs": 48.375459,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.069375,
+          "mode": "welcome-agy",
+          "netHeapBytes": 554768,
+          "settledMs": 48.157458,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        },
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.50825,
+          "mode": "welcome-agy",
+          "netHeapBytes": -54208,
+          "settledMs": 44.643167,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.616291,
+          "mode": "welcome-agy",
+          "netHeapBytes": -66192,
+          "settledMs": 47.704416,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 2.931458,
+          "mode": "welcome-agy",
+          "netHeapBytes": 64304,
+          "settledMs": 48.0195,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.4415,
+          "mode": "welcome-agy",
+          "netHeapBytes": 482816,
+          "settledMs": 48.525875,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        },
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.631333,
+          "mode": "welcome-agy",
+          "netHeapBytes": 426832,
+          "settledMs": 47.722208,
+          "visibleControls": 5
+        }
+      },
+      {
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.940375,
+          "mode": "welcome-agy",
+          "netHeapBytes": 360912,
+          "settledMs": 48.041625,
+          "visibleControls": 5
+        },
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.010291,
+          "mode": "welcome-agy",
+          "netHeapBytes": 83056,
+          "settledMs": 48.096458,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        }
+      },
+      {
+        "candidate": {
+          "activatedAndDisabled": true,
+          "agyAvailable": true,
+          "failedActivationRetainedPrevious": true,
+          "firstLayoutMs": 3.620458,
+          "mode": "welcome-agy",
+          "netHeapBytes": 473712,
+          "settledMs": 48.696541,
+          "verifiedAndSaved": true,
+          "visibleControls": 6
+        },
+        "baseline": {
+          "agyAvailable": false,
+          "firstLayoutMs": 2.8185,
+          "mode": "welcome-agy",
+          "netHeapBytes": 434432,
+          "settledMs": 47.87575,
+          "visibleControls": 5
+        }
+      }
+    ]
+  },
+  "environment": {
+    "fixtureSHA256": "b780cee99e2532ea65d5ef4ee14242e71f2ce6af67dca5db612db36df930d251",
+    "bridgeAssemblySHA256": "d14652aa26d1c450baeb3c362f8ac0a0f065d355e1f134f3e010a2121390b37d",
+    "macOS": "27.2.1",
+    "hardware": "Apple M6",
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)"
+  }
+}

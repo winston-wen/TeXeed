@@ -1,0 +1,422 @@
+{
+  "before": [
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        266
+      ],
+      "heading": [
+        13,
+        46.5,
+        454,
+        26
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "ItemPanel",
+      "panelWidth": 850,
+      "stage": "references-open",
+      "text": [
+        35,
+        51,
+        86,
+        16
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": false,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        86
+      ],
+      "heading": [
+        13,
+        46.5,
+        454,
+        26
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "fold",
+      "text": [
+        35,
+        51,
+        86,
+        16
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        266
+      ],
+      "heading": [
+        13,
+        46.5,
+        454,
+        26
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "expand",
+      "text": [
+        35,
+        51,
+        86,
+        16
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        266
+      ],
+      "heading": [
+        13,
+        46.5,
+        454,
+        26
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "escape",
+      "text": [
+        35,
+        51,
+        86,
+        16
+      ],
+      "title": []
+    }
+  ],
+  "candidate": [
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        267
+      ],
+      "heading": [
+        14,
+        47.5,
+        452,
+        25
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "ItemPanel",
+      "panelWidth": 850,
+      "stage": "references-open",
+      "text": [
+        35,
+        51.5,
+        423,
+        17
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 2,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": false,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        87
+      ],
+      "heading": [
+        14,
+        47.5,
+        452,
+        25
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "fold",
+      "text": [
+        35,
+        51.5,
+        423,
+        17
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        267
+      ],
+      "heading": [
+        14,
+        47.5,
+        452,
+        25
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "expand",
+      "text": [
+        35,
+        51.5,
+        423,
+        17
+      ],
+      "title": []
+    },
+    {
+      "anchor": [
+        798,
+        461,
+        53,
+        24
+      ],
+      "controls": 10,
+      "controlTypes": [
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure",
+        "AICheckBox",
+        "NSTextField",
+        "ActionButton",
+        "AIItemsDisclosure"
+      ],
+      "done": [
+        410,
+        13,
+        54,
+        33.5
+      ],
+      "expanded": true,
+      "focus": "EntriesButton",
+      "frame": [
+        798,
+        485,
+        480,
+        267
+      ],
+      "heading": [
+        14,
+        47.5,
+        452,
+        25
+      ],
+      "key": false,
+      "open": true,
+      "owned": true,
+      "panelFocus": "AIItemsDisclosure",
+      "panelWidth": 850,
+      "stage": "escape",
+      "text": [
+        35,
+        51.5,
+        423,
+        17
+      ],
+      "title": []
+    }
+  ]
+}

@@ -1,0 +1,846 @@
+{
+  "appkit": [
+    {
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -85952,
+        "finalSettledMs": 488.347959,
+        "finalVisibleMs": 325.324709,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 202.530333,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -95888,
+        "finalSettledMs": 417.4305,
+        "finalVisibleMs": 246.641125,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 98176,
+        "streamSettledMs": 196.519208,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -81584,
+        "finalSettledMs": 426.005792,
+        "finalVisibleMs": 265.051375,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 190.300584,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -74416,
+        "finalSettledMs": 434.27375,
+        "finalVisibleMs": 264.425041,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 194.876042,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -98144,
+        "finalSettledMs": 430.193125,
+        "finalVisibleMs": 259.434584,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 185.768667,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -80656,
+        "finalSettledMs": 426.258792,
+        "finalVisibleMs": 263.506583,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 185.314708,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -75056,
+        "finalSettledMs": 427.509125,
+        "finalVisibleMs": 265.499416,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 176.284625,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -88208,
+        "finalSettledMs": 422.809167,
+        "finalVisibleMs": 256.04875,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 181.136709,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -86128,
+        "finalSettledMs": 490.889792,
+        "finalVisibleMs": 325.31125,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 176.588459,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -86864,
+        "finalSettledMs": 494.138209,
+        "finalVisibleMs": 323.32575,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 189.914792,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -76480,
+        "finalSettledMs": 430.695667,
+        "finalVisibleMs": 267.444,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 194.3675,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -84960,
+        "finalSettledMs": 434.997333,
+        "finalVisibleMs": 264.215667,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 86672,
+        "streamSettledMs": 195.579792,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    },
+    {
+      "before": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -86192,
+        "finalSettledMs": 416.088709,
+        "finalVisibleMs": 249.778084,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 98176,
+        "streamSettledMs": 188.824875,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      },
+      "after": {
+        "beforeReleaseY": 205.57500000000005,
+        "finalHeapBytes": -75072,
+        "finalSettledMs": 416.088375,
+        "finalVisibleMs": 250.556375,
+        "finalY": 205.57500000000027,
+        "focusStable": true,
+        "partialInReadingArea": false,
+        "startY": 243.57500000000005,
+        "streamHeapBytes": 98176,
+        "streamSettledMs": 180.618375,
+        "streamY": 243.57500000000005,
+        "visibleControls": 0
+      }
+    }
+  ],
+  "bridge": [
+    {
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 304.509875
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 307.316959
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 298.513292
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 305.80775
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 305.581625
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 309.353917
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 307.969708
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 310.275542
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 301.347375
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 309.528417
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 309.792791
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 309.240833
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 303.028458
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 308.06425
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 299.601667
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 307.004792
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 304.138583
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 311.826417
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 308.827375
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 314.141667
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 308.871208
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 307.021709
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 306.247084
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 306.662
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    },
+    {
+      "before": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 302.121208
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": false,
+            "stoppedAnswer": false,
+            "stoppedObservation": false,
+            "waitingPrompt": false,
+            "waitingQuestion": false,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 16,
+            "inputBytes": 6832,
+            "elapsedMs": 311.74775
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      },
+      "after": {
+        "context": [
+          {
+            "stage": "context-failure",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 304.740333
+          },
+          {
+            "stage": "context-retry",
+            "stoppedPrompt": true,
+            "stoppedAnswer": true,
+            "stoppedObservation": true,
+            "waitingPrompt": true,
+            "waitingQuestion": true,
+            "unconfirmedDraft": false,
+            "composerDraft": false,
+            "queueDraft": false,
+            "laterPrompt": false,
+            "laterAnswer": false,
+            "confirmedValue": true,
+            "frames": 21,
+            "inputBytes": 7322,
+            "elapsedMs": 312.161084
+          }
+        ],
+        "targetsRetained": true,
+        "queue": "上一轮未完成，排队已暂停。",
+        "confirmedValues": {
+          "text:decision": "确认采用标记方向",
+          "radio:choice": "no"
+        }
+      }
+    }
+  ]
+}

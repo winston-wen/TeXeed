@@ -1,0 +1,179 @@
+{
+  "baseline": "Mac B71 source at 29355fa",
+  "candidate": "Source tab order during Markdown cell patch",
+  "machine": "Apple M6, arm64, macOS 27.2.1 (26B7131)",
+  "method": "Seven alternating pairs of held cell edits in optimized hidden AppKit windows. Use identical bridge and native pointer events. Time from releasing the second patch through committed draft and editor layout. Count visible controls and process live heap 70 ms later. Check final selection again after 180 additional ms.",
+  "medians": {
+    "undo-tab-order": {
+      "milliseconds": {
+        "baseline": 98.025041,
+        "candidate": 100.017334,
+        "pairedDelta": 0.6820410000000123,
+        "pairedRange": [
+          -5.3573339999999945,
+          6.738459000000006
+        ]
+      },
+      "netLiveHeap": {
+        "baseline": 371408,
+        "candidate": 242336,
+        "pairedDelta": -128960,
+        "pairedRange": [
+          -138096,
+          138112
+        ]
+      },
+      "visibleControls": {
+        "baseline": 22,
+        "candidate": 22,
+        "pairedDelta": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 104.431875,
+          "netLiveHeap": 375360,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 100.017334,
+          "netLiveHeap": 240336,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 82.225,
+          "netLiveHeap": 113536,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 82.907041,
+          "netLiveHeap": -18432,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 95.568541,
+          "netLiveHeap": 371408,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 102.307,
+          "netLiveHeap": 242448,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 99.105375,
+          "netLiveHeap": 380432,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 93.748041,
+          "netLiveHeap": 242336,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 84.204875,
+          "netLiveHeap": 100960,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 82.377542,
+          "netLiveHeap": 239072,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 98.897042,
+          "netLiveHeap": 370224,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 101.4165,
+          "netLiveHeap": 247472,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    },
+    {
+      "baseline": {
+        "navigation": {
+          "milliseconds": 98.025041,
+          "netLiveHeap": 376304,
+          "visibleControls": 22
+        },
+        "finalSource": "sibling.md",
+        "allCellChangesPreserved": true
+      },
+      "candidate": {
+        "navigation": {
+          "milliseconds": 103.649334,
+          "netLiveHeap": 247696,
+          "visibleControls": 22
+        },
+        "finalSource": "main.md",
+        "allCellChangesPreserved": true
+      }
+    }
+  ]
+}

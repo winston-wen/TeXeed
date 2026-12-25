@@ -1,0 +1,20 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "sourceTurn": "01a247c0-005a-7230-8c12-308a33d26fad",
+  "source": "OleFixtureSource.exe",
+  "sourceFormat": "CF_HDROP",
+  "sourceFormatID": 15,
+  "guestSession": "disconnected",
+  "inputDesktopWin32Error": 5,
+  "systemDragOperationsStarted": 0,
+  "targetDropsReceived": 0,
+  "replyRequests": 0,
+  "elapsedSeconds": 4.99,
+  "exitCode": 1,
+  "sourceExitedNormally": true,
+  "evidence": {
+    "target": "C:\\Users\\wojtek\\Documents\\Codex\\2026-12-04\\new-chat\\work\\ole-files-launch-win-2235abb-1796500112209\\ole-final\\events.jsonl",
+    "source": "C:\\Users\\wojtek\\Documents\\Codex\\2026-12-04\\new-chat\\work\\ole-files-launch-win-2235abb-1796500112209\\ole-final\\ole-source.jsonl"
+  }
+}

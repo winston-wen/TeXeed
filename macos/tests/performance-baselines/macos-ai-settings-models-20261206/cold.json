@@ -1,0 +1,175 @@
+{
+  "environment": {
+    "baseline": "6cb14d2",
+    "processor": "Apple M6",
+    "system": "27.2.1",
+    "settingsPoints": [
+      890,
+      680
+    ],
+    "loopback": "two isolated Magpie directories, same Runtime, one warmup and seven alternating pairs"
+  },
+  "samples": [
+    {
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 112.6727499961853,
+        "netHeapBytes": 1910848,
+        "responseMs": 238.09820832312107,
+        "settledMs": 327.8467083275318,
+        "visibleControls": 16,
+        "visibleRowsMs": 252.99699997901917
+      },
+      "baseline": {
+        "choices": [],
+        "editorMs": 112.24345833063126,
+        "netHeapBytes": 1946640,
+        "responseMs": 244.59041666984558,
+        "settledMs": 319.345583319664,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      }
+    },
+    {
+      "baseline": {
+        "choices": [],
+        "editorMs": 86.6030833274126,
+        "netHeapBytes": 1936704,
+        "responseMs": 221.93050000071526,
+        "settledMs": 296.70845833420753,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      },
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 125.52891665697098,
+        "netHeapBytes": 1936864,
+        "responseMs": 267.2614166587591,
+        "settledMs": 352.0690416544676,
+        "visibleControls": 16,
+        "visibleRowsMs": 277.22912499308586
+      }
+    },
+    {
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 111.15625,
+        "netHeapBytes": 1915952,
+        "responseMs": 248.3052916675806,
+        "settledMs": 329.8931666612625,
+        "visibleControls": 16,
+        "visibleRowsMs": 258.6204166710377
+      },
+      "baseline": {
+        "choices": [],
+        "editorMs": 111.19995833933353,
+        "netHeapBytes": 1975648,
+        "responseMs": 246.72850000858307,
+        "settledMs": 318.6126666665077,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      }
+    },
+    {
+      "baseline": {
+        "choices": [],
+        "editorMs": 114.9916249960661,
+        "netHeapBytes": 1943776,
+        "responseMs": 259.3520000129938,
+        "settledMs": 334.183791667223,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      },
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 114.44170832633972,
+        "netHeapBytes": 1911968,
+        "responseMs": 252.97966666519642,
+        "settledMs": 334.34274999797344,
+        "visibleControls": 16,
+        "visibleRowsMs": 263.11166666448116
+      }
+    },
+    {
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 111.16445834934711,
+        "netHeapBytes": 1913664,
+        "responseMs": 248.4600833505392,
+        "settledMs": 337.1542083323002,
+        "visibleControls": 16,
+        "visibleRowsMs": 262.3980416804552
+      },
+      "baseline": {
+        "choices": [],
+        "editorMs": 114.62199999392033,
+        "netHeapBytes": 1946016,
+        "responseMs": 256.2971249818802,
+        "settledMs": 331.08687499165535,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      }
+    },
+    {
+      "baseline": {
+        "choices": [],
+        "editorMs": 109.04670833051205,
+        "netHeapBytes": 1775424,
+        "responseMs": 248.72708332538605,
+        "settledMs": 323.56524999439716,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      },
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 135.83095833659172,
+        "netHeapBytes": 1931552,
+        "responseMs": 272.58345833420753,
+        "settledMs": 357.52258333563805,
+        "visibleControls": 16,
+        "visibleRowsMs": 282.6744166612625
+      }
+    },
+    {
+      "candidate": {
+        "choices": [
+          "a-first",
+          "a-second"
+        ],
+        "editorMs": 111.97300000488758,
+        "netHeapBytes": 1886848,
+        "responseMs": 250.31945833563805,
+        "settledMs": 335.26620833575726,
+        "visibleControls": 16,
+        "visibleRowsMs": 260.48629166185856
+      },
+      "baseline": {
+        "choices": [],
+        "editorMs": 107.82229167222977,
+        "netHeapBytes": 1729552,
+        "responseMs": 247.65837500989437,
+        "settledMs": 320.47479167580605,
+        "visibleControls": 16,
+        "visibleRowsMs": null
+      }
+    }
+  ]
+}

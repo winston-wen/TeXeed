@@ -1,0 +1,70 @@
+{
+  "version": "0.6.20",
+  "commit": "2235abb",
+  "source": "Windows 隔离桌面真机 WPF 探针；从 Windows Codex 已完成的结果整理，未复制远端原始 JSON。",
+  "chatTurn": "01a24bb5-0843-73c2-a0f5-f4cc21305837",
+  "paperFixture": "XeLaTeX 实编三页 A4；Mac 另用自己的三页测试，PDF 字节和缩放并不相同。",
+  "zoom": 38,
+  "pendingForwardSync": {
+    "delayMs": 150,
+    "source": "main.tex:4",
+    "mapsToPage": 1,
+    "positionPt": [
+      175.552,
+      139.587
+    ],
+    "inputLatencyApproxMs": 4,
+    "heldApproxMs": 530,
+    "firesWhileHeld": 0
+  },
+  "viewBeforeDuringAfter": {
+    "page": 3,
+    "centerPt": [
+      297.64,
+      396.0
+    ],
+    "scrollDIP": [
+      0,
+      1090.755
+    ],
+    "keyboardFocus": "ICSharpCode.AvalonEdit.Editing.TextArea"
+  },
+  "nativeRightDown": [
+    {
+      "pointDIP": [
+        207.077,
+        307.5
+      ],
+      "hitPage": 3,
+      "hitPDFPt": [
+        296.729,
+        420.671
+      ],
+      "inverseEnabled": true
+    },
+    {
+      "pointDIP": [
+        48.577,
+        307.5
+      ],
+      "hitPage": null,
+      "inverseEnabled": false
+    }
+  ],
+  "menuAfterRelease": {
+    "markEnabled": true,
+    "finishMarkVisible": false
+  },
+  "noInputControl": {
+    "fires": 1,
+    "resultPage": 1,
+    "centerPt": [
+      297.64,
+      144.179
+    ],
+    "scrollDIP": [
+      0,
+      74.051
+    ]
+  }
+}

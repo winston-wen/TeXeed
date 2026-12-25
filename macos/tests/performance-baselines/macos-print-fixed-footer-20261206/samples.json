@@ -1,0 +1,2912 @@
+{
+  "os": "27.2.1",
+  "machine": "arm64",
+  "baseline": "e753bfbf",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "warmup": {
+    "before": {
+      "controls": 13,
+      "geometryMS": 482.938708,
+      "netHeapBytes": 17814720,
+      "nonHiddenControls": 53,
+      "openMS": 409.498291,
+      "ownerSelectionPreserved": true,
+      "sameForeground": true,
+      "settledMS": 1636.727541,
+      "sizes": [
+        {
+          "bottom": [
+            [
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              848.5,
+              554,
+              50,
+              24
+            ],
+            [
+              906.5,
+              554,
+              113.5,
+              24
+            ],
+            [
+              1028,
+              554,
+              50,
+              24
+            ]
+          ],
+          "bottomHit": [
+            false,
+            false
+          ],
+          "documentHeight": 0,
+          "documentWidth": 0,
+          "requestedWidth": 1090,
+          "scroll": [
+            0,
+            0
+          ],
+          "top": [
+            [
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              848.5,
+              554,
+              50,
+              24
+            ],
+            [
+              906.5,
+              554,
+              113.5,
+              24
+            ],
+            [
+              1028,
+              554,
+              50,
+              24
+            ]
+          ],
+          "topHit": [
+            false,
+            false
+          ],
+          "width": 1090
+        },
+        {
+          "bottom": [
+            [
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              628.5,
+              554,
+              50,
+              24
+            ],
+            [
+              686.5,
+              554,
+              113.5,
+              24
+            ],
+            [
+              808,
+              554,
+              50,
+              24
+            ]
+          ],
+          "bottomHit": [
+            false,
+            false
+          ],
+          "documentHeight": 0,
+          "documentWidth": 0,
+          "requestedWidth": 810,
+          "scroll": [
+            0,
+            0
+          ],
+          "top": [
+            [
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              628.5,
+              554,
+              50,
+              24
+            ],
+            [
+              686.5,
+              554,
+              113.5,
+              24
+            ],
+            [
+              808,
+              554,
+              50,
+              24
+            ]
+          ],
+          "topHit": [
+            false,
+            false
+          ],
+          "width": 870
+        }
+      ],
+      "softwareBitmapProduced": false
+    },
+    "after": {
+      "controls": 50,
+      "geometryMS": 463.717834,
+      "netHeapBytes": 18404096,
+      "nonHiddenControls": 54,
+      "openMS": 387.820709,
+      "ownerSelectionPreserved": true,
+      "sameForeground": true,
+      "settledMS": 1603.331459,
+      "sizes": [
+        {
+          "bottom": [
+            [
+              16,
+              6,
+              86,
+              24
+            ],
+            [
+              110,
+              6,
+              112,
+              24
+            ],
+            [
+              844.5,
+              6,
+              50,
+              24
+            ],
+            [
+              902.5,
+              6,
+              113.5,
+              24
+            ],
+            [
+              1024,
+              6,
+              50,
+              24
+            ]
+          ],
+          "bottomHit": [
+            true,
+            true
+          ],
+          "documentHeight": 634,
+          "documentWidth": 380,
+          "requestedWidth": 1090,
+          "scroll": [
+            0,
+            81
+          ],
+          "top": [
+            [
+              16,
+              6,
+              86,
+              24
+            ],
+            [
+              110,
+              6,
+              112,
+              24
+            ],
+            [
+              844.5,
+              6,
+              50,
+              24
+            ],
+            [
+              902.5,
+              6,
+              113.5,
+              24
+            ],
+            [
+              1024,
+              6,
+              50,
+              24
+            ]
+          ],
+          "topHit": [
+            true,
+            true
+          ],
+          "width": 1090
+        },
+        {
+          "bottom": [
+            [
+              16,
+              6,
+              86,
+              24
+            ],
+            [
+              110,
+              6,
+              112,
+              24
+            ],
+            [
+              624.5,
+              6,
+              50,
+              24
+            ],
+            [
+              682.5,
+              6,
+              113.5,
+              24
+            ],
+            [
+              804,
+              6,
+              50,
+              24
+            ]
+          ],
+          "bottomHit": [
+            true,
+            true
+          ],
+          "documentHeight": 634,
+          "documentWidth": 380,
+          "requestedWidth": 810,
+          "scroll": [
+            0,
+            81
+          ],
+          "top": [
+            [
+              16,
+              6,
+              86,
+              24
+            ],
+            [
+              110,
+              6,
+              112,
+              24
+            ],
+            [
+              624.5,
+              6,
+              50,
+              24
+            ],
+            [
+              682.5,
+              6,
+              113.5,
+              24
+            ],
+            [
+              804,
+              6,
+              50,
+              24
+            ]
+          ],
+          "topHit": [
+            true,
+            true
+          ],
+          "width": 870
+        }
+      ],
+      "softwareBitmapProduced": false
+    }
+  },
+  "paired": [
+    {
+      "before": {
+        "controls": 13,
+        "geometryMS": 492.884834,
+        "netHeapBytes": 17828352,
+        "nonHiddenControls": 53,
+        "openMS": 413.35575,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1635.096459,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "after": {
+        "controls": 50,
+        "geometryMS": 467.978,
+        "netHeapBytes": 18424160,
+        "nonHiddenControls": 54,
+        "openMS": 388.051042,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1608.398209,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "after": {
+        "controls": 50,
+        "geometryMS": 469.89275,
+        "netHeapBytes": 18421824,
+        "nonHiddenControls": 54,
+        "openMS": 388.025542,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1622.967709,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "before": {
+        "controls": 13,
+        "geometryMS": 501.05575,
+        "netHeapBytes": 17799344,
+        "nonHiddenControls": 53,
+        "openMS": 425.630833,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1655.67,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "before": {
+        "controls": 13,
+        "geometryMS": 486.758208,
+        "netHeapBytes": 17825824,
+        "nonHiddenControls": 53,
+        "openMS": 412.216833,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1646.060292,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "after": {
+        "controls": 50,
+        "geometryMS": 467.332292,
+        "netHeapBytes": 18398560,
+        "nonHiddenControls": 54,
+        "openMS": 387.428042,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1596.572209,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "after": {
+        "controls": 50,
+        "geometryMS": 472.891917,
+        "netHeapBytes": 18433792,
+        "nonHiddenControls": 54,
+        "openMS": 397.210125,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1610.297792,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "before": {
+        "controls": 13,
+        "geometryMS": 498.482542,
+        "netHeapBytes": 17796320,
+        "nonHiddenControls": 53,
+        "openMS": 417.704584,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1650.220209,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "before": {
+        "controls": 13,
+        "geometryMS": 491.882667,
+        "netHeapBytes": 17788368,
+        "nonHiddenControls": 53,
+        "openMS": 416.962375,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1639.39475,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "after": {
+        "controls": 50,
+        "geometryMS": 463.553375,
+        "netHeapBytes": 18408880,
+        "nonHiddenControls": 54,
+        "openMS": 388.306792,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1621.171542,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "after": {
+        "controls": 50,
+        "geometryMS": 465.18375,
+        "netHeapBytes": 18412400,
+        "nonHiddenControls": 54,
+        "openMS": 387.966875,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1613.226667,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "before": {
+        "controls": 13,
+        "geometryMS": 495.602875,
+        "netHeapBytes": 17800640,
+        "nonHiddenControls": 53,
+        "openMS": 413.396292,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1653.368625,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    },
+    {
+      "before": {
+        "controls": 13,
+        "geometryMS": 496.094042,
+        "netHeapBytes": 17795072,
+        "nonHiddenControls": 53,
+        "openMS": 416.443,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1655.409584,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                848.5,
+                554,
+                50,
+                24
+              ],
+              [
+                906.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                1028,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              false,
+              false
+            ],
+            "documentHeight": 0,
+            "documentWidth": 0,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              0
+            ],
+            "top": [
+              [
+                0,
+                152,
+                0,
+                0
+              ],
+              [
+                0,
+                212,
+                0,
+                0
+              ],
+              [
+                628.5,
+                554,
+                50,
+                24
+              ],
+              [
+                686.5,
+                554,
+                113.5,
+                24
+              ],
+              [
+                808,
+                554,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              false,
+              false
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      },
+      "after": {
+        "controls": 50,
+        "geometryMS": 462.12425,
+        "netHeapBytes": 18423648,
+        "nonHiddenControls": 54,
+        "openMS": 384.794666,
+        "ownerSelectionPreserved": true,
+        "sameForeground": true,
+        "settledMS": 1613.313166,
+        "sizes": [
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 1090,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                844.5,
+                6,
+                50,
+                24
+              ],
+              [
+                902.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                1024,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 1090
+          },
+          {
+            "bottom": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "bottomHit": [
+              true,
+              true
+            ],
+            "documentHeight": 634,
+            "documentWidth": 380,
+            "requestedWidth": 810,
+            "scroll": [
+              0,
+              81
+            ],
+            "top": [
+              [
+                16,
+                6,
+                86,
+                24
+              ],
+              [
+                110,
+                6,
+                112,
+                24
+              ],
+              [
+                624.5,
+                6,
+                50,
+                24
+              ],
+              [
+                682.5,
+                6,
+                113.5,
+                24
+              ],
+              [
+                804,
+                6,
+                50,
+                24
+              ]
+            ],
+            "topHit": [
+              true,
+              true
+            ],
+            "width": 870
+          }
+        ],
+        "softwareBitmapProduced": false
+      }
+    }
+  ],
+  "summary": {
+    "openMS": {
+      "beforeMedian": 416.443,
+      "afterMedian": 388.025542,
+      "pairedMedian": -25.429417,
+      "range": [
+        -37.60529100000002,
+        -20.494459000000006
+      ]
+    },
+    "geometryMS": {
+      "beforeMedian": 495.602875,
+      "afterMedian": 467.332292,
+      "pairedMedian": -28.32929200000001,
+      "range": [
+        -33.969791999999984,
+        -19.42591600000003
+      ]
+    },
+    "settledMS": {
+      "beforeMedian": 1650.220209,
+      "afterMedian": 1613.226667,
+      "pairedMedian": -39.922416999999996,
+      "range": [
+        -49.48808299999996,
+        -18.223207999999886
+      ]
+    },
+    "netHeapBytes": {
+      "beforeMedian": 17799344,
+      "afterMedian": 18421824,
+      "pairedMedian": 620512,
+      "range": [
+        572736,
+        637472
+      ]
+    },
+    "controls": {
+      "beforeMedian": 13,
+      "afterMedian": 50,
+      "pairedMedian": 37,
+      "range": [
+        37,
+        37
+      ]
+    },
+    "nonHiddenControls": {
+      "beforeMedian": 53,
+      "afterMedian": 54,
+      "pairedMedian": 1,
+      "range": [
+        1,
+        1
+      ]
+    }
+  }
+}

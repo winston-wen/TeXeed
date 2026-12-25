@@ -1,0 +1,69 @@
+{
+  "afterLeft": {
+    "caret": [
+      10,
+      1
+    ],
+    "editorFocus": false,
+    "file": "main.tex"
+  },
+  "afterRight": {
+    "caret": [
+      10,
+      1
+    ],
+    "editorFocus": false,
+    "file": "main.tex"
+  },
+  "collapsedDouble": {
+    "controls": 10,
+    "milliseconds": 11.890583,
+    "netLiveHeap": 421616
+  },
+  "collapsedDoubleExpanded": false,
+  "doubleSource": {
+    "caret": [
+      1,
+      1
+    ],
+    "editorFocus": true,
+    "file": "method.tex"
+  },
+  "expandedDouble": {
+    "controls": 12,
+    "milliseconds": 7.91425,
+    "netLiveHeap": -22016
+  },
+  "expandedDoubleExpanded": true,
+  "keyboardExpanded": true,
+  "keyboardNavigation": {
+    "controls": 12,
+    "milliseconds": 3.599583,
+    "netLiveHeap": -21408
+  },
+  "keyboardSource": {
+    "caret": [
+      1,
+      1
+    ],
+    "editorFocus": true,
+    "file": "method.tex"
+  },
+  "leftExpanded": false,
+  "rightExpanded": true,
+  "single": {
+    "controls": 10,
+    "milliseconds": 2.996083,
+    "netLiveHeap": -113840
+  },
+  "singleSource": {
+    "caret": [
+      10,
+      1
+    ],
+    "editorFocus": false,
+    "file": "main.tex"
+  },
+  "textReturnStayedLocal": true,
+  "macBuild": 62
+}

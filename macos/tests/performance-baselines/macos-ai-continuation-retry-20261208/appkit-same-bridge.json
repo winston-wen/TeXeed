@@ -1,0 +1,278 @@
+{
+  "baseline": "387ac128",
+  "pairs": [
+    {
+      "before": {
+        "accessibleLabel": "重试继续",
+        "button": [
+          129,
+          433.375,
+          80,
+          28
+        ],
+        "footer": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "label": "重试继续",
+        "reason": "program",
+        "row": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "rule": [],
+        "settledHeap": 151680,
+        "settledMs": 308.31583333201706,
+        "stamp": [
+          56,
+          434.125,
+          65,
+          26.5
+        ],
+        "syntheticStamp": true,
+        "text": "2026-12-08 (+8) 22:08:34 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 135376,
+        "visibleMs": 119.28295833058655,
+        "width": 876,
+        "windowFocus": true
+      },
+      "after": {
+        "accessibleLabel": "重试本轮",
+        "button": [
+          280.68,
+          435.175,
+          50.79599999999999,
+          16.899999999999977
+        ],
+        "footer": [
+          56,
+          430.375,
+          802,
+          43.5
+        ],
+        "keyboard": [
+          "重试本轮",
+          "下一轮题面",
+          "重试本轮",
+          "页脚"
+        ],
+        "label": "↻  重试",
+        "reason": "program",
+        "row": [
+          56,
+          430.375,
+          802,
+          26.5
+        ],
+        "rule": [
+          56,
+          472.875,
+          802,
+          1
+        ],
+        "settledHeap": 175024,
+        "settledMs": 313.06062499061227,
+        "stamp": [
+          56,
+          430.375,
+          212.68,
+          26.5
+        ],
+        "syntheticStamp": false,
+        "text": "2026-12-08 (+8) 22:08:41 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 110448,
+        "visibleMs": 119.30645833490416,
+        "width": 876,
+        "windowFocus": true
+      }
+    },
+    {
+      "after": {
+        "accessibleLabel": "重试本轮",
+        "button": [
+          280.68,
+          435.175,
+          50.79599999999999,
+          16.899999999999977
+        ],
+        "footer": [
+          56,
+          430.375,
+          802,
+          43.5
+        ],
+        "keyboard": [
+          "重试本轮",
+          "下一轮题面",
+          "重试本轮",
+          "页脚"
+        ],
+        "label": "↻  重试",
+        "reason": "program",
+        "row": [
+          56,
+          430.375,
+          802,
+          26.5
+        ],
+        "rule": [
+          56,
+          472.875,
+          802,
+          1
+        ],
+        "settledHeap": 223920,
+        "settledMs": 318.37712501874194,
+        "stamp": [
+          56,
+          430.375,
+          212.68,
+          26.5
+        ],
+        "syntheticStamp": false,
+        "text": "2026-12-08 (+8) 22:08:48 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 158896,
+        "visibleMs": 124.44466666784137,
+        "width": 876,
+        "windowFocus": true
+      },
+      "before": {
+        "accessibleLabel": "重试继续",
+        "button": [
+          129,
+          433.375,
+          80,
+          28
+        ],
+        "footer": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "label": "重试继续",
+        "reason": "program",
+        "row": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "rule": [],
+        "settledHeap": 125744,
+        "settledMs": 251.26883335178718,
+        "stamp": [
+          56,
+          434.125,
+          65,
+          26.5
+        ],
+        "syntheticStamp": true,
+        "text": "2026-12-08 (+8) 22:08:54 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 135296,
+        "visibleMs": 58.312625013059005,
+        "width": 876,
+        "windowFocus": true
+      }
+    },
+    {
+      "before": {
+        "accessibleLabel": "重试继续",
+        "button": [
+          129,
+          433.375,
+          80,
+          28
+        ],
+        "footer": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "label": "重试继续",
+        "reason": "program",
+        "row": [
+          56,
+          433.375,
+          802,
+          28
+        ],
+        "rule": [],
+        "settledHeap": 131728,
+        "settledMs": 240.83045835141093,
+        "stamp": [
+          56,
+          434.125,
+          65,
+          26.5
+        ],
+        "syntheticStamp": true,
+        "text": "2026-12-08 (+8) 22:09:01 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 138480,
+        "visibleMs": 57.16500000562519,
+        "width": 876,
+        "windowFocus": true
+      },
+      "after": {
+        "accessibleLabel": "重试本轮",
+        "button": [
+          280.68,
+          435.175,
+          50.79599999999999,
+          16.899999999999977
+        ],
+        "footer": [
+          56,
+          430.375,
+          802,
+          43.5
+        ],
+        "keyboard": [
+          "重试本轮",
+          "下一轮题面",
+          "重试本轮",
+          "页脚"
+        ],
+        "label": "↻  重试",
+        "reason": "program",
+        "row": [
+          56,
+          430.375,
+          802,
+          26.5
+        ],
+        "rule": [
+          56,
+          472.875,
+          802,
+          1
+        ],
+        "settledHeap": 217840,
+        "settledMs": 314.69700002344325,
+        "stamp": [
+          56,
+          430.375,
+          212.68,
+          26.5
+        ],
+        "syntheticStamp": false,
+        "text": "2026-12-08 (+8) 22:09:08 程序中止",
+        "visibleControls": 6,
+        "visibleHeap": 38160,
+        "visibleMs": 129.82450000708923,
+        "width": 876,
+        "windowFocus": true
+      }
+    }
+  ]
+}

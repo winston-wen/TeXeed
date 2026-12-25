@@ -1,0 +1,56 @@
+{
+  "geometry" : {
+    "image" : {
+      "owner" : true,
+      "ownerKeyWhileOpen" : false,
+      "sheet" : false,
+      "size" : [
+        1000,
+        720
+      ],
+      "title" : "独立标定图片"
+    },
+    "pictureOverTable" : [
+      228,
+      1427.4634999999998,
+      360,
+      117.82300000000009
+    ],
+    "rightAfterSend" : [
+      1475,
+      407,
+      56.5
+    ],
+    "rightBeforeSend" : [
+      1475,
+      407,
+      56.5
+    ],
+    "table" : {
+      "documentWidth" : 1776.7440000000001,
+      "narrow" : [
+        32,
+        90.399999999999977,
+        452,
+        213
+      ],
+      "narrowPage" : 1260,
+      "wide" : [
+        32,
+        90.399999999999977,
+        808,
+        213
+      ],
+      "widePage" : 808
+    }
+  },
+  "measurement" : {
+    "controlsAfterResize" : 26,
+    "heapAfterResize" : 2004928,
+    "heapAtOpen" : 1140944,
+    "narrowLayoutMs" : 1.3885416388511658,
+    "openControls" : 26,
+    "openMs" : 273.91554167866707,
+    "wideLayoutMs" : 0.86595833301544189
+  }
+}

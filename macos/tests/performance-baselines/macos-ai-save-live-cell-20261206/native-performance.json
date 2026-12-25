@@ -1,0 +1,307 @@
+{
+  "baseline": "eba860b",
+  "fixtureBytes": 115,
+  "fixtureSHA256": "b47d34fcc512e9545e3099d1009b03cb652b6357752f94c46aac7797696cd68e",
+  "deltas": {
+    "replyMilliseconds": 0.044583000000002926,
+    "settledMilliseconds": 0.6585409999999854,
+    "heapDeltaBytes": 9600,
+    "visibleControls": 0
+  },
+  "samples": [
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 524128,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 115.276125,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 120.339958,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 499664,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 117.911959,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 122.97079199999999,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 503744,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 119.623667,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 124.681667,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 513616,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 121.658375,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 126.721,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 499584,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 117.9385,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 122.214833,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 508560,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 120.430917,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 122.28470899999999,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 509024,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 116.77175,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 121.830209,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 522336,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 118.70125,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 123.76679100000001,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 517760,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 128.038875,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 133.115708,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 511936,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 113.8735,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 118.93437499999999,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 6,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 500816,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 123.371625,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 124.60274999999999,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 6,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 510416,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 119.232875,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 124.29679200000001,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 7,
+      "variant": "candidate",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 516560,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 119.21025,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 123.77425,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    },
+    {
+      "pair": 7,
+      "variant": "baseline",
+      "baselineBOMBytes": [
+        239,
+        187,
+        191
+      ],
+      "dirtyBeforeUndo": false,
+      "diskHasTypedText": true,
+      "diskUnchangedWhileHeld": true,
+      "heapDeltaBytes": 525536,
+      "keptActiveCell": true,
+      "mode": "settled",
+      "replyMilliseconds": 119.165667,
+      "replyText": "已保存项目修改。",
+      "replyWhileHeld": false,
+      "settledMilliseconds": 123.11570900000001,
+      "undoPreservedDisk": true,
+      "visibleControls": 22
+    }
+  ]
+}

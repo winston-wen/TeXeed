@@ -1,0 +1,43 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "method": "Original WPF file tree and editor on the private Windows desktop",
+  "fixture": "The five original ResearchNote files and a second compilation entry other.tex in the same project",
+  "elapsedSeconds": 5.82,
+  "originalResearchNoteFilesUnchanged": true,
+  "originalSelectionBackground": "#FF57464B",
+  "querySequence": [
+    {
+      "query": "",
+      "visibleRowCount": 7,
+      "treeSelection": "sections/method.tex",
+      "activeSource": "sections/method.tex",
+      "caret": [7, 3]
+    },
+    {
+      "query": "sections",
+      "visibleRows": [],
+      "message": "没有匹配的文件",
+      "treeSelection": null
+    },
+    {
+      "query": "method.tex",
+      "visibleRows": ["sections", "sections/method.tex"],
+      "treeSelection": null
+    },
+    {
+      "query": "",
+      "visibleRowCount": 7,
+      "expandedDirectory": "sections",
+      "treeSelection": null,
+      "activeSource": "sections/method.tex",
+      "caret": [7, 3]
+    },
+    {
+      "query": " METHOD.TEX ",
+      "visibleRows": ["sections", "sections/method.tex"]
+    }
+  ],
+  "mainEntrySwitch": ["main.tex", "other.tex", "main.tex"],
+  "filterAndDirectoryStatePreservedAcrossEntries": true,
+  "rawEvents": "shift-drop-project-filter-win-2235abb-1796497751618/filter-native-2-final/events.jsonl"
+}

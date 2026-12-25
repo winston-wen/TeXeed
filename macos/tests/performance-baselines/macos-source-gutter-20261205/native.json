@@ -1,0 +1,128 @@
+[
+  {
+    "candidate": {
+      "liveHeapBytes": 3434000,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 172.586375,
+      "syncMilliseconds": 54.019917,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3286624,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 150.2785,
+      "syncMilliseconds": 36.866167,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "baseline": {
+      "liveHeapBytes": 3286224,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 149.656167,
+      "syncMilliseconds": 36.647292,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3424176,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 168.85775,
+      "syncMilliseconds": 53.768333,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "candidate": {
+      "liveHeapBytes": 3423872,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 167.606083,
+      "syncMilliseconds": 53.583333,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3282736,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.029334,
+      "syncMilliseconds": 36.485625,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "baseline": {
+      "liveHeapBytes": 3274592,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.404792,
+      "syncMilliseconds": 36.659667,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3423520,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 165.975625,
+      "syncMilliseconds": 53.771,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "candidate": {
+      "liveHeapBytes": 3420880,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 172.340666,
+      "syncMilliseconds": 53.71075,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3282208,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.280209,
+      "syncMilliseconds": 36.567,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "baseline": {
+      "liveHeapBytes": 3286672,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.718167,
+      "syncMilliseconds": 37.000833,
+      "visibleNativeViews": 12
+    },
+    "candidate": {
+      "liveHeapBytes": 3428656,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 172.147959,
+      "syncMilliseconds": 53.537,
+      "visibleNativeViews": 12
+    }
+  },
+  {
+    "candidate": {
+      "liveHeapBytes": 3440032,
+      "paintedPixels": 74260,
+      "rulerWidth": 39.5,
+      "settledMilliseconds": 172.109667,
+      "syncMilliseconds": 53.512875,
+      "visibleNativeViews": 12
+    },
+    "baseline": {
+      "liveHeapBytes": 3279840,
+      "paintedPixels": 78960,
+      "rulerWidth": 42,
+      "settledMilliseconds": 155.16275,
+      "syncMilliseconds": 36.435,
+      "visibleNativeViews": 12
+    }
+  }
+]

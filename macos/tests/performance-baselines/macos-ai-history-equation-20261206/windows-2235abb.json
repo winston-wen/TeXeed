@@ -1,0 +1,28 @@
+{
+  "reference": "2235abb",
+  "turn": "01a2477b-4c60-7ab0-a4b6-f63f4f3aa578",
+  "relativeRoot": "work/ai-frozen-history-equations-win-2235abb-1796495613850",
+  "originalRegression": {"argument": "--ai-eqref-only", "exitCode": 0, "wallSeconds": 5.57},
+  "nativeExtension": {"run": "native-2/events.jsonl", "exitCode": 0, "wallSeconds": 12.58},
+  "input": "Window-directed native mouse or Key.Apps opens menu, UI Automation chooses History, formula clicked through the actual native HWND",
+  "originalCaptions": ["(2:2)", "(2:3)", "(2:3)"],
+  "currentAfterRenumbering": ["(1:2)", "(1:3)", "(1:3)"],
+  "crossTurn": {
+    "caption": "(2:3)",
+    "formulaMatchesFixtureMulti": true,
+    "realSVGBytes": 19072,
+    "historyScrollBeforeAndAfter": [0, 0],
+    "conversationScrollBeforeAndAfter": [5764.84, 5764.84],
+    "doubleClickKeptSamePreviewAndTarget": true
+  },
+  "afterDeletingTheCurrentTarget": {
+    "sameFormulaAndSVGBytes": true,
+    "conversationScrollBeforeAndAfter": [6221.85, 6221.85]
+  },
+  "sameTurn": {
+    "caption": "(1)",
+    "formulaMatchesFixtureSingle": true,
+    "historicalScrollBeforeAndAfterDoubleClick": [0, 19.74],
+    "doubleClickClosedPreviewAndExposedEntireFormula": true
+  }
+}

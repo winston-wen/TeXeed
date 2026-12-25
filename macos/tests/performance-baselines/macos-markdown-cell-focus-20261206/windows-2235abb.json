@@ -1,0 +1,60 @@
+{
+  "reference": "2235abb",
+  "fixture": "two-tables.md",
+  "fixtureEncoding": "UTF-8 LF",
+  "repositoryFixtureSHA256": "176a6f26f735105c92c4ba03764cf9792569284c0c0784fef7db9d1b855bbcd1",
+  "windowsInitialCopyHashesEqual": true,
+  "evidence": {
+    "turn": "01a2471e-b1b7-79b0-ba2b-34d3e7cc0c62",
+    "relativeRoot": "work/native-unlock-markdown-rapid-win-2235abb",
+    "files": [
+      "native-2-esc-b/markdown-rapid-focus.json",
+      "native-2-enter-final/markdown-rapid-focus.json",
+      "native-2-esc-only/markdown-rapid-focus.json"
+    ]
+  },
+  "method": "Private Hyper-V desktop. Original WPF window receives the exit key and next click as ordered PostMessage events in the same batch.",
+  "cases": {
+    "escapeThenSecondTable": {
+      "exitCode": 0,
+      "wallSeconds": 2.75,
+      "keyToClickMilliseconds": 4.26,
+      "exitFocus": "TextArea",
+      "exitCaretUTF16": 69,
+      "clickEvents": ["PreviewMouseDown", "GotKeyboardFocus"],
+      "finalFocus": "TextBox",
+      "activeCellText": "B11",
+      "cellCaretUTF16": 0,
+      "exactDraft": true,
+      "diskBytesUnchanged": true,
+      "diskModificationTimeUnchanged": true
+    },
+    "returnThenParagraph": {
+      "exitCode": 0,
+      "wallSeconds": 2.74,
+      "keyToClickMilliseconds": 5.73,
+      "exitFocus": "TextArea",
+      "exitCaretUTF16": 69,
+      "finalFocus": "TextArea",
+      "finalCaretUTF16": 150,
+      "finalLine": 13,
+      "finalColumn": 10,
+      "exactDraft": true,
+      "diskBytesUnchanged": true,
+      "diskModificationTimeUnchanged": true
+    },
+    "escapeAlone": {
+      "exitCode": 0,
+      "wallSeconds": 2.72,
+      "exitFocus": "TextArea",
+      "exitCaretUTF16": 69,
+      "finalFocus": "TextArea",
+      "finalCaretUTF16": 69,
+      "finalLine": 6,
+      "finalColumn": 1,
+      "exactDraft": true,
+      "diskBytesUnchanged": true,
+      "diskModificationTimeUnchanged": true
+    }
+  }
+}

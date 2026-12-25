@@ -1,0 +1,142 @@
+[
+  {
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.632417,
+      "nativeNetHeapBytes": 4376848,
+      "settledMilliseconds": 89.601833,
+      "taggedLine": true
+    },
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.670291,
+      "nativeNetHeapBytes": 4527344,
+      "settledMilliseconds": 83.317458,
+      "taggedLine": false
+    }
+  },
+  {
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.813542,
+      "nativeNetHeapBytes": 4529184,
+      "settledMilliseconds": 87.472834,
+      "taggedLine": false
+    },
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.632208,
+      "nativeNetHeapBytes": 4355616,
+      "settledMilliseconds": 87.24775,
+      "taggedLine": true
+    }
+  },
+  {
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.645125,
+      "nativeNetHeapBytes": 4379552,
+      "settledMilliseconds": 87.069875,
+      "taggedLine": true
+    },
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.639375,
+      "nativeNetHeapBytes": 4531680,
+      "settledMilliseconds": 85.455542,
+      "taggedLine": false
+    }
+  },
+  {
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.6895,
+      "nativeNetHeapBytes": 4521120,
+      "settledMilliseconds": 86.223375,
+      "taggedLine": false
+    },
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.63225,
+      "nativeNetHeapBytes": 4377552,
+      "settledMilliseconds": 85.71,
+      "taggedLine": true
+    }
+  },
+  {
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.604833,
+      "nativeNetHeapBytes": 4378256,
+      "settledMilliseconds": 84.300333,
+      "taggedLine": true
+    },
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.59325,
+      "nativeNetHeapBytes": 4535600,
+      "settledMilliseconds": 86.327209,
+      "taggedLine": false
+    }
+  },
+  {
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.784209,
+      "nativeNetHeapBytes": 4531952,
+      "settledMilliseconds": 86.123334,
+      "taggedLine": false
+    },
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.690875,
+      "nativeNetHeapBytes": 4362928,
+      "settledMilliseconds": 86.436792,
+      "taggedLine": true
+    }
+  },
+  {
+    "candidate": {
+      "canCopy": true,
+      "clipboardUTF16": 5,
+      "menuItems": 13,
+      "menuMilliseconds": 3.753792,
+      "nativeNetHeapBytes": 4371808,
+      "settledMilliseconds": 84.6895,
+      "taggedLine": true
+    },
+    "baseline": {
+      "canCopy": false,
+      "clipboardUTF16": 3,
+      "menuItems": 13,
+      "menuMilliseconds": 3.575875,
+      "nativeNetHeapBytes": 4524960,
+      "settledMilliseconds": 85.658375,
+      "taggedLine": false
+    }
+  }
+]

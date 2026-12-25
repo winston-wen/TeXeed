@@ -1,0 +1,320 @@
+{
+  "short": {
+    "trace": [
+      {
+        "lineY": 8,
+        "location": 1,
+        "length": 0,
+        "focus": true,
+        "offset": 0,
+        "target": "第一问",
+        "action": "ctrl",
+        "text": ""
+      },
+      {
+        "location": 1,
+        "action": "ctrl",
+        "text": "",
+        "target": "第一问",
+        "lineY": 8,
+        "focus": true,
+        "length": 0,
+        "offset": 0
+      },
+      {
+        "offset": 0,
+        "text": "第一问 abc\n2026-12-05 (+0) 02:00:00 发送\n甲段 first\n\n乙段 second\n2026-12-05 (+0) 02:00:00 答复\n第二问 def\n2026-12-05 (+0) 02:00:00 发送\n丙段 third\n\n丁段 fourth\n2026-12-05 (+0) 02:00:00 答复\n",
+        "lineY": 8,
+        "location": 0,
+        "target": "第一问",
+        "focus": true,
+        "length": 188,
+        "action": "menu"
+      },
+      {
+        "lineY": 76.9,
+        "target": "甲段",
+        "length": 0,
+        "text": "",
+        "offset": 0,
+        "focus": true,
+        "location": 43,
+        "action": "ctrl"
+      },
+      {
+        "action": "ctrl",
+        "location": 43,
+        "offset": 0,
+        "lineY": 76.9,
+        "target": "甲段",
+        "text": "",
+        "length": 0,
+        "focus": true
+      },
+      {
+        "location": 0,
+        "action": "menu",
+        "text": "第一问 abc\n2026-12-05 (+0) 02:00:00 发送\n甲段 first\n\n乙段 second\n2026-12-05 (+0) 02:00:00 答复\n第二问 def\n2026-12-05 (+0) 02:00:00 发送\n丙段 third\n\n丁段 fourth\n2026-12-05 (+0) 02:00:00 答复\n",
+        "target": "甲段",
+        "length": 188,
+        "focus": true,
+        "lineY": 76.9,
+        "offset": 0
+      },
+      {
+        "location": 95,
+        "focus": true,
+        "offset": 0,
+        "length": 0,
+        "text": "",
+        "lineY": 224.65333333333334,
+        "action": "ctrl",
+        "target": "第二问"
+      },
+      {
+        "offset": 0,
+        "length": 0,
+        "lineY": 224.65333333333334,
+        "text": "",
+        "focus": true,
+        "target": "第二问",
+        "action": "ctrl",
+        "location": 95
+      },
+      {
+        "length": 188,
+        "lineY": 224.65333333333334,
+        "target": "第二问",
+        "action": "menu",
+        "location": 0,
+        "focus": true,
+        "offset": 0,
+        "text": "第一问 abc\n2026-12-05 (+0) 02:00:00 发送\n甲段 first\n\n乙段 second\n2026-12-05 (+0) 02:00:00 答复\n第二问 def\n2026-12-05 (+0) 02:00:00 发送\n丙段 third\n\n丁段 fourth\n2026-12-05 (+0) 02:00:00 答复\n"
+      },
+      {
+        "target": "丙段",
+        "length": 0,
+        "location": 137,
+        "offset": 0,
+        "text": "",
+        "action": "ctrl",
+        "focus": true,
+        "lineY": 293.55333333333334
+      },
+      {
+        "offset": 0,
+        "location": 137,
+        "text": "",
+        "focus": true,
+        "action": "ctrl",
+        "length": 0,
+        "lineY": 293.55333333333334,
+        "target": "丙段"
+      },
+      {
+        "target": "丙段",
+        "text": "第一问 abc\n2026-12-05 (+0) 02:00:00 发送\n甲段 first\n\n乙段 second\n2026-12-05 (+0) 02:00:00 答复\n第二问 def\n2026-12-05 (+0) 02:00:00 发送\n丙段 third\n\n丁段 fourth\n2026-12-05 (+0) 02:00:00 答复\n",
+        "offset": 0,
+        "length": 188,
+        "action": "menu",
+        "focus": true,
+        "lineY": 293.55333333333334,
+        "location": 0
+      }
+    ],
+    "metrics": [
+      17.417289999999998,
+      2250.397082,
+      525408,
+      4,
+      1
+    ]
+  },
+  "long": {
+    "metrics": [
+      5.786039,
+      3201.9410420000004,
+      658784,
+      4,
+      1
+    ],
+    "trace": [
+      {
+        "text": "",
+        "lineY": 68.19333333333316,
+        "length": 0,
+        "offset": 1000,
+        "action": "ctrl",
+        "target": "阅读段落 027",
+        "location": 300,
+        "focus": true
+      },
+      {
+        "offset": 1000,
+        "lineY": 68.19333333333316,
+        "length": 0,
+        "focus": true,
+        "target": "阅读段落 027",
+        "location": 300,
+        "text": "",
+        "action": "ctrl"
+      },
+      {
+        "location": 300,
+        "lineY": 68.19333333333316,
+        "target": "阅读段落 027",
+        "length": 0,
+        "focus": true,
+        "text": "",
+        "offset": 1000,
+        "action": "page"
+      },
+      {
+        "target": "阅读段落 027",
+        "location": 300,
+        "action": "escape",
+        "length": 0,
+        "offset": 1000,
+        "text": "",
+        "lineY": 68.19333333333316,
+        "focus": true
+      },
+      {
+        "lineY": 68.19333333333316,
+        "target": "阅读段落 027",
+        "focus": true,
+        "offset": 1000,
+        "length": 2070,
+        "action": "menu",
+        "location": 0,
+        "copyLength": 2060,
+        "prefix": "核对阅读\n2026-12-05 (+0) 0",
+        "suffix": "2-05 (+0) 02:00:00 答复\n"
+      },
+      {
+        "target": "阅读段落 027",
+        "location": 0,
+        "lineY": 88.19333333333316,
+        "offset": 980,
+        "action": "up",
+        "length": 2070,
+        "focus": true,
+        "copyLength": 2060,
+        "prefix": "核对阅读\n2026-12-05 (+0) 0",
+        "suffix": "2-05 (+0) 02:00:00 答复\n"
+      },
+      {
+        "action": "down",
+        "lineY": 48.19333333333316,
+        "focus": true,
+        "length": 2070,
+        "target": "阅读段落 027",
+        "offset": 1020,
+        "location": 0,
+        "copyLength": 2060,
+        "prefix": "核对阅读\n2026-12-05 (+0) 0",
+        "suffix": "2-05 (+0) 02:00:00 答复\n"
+      },
+      {
+        "length": 0,
+        "offset": 0,
+        "target": "阅读段落 027",
+        "focus": true,
+        "location": 0,
+        "action": "left",
+        "text": "",
+        "lineY": 1068.1933333333332
+      },
+      {
+        "lineY": 1068.1933333333332,
+        "length": 0,
+        "target": "阅读段落 027",
+        "location": 1,
+        "action": "right",
+        "focus": true,
+        "text": "",
+        "offset": 0
+      },
+      {
+        "location": 1,
+        "text": "",
+        "action": "pageUp",
+        "offset": 453.5,
+        "target": "阅读段落 027",
+        "length": 0,
+        "lineY": 614.6933333333332,
+        "focus": true
+      },
+      {
+        "offset": 0,
+        "target": "阅读段落 027",
+        "action": "home",
+        "focus": true,
+        "length": 0,
+        "location": 1,
+        "lineY": 1068.1933333333332,
+        "text": ""
+      },
+      {
+        "length": 0,
+        "target": "阅读段落 027",
+        "text": "",
+        "action": "end",
+        "location": 1,
+        "offset": 7199,
+        "lineY": -6130.806666666667,
+        "focus": true
+      },
+      {
+        "location": 1,
+        "target": "阅读段落 027",
+        "offset": 1000,
+        "length": 0,
+        "action": "ctrlHome",
+        "lineY": 68.19333333333316,
+        "text": "",
+        "focus": true
+      },
+      {
+        "offset": 1000,
+        "lineY": 68.19333333333316,
+        "focus": true,
+        "text": "",
+        "target": "阅读段落 027",
+        "location": 1,
+        "action": "ctrlEnd",
+        "length": 0
+      },
+      {
+        "lineY": 68.19333333333316,
+        "length": 0,
+        "focus": true,
+        "action": "space",
+        "location": 1,
+        "text": "",
+        "offset": 1000,
+        "target": "阅读段落 027"
+      },
+      {
+        "location": 1,
+        "length": 0,
+        "offset": 1000,
+        "target": "阅读段落 027",
+        "focus": true,
+        "lineY": 68.19333333333316,
+        "action": "shiftSpace",
+        "text": ""
+      },
+      {
+        "text": "读段落 027\n\n阅读段落 ",
+        "target": "阅读段落 027",
+        "lineY": -1931.8066666666668,
+        "location": 301,
+        "action": "partial",
+        "focus": true,
+        "offset": 3000,
+        "length": 14
+      }
+    ]
+  }
+}

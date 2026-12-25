@@ -1,0 +1,572 @@
+{
+  "baseline66": {
+    "commit": "e940a2e",
+    "afterMenus": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 305.6239076724145,
+      "pdfY": 630.5,
+      "responder": "ResourceSelectionProbe.(unknown context at $102f95bbc).EditorTextView",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.8 秒",
+      "tabs": [
+        "main.tex"
+      ],
+      "pdfKitScale": 1.4
+    },
+    "before": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 305.6239076724145,
+      "pdfY": 630.5,
+      "responder": "ResourceSelectionProbe.(unknown context at $102f95bbc).EditorTextView",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.8 秒",
+      "tabs": [
+        "main.tex"
+      ],
+      "pdfKitScale": 1.4
+    },
+    "foregroundUnchanged": true,
+    "input": "NSTableView.mouseDown with native mouseUp",
+    "menus": [
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      }
+    ],
+    "orderedOut": true,
+    "ordinaryText": {
+      "cursorColumn": 1,
+      "cursorLine": 1,
+      "cursorOffset": 0,
+      "entry": "main.tex",
+      "errorSheets": [
+        "不支持编辑此文件类型：loose.pdf"
+      ],
+      "launchRequests": [
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 305.6239076724145,
+      "pdfY": 630.5,
+      "responder": "ResourceSelectionProbe.(unknown context at $102f95bbc).EditorTextView",
+      "retainedResponder": false,
+      "selectedRow": 4,
+      "source": "note.txt",
+      "sourceTab": "note.txt",
+      "status": "编译成功 · latexmk · 0.8 秒",
+      "tabs": [
+        "main.tex",
+        "note.txt"
+      ],
+      "pdfKitScale": 1.4
+    },
+    "referenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 305.6239076724145,
+      "pdfY": 630.5,
+      "responder": "ResourceSelectionProbe.(unknown context at $102f95bbc).EditorTextView",
+      "retainedResponder": true,
+      "selectedRow": 1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.8 秒",
+      "tabs": [
+        "main.tex"
+      ],
+      "pdfKitScale": 1.4
+    },
+    "unreferenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [
+        "不支持编辑此文件类型：loose.pdf"
+      ],
+      "launchRequests": [
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 305.6239076724145,
+      "pdfY": 630.5,
+      "responder": "ResourceSelectionProbe.(unknown context at $102f95bbc).EditorTextView",
+      "retainedResponder": true,
+      "selectedRow": 2,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.8 秒",
+      "tabs": [
+        "main.tex"
+      ],
+      "pdfKitScale": 1.4
+    },
+    "fixtureSHA256": {
+      "main.tex": "07fd6b98371a961c7426afd44fb3c18faad2cdf6c9835666c989dd8666d93a12",
+      "note.txt": "bcf09b2013145f7a34005cebba4cda66427af1c5368837e2385baae30d2e903f",
+      "figure.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+      "loose.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7"
+    },
+    "fixtureUnchanged": true
+  },
+  "baseline67": {
+    "commit": "b3f5fe1",
+    "afterMenus": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "source text",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "before": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "source text",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "foregroundUnchanged": true,
+    "guarded": {},
+    "input": "NSTableView.mouseDown with native mouseUp",
+    "measurements": {
+      "editable": {
+        "dispatchMilliseconds": 3.616291,
+        "liveHeapDelta": 456288,
+        "settledMilliseconds": 93.404833,
+        "visibleControls": 21
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.128583,
+        "liveHeapDelta": 10320,
+        "settledMilliseconds": 0.129708,
+        "visibleControls": 18
+      },
+      "referenced": {
+        "dispatchMilliseconds": 1.5045,
+        "liveHeapDelta": 30416,
+        "settledMilliseconds": 1.506458,
+        "visibleControls": 19
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.26475,
+        "liveHeapDelta": -719616,
+        "settledMilliseconds": 85.715541,
+        "visibleControls": 19
+      }
+    },
+    "menus": [
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      }
+    ],
+    "orderedOut": true,
+    "ordinaryText": {
+      "cursorColumn": 1,
+      "cursorLine": 1,
+      "cursorOffset": 0,
+      "entry": "main.tex",
+      "errorSheets": [
+        "不支持编辑此文件类型：loose.pdf"
+      ],
+      "launchRequests": [
+        "figure.pdf",
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 4,
+      "source": "note.txt",
+      "sourceTab": "note.txt",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex",
+        "note.txt"
+      ]
+    },
+    "pinned": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [
+        "不支持编辑此文件类型：loose.pdf"
+      ],
+      "launchRequests": [
+        "figure.pdf",
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "figure.pdf",
+      "retainedResponder": false,
+      "selectedRow": 2,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "referenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "unreferenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [
+        "不支持编辑此文件类型：loose.pdf"
+      ],
+      "launchRequests": [
+        "figure.pdf"
+      ],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 2,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.7 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "fixtureSHA256": {
+      "main.tex": "07fd6b98371a961c7426afd44fb3c18faad2cdf6c9835666c989dd8666d93a12",
+      "note.txt": "bcf09b2013145f7a34005cebba4cda66427af1c5368837e2385baae30d2e903f",
+      "figure.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+      "loose.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7"
+    },
+    "fixtureUnchanged": true
+  },
+  "candidate": {
+    "afterMenus": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "source text",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.5 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "before": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "source text",
+      "retainedResponder": true,
+      "selectedRow": -1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "编译成功 · latexmk · 0.5 秒",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "foregroundUnchanged": true,
+    "guarded": {
+      "afterNewerRow": "项目资源：figure.pdf",
+      "invalidText": "无法打开项目文件：文本不是有效的 UTF-8 或带 BOM 的 Unicode：invalid.txt",
+      "newProject": "second.tex",
+      "newProjectStatus": "就绪"
+    },
+    "input": "NSTableView.mouseDown with native mouseUp",
+    "measurements": {
+      "editable": {
+        "dispatchMilliseconds": 1.566375,
+        "liveHeapDelta": 511632,
+        "settledMilliseconds": 114.632041,
+        "visibleControls": 23
+      },
+      "pinned": {
+        "dispatchMilliseconds": 0.14875,
+        "liveHeapDelta": 18816,
+        "settledMilliseconds": 0.150125,
+        "visibleControls": 20
+      },
+      "referenced": {
+        "dispatchMilliseconds": 2.304166,
+        "liveHeapDelta": 140592,
+        "settledMilliseconds": 2.306,
+        "visibleControls": 21
+      },
+      "unreferenced": {
+        "dispatchMilliseconds": 0.910792,
+        "liveHeapDelta": -635488,
+        "settledMilliseconds": 105.030875,
+        "visibleControls": 21
+      }
+    },
+    "menus": [
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      },
+      {
+        "enabled": [
+          true,
+          true
+        ],
+        "items": [
+          "重命名",
+          "优先显示"
+        ]
+      }
+    ],
+    "orderedOut": true,
+    "ordinaryText": {
+      "cursorColumn": 1,
+      "cursorLine": 1,
+      "cursorOffset": 0,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 5,
+      "source": "note.txt",
+      "sourceTab": "note.txt",
+      "status": "项目资源：figure.pdf",
+      "tabs": [
+        "main.tex",
+        "note.txt"
+      ]
+    },
+    "pinned": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "figure.pdf",
+      "retainedResponder": false,
+      "selectedRow": 3,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "项目资源：figure.pdf",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "referenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 1,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "项目资源：figure.pdf",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "unreferenced": {
+      "cursorColumn": 6,
+      "cursorLine": 4,
+      "cursorOffset": 68,
+      "entry": "main.tex",
+      "errorSheets": [],
+      "launchRequests": [],
+      "pdfPage": 1,
+      "pdfX": 306.0000000000191,
+      "pdfY": 102,
+      "pdfZoom": 1.25,
+      "responder": "project file tree",
+      "retainedResponder": false,
+      "selectedRow": 3,
+      "source": "main.tex",
+      "sourceTab": "main.tex",
+      "status": "项目资源：loose.pdf",
+      "tabs": [
+        "main.tex"
+      ]
+    },
+    "fixtureSHA256": {
+      "main.tex": "07fd6b98371a961c7426afd44fb3c18faad2cdf6c9835666c989dd8666d93a12",
+      "note.txt": "bcf09b2013145f7a34005cebba4cda66427af1c5368837e2385baae30d2e903f",
+      "figure.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7",
+      "loose.pdf": "ff6b3a0595fd0489032e3a0fb7d418b45c0ee55105d02104793ce8afd3ed92f7"
+    },
+    "fixtureUnchanged": true,
+    "fixtureModificationTimesUnchanged": true
+  }
+}

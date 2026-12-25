@@ -1,0 +1,166 @@
+{
+  "baseline": "44b12f8",
+  "chromium": "159.0.8154.6",
+  "window": [
+    1020,
+    900,
+    3
+  ],
+  "method": "Mac headless Chromium. Identical two-link fixture. Alternating fresh pages, one warm-up and seven paired samples. Twelve renderTurns, alignReadingMedia and layout flushes, followed by two animation frames. JS heap deltas after explicit garbage collection.",
+  "medians": {
+    "before": {
+      "renderAndSettleMilliseconds": 20.3,
+      "netRetainedJSBytes": 135096,
+      "visibleControls": 5,
+      "nodes": 91
+    },
+    "after": {
+      "renderAndSettleMilliseconds": 20.1,
+      "netRetainedJSBytes": 139100,
+      "visibleControls": 5,
+      "nodes": 91
+    }
+  },
+  "samples": [
+    {
+      "before": {
+        "renderAndSettleMilliseconds": 20.5,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      },
+      "after": {
+        "renderAndSettleMilliseconds": 20.1,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      }
+    },
+    {
+      "after": {
+        "renderAndSettleMilliseconds": 20.2,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      },
+      "before": {
+        "renderAndSettleMilliseconds": 20.4,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      }
+    },
+    {
+      "before": {
+        "renderAndSettleMilliseconds": 18.3,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      },
+      "after": {
+        "renderAndSettleMilliseconds": 17.5,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      }
+    },
+    {
+      "after": {
+        "renderAndSettleMilliseconds": 21.9,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      },
+      "before": {
+        "renderAndSettleMilliseconds": 19.4,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      }
+    },
+    {
+      "before": {
+        "renderAndSettleMilliseconds": 20.3,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      },
+      "after": {
+        "renderAndSettleMilliseconds": 23.3,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139152
+      }
+    },
+    {
+      "after": {
+        "renderAndSettleMilliseconds": 19.8,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      },
+      "before": {
+        "renderAndSettleMilliseconds": 20.9,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      }
+    },
+    {
+      "before": {
+        "renderAndSettleMilliseconds": 20.1,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "🗨️",
+        "face": "\"TeXeed Plex Sans\", \"TeXeed Hiragino W3\", \"Microsoft YaHei\", sans-serif",
+        "nodes": 91,
+        "netRetainedJSBytes": 135096
+      },
+      "after": {
+        "renderAndSettleMilliseconds": 18.6,
+        "visibleControls": 5,
+        "bubbles": 2,
+        "glyph": "💬",
+        "face": "\"Apple Color Emoji\"",
+        "nodes": 91,
+        "netRetainedJSBytes": 139100
+      }
+    }
+  ]
+}

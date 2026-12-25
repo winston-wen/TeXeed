@@ -1,0 +1,31 @@
+{
+  "version": "TeXeed 0.6.20 Windows 2235abb",
+  "method": "Original WPF project file tree on the private Windows desktop",
+  "numericFixture": {
+    "elapsedSeconds": 4.38,
+    "exitCode": 0,
+    "ordinary": ["dir10", "dir2", "chapter10.tex", "chapter2.tex", "main.tex · 主文件", "Ā-order.tex", "µ-order.tex"],
+    "chapter": ["dir10", "  chapter10.tex", "dir2", "  chapter2.tex", "chapter10.tex", "chapter2.tex"],
+    "order": ["Ā-order.tex", "µ-order.tex"],
+    "events": "ole-files-launch-win-2235abb-1796500112209/order/events.jsonl"
+  },
+  "unicodeFixture": {
+    "elapsedSeconds": 4.03,
+    "exitCode": 0,
+    "order": ["Λ-order.tex", "µ-order.tex"],
+    "plane": ["-plane.tex", "𐐀-plane.tex"],
+    "caretLineColumn": [3, 8],
+    "caretUTF16Offset": 48,
+    "selectionLength": 0,
+    "diskUnchanged": true,
+    "compiled": false,
+    "events": "project-tree-order-oracle-win-2235abb-1796501009922/native/events.jsonl"
+  },
+  "oracle": {
+    "runtime": "Windows .NET 10.0.15, system ICU, UseNls false",
+    "searchOracleSHA256": "FE4F9B2D362F9F3E5F08DA23DDCB9353228F7CA90877E1BD535A5D6450921DE6",
+    "orderOverrides": 121,
+    "utf8LfBytes": 1166,
+    "sha256": "5BDED8AF83743D11CCDF031E1B64C08C7C5CABEE00B85C775BE9B36E7D5151F3"
+  }
+}

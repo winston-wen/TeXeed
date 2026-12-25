@@ -1,0 +1,627 @@
+{
+  "capture": {
+    "popup-01": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": false,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-02": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-03": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ContextMenu",
+        "inputFocusedName": "",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [
+        {
+          "key": "add-menu",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            154,
+            221.92000000000004
+          ],
+          "screenOriginPx": [
+            88,
+            1112
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-04": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "AddButton",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-05": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ContextMenu",
+        "inputFocusedName": "",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [
+        {
+          "key": "add-menu",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            154,
+            221.92000000000004
+          ],
+          "screenOriginPx": [
+            88,
+            1112
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-06": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-07": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "AttachmentsButton",
+        "inputFocusedText": "附件 · 0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "AttachmentsButton"
+      },
+      "popups": [
+        {
+          "key": "attachment-list",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            480,
+            82.58000000000001
+          ],
+          "screenOriginPx": [
+            394,
+            1367
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-08": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-09": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "ModelPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            94,
+            56.580000000000005
+          ],
+          "screenOriginPx": [
+            2228,
+            1580
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-10": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "ModelPicker",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "ModelPicker"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-11": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "ModelPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            94,
+            56.580000000000005
+          ],
+          "screenOriginPx": [
+            2228,
+            1580
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-12": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "ModelPicker",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "ModelPicker"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-13": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "服务端默认",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "EffortPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            83,
+            29.290000000000003
+          ],
+          "screenOriginPx": [
+            2426,
+            1580
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-14": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "EffortPicker",
+        "inputFocusedText": "服务端默认",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "EffortPicker"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-15": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "服务端默认",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "EffortPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            83,
+            29.290000000000003
+          ],
+          "screenOriginPx": [
+            2426,
+            1580
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-16": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "EffortPicker",
+        "inputFocusedText": "服务端默认",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "EffortPicker"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-17": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ContextMenu",
+        "inputFocusedName": "",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [
+        {
+          "key": "add-menu",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            154,
+            221.92000000000004
+          ],
+          "screenOriginPx": [
+            88,
+            1112
+          ]
+        }
+      ],
+      "readingOffset": 0
+    },
+    "popup-18": {
+      "focus": {
+        "IsActive": false,
+        "foregroundIsWindow": false,
+        "inputFocusedType": null,
+        "inputFocusedName": null,
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-19": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "AddButton",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-20": {
+      "focus": {
+        "IsActive": false,
+        "foregroundIsWindow": false,
+        "inputFocusedType": null,
+        "inputFocusedName": null,
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": "AddButton"
+      },
+      "popups": [],
+      "readingOffset": 0
+    }
+  },
+  "capture-unrestricted": {
+    "popup-02": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 0
+    },
+    "popup-03": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "ModelPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            94,
+            56.580000000000005
+          ],
+          "screenOriginPx": [
+            2228,
+            1580
+          ]
+        }
+      ],
+      "readingOffset": 112
+    },
+    "popup-04": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "ModelPicker",
+        "inputFocusedText": "GPT-5.5",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "ModelPicker"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-05": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "完全访问",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "PermissionPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            83,
+            83.87
+          ],
+          "screenOriginPx": [
+            128,
+            1364
+          ]
+        }
+      ],
+      "readingOffset": 112
+    },
+    "popup-06": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "PermissionPicker",
+        "inputFocusedText": "完全访问",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "PermissionPicker"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-07": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBoxItem",
+        "inputFocusedName": "",
+        "inputFocusedText": "完全访问",
+        "inputFocusedInMainHwnd": false,
+        "logicalFocus": ""
+      },
+      "popups": [
+        {
+          "key": "PermissionPicker",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            83,
+            83.87
+          ],
+          "screenOriginPx": [
+            128,
+            1364
+          ]
+        }
+      ],
+      "readingOffset": 112
+    },
+    "popup-08": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "ComboBox",
+        "inputFocusedName": "PermissionPicker",
+        "inputFocusedText": "完全访问",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "PermissionPicker"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-09": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "EntriesButton",
+        "inputFocusedText": "引用 · 0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "EntriesButton"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-10": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "TextBox",
+        "inputFocusedName": "Composer",
+        "inputFocusedText": "供弹窗交互使用 Ag0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "Composer"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-11": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "EntriesButton",
+        "inputFocusedText": "引用 · 0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "EntriesButton"
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-12": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Window",
+        "inputFocusedName": "",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": null
+      },
+      "popups": [],
+      "readingOffset": 112
+    },
+    "popup-13": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Button",
+        "inputFocusedName": "AttachmentsButton",
+        "inputFocusedText": "附件 · 0",
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": "AttachmentsButton"
+      },
+      "popups": [
+        {
+          "key": "attachment-list",
+          "sameHwndAsMain": false,
+          "isForeground": false,
+          "boundsDip": [
+            0,
+            0,
+            480,
+            82.58000000000001
+          ],
+          "screenOriginPx": [
+            394,
+            1367
+          ]
+        }
+      ],
+      "readingOffset": 112
+    },
+    "popup-14": {
+      "focus": {
+        "IsActive": true,
+        "foregroundIsWindow": true,
+        "inputFocusedType": "Window",
+        "inputFocusedName": "",
+        "inputFocusedText": null,
+        "inputFocusedInMainHwnd": true,
+        "logicalFocus": null
+      },
+      "popups": [],
+      "readingOffset": 112
+    }
+  }
+}

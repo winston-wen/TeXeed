@@ -1,0 +1,7 @@
+{
+ "host":"KUMA", "version":"0.6.39 300c159f", "measurement":"ParagraphVisual DrawingBrush",
+ "layout":{
+  "876":{"surface":763,"heights":[50.9967,165.98,119.9867],"lines":[1,6,4],"starts":[0,89,161,247]},
+  "450":{"surface":337,"heights":[50.9967,165.98,257.9667],"lines":[1,6,10],"starts":[0,37,74,111,148,161,195,230,264,299]}
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "quote": "Parent answer source marker 483.",
+  "before": "Reference paragraph {index}. Paragraph text before the selected source.",
+  "after": "Reference paragraph {index}. Paragraph text after the selected source.",
+  "paragraphsPerSide": 16,
+  "rootDraft": "父会话草稿 R-17",
+  "childDraft": "子会话草稿 C-29"
+}

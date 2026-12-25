@@ -1,0 +1,237 @@
+{
+  "chromium": "159.0.8154.6",
+  "warmupPairs": 1,
+  "viewport": [
+    780,
+    750
+  ],
+  "paired": [
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 28.941334000000097,
+        "cpuMs": 1.6359999999999957,
+        "heap": 55148,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 35.39858300000003,
+        "cpuMs": 3.257000000000019,
+        "heap": 68940,
+        "visible": 9
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 31.009416999999985,
+        "cpuMs": 2.1400000000000006,
+        "heap": 97344,
+        "visible": 9
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.16291700000011,
+        "cpuMs": 2.5990000000000038,
+        "heap": 46000,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.399000000000115,
+        "cpuMs": 2.6330000000000098,
+        "heap": 32968,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 34.987542000000076,
+        "cpuMs": 2.816999999999993,
+        "heap": 34192,
+        "visible": 9
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 34.88108399999987,
+        "cpuMs": 2.777000000000001,
+        "heap": 58916,
+        "visible": 9
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 34.05312499999991,
+        "cpuMs": 2.6509999999999962,
+        "heap": 42132,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 31.485709000000043,
+        "cpuMs": 1.5529999999999973,
+        "heap": 43196,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 33.57549999999992,
+        "cpuMs": 2.8259999999999934,
+        "heap": 66612,
+        "visible": 9
+      }
+    },
+    {
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 36.36899999999969,
+        "cpuMs": 3.0330000000000155,
+        "heap": 71792,
+        "visible": 9
+      },
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.19125000000031,
+        "cpuMs": 2.5779999999999887,
+        "heap": 39104,
+        "visible": 11
+      }
+    },
+    {
+      "after": {
+        "sequence": [
+          "turn-question",
+          "sent-time",
+          "answer",
+          "reply-time",
+          "composer"
+        ],
+        "settledMs": 35.75329200000033,
+        "cpuMs": 2.571000000000012,
+        "heap": 43124,
+        "visible": 11
+      },
+      "before": {
+        "sequence": [
+          "answer",
+          "INPUT",
+          "INPUT",
+          "INPUT",
+          "INPUT"
+        ],
+        "settledMs": 34.74066700000003,
+        "cpuMs": 2.987000000000009,
+        "heap": 79820,
+        "visible": 9
+      }
+    }
+  ],
+  "baseline": "a5824acb",
+  "metrics": {
+    "cpuMs": {
+      "pairedMedian": -0.4159999999999968,
+      "range": [
+        -1.6210000000000235,
+        0.4590000000000032
+      ]
+    },
+    "settledMs": {
+      "pairedMedian": -0.8279589999999644,
+      "range": [
+        -6.457248999999933,
+        4.153500000000122
+      ]
+    },
+    "heap": {
+      "pairedMedian": -23416,
+      "range": [
+        -51344,
+        -1224
+      ]
+    },
+    "visible": {
+      "pairedMedian": 2,
+      "range": [
+        2,
+        2
+      ]
+    }
+  }
+}

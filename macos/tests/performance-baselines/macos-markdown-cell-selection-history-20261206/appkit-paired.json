@@ -1,0 +1,534 @@
+{
+  "baseline": "B76 188bbce",
+  "bridge": "B76, same signed runtime for baseline and candidate",
+  "environment": "Apple M6 arm64, macOS 27.2.1 (26B7131), same 1200 × 760 pt nonactivating AppKit window",
+  "method": "One unrecorded warmup pair and seven pairs with alternating order. Each starts in a fresh process. Cell writes measure from the first Unicode key, through two real bridge commits, to document layout. First Undo measures from the native menu shortcut or active cell key equivalent to the changed value and layout.",
+  "heap": "Process-wide malloc bytes in use, net change from before each operation at 70 ms and again at 520 ms",
+  "controls": "Visible NSControl instances in the hidden AppKit test window after layout",
+  "medians": {
+    "undo-cell-selection-active": {
+      "milliseconds": {
+        "baseline": 233.119917,
+        "candidate": 236.626042,
+        "pairedDelta": 1.4767920000000174
+      },
+      "netLiveHeap": {
+        "baseline": -44000,
+        "candidate": -48912,
+        "pairedDelta": -3584
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": -45440,
+        "candidate": -51168,
+        "pairedDelta": -3584
+      },
+      "visibleControls": {
+        "baseline": 24,
+        "candidate": 24,
+        "pairedDelta": 0
+      }
+    },
+    "undo-cell-selection-active/cellWrites": {
+      "milliseconds": {
+        "baseline": 188.941292,
+        "candidate": 192.967625,
+        "pairedDelta": 5.963332999999977
+      },
+      "netLiveHeap": {
+        "baseline": 1221776,
+        "candidate": 1225616,
+        "pairedDelta": 720
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": 1796432,
+        "candidate": 1799520,
+        "pairedDelta": -3968
+      },
+      "visibleControls": {
+        "baseline": 23,
+        "candidate": 23,
+        "pairedDelta": 0
+      }
+    },
+    "undo-cell-selection-range": {
+      "milliseconds": {
+        "baseline": 14.947375,
+        "candidate": 15.9245,
+        "pairedDelta": 1.0879999999999992
+      },
+      "netLiveHeap": {
+        "baseline": 39824,
+        "candidate": -9584,
+        "pairedDelta": -53472
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": -278592,
+        "candidate": -332992,
+        "pairedDelta": -63168
+      },
+      "visibleControls": {
+        "baseline": 24,
+        "candidate": 24,
+        "pairedDelta": 0
+      }
+    },
+    "undo-cell-selection-range/cellWrites": {
+      "milliseconds": {
+        "baseline": 189.785916,
+        "candidate": 193.159084,
+        "pairedDelta": 0.6383339999999862
+      },
+      "netLiveHeap": {
+        "baseline": 1224880,
+        "candidate": 1220432,
+        "pairedDelta": -10064
+      },
+      "netLiveHeapAt520ms": {
+        "baseline": 1798336,
+        "candidate": 1792784,
+        "pairedDelta": -10480
+      },
+      "visibleControls": {
+        "baseline": 23,
+        "candidate": 23,
+        "pairedDelta": 0
+      }
+    }
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 186.754209,
+            "netLiveHeap": 1221376,
+            "netLiveHeapAt520ms": 1798768,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 244.324792,
+            "netLiveHeap": -38880,
+            "netLiveHeapAt520ms": -41488,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 189.177083,
+            "netLiveHeap": 1224240,
+            "netLiveHeapAt520ms": 1803600,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 14.979584,
+            "netLiveHeap": 39696,
+            "netLiveHeapAt520ms": -279968,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 194.8265,
+            "netLiveHeap": 1225616,
+            "netLiveHeapAt520ms": 1799904,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 221.903792,
+            "netLiveHeap": -49824,
+            "netLiveHeapAt520ms": -52080,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 196.123291,
+            "netLiveHeap": 1211248,
+            "netLiveHeapAt520ms": 1781632,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 15.964583,
+            "netLiveHeap": -14416,
+            "netLiveHeapAt520ms": -332992,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 183.059041,
+            "netLiveHeap": 1233072,
+            "netLiveHeapAt520ms": 1806352,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 240.469292,
+            "netLiveHeap": -43040,
+            "netLiveHeapAt520ms": -45328,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 200.214583,
+            "netLiveHeap": 1235040,
+            "netLiveHeapAt520ms": 1809232,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 14.62725,
+            "netLiveHeap": 41104,
+            "netLiveHeapAt520ms": -278592,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 201.140541,
+            "netLiveHeap": 1228208,
+            "netLiveHeapAt520ms": 1801440,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 229.375917,
+            "netLiveHeap": -58784,
+            "netLiveHeapAt520ms": -61472,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 194.693459,
+            "netLiveHeap": 1220432,
+            "netLiveHeapAt520ms": 1792784,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 15.9245,
+            "netLiveHeap": -12368,
+            "netLiveHeapAt520ms": -341760,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 188.941292,
+            "netLiveHeap": 1228432,
+            "netLiveHeapAt520ms": 1807104,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 229.407458,
+            "netLiveHeap": -43232,
+            "netLiveHeapAt520ms": -45440,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 189.4915,
+            "netLiveHeap": 1226416,
+            "netLiveHeapAt520ms": 1808944,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 13.490833,
+            "netLiveHeap": 39424,
+            "netLiveHeapAt520ms": -291792,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 188.043083,
+            "netLiveHeap": 1231008,
+            "netLiveHeapAt520ms": 1803136,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 230.88425,
+            "netLiveHeap": -44560,
+            "netLiveHeapAt520ms": -46768,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 191.176083,
+            "netLiveHeap": 1227776,
+            "netLiveHeapAt520ms": 1796160,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 15.242375,
+            "netLiveHeap": -8672,
+            "netLiveHeapAt520ms": -322256,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 205.517,
+            "netLiveHeap": 1224080,
+            "netLiveHeapAt520ms": 1796432,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 241.780334,
+            "netLiveHeap": -53968,
+            "netLiveHeapAt520ms": -56656,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 194.0485,
+            "netLiveHeap": 1225312,
+            "netLiveHeapAt520ms": 1743200,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 14.947375,
+            "netLiveHeap": 109520,
+            "netLiveHeapAt520ms": -202880,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 188.583708,
+            "netLiveHeap": 1219792,
+            "netLiveHeapAt520ms": 1792240,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 238.468833,
+            "netLiveHeap": -46960,
+            "netLiveHeapAt520ms": -49648,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 191.232584,
+            "netLiveHeap": 1215072,
+            "netLiveHeapAt520ms": 1789216,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 17.964708,
+            "netLiveHeap": -9184,
+            "netLiveHeapAt520ms": -322704,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 189.58125,
+            "netLiveHeap": 1220688,
+            "netLiveHeapAt520ms": 1793088,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 233.119917,
+            "netLiveHeap": -44752,
+            "netLiveHeapAt520ms": -42384,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 189.224208,
+            "netLiveHeap": 1221232,
+            "netLiveHeapAt520ms": 1793584,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 14.086792,
+            "netLiveHeap": 39664,
+            "netLiveHeapAt520ms": -259328,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 195.544583,
+            "netLiveHeap": 1221408,
+            "netLiveHeapAt520ms": 1799520,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 236.626042,
+            "netLiveHeap": -48912,
+            "netLiveHeapAt520ms": -51168,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 189.862542,
+            "netLiveHeap": 1224912,
+            "netLiveHeapAt520ms": 1807312,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 14.544125,
+            "netLiveHeap": -13728,
+            "netLiveHeapAt520ms": -343184,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 183.480958,
+            "netLiveHeap": 1221776,
+            "netLiveHeapAt520ms": 1794048,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 232.332958,
+            "netLiveHeap": -44000,
+            "netLiveHeapAt520ms": -46208,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 195.41925,
+            "netLiveHeap": 1220400,
+            "netLiveHeapAt520ms": 1797936,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 16.571084,
+            "netLiveHeap": 39824,
+            "netLiveHeapAt520ms": -279840,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 191.402625,
+            "netLiveHeap": 1226368,
+            "netLiveHeapAt520ms": 1794768,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 240.224625,
+            "netLiveHeap": -45664,
+            "netLiveHeapAt520ms": -42896,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 193.159084,
+            "netLiveHeap": 1221664,
+            "netLiveHeapAt520ms": 1794144,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 15.602917,
+            "netLiveHeap": -7904,
+            "netLiveHeapAt520ms": -326544,
+            "visibleControls": 24
+          }
+        }
+      }
+    },
+    {
+      "baseline": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 192.335791,
+            "netLiveHeap": 1215456,
+            "netLiveHeapAt520ms": 1792752,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 228.17375,
+            "netLiveHeap": -55536,
+            "netLiveHeapAt520ms": -57824,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 189.785916,
+            "netLiveHeap": 1224880,
+            "netLiveHeapAt520ms": 1798336,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 15.175292,
+            "netLiveHeap": 54912,
+            "netLiveHeapAt520ms": -259696,
+            "visibleControls": 24
+          }
+        }
+      },
+      "candidate": {
+        "undo-cell-selection-active": {
+          "cellWrites": {
+            "milliseconds": 192.967625,
+            "netLiveHeap": 1215008,
+            "netLiveHeapAt520ms": 1788256,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 240.411292,
+            "netLiveHeap": -59120,
+            "netLiveHeapAt520ms": -61408,
+            "visibleControls": 24
+          }
+        },
+        "undo-cell-selection-range": {
+          "cellWrites": {
+            "milliseconds": 194.615333,
+            "netLiveHeap": 1214816,
+            "netLiveHeapAt520ms": 1787856,
+            "visibleControls": 23
+          },
+          "firstUndo": {
+            "milliseconds": 16.263292,
+            "netLiveHeap": -9584,
+            "netLiveHeapAt520ms": -338960,
+            "visibleControls": 24
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "baseline": {
+      "redo": {
+        "dispatchMilliseconds": 0.891625,
+        "netLiveMallocBytes": 57968,
+        "netLiveMallocBytesAtDispatch": 73488,
+        "settledMilliseconds": 415.828875,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 5.507375,
+        "netLiveMallocBytes": 90224,
+        "netLiveMallocBytesAtDispatch": -335584,
+        "settledMilliseconds": 424.569959,
+        "visibleControls": 56
+      }
+    },
+    "candidate": {
+      "redo": {
+        "dispatchMilliseconds": 0.993375,
+        "netLiveMallocBytes": 62176,
+        "netLiveMallocBytesAtDispatch": 73712,
+        "settledMilliseconds": 377.177041,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 8.300541,
+        "netLiveMallocBytes": 92400,
+        "netLiveMallocBytesAtDispatch": -348400,
+        "settledMilliseconds": 421.087291,
+        "visibleControls": 56
+      }
+    }
+  },
+  {
+    "candidate": {
+      "redo": {
+        "dispatchMilliseconds": 1.162792,
+        "netLiveMallocBytes": 57872,
+        "netLiveMallocBytesAtDispatch": 73712,
+        "settledMilliseconds": 407.590792,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 9.493083,
+        "netLiveMallocBytes": 83648,
+        "netLiveMallocBytesAtDispatch": -348400,
+        "settledMilliseconds": 414.64225,
+        "visibleControls": 56
+      }
+    },
+    "baseline": {
+      "redo": {
+        "dispatchMilliseconds": 0.879417,
+        "netLiveMallocBytes": 58688,
+        "netLiveMallocBytesAtDispatch": 73488,
+        "settledMilliseconds": 406.331542,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 9.131167,
+        "netLiveMallocBytes": 87088,
+        "netLiveMallocBytesAtDispatch": -344704,
+        "settledMilliseconds": 444.0085,
+        "visibleControls": 56
+      }
+    }
+  },
+  {
+    "baseline": {
+      "redo": {
+        "dispatchMilliseconds": 0.876042,
+        "netLiveMallocBytes": 62400,
+        "netLiveMallocBytesAtDispatch": 73488,
+        "settledMilliseconds": 401.535792,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 5.352459,
+        "netLiveMallocBytes": 93728,
+        "netLiveMallocBytesAtDispatch": -337728,
+        "settledMilliseconds": 406.103292,
+        "visibleControls": 56
+      }
+    },
+    "candidate": {
+      "redo": {
+        "dispatchMilliseconds": 0.894042,
+        "netLiveMallocBytes": 57872,
+        "netLiveMallocBytesAtDispatch": 73712,
+        "settledMilliseconds": 429.715333,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 7.670291,
+        "netLiveMallocBytes": 87488,
+        "netLiveMallocBytesAtDispatch": -341968,
+        "settledMilliseconds": 432.886666,
+        "visibleControls": 56
+      }
+    }
+  },
+  {
+    "candidate": {
+      "redo": {
+        "dispatchMilliseconds": 0.919583,
+        "netLiveMallocBytes": 61680,
+        "netLiveMallocBytesAtDispatch": 76272,
+        "settledMilliseconds": 413.632791,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 7.249,
+        "netLiveMallocBytes": 83456,
+        "netLiveMallocBytesAtDispatch": -348528,
+        "settledMilliseconds": 407.781333,
+        "visibleControls": 56
+      }
+    },
+    "baseline": {
+      "redo": {
+        "dispatchMilliseconds": 0.911583,
+        "netLiveMallocBytes": 58000,
+        "netLiveMallocBytesAtDispatch": 73488,
+        "settledMilliseconds": 409.022042,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 5.244292,
+        "netLiveMallocBytes": 86448,
+        "netLiveMallocBytesAtDispatch": -340224,
+        "settledMilliseconds": 405.36425,
+        "visibleControls": 56
+      }
+    }
+  },
+  {
+    "baseline": {
+      "redo": {
+        "dispatchMilliseconds": 1.003958,
+        "netLiveMallocBytes": 57936,
+        "netLiveMallocBytesAtDispatch": 73488,
+        "settledMilliseconds": 421.560291,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 5.055709,
+        "netLiveMallocBytes": 87856,
+        "netLiveMallocBytesAtDispatch": -337760,
+        "settledMilliseconds": 414.814167,
+        "visibleControls": 56
+      }
+    },
+    "candidate": {
+      "redo": {
+        "dispatchMilliseconds": 1.026042,
+        "netLiveMallocBytes": 58560,
+        "netLiveMallocBytesAtDispatch": 73712,
+        "settledMilliseconds": 403.954792,
+        "visibleControls": 56
+      },
+      "undo": {
+        "dispatchMilliseconds": 5.118917,
+        "netLiveMallocBytes": 90672,
+        "netLiveMallocBytesAtDispatch": -344208,
+        "settledMilliseconds": 403.94025,
+        "visibleControls": 56
+      }
+    }
+  }
+]

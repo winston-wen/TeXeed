@@ -1,0 +1,148 @@
+{
+  "baselineCommit": "22f7167",
+  "machine": "Apple M6",
+  "macOS": "27.2.1",
+  "scenario": "five mixed native tabs, close the first two from position 3",
+  "pairs": [
+    {
+      "baseline": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": false,
+        "timings": {
+          "netHeapBytes": -50338176,
+          "settledMilliseconds": 167.421,
+          "synchronousMilliseconds": 49.663334
+        }
+      },
+      "candidate": {
+        "counts": {
+          "controls": 44,
+          "views": 142
+        },
+        "draftRestored": true,
+        "preferredSurvivor": true,
+        "timings": {
+          "netHeapBytes": -50242512,
+          "settledMilliseconds": 144.057166,
+          "synchronousMilliseconds": 45.449791
+        }
+      }
+    },
+    {
+      "candidate": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": true,
+        "timings": {
+          "netHeapBytes": -50366912,
+          "settledMilliseconds": 133.485084,
+          "synchronousMilliseconds": 39.19675
+        }
+      },
+      "baseline": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": false,
+        "timings": {
+          "netHeapBytes": -51072448,
+          "settledMilliseconds": 186.321417,
+          "synchronousMilliseconds": 54.615667
+        }
+      }
+    },
+    {
+      "baseline": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": false,
+        "timings": {
+          "netHeapBytes": -50415440,
+          "settledMilliseconds": 144.381167,
+          "synchronousMilliseconds": 43.764417
+        }
+      },
+      "candidate": {
+        "counts": {
+          "controls": 44,
+          "views": 142
+        },
+        "draftRestored": true,
+        "preferredSurvivor": true,
+        "timings": {
+          "netHeapBytes": -50492624,
+          "settledMilliseconds": 134.815792,
+          "synchronousMilliseconds": 40.8475
+        }
+      }
+    },
+    {
+      "candidate": {
+        "counts": {
+          "controls": 44,
+          "views": 142
+        },
+        "draftRestored": true,
+        "preferredSurvivor": true,
+        "timings": {
+          "netHeapBytes": -50543776,
+          "settledMilliseconds": 136.193625,
+          "synchronousMilliseconds": 44.502792
+        }
+      },
+      "baseline": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": false,
+        "timings": {
+          "netHeapBytes": -50586192,
+          "settledMilliseconds": 135.417334,
+          "synchronousMilliseconds": 41.129209
+        }
+      }
+    },
+    {
+      "baseline": {
+        "counts": {
+          "controls": 44,
+          "views": 141
+        },
+        "draftRestored": true,
+        "preferredSurvivor": false,
+        "timings": {
+          "netHeapBytes": -50700544,
+          "settledMilliseconds": 142.535417,
+          "synchronousMilliseconds": 46.542875
+        }
+      },
+      "candidate": {
+        "counts": {
+          "controls": 44,
+          "views": 142
+        },
+        "draftRestored": true,
+        "preferredSurvivor": true,
+        "timings": {
+          "netHeapBytes": -51170704,
+          "settledMilliseconds": 133.866042,
+          "synchronousMilliseconds": 44.664208
+        }
+      }
+    }
+  ]
+}

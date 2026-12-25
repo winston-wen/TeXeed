@@ -1,0 +1,214 @@
+{
+  "pairs": [
+    {
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.3000000044703484,
+          "settledMs": 23.385167000000024,
+          "heapBytes": 181660,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.8000000044703484,
+          "settledMs": 22.045749999999998,
+          "heapBytes": -572140,
+          "controls": 0
+        }
+      },
+      "before": {
+        "short": {
+          "dispatchMs": 1.3999999985098839,
+          "settledMs": 35.01379199999997,
+          "heapBytes": 176604,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.5999999940395355,
+          "settledMs": 23.406791,
+          "heapBytes": 959588,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "dispatchMs": 1.5,
+          "settledMs": 35.85400000000004,
+          "heapBytes": 208220,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.5,
+          "settledMs": 22.904457999999977,
+          "heapBytes": 970160,
+          "controls": 0
+        }
+      },
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.5999999940395355,
+          "settledMs": 20.992458000000056,
+          "heapBytes": 240580,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.2999999970197678,
+          "settledMs": 24.67937500000005,
+          "heapBytes": 1280800,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.1000000014901161,
+          "settledMs": 24.042374999999993,
+          "heapBytes": 197192,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.4000000059604645,
+          "settledMs": 24.350041000000033,
+          "heapBytes": 1218888,
+          "controls": 0
+        }
+      },
+      "before": {
+        "short": {
+          "dispatchMs": 1.3999999985098839,
+          "settledMs": 34.811375,
+          "heapBytes": 171008,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 4.100000001490116,
+          "settledMs": 22.33637500000009,
+          "heapBytes": -1046852,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "dispatchMs": 1.2000000029802322,
+          "settledMs": 21.904583000000002,
+          "heapBytes": 189784,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.5,
+          "settledMs": 23.024625000000015,
+          "heapBytes": 904380,
+          "controls": 0
+        }
+      },
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.3000000044703484,
+          "settledMs": 22.150500000000193,
+          "heapBytes": 190244,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.899999998509884,
+          "settledMs": 37.01479199999994,
+          "heapBytes": -777097,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "dispatchMs": 2,
+          "settledMs": 29.22437500000001,
+          "heapBytes": 228087,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.2999999970197678,
+          "settledMs": 22.976374999999962,
+          "heapBytes": -689364,
+          "controls": 0
+        }
+      },
+      "before": {
+        "short": {
+          "dispatchMs": 1.1999999955296516,
+          "settledMs": 34.601250000000164,
+          "heapBytes": 162571,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.3000000044703484,
+          "settledMs": 23.002042000000074,
+          "heapBytes": 924020,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "short": {
+          "dispatchMs": 1.1000000014901161,
+          "settledMs": 22.213042000000087,
+          "heapBytes": 145472,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.5,
+          "settledMs": 23.084084000000075,
+          "heapBytes": -1039260,
+          "controls": 0
+        }
+      },
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.5,
+          "settledMs": 23.981042000000116,
+          "heapBytes": 196440,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.7999999970197678,
+          "settledMs": 35.88233300000002,
+          "heapBytes": -532340,
+          "controls": 0
+        }
+      }
+    },
+    {
+      "candidate": {
+        "short": {
+          "dispatchMs": 1.1999999955296516,
+          "settledMs": 23.14495899999997,
+          "heapBytes": 172484,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.1999999955296516,
+          "settledMs": 23.966292000000067,
+          "heapBytes": -425256,
+          "controls": 0
+        }
+      },
+      "before": {
+        "short": {
+          "dispatchMs": 1.7000000029802322,
+          "settledMs": 32.424375000000055,
+          "heapBytes": 153408,
+          "controls": 0
+        },
+        "long": {
+          "dispatchMs": 3.600000001490116,
+          "settledMs": 22.754249999999956,
+          "heapBytes": -683760,
+          "controls": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "base-tk1": {
+    "display-scrolled": {
+      "pixels": [
+        320,
+        21
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 2179,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.8571428571428571,
+      "paper_fraction": 0.09523809523809523
+    },
+    "display-zoom4": {
+      "pixels": [
+        6772,
+        81
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 2246,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.9000368255635041,
+      "paper_fraction": 0.0998300919545259
+    },
+    "equation-image-view": {
+      "pixels": [
+        300,
+        50
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 325,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.2808,
+      "paper_fraction": 0.7069333333333333
+    },
+    "inline-alternate-theme": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 329,
+      "ink_color": [
+        219,
+        240,
+        250
+      ],
+      "flat_ink_fraction": 0.9184198129080019,
+      "paper_fraction": 0.08011306279022815
+    },
+    "inline-textkit": {
+      "pixels": [
+        380,
+        60
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 994,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.18473684210526317,
+      "paper_fraction": 0.7592982456140351
+    },
+    "inline-theme-restored": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 329,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.9184198129080019,
+      "paper_fraction": 0.08011306279022815
+    },
+    "inline-zoom4": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 329,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.9184198129080019,
+      "paper_fraction": 0.08011306279022815
+    },
+    "inline-zoom8": {
+      "pixels": [
+        1270,
+        234
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 332,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.9149370751732957,
+      "paper_fraction": 0.08011306279022815
+    }
+  },
+  "direct-tk1": {
+    "display-scrolled": {
+      "pixels": [
+        320,
+        21
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 2174,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.043601190476190474,
+      "paper_fraction": 0.8217261904761904
+    },
+    "display-zoom4": {
+      "pixels": [
+        6772,
+        81
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 2253,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.07246432295654584,
+      "paper_fraction": 0.8839119686727483
+    },
+    "equation-image-view": {
+      "pixels": [
+        300,
+        50
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 367,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.0064,
+      "paper_fraction": 0.9490666666666666
+    },
+    "inline-alternate-theme": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 314,
+      "ink_color": [
+        219,
+        240,
+        250
+      ],
+      "flat_ink_fraction": 0.05382596406218453,
+      "paper_fraction": 0.909913183928932
+    },
+    "inline-textkit": {
+      "pixels": [
+        380,
+        60
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 985,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.0036403508771929824,
+      "paper_fraction": 0.9185964912280702
+    },
+    "inline-theme-restored": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 314,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.05382596406218453,
+      "paper_fraction": 0.909913183928932
+    },
+    "inline-zoom4": {
+      "pixels": [
+        635,
+        117
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 314,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.05382596406218453,
+      "paper_fraction": 0.909913183928932
+    },
+    "inline-zoom8": {
+      "pixels": [
+        1270,
+        234
+      ],
+      "image_objects": 0,
+      "inline_images": 0,
+      "path_operations": 336,
+      "ink_color": [
+        79,
+        28,
+        138
+      ],
+      "flat_ink_fraction": 0.0573928258967629,
+      "paper_fraction": 0.9224577697018642
+    }
+  },
+  "metadata": {
+    "metrics": {
+      "base-tk1": {
+        "backingScale": 2,
+        "cacheMode": 0,
+        "display": [
+          1692.7612201999998,
+          20.215968235849996
+        ],
+        "expectedScale": 1.8067499999999999,
+        "inline": [
+          158.65317199999998,
+          29.194039259749996
+        ],
+        "inlineBreakUnits": 5,
+        "inlineSVGWidth": 86.70439850560399,
+        "sameForeground": true,
+        "scroll": [
+          75.25,
+          320
+        ]
+      },
+      "direct-tk1": {
+        "backingScale": 2,
+        "cacheMode": 3,
+        "display": [
+          1692.7612201999998,
+          20.215968235849996
+        ],
+        "expectedScale": 1.8067499999999999,
+        "inline": [
+          158.65317199999998,
+          29.194039259749996
+        ],
+        "inlineBreakUnits": 5,
+        "inlineSVGWidth": 86.70439850560399,
+        "sameForeground": true,
+        "scroll": [
+          75.25,
+          320
+        ]
+      }
+    },
+    "round_trip_palette_same_pixels": true
+  }
+}

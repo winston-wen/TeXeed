@@ -1,0 +1,37 @@
+{
+  "release": "0.6.29",
+  "commit": "071734447796fb5ddc3f5a233f7c6531f8758687",
+  "host": "KUMA",
+  "nativeInput": "Win32 messages to isolated WPF project and history HWNDs",
+  "externalRequests": 0,
+  "closed": {
+    "Home": "select newest",
+    "End": "select oldest",
+    "PageUp/PageDown": "no change in three-version fixture",
+    "Alt+Up/Alt+Down/F4": "open and focus selected item",
+    "Space/Enter": "no change",
+    "Tab/Shift+Tab": "focus history reading surface",
+    "Up/Down": "select adjacent version",
+    "Escape": "select newest and leave window open"
+  },
+  "open": {
+    "Home/End": "highlight and focus first/last row",
+    "PageUp/PageDown": "highlight and focus a page away, preserve selected version",
+    "Alt+Up/Alt+Down/F4/Enter": "commit highlighted item and return focus to picker",
+    "Tab/Shift+Tab": "move focus alone, preserving highlight and selection",
+    "Space": "no change",
+    "Escape": "leave selected version and close popup"
+  },
+  "long": {
+    "versions": 48,
+    "popupHeightDIP": 320,
+    "viewportHeightDIP": 318,
+    "completeRows": 11,
+    "openingSelectedIndices": [0, 24, 47],
+    "openingFirstCompleteRows": [0, 24, 37],
+    "pageNavigationCandidateIndices": [24, 34, 24],
+    "selectedDuringPageNavigation": 24
+  },
+  "rawArtifactDirectory": "artifacts/ai-revision-history-picker-0629-kuma-20261209/main-window-final",
+  "logs": ["picker-keys.json", "long-list-current-47.png"]
+}

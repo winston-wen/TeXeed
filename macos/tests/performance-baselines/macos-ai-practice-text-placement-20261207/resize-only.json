@@ -1,0 +1,140 @@
+{
+  "baseline": "0c2968c1",
+  "scenario": "Identical KUMA table and AppKit bundle; resize without entering a field editor. One warmup pair, seven alternating pairs.",
+  "comparison": {
+    "afterFocusMS": -7.275957614183426e-09,
+    "dispatchMS": -0.17729167302604765,
+    "heapAfterFocus": 0,
+    "liveBytesChanged": 2139696,
+    "settledMS": -0.255375009146519,
+    "visibleControls": 2
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "afterFocusMS": 4.16621332988143e-05,
+        "dispatchMS": 2.5920416665030643,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1753072,
+        "settledMS": 65.20729166368255,
+        "visibleControls": 31
+      },
+      "before": {
+        "afterFocusMS": 4.16621332988143e-05,
+        "dispatchMS": 2.669249995960854,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -270816,
+        "settledMS": 66.42833333171438,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.166940925642848e-05,
+        "dispatchMS": 2.6780833359225653,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -391808,
+        "settledMS": 64.36679166654358,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "afterFocusMS": 4.16621332988143e-05,
+        "dispatchMS": 2.3828749981475994,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1749888,
+        "settledMS": 62.899708333134186,
+        "visibleControls": 31
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 0,
+        "dispatchMS": 2.218624998931773,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -362944,
+        "settledMS": 62.28008333710022,
+        "visibleControls": 31
+      },
+      "before": {
+        "afterFocusMS": 4.166940925642848e-05,
+        "dispatchMS": 2.4465416645398363,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1985968,
+        "settledMS": 63.92566666909261,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 0,
+        "dispatchMS": 2.438125004118774,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -406960,
+        "settledMS": 64.06829167099204,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "afterFocusMS": 4.16621332988143e-05,
+        "dispatchMS": 2.2843333281343803,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1744528,
+        "settledMS": 65.0479166652076,
+        "visibleControls": 31
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 0,
+        "dispatchMS": 2.2652499974356033,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1767792,
+        "settledMS": 62.54854166036239,
+        "visibleControls": 31
+      },
+      "before": {
+        "afterFocusMS": 4.166940925642848e-05,
+        "dispatchMS": 2.442541670461651,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 2004160,
+        "settledMS": 62.80391666950891,
+        "visibleControls": 29
+      }
+    },
+    {
+      "before": {
+        "afterFocusMS": 4.16621332988143e-05,
+        "dispatchMS": 2.3543333300040103,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -397552,
+        "settledMS": 62.65983333287295,
+        "visibleControls": 29
+      },
+      "candidate": {
+        "afterFocusMS": 0,
+        "dispatchMS": 2.222583338152617,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1742144,
+        "settledMS": 62.417749999440275,
+        "visibleControls": 31
+      }
+    },
+    {
+      "candidate": {
+        "afterFocusMS": 4.166940925642848e-05,
+        "dispatchMS": 2.3155833332566544,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": 1787968,
+        "settledMS": 66.2357500041253,
+        "visibleControls": 31
+      },
+      "before": {
+        "afterFocusMS": 0,
+        "dispatchMS": 2.512541672331281,
+        "heapAfterFocus": 0,
+        "liveBytesChanged": -427472,
+        "settledMS": 64.93541666714009,
+        "visibleControls": 29
+      }
+    }
+  ]
+}

@@ -1,0 +1,771 @@
+{
+  "baseline": {
+    "dark-cleared": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36,
+          47.5
+        ],
+        [
+          56,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "dark-empty": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36,
+          47.5
+        ],
+        [
+          56,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "dark-one": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36,
+          47.5
+        ],
+        [
+          56,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "dark-three": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36,
+          47.5
+        ],
+        [
+          56,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17,
+        37,
+        57
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "dark-trailing": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36,
+          47.5
+        ],
+        [
+          56,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17,
+        37
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ],
+        [
+          37.5,
+          49
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "light-cleared": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36.5,
+          47.5
+        ],
+        [
+          56.5,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "light-empty": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36.5,
+          47.5
+        ],
+        [
+          56.5,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "light-one": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36.5,
+          47.5
+        ],
+        [
+          56.5,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "light-three": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36.5,
+          47.5
+        ],
+        [
+          56.5,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17,
+        37,
+        57
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ],
+        [
+          38,
+          49
+        ],
+        [
+          58,
+          69.5
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    },
+    "light-trailing": {
+      "gutterInk": [
+        [
+          16.5,
+          27.5
+        ],
+        [
+          36.5,
+          47.5
+        ],
+        [
+          56.5,
+          68
+        ]
+      ],
+      "labelMidY": [
+        22,
+        42,
+        62
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": ".AppleSystemUIFontMonospaced-Regular",
+      "storageFont": ".AppleSystemUIFontMonospaced-Regular",
+      "textBaselines": [
+        17,
+        37
+      ],
+      "textInk": [
+        [
+          18,
+          29
+        ],
+        [
+          38,
+          49
+        ]
+      ],
+      "typingFont": ".AppleSystemUIFontMonospaced-Regular"
+    }
+  },
+  "method": "600 × 510 pt AppKit window, 2× rendered pixels. Actual ink top and bottom in points, sampled separately for the input and line numbers after removing caret focus. Editor test uses the same digit in each column.",
+  "candidate": {
+    "dark-cleared": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Light",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": "Sarasa-Mono-SC-Light"
+    },
+    "dark-empty": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Light",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": "Sarasa-Mono-SC-Light"
+    },
+    "dark-one": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Light",
+      "storageFont": "Sarasa-Mono-SC-Light",
+      "textBaselines": [
+        17
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Light"
+    },
+    "dark-three": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Light",
+      "storageFont": "Sarasa-Mono-SC-Light",
+      "textBaselines": [
+        17,
+        37,
+        57
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Light"
+    },
+    "dark-trailing": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Light",
+      "storageFont": "Sarasa-Mono-SC-Light",
+      "textBaselines": [
+        17,
+        37
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Light"
+    },
+    "light-cleared": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": "Sarasa-Mono-SC-Regular"
+    },
+    "light-empty": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Regular",
+      "storageFont": "",
+      "textBaselines": [],
+      "textInk": [],
+      "typingFont": "Sarasa-Mono-SC-Regular"
+    },
+    "light-one": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Regular",
+      "storageFont": "Sarasa-Mono-SC-Regular",
+      "textBaselines": [
+        17
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Regular"
+    },
+    "light-three": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Regular",
+      "storageFont": "Sarasa-Mono-SC-Regular",
+      "textBaselines": [
+        17,
+        37,
+        57
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Regular"
+    },
+    "light-trailing": {
+      "gutterInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ],
+        [
+          57.5,
+          69.5
+        ]
+      ],
+      "labelMidY": [
+        23.025054931640625,
+        43.025054931640625,
+        63.025054931640625
+      ],
+      "labelNumbers": [
+        1,
+        2,
+        3
+      ],
+      "rulerFont": "Sarasa-Mono-SC-Regular",
+      "storageFont": "Sarasa-Mono-SC-Regular",
+      "textBaselines": [
+        17,
+        37
+      ],
+      "textInk": [
+        [
+          17.5,
+          29
+        ],
+        [
+          37.5,
+          49
+        ]
+      ],
+      "typingFont": "Sarasa-Mono-SC-Regular"
+    }
+  }
+}

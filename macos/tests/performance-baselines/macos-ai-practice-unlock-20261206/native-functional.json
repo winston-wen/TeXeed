@@ -1,0 +1,41 @@
+[
+  {
+    "mode": "baseline",
+    "unlockRequests": true,
+    "wroteWhileFormulaPending": true
+  },
+  {
+    "lockedDuringWait": true,
+    "mode": "cancel",
+    "sameFormWaitRetained": true,
+    "unlockRequests": false
+  },
+  {
+    "lockedDuringWait": true,
+    "mode": "fail",
+    "unlockRequests": false
+  },
+  {
+    "fieldYAfterRelease": [
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875,
+      130.1875
+    ],
+    "fieldYBeforeRelease": 130,
+    "lockedDuringWait": true,
+    "mode": "success",
+    "unlockRequests": true
+  }
+]

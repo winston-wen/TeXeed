@@ -1,0 +1,1572 @@
+{
+  "KUMA": {
+    "version": "300c159",
+    "DIP": [
+      860,
+      727
+    ],
+    "dpi": 192,
+    "gutter": [
+      21,
+      607,
+      33,
+      81
+    ],
+    "textViewport": [
+      54,
+      619,
+      730,
+      60
+    ],
+    "rail": [
+      796,
+      607,
+      14,
+      81
+    ],
+    "knobHeight": 48.6,
+    "topPaddingHit": [
+      110,
+      614
+    ],
+    "bottomPaddingHit": [
+      110,
+      684
+    ],
+    "lastCaretHit": [
+      782,
+      629
+    ],
+    "firstPaddingHit": [
+      782.5,
+      629
+    ],
+    "clickTrack": [
+      803,
+      687.5
+    ],
+    "offsetAfter": 40
+  },
+  "AppKit": {
+    "380": {
+      "会话权限": [
+        64,
+        666,
+        68,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        372,
+        540.5
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        581,
+        344,
+        81
+      ],
+      "AI 推理强度": [
+        241,
+        692,
+        81,
+        24
+      ],
+      "排队作为下一轮": [
+        330,
+        620,
+        24,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        666,
+        53,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        581,
+        33,
+        81
+      ],
+      "引导当前任务": [
+        330,
+        589,
+        24,
+        24
+      ],
+      "添加圈点与对话操作": [
+        32,
+        666,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        666,
+        216,
+        24
+      ],
+      "AI 对话模型": [
+        142,
+        692,
+        94,
+        24
+      ],
+      "附件 · 0": [
+        197,
+        666,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        662,
+        344,
+        65
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        580,
+        380,
+        147
+      ],
+      "发送": [
+        330,
+        692,
+        24,
+        24
+      ]
+    },
+    "860": {
+      "附件 · 0": [
+        197,
+        692,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        607,
+        824,
+        81
+      ],
+      "引导当前任务": [
+        810,
+        615,
+        24,
+        24
+      ],
+      "会话权限": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        692,
+        53,
+        24
+      ],
+      "AI 对话模型": [
+        622,
+        692,
+        94,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        852,
+        566.5
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        607,
+        33,
+        81
+      ],
+      "排队作为下一轮": [
+        810,
+        646,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        692,
+        386,
+        24
+      ],
+      "AI 推理强度": [
+        721,
+        692,
+        81,
+        24
+      ],
+      "发送": [
+        810,
+        692,
+        24,
+        24
+      ],
+      "添加圈点与对话操作": [
+        32,
+        692,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        688,
+        824,
+        39
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        606,
+        860,
+        121
+      ]
+    },
+    "520": {
+      "会话权限": [
+        64,
+        692,
+        68,
+        24
+      ],
+      "附件 · 0": [
+        197,
+        692,
+        53,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        512,
+        566.5
+      ],
+      "添加圈点与对话操作": [
+        32,
+        692,
+        24,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        607,
+        33,
+        81
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        692,
+        46,
+        24
+      ],
+      "引导当前任务": [
+        470,
+        615,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        606,
+        520,
+        121
+      ],
+      "发送": [
+        470,
+        692,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        688,
+        484,
+        39
+      ],
+      "排队作为下一轮": [
+        470,
+        646,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        607,
+        484,
+        81
+      ],
+      "AI 推理强度": [
+        381,
+        692,
+        81,
+        24
+      ],
+      "引用 · 0": [
+        138,
+        692,
+        53,
+        24
+      ],
+      "AI 对话模型": [
+        282,
+        692,
+        94,
+        24
+      ]
+    },
+    "320": {
+      "AI 对话模型": [
+        82,
+        692,
+        94,
+        24
+      ],
+      "TeXeed.AI.ReadingHistoryScroll": [
+        8,
+        39.5,
+        312,
+        540.5
+      ],
+      "引用 · 0": [
+        138,
+        666,
+        53,
+        24
+      ],
+      "AI 推理强度": [
+        181,
+        692,
+        81,
+        24
+      ],
+      "附件 · 0": [
+        197,
+        666,
+        53,
+        24
+      ],
+      "TeXeed.AI.ComposerFooter": [
+        21,
+        662,
+        284,
+        65
+      ],
+      "发送": [
+        270,
+        692,
+        24,
+        24
+      ],
+      "会话权限": [
+        64,
+        666,
+        68,
+        24
+      ],
+      "TeXeed.AI.ComposerEditor": [
+        21,
+        581,
+        284,
+        81
+      ],
+      "添加圈点与对话操作": [
+        32,
+        666,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerBadgesViewport": [
+        138,
+        666,
+        156,
+        24
+      ],
+      "引导当前任务": [
+        270,
+        589,
+        24,
+        24
+      ],
+      "TeXeed.AIComposerLineNumbers": [
+        21,
+        581,
+        33,
+        81
+      ],
+      "排队作为下一轮": [
+        270,
+        620,
+        24,
+        24
+      ],
+      "TeXeed.AI.ComposerPanel": [
+        0,
+        580,
+        320,
+        147
+      ]
+    }
+  },
+  "numeric": {
+    "dark": {
+      "bottom": 40,
+      "bottomLabels": [],
+      "cleared": {
+        "bodyBaselines": [],
+        "firstX": [],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [],
+        "outerWidth": 650,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 638
+      },
+      "empty": {
+        "bodyBaselines": [],
+        "firstX": [],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 308
+      },
+      "filled": {
+        "bodyBaselines": [
+          15.44,
+          35.44,
+          55.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [
+          0,
+          4,
+          8
+        ],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 308
+      },
+      "font": "Sarasa-Mono-SC-Light",
+      "narrow": {
+        "bodyBaselines": [
+          15.44,
+          35.44,
+          55.44,
+          75.44,
+          95.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1
+        ],
+        "lineStarts": [
+          0,
+          36,
+          72,
+          108,
+          144
+        ],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998
+        ],
+        "viewport": 294
+      },
+      "rail": {
+        "drag": [
+          25,
+          39.81481481481484
+        ],
+        "empty": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [],
+          "knob": [
+            0,
+            0,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": false
+        },
+        "idle": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.7760570645332336,
+            0.6771095395088196,
+            0.47145068645477295,
+            0.5137254901960784
+          ],
+          "knob": [
+            0,
+            0,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "kumaBottom": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.9170188307762146,
+            0.8018662333488464,
+            0.5363958477973938,
+            0.8117647058823529
+          ],
+          "knob": [
+            0,
+            57,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "kumaBottomOffset": 180,
+        "kumaTop": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.9170188307762146,
+            0.8018662333488464,
+            0.5363958477973938,
+            0.8117647058823529
+          ],
+          "knob": [
+            0,
+            0,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "moving": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.9170188307762146,
+            0.8018662333488464,
+            0.5363958477973938,
+            0.8117647058823529
+          ],
+          "knob": [
+            0,
+            20.25,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "rested": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.7760570645332336,
+            0.6771095395088196,
+            0.47145068645477295,
+            0.5137254901960784
+          ],
+          "knob": [
+            0,
+            20.25,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        }
+      },
+      "scroll": 25,
+      "scrollLabels": [],
+      "verticalViewport": [
+        12,
+        60,
+        9
+      ],
+      "viewportWithTrailingNewline": [
+        308,
+        294
+      ],
+      "wide": {
+        "bodyBaselines": [
+          15.44,
+          35.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1,
+          2
+        ],
+        "lineStarts": [
+          0,
+          84
+        ],
+        "outerWidth": 650,
+        "rulerBaselines": [
+          15.439999999999998,
+          55.44
+        ],
+        "viewport": 638
+      }
+    },
+    "heldTrackScroll": 240,
+    "light": {
+      "bottom": 40,
+      "bottomLabels": [],
+      "cleared": {
+        "bodyBaselines": [],
+        "firstX": [],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [],
+        "outerWidth": 650,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 638
+      },
+      "empty": {
+        "bodyBaselines": [],
+        "firstX": [],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 308
+      },
+      "filled": {
+        "bodyBaselines": [
+          15.44,
+          35.44,
+          55.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1,
+          2,
+          3
+        ],
+        "lineStarts": [
+          0,
+          4,
+          8
+        ],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998,
+          35.44,
+          55.44
+        ],
+        "viewport": 308
+      },
+      "font": "Sarasa-Mono-SC-Regular",
+      "narrow": {
+        "bodyBaselines": [
+          15.44,
+          35.44,
+          55.44,
+          75.44,
+          95.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1
+        ],
+        "lineStarts": [
+          0,
+          36,
+          72,
+          108,
+          144
+        ],
+        "outerWidth": 320,
+        "rulerBaselines": [
+          15.439999999999998
+        ],
+        "viewport": 294
+      },
+      "rail": {
+        "drag": [
+          25,
+          39.81481481481484
+        ],
+        "empty": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [],
+          "knob": [
+            0,
+            57,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": false
+        },
+        "idle": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.27341464161872864,
+            0.5187909603118896,
+            0.8617818355560303,
+            0.8666666666666667
+          ],
+          "knob": [
+            0,
+            0,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "kumaBottom": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.35175955295562744,
+            0.5593253374099731,
+            0.8668839335441589,
+            0.6862745098039216
+          ],
+          "knob": [
+            0,
+            57,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "kumaBottomOffset": 180,
+        "kumaTop": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.35175955295562744,
+            0.5593253374099731,
+            0.8668839335441589,
+            0.6862745098039216
+          ],
+          "knob": [
+            0,
+            0,
+            14,
+            24
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "moving": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.35175955295562744,
+            0.5593253374099731,
+            0.8668839335441589,
+            0.6862745098039216
+          ],
+          "knob": [
+            0,
+            20.25,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        },
+        "rested": {
+          "frame": [
+            339,
+            0,
+            14,
+            81
+          ],
+          "ink": [
+            0.27341464161872864,
+            0.5187909603118896,
+            0.8617818355560303,
+            0.8666666666666667
+          ],
+          "knob": [
+            0,
+            20.25,
+            14,
+            48.6
+          ],
+          "part": 2,
+          "slot": [
+            0,
+            0,
+            14,
+            81
+          ],
+          "visible": true
+        }
+      },
+      "scroll": 25,
+      "scrollLabels": [],
+      "verticalViewport": [
+        12,
+        60,
+        9
+      ],
+      "viewportWithTrailingNewline": [
+        308,
+        294
+      ],
+      "wide": {
+        "bodyBaselines": [
+          15.44,
+          35.44
+        ],
+        "firstX": [
+          2,
+          9.5,
+          17
+        ],
+        "labels": [
+          1,
+          2
+        ],
+        "lineStarts": [
+          0,
+          84
+        ],
+        "outerWidth": 650,
+        "rulerBaselines": [
+          15.439999999999998,
+          55.44
+        ],
+        "viewport": 638
+      }
+    },
+    "longDraft": {
+      "characters": 41600,
+      "clear": {
+        "controls": 21,
+        "netHeapBytes": -783696,
+        "settledMs": 40.478584,
+        "synchronousMs": 0.348,
+        "views": 63
+      },
+      "collapse": {
+        "controls": 22,
+        "netHeapBytes": 61344,
+        "settledMs": 97.150708,
+        "synchronousMs": 59.605958,
+        "views": 64
+      },
+      "edit": {
+        "controls": 22,
+        "netHeapBytes": 23072,
+        "settledMs": 41.520583,
+        "synchronousMs": 1.422333,
+        "views": 64
+      },
+      "expand": {
+        "controls": 22,
+        "netHeapBytes": -58112,
+        "settledMs": 96.425125,
+        "synchronousMs": 58.178917,
+        "views": 64
+      },
+      "insert": {
+        "controls": 22,
+        "netHeapBytes": 2000944,
+        "settledMs": 101.093041,
+        "synchronousMs": 60.986541,
+        "views": 64
+      },
+      "scroll": {
+        "controls": 22,
+        "netHeapBytes": 319792,
+        "settledMs": 564.864833,
+        "synchronousMs": 0.195458,
+        "views": 64
+      }
+    }
+  },
+  "pairs": [
+    {
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 840560,
+          "settledMs": 45.760916,
+          "synchronousMs": 5.82075,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 440736,
+          "settledMs": 37.63775,
+          "synchronousMs": 0.055208,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 17184,
+          "settledMs": 41.449792,
+          "synchronousMs": 1.315458,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -21952,
+          "settledMs": 38.457625,
+          "synchronousMs": 0.013084,
+          "views": 64
+        }
+      },
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 802608,
+          "settledMs": 44.588291,
+          "synchronousMs": 5.732875,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 2964960,
+          "settledMs": 38.065583,
+          "synchronousMs": 0.0235,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 20720,
+          "settledMs": 41.458542,
+          "synchronousMs": 1.250042,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 7408,
+          "settledMs": 39.472625,
+          "synchronousMs": 0.015459,
+          "views": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 847408,
+          "settledMs": 43.849625,
+          "synchronousMs": 5.727042,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 440480,
+          "settledMs": 37.79875,
+          "synchronousMs": 0.026875,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16000,
+          "settledMs": 39.413375,
+          "synchronousMs": 1.2015,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 11376,
+          "settledMs": 39.8015,
+          "synchronousMs": 0.017084,
+          "views": 64
+        }
+      },
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 808080,
+          "settledMs": 44.742958,
+          "synchronousMs": 5.821583,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 437680,
+          "settledMs": 37.988958,
+          "synchronousMs": 0.025167,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 17184,
+          "settledMs": 41.477417,
+          "synchronousMs": 1.31975,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 9488,
+          "settledMs": 38.84425,
+          "synchronousMs": 0.014625,
+          "views": 64
+        }
+      }
+    },
+    {
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 840880,
+          "settledMs": 44.953459,
+          "synchronousMs": 5.801959,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 425472,
+          "settledMs": 38.2735,
+          "synchronousMs": 0.027125,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16384,
+          "settledMs": 41.407916,
+          "synchronousMs": 1.249541,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -22576,
+          "settledMs": 40.386792,
+          "synchronousMs": 0.016,
+          "views": 64
+        }
+      },
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 841440,
+          "settledMs": 47.093375,
+          "synchronousMs": 6.922542,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 444304,
+          "settledMs": 38.771167,
+          "synchronousMs": 0.03025,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16640,
+          "settledMs": 40.128292,
+          "synchronousMs": 1.3355,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 8768,
+          "settledMs": 39.481625,
+          "synchronousMs": 0.020417,
+          "views": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 842624,
+          "settledMs": 45.825375,
+          "synchronousMs": 6.342959,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 446880,
+          "settledMs": 39.009,
+          "synchronousMs": 0.034708,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16384,
+          "settledMs": 41.3825,
+          "synchronousMs": 1.217625,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 11328,
+          "settledMs": 39.464208,
+          "synchronousMs": 0.028625,
+          "views": 64
+        }
+      },
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 816080,
+          "settledMs": 45.814583,
+          "synchronousMs": 6.318167,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 444176,
+          "settledMs": 37.034458,
+          "synchronousMs": 0.035958,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16640,
+          "settledMs": 41.557959,
+          "synchronousMs": 1.378417,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 8768,
+          "settledMs": 39.988,
+          "synchronousMs": 0.025625,
+          "views": 64
+        }
+      }
+    },
+    {
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 847504,
+          "settledMs": 43.645125,
+          "synchronousMs": 6.425958,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 439584,
+          "settledMs": 37.963875,
+          "synchronousMs": 0.030708,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 18096,
+          "settledMs": 41.651542,
+          "synchronousMs": 1.428209,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -20144,
+          "settledMs": 39.51075,
+          "synchronousMs": 0.021958,
+          "views": 64
+        }
+      },
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 876272,
+          "settledMs": 43.940292,
+          "synchronousMs": 6.560417,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 444912,
+          "settledMs": 36.692083,
+          "synchronousMs": 0.031542,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 17184,
+          "settledMs": 41.525792,
+          "synchronousMs": 1.351333,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -20896,
+          "settledMs": 39.084041,
+          "synchronousMs": 0.022875,
+          "views": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 840768,
+          "settledMs": 47.379125,
+          "synchronousMs": 7.216,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 441904,
+          "settledMs": 37.348292,
+          "synchronousMs": 0.032625,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16640,
+          "settledMs": 41.44825,
+          "synchronousMs": 1.296458,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 7968,
+          "settledMs": 39.331834,
+          "synchronousMs": 0.027375,
+          "views": 64
+        }
+      },
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 837456,
+          "settledMs": 47.0775,
+          "synchronousMs": 6.8925,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 444864,
+          "settledMs": 39.802292,
+          "synchronousMs": 0.0325,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16640,
+          "settledMs": 41.602875,
+          "synchronousMs": 1.435125,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -20352,
+          "settledMs": 39.736,
+          "synchronousMs": 0.021625,
+          "views": 64
+        }
+      }
+    },
+    {
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 846496,
+          "settledMs": 47.140917,
+          "synchronousMs": 6.980917,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 441392,
+          "settledMs": 39.559417,
+          "synchronousMs": 0.028292,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16304,
+          "settledMs": 41.475875,
+          "synchronousMs": 1.303375,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -20272,
+          "settledMs": 38.53475,
+          "synchronousMs": 0.02075,
+          "views": 64
+        }
+      },
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 841856,
+          "settledMs": 47.536625,
+          "synchronousMs": 8.416541,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 435088,
+          "settledMs": 37.736042,
+          "synchronousMs": 0.031334,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": -12480,
+          "settledMs": 41.460667,
+          "synchronousMs": 1.295125,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 8768,
+          "settledMs": 39.691375,
+          "synchronousMs": 0.023791,
+          "views": 64
+        }
+      }
+    },
+    {
+      "before": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 839264,
+          "settledMs": 46.155542,
+          "synchronousMs": 6.708,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 2985712,
+          "settledMs": 52.525584,
+          "synchronousMs": 0.849,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16384,
+          "settledMs": 39.644333,
+          "synchronousMs": 1.288208,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": 12192,
+          "settledMs": 38.668541,
+          "synchronousMs": 0.022,
+          "views": 64
+        }
+      },
+      "after": {
+        "edit": {
+          "controls": 22,
+          "netHeapBytes": 874784,
+          "settledMs": 46.8585,
+          "synchronousMs": 6.608125,
+          "views": 64
+        },
+        "empty": {
+          "controls": 21,
+          "netHeapBytes": 453616,
+          "settledMs": 37.589083,
+          "synchronousMs": 0.040958,
+          "views": 63
+        },
+        "resize": {
+          "controls": 22,
+          "netHeapBytes": 16640,
+          "settledMs": 41.470417,
+          "synchronousMs": 1.289875,
+          "views": 64
+        },
+        "scroll": {
+          "controls": 22,
+          "netHeapBytes": -20352,
+          "settledMs": 40.431167,
+          "synchronousMs": 0.022875,
+          "views": 64
+        }
+      }
+    }
+  ]
+}

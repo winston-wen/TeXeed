@@ -1,0 +1,690 @@
+[
+  {
+    "baseline": {
+      "430-layout": {
+        "lane": 592,
+        "lineRanges": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            54
+          ],
+          [
+            54,
+            64
+          ]
+        ]
+      },
+      "430-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 671120,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 1.585333,
+        "visibleViews": 68
+      },
+      "430-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 786544,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 4.972458,
+        "visibleViews": 68
+      },
+      "620-layout": {
+        "lane": 620,
+        "lineRanges": [
+          [
+            0,
+            30
+          ],
+          [
+            30,
+            58
+          ],
+          [
+            58,
+            64
+          ]
+        ]
+      },
+      "620-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 2496368,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 27.483083,
+        "visibleViews": 68
+      },
+      "620-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 1855440,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.388417,
+        "visibleViews": 68
+      }
+    },
+    "candidate": {
+      "430-all": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 49616,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 65,
+        "timeMs": 1.231291,
+        "visibleViews": 68
+      },
+      "430-cross": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 49408,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.886416,
+        "visibleViews": 68
+      },
+      "430-layout": {
+        "lane": 592,
+        "lineRanges": [
+          [
+            0,
+            25
+          ],
+          [
+            25,
+            51
+          ],
+          [
+            51,
+            61
+          ]
+        ]
+      },
+      "430-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 33104,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 4.739708,
+        "visibleViews": 68
+      },
+      "430-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 49840,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 1.144917,
+        "visibleViews": 68
+      },
+      "620-all": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 63648,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 65,
+        "timeMs": 1.005083,
+        "visibleViews": 68
+      },
+      "620-cross": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 53760,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.551666,
+        "visibleViews": 68
+      },
+      "620-layout": {
+        "lane": 620,
+        "lineRanges": [
+          [
+            0,
+            27
+          ],
+          [
+            27,
+            55
+          ],
+          [
+            55,
+            61
+          ]
+        ]
+      },
+      "620-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 499248,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 7.596709,
+        "visibleViews": 68
+      },
+      "620-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 50640,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.766833,
+        "visibleViews": 68
+      },
+      "context-citing": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 37584,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 1.27225,
+        "visibleViews": 68
+      },
+      "context-citing-only": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 53056,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.821916,
+        "visibleViews": 68
+      },
+      "saved": [
+        {
+          "Id": "9b7e316d831c4b26a5a2f9e59cfa7da6",
+          "Label": "带提问的引文标签",
+          "Anchor": {
+            "TurnId": "context-citing",
+            "SegmentId": "@question:1",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        },
+        {
+          "Id": "0eeb372ee53f481ab8f8b71bc814868e",
+          "Label": "仅引文标签",
+          "Anchor": {
+            "TurnId": "context-citing-only",
+            "SegmentId": "@question:0",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        }
+      ],
+      "reopened": {
+        "context-citing": {
+          "scroll": 93.5,
+          "selection": 0,
+          "visible": true
+        },
+        "context-citing-only": {
+          "scroll": 93.5,
+          "selection": 0,
+          "visible": true
+        }
+      }
+    }
+  },
+  {
+    "candidate": {
+      "430-all": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 49488,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 65,
+        "timeMs": 1.229459,
+        "visibleViews": 68
+      },
+      "430-cross": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 49408,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.974875,
+        "visibleViews": 68
+      },
+      "430-layout": {
+        "lane": 592,
+        "lineRanges": [
+          [
+            0,
+            25
+          ],
+          [
+            25,
+            51
+          ],
+          [
+            51,
+            61
+          ]
+        ]
+      },
+      "430-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 33104,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 4.24875,
+        "visibleViews": 68
+      },
+      "430-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 49776,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 1.035208,
+        "visibleViews": 68
+      },
+      "620-all": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 63520,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 65,
+        "timeMs": 1.890584,
+        "visibleViews": 68
+      },
+      "620-cross": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 53696,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.798042,
+        "visibleViews": 68
+      },
+      "620-layout": {
+        "lane": 620,
+        "lineRanges": [
+          [
+            0,
+            27
+          ],
+          [
+            27,
+            55
+          ],
+          [
+            55,
+            61
+          ]
+        ]
+      },
+      "620-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 467056,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 12.093375,
+        "visibleViews": 68
+      },
+      "620-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 50704,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.930125,
+        "visibleViews": 68
+      },
+      "context-citing": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 33424,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 1.2755,
+        "visibleViews": 68
+      },
+      "context-citing-only": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 53056,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.824792,
+        "visibleViews": 68
+      },
+      "saved": [
+        {
+          "Id": "950f2771f4384050b7d8adfc990916b0",
+          "Label": "带提问的引文标签",
+          "Anchor": {
+            "TurnId": "context-citing",
+            "SegmentId": "@question:1",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        },
+        {
+          "Id": "fb91f26465734cf9aa4a240d7da557af",
+          "Label": "仅引文标签",
+          "Anchor": {
+            "TurnId": "context-citing-only",
+            "SegmentId": "@question:0",
+            "Offset": 18,
+            "Length": 4,
+            "Quote": "清晨开始",
+            "Revision": "CD2EF796E6D1C487F421560E00FF7C0CC8FD31DDC08B5382C12FA34E047FC4D9",
+            "TextOffset": 11
+          },
+          "FoldKeys": [],
+          "ContextBefore": "1. 北岸的观察记录从",
+          "ContextAfter": "，沿着河谷继续向东，经过两座桥和一段石阶，最后在山脚的旧路牌旁结"
+        }
+      ],
+      "reopened": {
+        "context-citing": {
+          "scroll": 93.5,
+          "selection": 0,
+          "visible": true
+        },
+        "context-citing-only": {
+          "scroll": 93.5,
+          "selection": 0,
+          "visible": true
+        }
+      }
+    },
+    "baseline": {
+      "430-layout": {
+        "lane": 592,
+        "lineRanges": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            54
+          ],
+          [
+            54,
+            64
+          ]
+        ]
+      },
+      "430-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 664064,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 1.372708,
+        "visibleViews": 68
+      },
+      "430-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 801392,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.529541,
+        "visibleViews": 68
+      },
+      "620-layout": {
+        "lane": 620,
+        "lineRanges": [
+          [
+            0,
+            30
+          ],
+          [
+            30,
+            58
+          ],
+          [
+            58,
+            64
+          ]
+        ]
+      },
+      "620-number": {
+        "enabled": [
+          false,
+          false,
+          true
+        ],
+        "heap": 2480112,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 0,
+        "timeMs": 38.085916,
+        "visibleViews": 68
+      },
+      "620-other": {
+        "enabled": [
+          true,
+          true,
+          true
+        ],
+        "heap": 1847872,
+        "labels": [
+          "为所选内容添加标签",
+          "复制",
+          "全选"
+        ],
+        "selection": 4,
+        "timeMs": 0.407667,
+        "visibleViews": 68
+      }
+    }
+  }
+]

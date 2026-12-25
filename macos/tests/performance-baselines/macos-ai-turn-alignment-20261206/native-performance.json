@@ -1,0 +1,444 @@
+{
+  "baselineCommit": "d183096",
+  "geometry": [
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationMenus": [
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ],
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        653,
+        21,
+        17
+      ],
+      "citationWidth": 511,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "\u6574\u7406\u8fd9\u4e00\u8f6e",
+        "\u8bf7 AI \u6539\u8fd9\u4e00\u8f6e",
+        "\u7f16\u8f91\u5386\u53f2"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 524,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "questionOrdinalInk": [
+        27,
+        23,
+        18,
+        17
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    },
+    {
+      "answerWidth": 295,
+      "citationLines": [
+        4,
+        4
+      ],
+      "citationMenus": [
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ],
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        677,
+        21,
+        17
+      ],
+      "citationWidth": 321,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "\u6574\u7406\u8fd9\u4e00\u8f6e",
+        "\u8bf7 AI \u6539\u8fd9\u4e00\u8f6e",
+        "\u7f16\u8f91\u5386\u53f2"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 334,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 430,
+      "questionOrdinalInk": [
+        27,
+        9,
+        18,
+        17
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 295
+    },
+    {
+      "answerWidth": 485,
+      "citationLines": [
+        3,
+        3
+      ],
+      "citationMenus": [
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ],
+        [
+          "\u4e3a\u6240\u9009\u5185\u5bb9\u6dfb\u52a0\u6807\u7b7e",
+          "\u590d\u5236",
+          "\u5168\u9009"
+        ]
+      ],
+      "citationOrdinalInk": [
+        24,
+        653,
+        21,
+        17
+      ],
+      "citationWidth": 511,
+      "foldedLeftHit": 9,
+      "footerDividerOffset": 41.999927043914795,
+      "footerMenu": [
+        "\u6574\u7406\u8fd9\u4e00\u8f6e",
+        "\u8bf7 AI \u6539\u8fd9\u4e00\u8f6e",
+        "\u7f16\u8f91\u5386\u53f2"
+      ],
+      "footerRowHeight": 26.5,
+      "footerWidth": 524,
+      "headingInkDelta": -0.34156218448828213,
+      "leftEdges": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "paneWidth": 620,
+      "questionOrdinalInk": [
+        27,
+        23,
+        18,
+        17
+      ],
+      "tableDocumentWidth": 645,
+      "tableWidth": 485
+    }
+  ],
+  "medians": {
+    "620/baseline": {
+      "initialMilliseconds": 8.921917,
+      "settledMilliseconds": 14.504667000000012,
+      "visibleControls": 26,
+      "heapDeltaBytes": 4248576
+    },
+    "620/candidate": {
+      "initialMilliseconds": 8.4705,
+      "settledMilliseconds": 14.787875000000014,
+      "visibleControls": 26,
+      "heapDeltaBytes": 4440064
+    },
+    "430/baseline": {
+      "initialMilliseconds": 2.035833,
+      "settledMilliseconds": 4.448457999999988,
+      "visibleControls": 26,
+      "heapDeltaBytes": -978256
+    },
+    "430/candidate": {
+      "initialMilliseconds": 2.22075,
+      "settledMilliseconds": 6.457458000000003,
+      "visibleControls": 26,
+      "heapDeltaBytes": -976608
+    }
+  },
+  "samples": [
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "heapDeltaBytes": 4421792,
+      "initialMilliseconds": 7.005917,
+      "paneWidth": 620,
+      "settledMilliseconds": 10.340042000000011,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "heapDeltaBytes": -1102448,
+      "initialMilliseconds": 2.044833,
+      "paneWidth": 430,
+      "settledMilliseconds": 6.457458000000003,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "heapDeltaBytes": 4007536,
+      "initialMilliseconds": 11.804625,
+      "paneWidth": 620,
+      "settledMilliseconds": 15.098333999999994,
+      "visibleControls": 26
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "heapDeltaBytes": -844048,
+      "initialMilliseconds": 2.058375,
+      "paneWidth": 430,
+      "settledMilliseconds": 10.867750000000001,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "heapDeltaBytes": 4002896,
+      "initialMilliseconds": 12.270125,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.58458300000001,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "heapDeltaBytes": -725392,
+      "initialMilliseconds": 1.991542,
+      "paneWidth": 430,
+      "settledMilliseconds": 3.998750000000001,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "heapDeltaBytes": 4451232,
+      "initialMilliseconds": 7.312958,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.787875000000014,
+      "visibleControls": 26
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "heapDeltaBytes": -982736,
+      "initialMilliseconds": 2.004417,
+      "paneWidth": 430,
+      "settledMilliseconds": 12.445541999999989,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "heapDeltaBytes": 4449952,
+      "initialMilliseconds": 10.783208,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.554791999999992,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "heapDeltaBytes": -976608,
+      "initialMilliseconds": 2.872458,
+      "paneWidth": 430,
+      "settledMilliseconds": 13.071458000000007,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "heapDeltaBytes": 4248576,
+      "initialMilliseconds": 8.95125,
+      "paneWidth": 620,
+      "settledMilliseconds": 10.71716699999999,
+      "visibleControls": 26
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "heapDeltaBytes": -1087120,
+      "initialMilliseconds": 1.962625,
+      "paneWidth": 430,
+      "settledMilliseconds": 9.769833000000006,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "heapDeltaBytes": 4260208,
+      "initialMilliseconds": 7.511042,
+      "paneWidth": 620,
+      "settledMilliseconds": 15.601875000000007,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "heapDeltaBytes": -978256,
+      "initialMilliseconds": 1.948083,
+      "paneWidth": 430,
+      "settledMilliseconds": 2.700542000000013,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "heapDeltaBytes": 4201744,
+      "initialMilliseconds": 11.150208,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.725042000000002,
+      "visibleControls": 26
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "heapDeltaBytes": -838864,
+      "initialMilliseconds": 2.889083,
+      "paneWidth": 430,
+      "settledMilliseconds": 8.681125000000009,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "heapDeltaBytes": 4453536,
+      "initialMilliseconds": 11.245125,
+      "paneWidth": 620,
+      "settledMilliseconds": 23.463707999999997,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "heapDeltaBytes": -982720,
+      "initialMilliseconds": 2.703041,
+      "paneWidth": 430,
+      "settledMilliseconds": 5.9199999999999875,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "heapDeltaBytes": 4265008,
+      "initialMilliseconds": 7.194875,
+      "paneWidth": 620,
+      "settledMilliseconds": 13.774041000000011,
+      "visibleControls": 26
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "heapDeltaBytes": -979456,
+      "initialMilliseconds": 2.076542,
+      "paneWidth": 430,
+      "settledMilliseconds": 11.844957999999991,
+      "visibleControls": 26
+    },
+    {
+      "pair": 6,
+      "variant": "baseline",
+      "heapDeltaBytes": 3993264,
+      "initialMilliseconds": 8.123708,
+      "paneWidth": 620,
+      "settledMilliseconds": 14.504667000000012,
+      "visibleControls": 26
+    },
+    {
+      "pair": 6,
+      "variant": "baseline",
+      "heapDeltaBytes": -723280,
+      "initialMilliseconds": 2.206625,
+      "paneWidth": 430,
+      "settledMilliseconds": 3.3418749999999875,
+      "visibleControls": 26
+    },
+    {
+      "pair": 6,
+      "variant": "candidate",
+      "heapDeltaBytes": 4440064,
+      "initialMilliseconds": 8.4705,
+      "paneWidth": 620,
+      "settledMilliseconds": 16.163040999999993,
+      "visibleControls": 26
+    },
+    {
+      "pair": 6,
+      "variant": "candidate",
+      "heapDeltaBytes": -974384,
+      "initialMilliseconds": 2.22075,
+      "paneWidth": 430,
+      "settledMilliseconds": 4.768291000000005,
+      "visibleControls": 26
+    },
+    {
+      "pair": 7,
+      "variant": "candidate",
+      "heapDeltaBytes": 4170384,
+      "initialMilliseconds": 8.426542,
+      "paneWidth": 620,
+      "settledMilliseconds": 15.080083000000002,
+      "visibleControls": 26
+    },
+    {
+      "pair": 7,
+      "variant": "candidate",
+      "heapDeltaBytes": -723600,
+      "initialMilliseconds": 2.056542,
+      "paneWidth": 430,
+      "settledMilliseconds": 4.300207999999998,
+      "visibleControls": 26
+    },
+    {
+      "pair": 7,
+      "variant": "baseline",
+      "heapDeltaBytes": 4249936,
+      "initialMilliseconds": 8.921917,
+      "paneWidth": 620,
+      "settledMilliseconds": 13.411209000000014,
+      "visibleControls": 26
+    },
+    {
+      "pair": 7,
+      "variant": "baseline",
+      "heapDeltaBytes": -980544,
+      "initialMilliseconds": 2.035833,
+      "paneWidth": 430,
+      "settledMilliseconds": 4.448457999999988,
+      "visibleControls": 26
+    }
+  ]
+}

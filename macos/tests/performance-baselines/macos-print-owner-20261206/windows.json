@@ -1,0 +1,33 @@
+{
+  "revision": "2235abb",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "fixturePageSizesPoints": [[612, 792], [792, 612], [288, 432]],
+  "conditions": "Original WPF application on a private Win32 desktop. The same physical Control+P input was observed at the Win32 and PreviewKeyDown boundaries on all three opens. The run took 10.13 seconds.",
+  "pageOne": {
+    "selectedPage": 1,
+    "previewMarkers": ["red page", "green lower-left annotation"],
+    "readerDisabledWhileModal": true,
+    "readerClicksDeliveredWhileModal": 0,
+    "readerPageChangedWhileModal": false,
+    "readerScrollPositionChangedWhileModal": false,
+    "readerScrollAfterCancelDIP": 472
+  },
+  "pageThree": {
+    "selectedPage": 3,
+    "previewMarker": "#009900"
+  },
+  "visibleArea": {
+    "selectedPage": 3,
+    "readingZoomPercent": 200.51,
+    "readerScrollDIP": 384,
+    "sourceRectTopLeftPoints": [76.6805, 221.8570, 134.1209, 176.5516],
+    "largePreviewMarkers": ["green page area", "white band below it"]
+  },
+  "scopeValidationSourceAudit": {
+    "scenario": "Enter 0 for the custom Single Page scale, then switch to 2-up.",
+    "Windows": "ReadOptions validates the Single Page scale regardless of the layout and clears the preview on an invalid value.",
+    "macOS": "ReadOptions validates the scale only in Single Page mode. Two-up keeps rendering and the invalid value remains available for editing on return.",
+    "verification": "Source inspection in src/TeXeed.App/PdfPrintWindow.xaml.cs and src/TeXeed.Mac/Sources/TeXeedMac/AdvancedPrintWindow.swift."
+  },
+  "physicalJobs": 0
+}

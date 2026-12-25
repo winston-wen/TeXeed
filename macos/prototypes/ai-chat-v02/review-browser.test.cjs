@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright'));}catch{console.log('SKIP browser test: Playwright not available');process.exit(0)}
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.TEXEED_BROWSER_PATH?{executablePath:process.env.TEXEED_BROWSER_PATH}:{})});try{
+ const page=await browser.newPage({viewport:{width:1200,height:850}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=review&test=1');
+ const p=page.locator('.answer p[data-review-block]').first();await p.waitFor();assert.equal(await p.evaluate(e=>e.isContentEditable),false);let text=await p.innerText();await p.click();await page.keyboard.insertText('不应写入');assert.equal(await p.innerText(),text);
+ await p.evaluate(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n=w.nextNode();const r=document.createRange();r.setStart(n,0);r.setEnd(n,Math.min(n.length,2));const s=getSelection();s.removeAllRanges();s.addRange(r)});await page.waitForTimeout(100);await page.locator('#review-comment').click();await page.locator('.review-dialog textarea').fill('批注测试');await page.locator('.review-dialog button[value="save"]').click();await page.waitForFunction(()=>current().turns[0].reviewDraft.comments.some(c=>c.text==='批注测试'),null,{timeout:3000});
+ await page.locator('#composer').fill('保留待发送草稿');await page.reload();assert.equal(await page.locator('#composer').inputValue(),'保留待发送草稿');assert.equal(await page.locator('.answer p[data-review-block]').first().evaluate(e=>e.isContentEditable),false);await page.locator('#review-open').click().catch(()=>{});assert.equal(await page.evaluate(()=>current().turns[0].reviewDraft.comments.some(c=>c.text==='批注测试')),true);assert.deepEqual(errors,[]);console.log('PASS read-only response, comments and saved draft');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

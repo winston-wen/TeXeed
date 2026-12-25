@@ -1,0 +1,1 @@
+"甲 Aa 汉字 *斜体 ItalA*，_ItalB 斜字_。\n\n乙 Aa 汉字 **强调 BoldA**，__BoldB 粗字__。\n\n丙 Aa 汉字 ~单波浪 TildA~，~~删除线 TildB~~。\n\n丁 Aa 汉字 ^上标 Sup^，++双加号 Plus++，==高亮 Mark==。\n\n戊 Aa 汉字 *邻链 ItalC*[本地 Link](#fixture-local)$x^2+1$**邻式 BoldC**，终点 END。"

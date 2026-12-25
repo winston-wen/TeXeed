@@ -1,0 +1,3709 @@
+{
+  "dateLocal": "2026-12-06",
+  "method": {
+    "macOS": "27.2.1",
+    "build": "26B7131",
+    "hardware": "Apple M6 arm64",
+    "actualAppKitMouse": true,
+    "windowPoints": [
+      850,
+      650
+    ],
+    "appActivationPolicy": "prohibited",
+    "fixtureSHA256": "367df18ae83d72b4c2a79e982e567910c7822b4853c489e4978d5d3f006862cd",
+    "fixtureText": "\\documentclass{article}\n\\begin{document}\nFirst source line.\nSecond source line.\n\\end{document}",
+    "nativeSwiftFlags": [
+      "-O",
+      "-j",
+      "4"
+    ],
+    "warmupPairExcluded": true,
+    "foregroundContextChanged": false,
+    "menuPresentation": "Real NSMenu.didBeginTrackingNotification then invoke the source Copy item after canceling native tracking",
+    "settlingAfterDispatchMilliseconds": 45
+  },
+  "windows": {
+    "revision": "2235abb",
+    "evidence": "https://github.com/winston-wen/TeXeed/actions/runs/47616078843/job/145976385827",
+    "reversed": {
+      "selectionBefore": [
+        45,
+        23
+      ],
+      "selectionAfterPress": [
+        45,
+        0
+      ],
+      "clipboard": "First source line.\r\n"
+    },
+    "caretOnly": {
+      "selectionBefore": [
+        65,
+        0
+      ],
+      "selectionAfterPress": [
+        65,
+        0
+      ],
+      "clipboard": "Second source line.\r\n"
+    }
+  },
+  "baselineCommit": "a6620d6",
+  "warmupPairs": 1,
+  "pairs": [
+    {
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 76.074959,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 4.338292,
+          "netLiveMallocBytes": 3301504,
+          "pressReturnedMs": 75.988625,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 123.700792,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 69.049084,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.206,
+          "netLiveMallocBytes": 5872,
+          "pressReturnedMs": 0.023834,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 119.219917,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 63.434792,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.311167,
+          "netLiveMallocBytes": -74240,
+          "pressReturnedMs": 0.103542,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 113.538125,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 60.733292,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.315667,
+          "netLiveMallocBytes": -53040,
+          "pressReturnedMs": 0.11925,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 110.876417,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.57125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.20125,
+          "netLiveMallocBytes": 34928,
+          "pressReturnedMs": 0.017583,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 123.769666,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 70.086833,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.255792,
+          "netLiveMallocBytes": 87648,
+          "pressReturnedMs": 0.073958,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 120.24,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      },
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.64125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 4.262834,
+          "netLiveMallocBytes": 3308992,
+          "pressReturnedMs": 73.5445,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 120.747334,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.100792,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -4112,
+          "pressReturnedMs": 0.08575,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.31525,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.048917,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -82208,
+          "pressReturnedMs": 0.036584,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.152417,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.101209,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -65392,
+          "pressReturnedMs": 0.070584,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 46.248042,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.194125,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 6672,
+          "pressReturnedMs": 0.143084,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.291375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.6355,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 6112,
+          "pressReturnedMs": 0.546542,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 49.81,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 82.67025,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 7.443542,
+          "netLiveMallocBytes": 3299968,
+          "pressReturnedMs": 82.580792,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 130.830667,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.08525,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -8208,
+          "pressReturnedMs": 0.074833,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.294917,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.062084,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -86368,
+          "pressReturnedMs": 0.051917,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.157875,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.109916,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -67248,
+          "pressReturnedMs": 0.076458,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.332416,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.147583,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 10208,
+          "pressReturnedMs": 0.103333,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.248125,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.608958,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 11248,
+          "pressReturnedMs": 0.523375,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 46.2115,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      },
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 81.027709,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 6.140459,
+          "netLiveMallocBytes": 3302544,
+          "pressReturnedMs": 80.907,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 127.355917,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 69.256458,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.277083,
+          "netLiveMallocBytes": 14608,
+          "pressReturnedMs": 0.02875,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 119.516375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 64.376708,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.287292,
+          "netLiveMallocBytes": -75200,
+          "pressReturnedMs": 0.097583,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 110.656833,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 63.004667,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.31375,
+          "netLiveMallocBytes": -67152,
+          "pressReturnedMs": 0.108,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 113.122667,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 71.141959,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.203959,
+          "netLiveMallocBytes": 19856,
+          "pressReturnedMs": 0.017459,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 121.286459,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 68.141334,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.256625,
+          "netLiveMallocBytes": 62176,
+          "pressReturnedMs": 0.07525,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 118.381209,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 78.74325,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.210458,
+          "netLiveMallocBytes": 3319328,
+          "pressReturnedMs": 78.633167,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 126.072292,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 62.873708,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.219833,
+          "netLiveMallocBytes": 7840,
+          "pressReturnedMs": 0.025708,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 113.032875,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 66.6375,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.29425,
+          "netLiveMallocBytes": -76832,
+          "pressReturnedMs": 0.101834,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 112.895834,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 66.918917,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.309,
+          "netLiveMallocBytes": -52640,
+          "pressReturnedMs": 0.104959,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 117.102709,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 69.3465,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.216417,
+          "netLiveMallocBytes": 14560,
+          "pressReturnedMs": 0.018958,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 119.577583,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 67.556125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.291041,
+          "netLiveMallocBytes": 59616,
+          "pressReturnedMs": 0.078375,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 117.745458,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      },
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 81.223625,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 6.730125,
+          "netLiveMallocBytes": 3300304,
+          "pressReturnedMs": 81.0885,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 129.943166,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.072125,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -8208,
+          "pressReturnedMs": 0.061541,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.326,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.066708,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -86304,
+          "pressReturnedMs": 0.05275,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.151792,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.096083,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -68784,
+          "pressReturnedMs": 0.065,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.401333,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.158125,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 10464,
+          "pressReturnedMs": 0.112958,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 48.25075,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.594667,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 7696,
+          "pressReturnedMs": 0.509167,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 47.492917,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 81.056875,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.828459,
+          "netLiveMallocBytes": 3291584,
+          "pressReturnedMs": 80.937209,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 127.032625,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.086167,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -8256,
+          "pressReturnedMs": 0.073375,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.3095,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.0725,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -82272,
+          "pressReturnedMs": 0.061459,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.164084,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 2.255416,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -64464,
+          "pressReturnedMs": 2.204,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 48.336,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.188875,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 10464,
+          "pressReturnedMs": 0.133833,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.291791,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.62125,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 1744,
+          "pressReturnedMs": 0.535375,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 48.290666,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      },
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 78.612583,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.024417,
+          "netLiveMallocBytes": 3304160,
+          "pressReturnedMs": 78.540917,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 127.10525,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 65.850792,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.229875,
+          "netLiveMallocBytes": -3552,
+          "pressReturnedMs": 0.026042,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 115.957042,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 66.672416,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.356833,
+          "netLiveMallocBytes": -49856,
+          "pressReturnedMs": 0.136583,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 116.794833,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 63.995208,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.204791,
+          "netLiveMallocBytes": -66944,
+          "pressReturnedMs": 0.068583,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 114.1415,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.989583,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.201958,
+          "netLiveMallocBytes": 12912,
+          "pressReturnedMs": 0.019666,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 124.132041,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 74.668375,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.233583,
+          "netLiveMallocBytes": 53392,
+          "pressReturnedMs": 0.065458,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 124.800375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 83.524125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.618625,
+          "netLiveMallocBytes": 3306496,
+          "pressReturnedMs": 83.412417,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 128.936209,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.033167,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.241167,
+          "netLiveMallocBytes": 35472,
+          "pressReturnedMs": 0.021375,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 123.212208,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 62.235125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.268542,
+          "netLiveMallocBytes": -74352,
+          "pressReturnedMs": 0.091792,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 112.35,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 62.170959,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.350625,
+          "netLiveMallocBytes": -52816,
+          "pressReturnedMs": 0.119,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 112.362959,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.513959,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.184334,
+          "netLiveMallocBytes": 21680,
+          "pressReturnedMs": 0.014792,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 123.643459,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 75.606708,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.255083,
+          "netLiveMallocBytes": 40464,
+          "pressReturnedMs": 0.069333,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 125.737958,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      },
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 75.64175,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.734083,
+          "netLiveMallocBytes": 3286320,
+          "pressReturnedMs": 75.559666,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 124.31275,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.072583,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -4112,
+          "pressReturnedMs": 0.057458,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.253125,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.050666,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -82208,
+          "pressReturnedMs": 0.035666,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 47.597708,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 2.559041,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -66736,
+          "pressReturnedMs": 2.530625,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 52.764833,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.1895,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 14400,
+          "pressReturnedMs": 0.135459,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.312834,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.622833,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 10768,
+          "pressReturnedMs": 0.536792,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.725417,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 79.85675,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 5.816708,
+          "netLiveMallocBytes": 3301200,
+          "pressReturnedMs": 79.78225,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 125.954,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.066917,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -7808,
+          "pressReturnedMs": 0.05775,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 47.619875,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 2.059542,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -86768,
+          "pressReturnedMs": 2.023334,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 52.175917,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.068792,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -68176,
+          "pressReturnedMs": 0.05925,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.285667,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.184292,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 6672,
+          "pressReturnedMs": 0.133459,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.38375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.570208,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 9120,
+          "pressReturnedMs": 0.4875,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.638292,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      },
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 69.518125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 4.369583,
+          "netLiveMallocBytes": 3305568,
+          "pressReturnedMs": 69.4325,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 114.751875,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 57.390166,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.139708,
+          "netLiveMallocBytes": 9104,
+          "pressReturnedMs": 0.015875,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 107.46525,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 60.83225,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.234833,
+          "netLiveMallocBytes": -84976,
+          "pressReturnedMs": 0.07525,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 110.919875,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 60.3895,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.201208,
+          "netLiveMallocBytes": -67952,
+          "pressReturnedMs": 0.065167,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 110.52225,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 68.814458,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.190583,
+          "netLiveMallocBytes": 17664,
+          "pressReturnedMs": 0.019333,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 118.965375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 63.951084,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.241334,
+          "netLiveMallocBytes": 55440,
+          "pressReturnedMs": 0.068584,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 114.080084,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      }
+    },
+    {
+      "candidate": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 77.568708,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 4.199,
+          "netLiveMallocBytes": 3301856,
+          "pressReturnedMs": 77.47975,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 123.395917,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 61.52625,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.214792,
+          "netLiveMallocBytes": 15616,
+          "pressReturnedMs": 0.022167,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 111.775625,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 62.836959,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.27375,
+          "netLiveMallocBytes": -69792,
+          "pressReturnedMs": 0.09275,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 108.143625,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 78.187667,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.37275,
+          "netLiveMallocBytes": -48672,
+          "pressReturnedMs": 0.122375,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 128.4,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "Second source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 73.171458,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.206833,
+          "netLiveMallocBytes": 7872,
+          "pressReturnedMs": 0.020208,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            65,
+            0
+          ],
+          "settledMs": 123.320375,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 68.050125,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "release",
+          "menuStartMs": 0.237792,
+          "netLiveMallocBytes": 52464,
+          "pressReturnedMs": 0.070375,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 118.188625,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        }
+      },
+      "baseline": {
+        "bodyRight": {
+          "controlsBefore": 0,
+          "copied": "First source line.\r\n",
+          "enabled": {
+            "全选": true,
+            "减少缩进": true,
+            "切换注释": true,
+            "剪切": true,
+            "增加缩进": true,
+            "复制": true,
+            "批注到当前会话": true,
+            "撤销": false,
+            "替换": true,
+            "查找": true,
+            "格式化文档": true,
+            "粘贴": true,
+            "重做": false
+          },
+          "inputReturnedMs": 74.494541,
+          "items": [
+            "批注到当前会话",
+            "—",
+            "撤销",
+            "重做",
+            "—",
+            "剪切",
+            "复制",
+            "粘贴",
+            "全选",
+            "—",
+            "切换注释",
+            "增加缩进",
+            "减少缩进",
+            "查找",
+            "替换",
+            "格式化文档"
+          ],
+          "menuPhase": "press",
+          "menuStartMs": 4.329583,
+          "netLiveMallocBytes": 3307776,
+          "pressReturnedMs": 74.389416,
+          "selection": [
+            45,
+            0
+          ],
+          "selectionAfterPress": [
+            45,
+            0
+          ],
+          "selectionAtMenuOpening": [
+            45,
+            0
+          ],
+          "settledMs": 120.72075,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.131292,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -8208,
+          "pressReturnedMs": 0.112917,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.360083,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "controlReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.044041,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -86304,
+          "pressReturnedMs": 0.033291,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 50.188708,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "crossingDraft": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.082375,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": -68496,
+          "pressReturnedMs": 0.057375,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 46.507916,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        },
+        "foregroundChanged": false,
+        "rightCaret": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.216542,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 976,
+          "pressReturnedMs": 0.160417,
+          "selection": [
+            65,
+            0
+          ],
+          "selectionAfterPress": [
+            65,
+            0
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 47.278209,
+          "visibleControls": 0,
+          "visibleEditorViews": 12
+        },
+        "rightReverse": {
+          "controlsBefore": 0,
+          "copied": "上一次",
+          "enabled": {},
+          "inputReturnedMs": 0.570916,
+          "items": [],
+          "menuPhase": "",
+          "menuStartMs": null,
+          "netLiveMallocBytes": 14080,
+          "pressReturnedMs": 0.488458,
+          "selection": [
+            45,
+            23
+          ],
+          "selectionAfterPress": [
+            45,
+            23
+          ],
+          "selectionAtMenuOpening": null,
+          "settledMs": 46.838208,
+          "visibleControls": 0,
+          "visibleEditorViews": 11
+        }
+      }
+    }
+  ]
+}

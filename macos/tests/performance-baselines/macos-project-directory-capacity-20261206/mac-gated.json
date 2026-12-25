@@ -1,0 +1,23 @@
+{
+  "generation": {
+    "hiddenWindow": true,
+    "latestQuery": "capacity-9999.txt",
+    "newRevision": true,
+    "oneWorkerAtATime": true,
+    "sourceClickWhileScanning": true,
+    "sourceFocusAndCaretKept": true,
+    "staleSnapshotSkipped": true,
+    "watcherAddedFile": true
+  },
+  "projectSwitch": {
+    "hiddenWindow": true,
+    "newProjectQuery": "second-only",
+    "oldRowsNeverReturned": true,
+    "oldScanCancelled": true
+  },
+  "reopenExpanded": {
+    "hiddenWindow": true,
+    "reopenedExpandedFolders": 24,
+    "reopenedRows": 2425
+  }
+}

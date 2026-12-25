@@ -1,0 +1,1978 @@
+{
+  "distant": {
+    "backward": [
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          316.04999999999995,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          276.54999999999995,
+          240.54999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1193.175
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          316.04999999999995,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          276.54999999999995,
+          240.54999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1193.175
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          314.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          275,
+          228
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 477.5633333333333,
+        "y": 1193.175
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          314.5,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          275,
+          235.0999999999999
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1193.175
+      },
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          314.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          275,
+          228
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1193.175
+      },
+      {
+        "commandFocused": false,
+        "focus": "pre",
+        "focusRect": [
+          56,
+          39.5,
+          645,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          503
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 79.625
+      }
+    ],
+    "bottomClippedAfter": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        542.5,
+        120,
+        36.5
+      ],
+      "popup": false,
+      "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+      "verticalEdges": [
+        503,
+        0
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 965.425
+    },
+    "forward": [
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          542.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          503,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 965.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          542.5,
+          140.36400000000003,
+          29.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          503,
+          7.099999999999909
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 965.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          542.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          503,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 477.5633333333333,
+        "y": 965.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          543.8,
+          37,
+          22.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          504.29999999999995,
+          12.799999999999955
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 965.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          543.8,
+          37,
+          22.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          504.29999999999995,
+          12.799999999999955
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 965.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "post",
+        "focusRect": [
+          78,
+          498,
+          618,
+          79
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 26。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          458.5,
+          2
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1093.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          535.5,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          496,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 1193.175
+      }
+    ],
+    "initial": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        119.125,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "[1]\t测试",
+      "verticalEdges": [
+        79.625,
+        423.375
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "topClippedAfter": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        39.5,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        0,
+        503
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 79.625
+    }
+  },
+  "distant-status": {
+    "backward": [
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          297.54999999999995,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          258.04999999999995,
+          240.54999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1211.675
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          297.54999999999995,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          258.04999999999995,
+          240.54999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1211.675
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          296,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          256.5,
+          228
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 477.5633333333333,
+        "y": 1211.675
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          296,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          256.5,
+          235.0999999999999
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1211.675
+      },
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          296,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          256.5,
+          228
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1211.675
+      },
+      {
+        "commandFocused": false,
+        "focus": "pre",
+        "focusRect": [
+          56,
+          39.5,
+          645,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          484.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 79.625
+      }
+    ],
+    "bottomClippedAfter": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        524,
+        120,
+        36.5
+      ],
+      "popup": false,
+      "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+      "verticalEdges": [
+        484.5,
+        0
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 983.925
+    },
+    "forward": [
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          524,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          484.5,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 983.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          524,
+          140.36400000000003,
+          29.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          484.5,
+          7.099999999999909
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 983.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          524,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          484.5,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 477.5633333333333,
+        "y": 983.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          525.3,
+          37,
+          22.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          485.79999999999995,
+          12.799999999999955
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 983.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          525.3,
+          37,
+          22.400000000000006
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 23。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          485.79999999999995,
+          12.799999999999955
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 983.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "post",
+        "focusRect": [
+          78,
+          479.5,
+          618,
+          79
+        ],
+        "popup": false,
+        "topText": "",
+        "verticalEdges": [
+          440,
+          2
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1111.925
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          517,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "表前远距离段落 29。仅用于隔离键盘测试。",
+        "verticalEdges": [
+          477.5,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 1211.675
+      }
+    ],
+    "initial": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        119.125,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "[1]\t测试",
+      "verticalEdges": [
+        79.625,
+        404.875
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "topClippedAfter": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        39.5,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        0,
+        484.5
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 79.625
+    }
+  },
+  "locked": {
+    "escape": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": false,
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        383
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 56.125
+    },
+    "initial": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": true,
+      "popupRect": [
+        209,
+        196,
+        208,
+        40.5
+      ],
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        383
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 56.125
+    },
+    "open": {
+      "commandFocused": true,
+      "commandRect": [
+        282,
+        202,
+        124,
+        28.5
+      ],
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": true,
+      "popupRect": [
+        209,
+        196,
+        208,
+        40.5
+      ],
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        383
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 56.125
+    }
+  },
+  "locked-status": {
+    "escape": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": false,
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        364.5
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 56.125
+    },
+    "initial": {
+      "commandFocused": false,
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": true,
+      "popupRect": [
+        209,
+        196,
+        208,
+        40.5
+      ],
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        364.5
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 56.125
+    },
+    "open": {
+      "commandFocused": true,
+      "commandRect": [
+        282,
+        202,
+        124,
+        28.5
+      ],
+      "focus": "table-text",
+      "focusRect": [
+        209,
+        159.5,
+        120,
+        36.5
+      ],
+      "popup": true,
+      "popupRect": [
+        209,
+        196,
+        208,
+        40.5
+      ],
+      "topText": "2026-12-05 (+8) 10:00:00 发送",
+      "verticalEdges": [
+        120,
+        364.5
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 56.125
+    }
+  },
+  "normal": {
+    "afterReply": [
+      {
+        "commandFocused": false,
+        "focus": "reader",
+        "focusRect": [
+          8,
+          19.875,
+          736,
+          738.5
+        ],
+        "focusedText": "[2]\t下一轮测试",
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          -19.625,
+          -179.375
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "2026-12-05 (+0) 02:00:00 发送",
+        "focusRect": [
+          56,
+          488.375,
+          684,
+          26.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reader",
+        "focusRect": [
+          8,
+          19.875,
+          736,
+          738.5
+        ],
+        "focusedText": "独立下一轮正文。",
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          -19.625,
+          -179.375
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          535.5,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          496,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "AI 对话输入",
+        "focusRect": [
+          54,
+          592,
+          676,
+          60
+        ],
+        "popup": false,
+        "topText": "￼",
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      }
+    ],
+    "backward": [
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          43.299999999999955,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          3.8000000000000114,
+          513.3
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          43.299999999999955,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          3.8000000000000114,
+          513.3
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          42,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          2.5,
+          500.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 477.5633333333333,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          42,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          2.5,
+          507.6
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          42,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          2.5,
+          500.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 173.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "pre",
+        "focusRect": [
+          56,
+          39.5,
+          645,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          503
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 79.625
+      }
+    ],
+    "beforeFirstLeft": {
+      "commandFocused": false,
+      "focus": "甲",
+      "focusRect": [
+        68,
+        137.29999999999995,
+        37,
+        22.399999999999977
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        97.80000000000001,
+        419.29999999999995
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 79.625
+    },
+    "firstLeft": {
+      "commandFocused": false,
+      "focus": "甲",
+      "focusRect": [
+        68,
+        137.29999999999995,
+        37,
+        22.399999999999977
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        97.80000000000001,
+        419.29999999999995
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 79.625
+    },
+    "forward": [
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          196,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          346.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          196,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          353.6
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          196,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          346.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 477.5633333333333,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          197.3,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          157.8,
+          359.29999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          197.3,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          157.8,
+          359.29999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "post",
+        "focusRect": [
+          78,
+          279.625,
+          618,
+          79
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          240.125,
+          220.375
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          416.75,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          377.25,
+          118.75
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          539.5
+        ],
+        "x": 0,
+        "y": 19.625
+      }
+    ],
+    "initial": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        99.5,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "[1]\t测试",
+      "verticalEdges": [
+        60,
+        443
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        539.5
+      ],
+      "x": 0,
+      "y": 19.625
+    }
+  },
+  "normal-status": {
+    "afterReply": [
+      {
+        "commandFocused": false,
+        "focus": "reader",
+        "focusRect": [
+          8,
+          19.875,
+          736,
+          738.5
+        ],
+        "focusedText": "[2]\t下一轮测试",
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          -19.625,
+          -197.875
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "2026-12-05 (+0) 02:00:00 发送",
+        "focusRect": [
+          56,
+          488.375,
+          684,
+          26.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reader",
+        "focusRect": [
+          8,
+          19.875,
+          736,
+          738.5
+        ],
+        "focusedText": "独立下一轮正文。",
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          -19.625,
+          -197.875
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          517,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          477.5,
+          0
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 192.125
+      },
+      {
+        "commandFocused": false,
+        "focus": "AI 对话输入",
+        "focusRect": [
+          54,
+          592,
+          676,
+          60
+        ],
+        "popup": false,
+        "topText": "￼",
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 192.125
+      }
+    ],
+    "backward": [
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          39.5,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          498.5999999999999
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 177.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          39.5,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          498.5999999999999
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 177.425
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581.0633333333333,
+          39.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          484.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 477.5,
+        "y": 176.125
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          39.5,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          491.6
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 176.125
+      },
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          39.5,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          484.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 176.125
+      },
+      {
+        "commandFocused": false,
+        "focus": "pre",
+        "focusRect": [
+          56,
+          39.5,
+          645,
+          36.5
+        ],
+        "popup": false,
+        "topText": "￼",
+        "verticalEdges": [
+          0,
+          484.5
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 79.625
+      }
+    ],
+    "beforeFirstLeft": {
+      "commandFocused": false,
+      "focus": "甲",
+      "focusRect": [
+        68,
+        137.29999999999995,
+        37,
+        22.399999999999977
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        97.80000000000001,
+        400.79999999999995
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 79.625
+    },
+    "firstLeft": {
+      "commandFocused": false,
+      "focus": "甲",
+      "focusRect": [
+        68,
+        137.29999999999995,
+        37,
+        22.399999999999977
+      ],
+      "popup": false,
+      "topText": "￼",
+      "verticalEdges": [
+        97.80000000000001,
+        400.79999999999995
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 79.625
+    },
+    "forward": [
+      {
+        "commandFocused": false,
+        "focus": "table-text",
+        "focusRect": [
+          209,
+          196,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          328
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "attachment",
+        "focusRect": [
+          350,
+          196,
+          140.36400000000003,
+          29.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          335.1
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "far",
+        "focusRect": [
+          581,
+          196,
+          120,
+          36.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          156.5,
+          328
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 477.5633333333333,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "甲",
+        "focusRect": [
+          68,
+          197.3,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          157.8,
+          340.79999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "乙",
+        "focusRect": [
+          122.24799999999999,
+          197.3,
+          37,
+          22.399999999999977
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          157.8,
+          340.79999999999995
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "post",
+        "focusRect": [
+          78,
+          279.625,
+          618,
+          79
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          240.125,
+          201.875
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      },
+      {
+        "commandFocused": false,
+        "focus": "reply",
+        "focusRect": [
+          56,
+          416.75,
+          684,
+          43.5
+        ],
+        "popup": false,
+        "topText": "[1]\t测试",
+        "verticalEdges": [
+          377.25,
+          100.25
+        ],
+        "viewport": [
+          8,
+          39.5,
+          736,
+          521
+        ],
+        "x": 0,
+        "y": 19.625
+      }
+    ],
+    "initial": {
+      "commandFocused": false,
+      "focus": "pre",
+      "focusRect": [
+        56,
+        99.5,
+        645,
+        36.5
+      ],
+      "popup": false,
+      "topText": "[1]\t测试",
+      "verticalEdges": [
+        60,
+        424.5
+      ],
+      "viewport": [
+        8,
+        39.5,
+        736,
+        521
+      ],
+      "x": 0,
+      "y": 19.625
+    }
+  }
+}

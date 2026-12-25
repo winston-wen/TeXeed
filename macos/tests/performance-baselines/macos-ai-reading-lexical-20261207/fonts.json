@@ -1,0 +1,25 @@
+{
+  "Light": {
+    "kumaVersion": "Version 1.0.40; ttfautohint (v1.8.4)",
+    "macVersion": "Version 1.0.43; ttfautohint (v1.8.4)",
+    "sourceSha256": "a34e473e9716c82bc7aa89cc68fdf3fc7ab1c1d674a6eb32119b6f5b10d707ea",
+    "differences": [
+      "v",
+      "A",
+      "V"
+    ],
+    "sample": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ空白字符行间确认并继续输出试题判定文本保留草稿。"
+  },
+  "Regular": {
+    "kumaVersion": "Version 1.0.40; ttfautohint (v1.8.4)",
+    "macVersion": "Version 1.0.43; ttfautohint (v1.8.4)",
+    "sourceSha256": "5abab4b83d0c21cbd371162f00f8bcdfc8c1a4003c1a2153580b5db45e64934a",
+    "differences": [
+      "v",
+      "A",
+      "G",
+      "V"
+    ],
+    "sample": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ空白字符行间确认并继续输出试题判定文本保留草稿。"
+  }
+}

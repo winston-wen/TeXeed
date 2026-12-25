@@ -1,0 +1,499 @@
+{
+  "baselineVersion": "0.6.20 macOS build 63 (bc93756)",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "candidateVersion": "0.6.20 build 63 with Windows 2235abb project tree order",
+  "fixture": "1,800 mixed ASCII/CJK file names in a 1260 × 767 AppKit content view",
+  "host": "Apple M6, macOS 27.2.1",
+  "medians": {
+    "clear": {
+      "milliseconds": {
+        "baseline": 3.770042,
+        "candidate": 3.558583,
+        "pairedDelta": -0.09037600000000001
+      },
+      "netLiveHeap": {
+        "baseline": 147072,
+        "candidate": 145248,
+        "pairedDelta": 2416
+      },
+      "rows": {
+        "baseline": 2,
+        "candidate": 2,
+        "pairedDelta": 0
+      },
+      "visibleControls": {
+        "baseline": 13,
+        "candidate": 13,
+        "pairedDelta": 0
+      }
+    },
+    "enter": {
+      "milliseconds": {
+        "baseline": 58.118333,
+        "candidate": 54.287083,
+        "pairedDelta": -4.149667000000001
+      },
+      "netLiveHeap": {
+        "baseline": 619312,
+        "candidate": 627648,
+        "pairedDelta": 3104
+      },
+      "rows": {
+        "baseline": 2,
+        "candidate": 2,
+        "pairedDelta": 0
+      },
+      "visibleControls": {
+        "baseline": 13,
+        "candidate": 13,
+        "pairedDelta": 0
+      }
+    },
+    "hit": {
+      "milliseconds": {
+        "baseline": 10.780542,
+        "candidate": 10.7595,
+        "pairedDelta": -0.021042000000001337
+      },
+      "netLiveHeap": {
+        "baseline": 2107952,
+        "candidate": 2134480,
+        "pairedDelta": 29936
+      },
+      "rows": {
+        "baseline": 451,
+        "candidate": 451,
+        "pairedDelta": 0
+      },
+      "visibleControls": {
+        "baseline": 56,
+        "candidate": 56,
+        "pairedDelta": 0
+      }
+    },
+    "miss": {
+      "milliseconds": {
+        "baseline": 3.622834,
+        "candidate": 3.3885,
+        "pairedDelta": -0.11966700000000019
+      },
+      "netLiveHeap": {
+        "baseline": -2024304,
+        "candidate": -2020352,
+        "pairedDelta": 6304
+      },
+      "rows": {
+        "baseline": 0,
+        "candidate": 0,
+        "pairedDelta": 0
+      },
+      "visibleControls": {
+        "baseline": 11,
+        "candidate": 11,
+        "pairedDelta": 0
+      }
+    }
+  },
+  "method": "Actual 1,800-file AppKit sidebar, native search-field change through first layout and net retained malloc/visible controls after another 70 ms.",
+  "pairs": [
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.2575,
+          "netLiveHeap": 142144,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 64.009875,
+          "netLiveHeap": 1829360,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 9.806,
+          "netLiveHeap": 2107952,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.622834,
+          "netLiveHeap": -2022528,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.21575,
+          "netLiveHeap": 145248,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 55.275583,
+          "netLiveHeap": 604816,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 11.366041,
+          "netLiveHeap": 2150128,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.327875,
+          "netLiveHeap": -2015344,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.770042,
+          "netLiveHeap": 150176,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 56.661625,
+          "netLiveHeap": 612368,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 11.589458,
+          "netLiveHeap": 2138128,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.339291,
+          "netLiveHeap": -2024912,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.379125,
+          "netLiveHeap": 145248,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 54.287083,
+          "netLiveHeap": 623296,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.690958,
+          "netLiveHeap": 2130128,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.788833,
+          "netLiveHeap": -2015856,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.00775,
+          "netLiveHeap": 142976,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 59.707166,
+          "netLiveHeap": 618624,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.549375,
+          "netLiveHeap": 2099744,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.842375,
+          "netLiveHeap": -2019216,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.598,
+          "netLiveHeap": 150208,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 54.494417,
+          "netLiveHeap": 634208,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.455958,
+          "netLiveHeap": 2122912,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.595584,
+          "netLiveHeap": -2028592,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.934084,
+          "netLiveHeap": 147072,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 54.41525,
+          "netLiveHeap": 624592,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 11.189417,
+          "netLiveHeap": 2104544,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.730416,
+          "netLiveHeap": -2023312,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.843708,
+          "netLiveHeap": 149488,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 56.513875,
+          "netLiveHeap": 627648,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 11.281709,
+          "netLiveHeap": 2134480,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.85175,
+          "netLiveHeap": -2023632,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 4.773542,
+          "netLiveHeap": 145184,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 60.7705,
+          "netLiveHeap": 1846384,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.317542,
+          "netLiveHeap": 2179872,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 2.963958,
+          "netLiveHeap": -2027936,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.558583,
+          "netLiveHeap": 149344,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 54.154292,
+          "netLiveHeap": 631072,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.935541,
+          "netLiveHeap": 2121248,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.3885,
+          "netLiveHeap": -2020768,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.60575,
+          "netLiveHeap": 149312,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 58.118333,
+          "netLiveHeap": 618592,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.780542,
+          "netLiveHeap": 2134544,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.293375,
+          "netLiveHeap": -2024304,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.661625,
+          "netLiveHeap": 145248,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 53.968666,
+          "netLiveHeap": 621696,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.7595,
+          "netLiveHeap": 2176576,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.173708,
+          "netLiveHeap": -2020352,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    },
+    {
+      "baseline": {
+        "clear": {
+          "milliseconds": 3.913167,
+          "netLiveHeap": 150176,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 56.26025,
+          "netLiveHeap": 619312,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 11.713959,
+          "netLiveHeap": 2096752,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.629917,
+          "netLiveHeap": -2026384,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      },
+      "candidate": {
+        "clear": {
+          "milliseconds": 3.136666,
+          "netLiveHeap": 145248,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "enter": {
+          "milliseconds": 53.276041,
+          "netLiveHeap": 629600,
+          "rows": 2,
+          "visibleControls": 13
+        },
+        "files": 1800,
+        "hit": {
+          "milliseconds": 10.236125,
+          "netLiveHeap": 2138320,
+          "rows": 451,
+          "visibleControls": 56
+        },
+        "miss": {
+          "milliseconds": 3.279,
+          "netLiveHeap": -2020080,
+          "rows": 0,
+          "visibleControls": 11
+        }
+      }
+    }
+  ],
+  "performedQueries": {
+    "clear": "",
+    "hit": "method",
+    "miss": "missing"
+  },
+  "schedule": "Alternating pairs in fresh offscreen processes with isolated file copies and settings",
+  "windowsOrderOracleSHA256": "5BDED8AF83743D11CCDF031E1B64C08C7C5CABEE00B85C775BE9B36E7D5151F3"
+}

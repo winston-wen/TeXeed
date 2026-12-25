@@ -1,0 +1,370 @@
+{
+  "beforeRevision": "3daf8d1",
+  "fixtureSHA256": "52ccb9b631d1de0ae034699d45d0bfacfc9e28898af7e9546971d38719dfce3f",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "scenario": "Same mixed size PDF as Windows, reader page 2 zoom 180%. Real File menu action and native AppKit key equivalents. Measure through first raster. Net live native malloc delta and visible NSControls.",
+  "before": [
+    {
+      "detailTitle": "打印预览",
+      "routes": {
+        "commandP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 1433360,
+          "rasterMilliseconds": 203.488708,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 25504,
+          "rasterMilliseconds": 133.791042,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 19469936,
+          "rasterMilliseconds": 191.507625,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览",
+      "routes": {
+        "commandP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 2717328,
+          "rasterMilliseconds": 151.629959,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 6676144,
+          "rasterMilliseconds": 137.09075,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 27710512,
+          "rasterMilliseconds": 175.202792,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览",
+      "routes": {
+        "commandP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 2038688,
+          "rasterMilliseconds": 163.999125,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 6667392,
+          "rasterMilliseconds": 136.329667,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 19728144,
+          "rasterMilliseconds": 158.144792,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览",
+      "routes": {
+        "commandP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 8843104,
+          "rasterMilliseconds": 163.765916,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 13538528,
+          "rasterMilliseconds": 142.696708,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 19668400,
+          "rasterMilliseconds": 166.995375,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览",
+      "routes": {
+        "commandP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 8329472,
+          "rasterMilliseconds": 159.904041,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 6902976,
+          "rasterMilliseconds": 132.347625,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 1,
+          "netLiveMallocBytes": 21261888,
+          "rasterMilliseconds": 149.996541,
+          "scope": "全部页面",
+          "title": "打印：main",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    }
+  ],
+  "candidate": [
+    {
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 1283760,
+          "rasterMilliseconds": 179.042541,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9402816,
+          "rasterMilliseconds": 130.960833,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 21271760,
+          "rasterMilliseconds": 238.579125,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 2119072,
+          "rasterMilliseconds": 157.318375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": -59536,
+          "rasterMilliseconds": 123.882958,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 20891456,
+          "rasterMilliseconds": 170.466208,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 1843856,
+          "rasterMilliseconds": 197.274375,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9418544,
+          "rasterMilliseconds": 127.131416,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 20818256,
+          "rasterMilliseconds": 155.19325,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 2107600,
+          "rasterMilliseconds": 170.714417,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 26752,
+          "rasterMilliseconds": 151.243541,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 20599376,
+          "rasterMilliseconds": 155.66875,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    },
+    {
+      "detailTitle": "打印预览：main.pdf",
+      "routes": {
+        "commandP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 11806512,
+          "rasterMilliseconds": 178.66825,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "commandShiftP": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 9607392,
+          "rasterMilliseconds": 147.420833,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        },
+        "fileMenu": {
+          "initialFace": 2,
+          "netLiveMallocBytes": 18724768,
+          "rasterMilliseconds": 170.415958,
+          "scope": "全部",
+          "title": "打印：main.pdf",
+          "visibleNativeControls": 52
+        }
+      },
+      "viewCrop": [
+        263.5000000000025,
+        128.7777777776289,
+        265.0000000000001,
+        354.44444444444457
+      ],
+      "zoom": 1.8
+    }
+  ]
+}

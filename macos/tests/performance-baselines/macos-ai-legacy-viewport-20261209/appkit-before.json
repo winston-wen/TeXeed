@@ -1,0 +1,280 @@
+{
+  "bounds-876": {
+    "bottom": 6073,
+    "firstExtent": 2731,
+    "firstOffset": 0,
+    "groupTop": 663.875,
+    "height": 566.5,
+    "loadedMs": 839.624208,
+    "longTurnTop": 1452,
+    "netHeapBytes": 4956944,
+    "readings": [],
+    "savedOffset": 0,
+    "settledMs": 839.633208,
+    "tailTop": 5953.25,
+    "visibleControls": 22,
+    "visibleViews": 59
+  },
+  "folded-876": {
+    "bottom": 6073,
+    "firstExtent": 780,
+    "firstOffset": 0,
+    "groupTop": 663.875,
+    "height": 566.5,
+    "loadedMs": 306.909208,
+    "longTurnTop": 1452,
+    "netHeapBytes": 5772544,
+    "readings": [
+      {
+        "extent": 780,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 6639.5,
+        "offset": 678,
+        "topLine": "[2 ~ 4]      展开\n",
+        "topLineY": -14.125
+      },
+      {
+        "extent": 6639.5,
+        "offset": 678,
+        "topLine": "[2 ~ 4]      展开\n",
+        "topLineY": -14.125
+      }
+    ],
+    "savedOffset": 678,
+    "settledMs": 1831.5102080000001,
+    "tailTop": 5953.25,
+    "visibleControls": 24,
+    "visibleViews": 63,
+    "seedOffset": 677.875,
+    "persisted": {
+      "ReadingTurnId": "turn-02",
+      "ReadingTurnOffset": 14.125,
+      "ReadingOffset": 678
+    }
+  },
+  "deep-876": {
+    "bottom": 6073,
+    "firstExtent": 2731,
+    "firstOffset": 0,
+    "groupTop": 663.875,
+    "height": 566.5,
+    "loadedMs": 317.235958,
+    "longTurnTop": 1452,
+    "netHeapBytes": 5710016,
+    "readings": [
+      {
+        "extent": 2731,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 6639.5,
+        "offset": 1948,
+        "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+        "topLineY": -8
+      },
+      {
+        "extent": 6639.5,
+        "offset": 1948,
+        "topLine": "第 07 轮第 10 段，文字用于辨识视口真正显示的行；各栏宽独立换行。\n",
+        "topLineY": -8
+      }
+    ],
+    "savedOffset": 1948,
+    "settledMs": 1895.947083,
+    "tailTop": 5953.25,
+    "visibleControls": 21,
+    "visibleViews": 60,
+    "seedOffset": 1948,
+    "persisted": {
+      "ReadingTurnId": "turn-07",
+      "ReadingTurnOffset": 496,
+      "ReadingOffset": 1948
+    }
+  },
+  "bottom-876": {
+    "bottom": 6073,
+    "firstExtent": 2731,
+    "firstOffset": 0,
+    "groupTop": 663.875,
+    "height": 566.5,
+    "loadedMs": 303.669208,
+    "longTurnTop": 1452,
+    "netHeapBytes": 5593296,
+    "readings": [
+      {
+        "extent": 2731,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 6639.5,
+        "offset": 2164.5,
+        "topLine": "\n",
+        "topLineY": -5.75
+      },
+      {
+        "extent": 6639.5,
+        "offset": 2164.5,
+        "topLine": "\n",
+        "topLineY": -5.75
+      }
+    ],
+    "savedOffset": 2164.5,
+    "settledMs": 1828.319333,
+    "tailTop": 5953.25,
+    "visibleControls": 21,
+    "visibleViews": 60,
+    "seedOffset": 7073,
+    "persisted": {
+      "ReadingTurnId": "turn-07",
+      "ReadingTurnOffset": 712.5,
+      "ReadingOffset": 2164.5
+    }
+  },
+  "bounds-520": {
+    "bottom": 9616.5,
+    "firstExtent": 3001,
+    "firstOffset": 0,
+    "groupTop": 1001.375,
+    "height": 566.5,
+    "loadedMs": 308.833667,
+    "longTurnTop": 2127,
+    "netHeapBytes": 4950800,
+    "readings": [],
+    "savedOffset": 0,
+    "settledMs": 308.843042,
+    "tailTop": 9159.5,
+    "visibleControls": 22,
+    "visibleViews": 59
+  },
+  "folded-520": {
+    "bottom": 9616.5,
+    "firstExtent": 3001,
+    "firstOffset": 0,
+    "groupTop": 1001.375,
+    "height": 566.5,
+    "loadedMs": 297.398625,
+    "longTurnTop": 2127,
+    "netHeapBytes": 5988992,
+    "readings": [
+      {
+        "extent": 3001,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 10183,
+        "offset": 1015.5,
+        "topLine": "[2 ~ 4]      展开\n",
+        "topLineY": -14.125
+      },
+      {
+        "extent": 10183,
+        "offset": 1015.5,
+        "topLine": "[2 ~ 4]      展开\n",
+        "topLineY": -14.125
+      }
+    ],
+    "savedOffset": 1015.5,
+    "settledMs": 1856.9830419999998,
+    "tailTop": 9159.5,
+    "visibleControls": 24,
+    "visibleViews": 63,
+    "seedOffset": 1015.375,
+    "persisted": {
+      "ReadingTurnId": "turn-02",
+      "ReadingTurnOffset": 14.125,
+      "ReadingOffset": 1015.5
+    }
+  },
+  "deep-520": {
+    "bottom": 9616.5,
+    "firstExtent": 3001,
+    "firstOffset": 0,
+    "groupTop": 1001.375,
+    "height": 566.5,
+    "loadedMs": 301.19575,
+    "longTurnTop": 2127,
+    "netHeapBytes": 5798688,
+    "readings": [
+      {
+        "extent": 3001,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 10183,
+        "offset": 2434.5,
+        "topLine": "行；各栏宽独立换行。\n",
+        "topLineY": -2
+      },
+      {
+        "extent": 10183,
+        "offset": 2434.5,
+        "topLine": "行；各栏宽独立换行。\n",
+        "topLineY": -2
+      }
+    ],
+    "savedOffset": 2434.5,
+    "settledMs": 1848.835541,
+    "tailTop": 9159.5,
+    "visibleControls": 21,
+    "visibleViews": 60,
+    "seedOffset": 2623,
+    "persisted": {
+      "ReadingTurnId": "turn-07",
+      "ReadingTurnOffset": 307.5,
+      "ReadingOffset": 2434.5
+    }
+  },
+  "bottom-520": {
+    "bottom": 9616.5,
+    "firstExtent": 3001,
+    "firstOffset": 0,
+    "groupTop": 1001.375,
+    "height": 566.5,
+    "loadedMs": 303.528125,
+    "longTurnTop": 2127,
+    "netHeapBytes": 5784448,
+    "readings": [
+      {
+        "extent": 3001,
+        "offset": 0,
+        "topLine": "\n",
+        "topLineY": 0
+      },
+      {
+        "extent": 10183,
+        "offset": 2434.5,
+        "topLine": "行；各栏宽独立换行。\n",
+        "topLineY": -2
+      },
+      {
+        "extent": 10183,
+        "offset": 2434.5,
+        "topLine": "行；各栏宽独立换行。\n",
+        "topLineY": -2
+      }
+    ],
+    "savedOffset": 2434.5,
+    "settledMs": 1846.126458,
+    "tailTop": 9159.5,
+    "visibleControls": 21,
+    "visibleViews": 60,
+    "seedOffset": 10616.5,
+    "persisted": {
+      "ReadingTurnId": "turn-07",
+      "ReadingTurnOffset": 307.5,
+      "ReadingOffset": 2434.5
+    }
+  }
+}

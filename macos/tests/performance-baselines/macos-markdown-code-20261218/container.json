@@ -1,0 +1,96 @@
+{
+  "sourceFont": [
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 214.060416,
+      "netLiveMallocBytes": 988576,
+      "size": 15,
+      "typeBytes": 13536,
+      "typeMS": 194.443917
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 202.537625,
+      "netLiveMallocBytes": 901936,
+      "size": 15,
+      "typeBytes": 140144,
+      "typeMS": 202.5955
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 223.522209,
+      "netLiveMallocBytes": 1057024,
+      "size": 15,
+      "typeBytes": -3280,
+      "typeMS": 285.231709
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 218.62775,
+      "netLiveMallocBytes": 1046384,
+      "size": 15,
+      "typeBytes": -20304,
+      "typeMS": 261.047458
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 212.896125,
+      "netLiveMallocBytes": 1057104,
+      "size": 15,
+      "typeBytes": -15200,
+      "typeMS": 192.56175
+    }
+  ],
+  "withFrames": [
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 211.610083,
+      "netLiveMallocBytes": 1079872,
+      "size": 15,
+      "typeBytes": -12384,
+      "typeMS": 194.254792
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 214.339417,
+      "netLiveMallocBytes": 979072,
+      "size": 15,
+      "typeBytes": 5408,
+      "typeMS": 194.543167
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 214.489625,
+      "netLiveMallocBytes": 845120,
+      "size": 15,
+      "typeBytes": 153456,
+      "typeMS": 205.1415
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 213.401584,
+      "netLiveMallocBytes": 1001040,
+      "size": 15,
+      "typeBytes": -18384,
+      "typeMS": 202.318958
+    },
+    {
+      "controls": 0,
+      "font": "Sarasa-Mono-SC-Light",
+      "milliseconds": 204.024958,
+      "netLiveMallocBytes": 910240,
+      "size": 15,
+      "typeBytes": 130528,
+      "typeMS": 189.991
+    }
+  ]
+}

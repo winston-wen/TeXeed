@@ -1,0 +1,184 @@
+{
+  "baseline": "b21dee9",
+  "environment": {
+    "processor": "Apple M6",
+    "operatingSystem": "macOS 27.2.1",
+    "swift": "Apple Swift 6.4.2, AppKit test executable without -O",
+    "bridge": ".NET SDK 10.0.404, same Release bridge for both test executables",
+    "font": "Bundled IBM Plex Sans Regular and system Chinese fallback",
+    "contentSizePoints": [
+      620,
+      850
+    ]
+  },
+  "workflow": {
+    "turns": 72,
+    "prefolded": 44,
+    "warmupPairs": 1,
+    "measuredPairs": 7,
+    "order": "alternating Build 7 first and candidate first",
+    "loadedMetric": "elapsed from loading an actual local notebook to visible TextKit answer and editable composer",
+    "settledMetric": "first layout followed by a 250 millisecond window for deferred UI work",
+    "heapMetric": "net live process malloc bytes at the end of the settling window",
+    "controlMetric": "AppKit descendants with nonempty visible rect and no hidden ancestor"
+  },
+  "samples": [
+    {
+      "candidate": {
+        "loadedMilliseconds": 289.668,
+        "netHeapBytes": 3132144,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 539.9295,
+        "visibleControls": 16,
+        "visibleViews": 46
+      },
+      "build7": {
+        "loadedMilliseconds": 300.616084,
+        "netHeapBytes": 3020400,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 551.458334,
+        "visibleControls": 16,
+        "visibleViews": 45
+      }
+    },
+    {
+      "build7": {
+        "loadedMilliseconds": 289.388125,
+        "netHeapBytes": 3009408,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 546.387333,
+        "visibleControls": 16,
+        "visibleViews": 45
+      },
+      "candidate": {
+        "loadedMilliseconds": 292.424875,
+        "netHeapBytes": 3134112,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 542.520209,
+        "visibleControls": 16,
+        "visibleViews": 46
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 283.507917,
+        "netHeapBytes": 3121904,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 538.517583,
+        "visibleControls": 16,
+        "visibleViews": 46
+      },
+      "build7": {
+        "loadedMilliseconds": 326.013291,
+        "netHeapBytes": 3020416,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 576.486541,
+        "visibleControls": 16,
+        "visibleViews": 45
+      }
+    },
+    {
+      "build7": {
+        "loadedMilliseconds": 301.887167,
+        "netHeapBytes": 3015424,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 552.494,
+        "visibleControls": 16,
+        "visibleViews": 45
+      },
+      "candidate": {
+        "loadedMilliseconds": 282.770541,
+        "netHeapBytes": 3117648,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 534.151458,
+        "visibleControls": 16,
+        "visibleViews": 46
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 301.46775,
+        "netHeapBytes": 3139136,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 554.795584,
+        "visibleControls": 16,
+        "visibleViews": 46
+      },
+      "build7": {
+        "loadedMilliseconds": 286.647625,
+        "netHeapBytes": 3015328,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 537.522542,
+        "visibleControls": 16,
+        "visibleViews": 45
+      }
+    },
+    {
+      "build7": {
+        "loadedMilliseconds": 297.125292,
+        "netHeapBytes": 3021440,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 549.084083,
+        "visibleControls": 16,
+        "visibleViews": 45
+      },
+      "candidate": {
+        "loadedMilliseconds": 283.711709,
+        "netHeapBytes": 3123344,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 534.585167,
+        "visibleControls": 16,
+        "visibleViews": 46
+      }
+    },
+    {
+      "candidate": {
+        "loadedMilliseconds": 293.222542,
+        "netHeapBytes": 3122144,
+        "projectedCharacters": 6190,
+        "projectsExistingFold": 1,
+        "settledMilliseconds": 545.365,
+        "visibleControls": 16,
+        "visibleViews": 46
+      },
+      "build7": {
+        "loadedMilliseconds": 292.379584,
+        "netHeapBytes": 3027968,
+        "projectedCharacters": 14751,
+        "projectsExistingFold": 0,
+        "settledMilliseconds": 549.545625,
+        "visibleControls": 16,
+        "visibleViews": 45
+      }
+    }
+  ],
+  "nativeGestures": {
+    "windows": {
+      "exit": 0,
+      "foldChecks": 36,
+      "linePitchDIP": 28.125,
+      "followingGapDIP": 30,
+      "compactionAndExpansionPositionToleranceDIP": 2
+    },
+    "mac": {
+      "exit": 0,
+      "linePitchPoints": 28.125,
+      "followingGapPoints": 30,
+      "tailBeforeCompactionPoints": 270.9375,
+      "afterCompactionPoints": 270.9375,
+      "afterExpansionPoints": 270.9375
+    }
+  }
+}

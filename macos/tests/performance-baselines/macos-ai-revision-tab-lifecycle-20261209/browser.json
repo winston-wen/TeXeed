@@ -1,0 +1,163 @@
+{
+  "chromium": "151.0.7922.34",
+  "viewport": [
+    1450,
+    900
+  ],
+  "runs": [
+    {
+      "pair": 0,
+      "version": "before",
+      "settledMs": 56.964874999999665,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1099556
+    },
+    {
+      "pair": 0,
+      "version": "after",
+      "settledMs": 58.00799999999981,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1057068
+    },
+    {
+      "pair": 1,
+      "version": "after",
+      "settledMs": 58.09062499999982,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1078152
+    },
+    {
+      "pair": 1,
+      "version": "before",
+      "settledMs": 58.73575000000028,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1076196
+    },
+    {
+      "pair": 2,
+      "version": "before",
+      "settledMs": 56.87287500000002,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1070912
+    },
+    {
+      "pair": 2,
+      "version": "after",
+      "settledMs": 60.30687500000022,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1077388
+    },
+    {
+      "pair": 3,
+      "version": "after",
+      "settledMs": 58.73704199999975,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1042380
+    },
+    {
+      "pair": 3,
+      "version": "before",
+      "settledMs": 59.2480829999995,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1082972
+    },
+    {
+      "pair": 4,
+      "version": "before",
+      "settledMs": 56.80108399999972,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1084580
+    },
+    {
+      "pair": 4,
+      "version": "after",
+      "settledMs": 59.9345830000002,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1056352
+    },
+    {
+      "pair": 5,
+      "version": "after",
+      "settledMs": 59.414208000000144,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1087376
+    },
+    {
+      "pair": 5,
+      "version": "before",
+      "settledMs": 59.02787500000068,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1070228
+    },
+    {
+      "pair": 6,
+      "version": "before",
+      "settledMs": 57.95558399999936,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 0,
+      "sources": 0,
+      "sampledAllocationBytes": 1080632
+    },
+    {
+      "pair": 6,
+      "version": "after",
+      "settledMs": 59.49129200000061,
+      "readingBefore": 90,
+      "readingAfter": 90,
+      "tabFocus": true,
+      "editors": 2,
+      "sources": 0,
+      "sampledAllocationBytes": 1076528
+    }
+  ]
+}

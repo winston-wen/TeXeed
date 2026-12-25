@@ -1,0 +1,231 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.TEXEED_BROWSER_PATH?{executablePath:process.env.TEXEED_BROWSER_PATH}:{})});try{
+ const page=await browser.newPage({viewport:{width:1000,height:800}}),errors=[];page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?test=1');
+ await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copied=value}});state.reviewPinnedTurns=[];state.reviewTemporaryTurns=[];state.reviewAutoSeen={};const c=current();c.draft='原会话未发送草稿';c.entries=[];c.turns=[{id:'menu-origin',question:'原问题',answer:'第一段包含需要选中的文字。\n\n第二段需要单独复制。\n\n公式 $x+y$。\n\n![示例图](assets/ui-cursors/move.svg)\n\n| 甲 | 乙 |\n|---|---|\n| 一 | 二 |\n\n# 示例标题 $x^2$',segments:[]}];c.bookmarks=[{id:'old-user-bookmark',kind:'user',name:'旧用户标签',turn:'menu-origin',block:'menu-origin-p0',scope:'block',quote:'第一段',offset:0,offsetVersion:3}];renderConversation();});
+ await page.waitForTimeout(350);
+ for(const [selector,expected] of [['#menu-origin-p0 p','text'],['#menu-origin-p2 .math','default'],
+  ['#menu-origin .question-text','text']]){
+  assert.equal(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).cursor),expected,selector);
+ }
+ const title=page.locator('#menu-origin-p5 h1');
+ const titleCursors=()=>title.evaluate(row=>{
+  const hit=(x,y)=>getComputedStyle(document.elementFromPoint(x,y)).cursor;
+  const at=selector=>{
+   const box=row.querySelector(selector).getBoundingClientRect();
+   return hit(box.left+box.width/2,box.top+box.height/2);
+  };
+  const box=row.getBoundingClientRect();
+  return {marker:at('.heading-marker'),label:at('.heading-label'),formula:at('.math'),trailing:hit(box.right-4,box.top+box.height/2)};
+ });
+ const answerMenu=page.locator('#answer-menu');
+ const second=page.locator('#menu-origin-p1 p');
+ await page.locator('#reader').focus();
+ await page.evaluate(()=>{
+  const range=document.createRange(),first=document.querySelector('#menu-origin-p0 p').firstChild;
+  range.setStart(first,0);range.setEnd(first,5);getSelection().removeAllRanges();getSelection().addRange(range);
+ });
+ await second.scrollIntoViewIfNeeded();
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ await page.locator('#composer').focus();
+ const press=await second.evaluate(node=>{const box=node.getBoundingClientRect();return {x:box.x+30,y:box.y+box.height/2};});
+ await page.mouse.move(press.x,press.y);
+ assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('.passage')?.id,press),'menu-origin-p1');
+ await page.mouse.down({button:'right'});
+ assert.equal(await answerMenu.isHidden(),true,'press must not open a context menu');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'reader','right press focuses the answer before the menu opens');
+ assert.equal(await page.evaluate(()=>getSelection().isCollapsed),true,'outside press must collapse selection before release');
+ const caret=()=>page.evaluate(()=>{
+  const selection=getSelection();
+  return {paragraph:selection.anchorNode?.parentElement?.closest('.passage')?.id,offset:selection.anchorOffset};
+ });
+ assert.deepEqual(await caret(),{paragraph:'menu-origin-p0',offset:0},'outside press preserves the old selection start as the caret');
+ await page.mouse.up({button:'right'});
+ const p=await answerMenu.boundingBox();
+ assert.ok(p&&Math.abs(p.x-press.x)<1&&Math.abs(p.y-press.y)<1,'opens from the pointer');
+ assert.ok(Math.abs(p.width-155.2)<.1&&Math.abs(p.height-216.92)<.2,'compact WPF surface');
+ assert.ok(Math.abs(await page.locator('#annotate').evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))-28)<.1);
+ assert.equal(await page.locator('#copy-selection').evaluate(el=>getComputedStyle(el).opacity),'0.4');
+ await page.keyboard.press('ArrowDown');
+ assert.equal(await answerMenu.isVisible(),true);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'reader');
+ await page.keyboard.press('Escape');
+ assert.equal(await answerMenu.isVisible(),true);
+ await page.locator('#annotate').hover();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'annotate');
+ await page.keyboard.press('ArrowDown');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'copy-answer','keyboard skips disabled commands');
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'revise-here','keyboard crosses the separator');
+ await page.keyboard.press('Escape');
+ assert.equal(await answerMenu.isHidden(),true);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'reader');
+ assert.deepEqual(await caret(),{paragraph:'menu-origin-p0',offset:0},'closing the menu does not discard the insertion point');
+ await page.mouse.move(press.x,press.y);
+ await page.keyboard.down('Control');
+ await page.mouse.down();
+ assert.equal(await answerMenu.isHidden(),true,'Control-click must not open on press');
+ await page.mouse.up();
+ await page.keyboard.up('Control');
+ assert.equal(await answerMenu.isVisible(),true,'Control-click opens the same owned menu on release');
+ await page.keyboard.press('Tab');
+ assert.equal(await answerMenu.isVisible(),true);
+ assert.equal(await page.locator('#menu-origin .turn-footer').evaluate(el=>document.activeElement===el),true);
+ await page.locator('#annotate').hover();
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('#menu-origin .turn-footer').evaluate(el=>document.activeElement===el),true);
+ await title.scrollIntoViewIfNeeded();
+ assert.deepEqual(await titleCursors(),{marker:'pointer',label:'pointer',formula:'pointer',trailing:'text'});
+ await title.click({position:{x:(await title.boundingBox()).width-4,y:14}});
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','trailing whitespace does not fold');
+ await title.locator('.math').click();
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'false','the embedded formula folds the heading');
+ await title.locator('.heading-collapsed').click();
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','the folded hint reopens the same heading');
+ await title.locator('.heading-label').dblclick({position:{x:4,y:9}});
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','both releases of a title double-click activate');
+ const menu=async(selector,selection='none')=>{await page.locator(selector).first().scrollIntoViewIfNeeded();await page.waitForTimeout(200);return page.evaluate(({selector,selection})=>{const target=document.querySelector(selector),sel=getSelection();sel.removeAllRanges();let rect=target.getBoundingClientRect();if(selection!=='none'){const r=document.createRange(),first=document.querySelector('#menu-origin-p0 p').firstChild,last=document.querySelector('#menu-origin-p1 p').firstChild;r.setStart(first,0);r.setEnd(selection==='cross'?last:first,selection==='cross'?4:5);sel.addRange(r);rect=Array.from(r.getClientRects()).at(-1);}target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));},{selector,selection});};
+ await menu('#menu-origin-p1 p','cross');
+ assert.deepEqual(await page.locator('#answer-menu button:visible').allTextContents(),['批注到当前会话','开辟新会话','添加标签','复制所选','复制所在段落','整理这一段','请 AI 改这一轮','编辑历史']);
+ assert.equal(await page.locator('#stop-answer-marking').isHidden(),true,'尚未进入批注模式时隐藏退出命令');
+ if(process.env.TEXEED_ANSWER_MENU_SCREENSHOT)await page.screenshot({path:process.env.TEXEED_ANSWER_MENU_SCREENSHOT});
+ await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'第二段需要单独复制。');
+ await menu('#menu-origin-p0 p','single');await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'第一段包含');
+ async function keyboardMenu(selector,length,shortcut='Shift+F10'){
+  const target=page.locator(selector).first();
+  await target.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await target.evaluate((node,length)=>{
+   document.querySelector('#reader').focus({preventScroll:true});
+   const caret=document.createRange(),text=node.firstChild;
+   caret.setStart(text,0);caret.setEnd(text,length);
+   getSelection().removeAllRanges();getSelection().addRange(caret);
+  },length);
+  await page.keyboard.press(shortcut);
+  assert.equal(await page.locator('#answer-menu').isVisible(),true,selector);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'reader');
+ }
+ await keyboardMenu('#menu-origin-p0 p',5);
+ assert.equal(await page.locator('#bookmark-selection').isEnabled(),true);
+ await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'第一段包含');
+ await keyboardMenu('#menu-origin-p1 p',0,'ContextMenu');
+ assert.equal(await page.locator('#copy-selection').isDisabled(),true);
+ assert.equal(await page.locator('#branch-conversation').isDisabled(),true);
+ await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'第二段需要单独复制。');
+ await keyboardMenu('#menu-origin-p4 td',1);
+ await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'一');
+ await keyboardMenu('#menu-origin-p4 td',0,'ContextMenu');
+ assert.equal(await page.locator('#bookmark-selection').isDisabled(),true);
+ await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'一');
+ await menu('#menu-origin-p2 .math');assert.equal(await page.evaluate(()=>context.quote),'$x+y$');
+ await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),' $x+y$ ');
+ await menu('#menu-origin-p2 .math');await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'公式 $x+y$ 。');
+ await menu('#menu-origin-p3 img');assert.equal(await page.evaluate(()=>context.quote),'[图片] 示例图');
+ assert.equal(await page.evaluate(()=>context.endMediaIndex),0);
+ await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'[图片] 示例图');
+ assert.equal(await page.evaluate(()=>renderRichText('![内嵌四色](data:image/png;base64,AA==)')).then(html=>html.trim()),'<p>[图片] 内嵌四色</p>');
+ await menu('#menu-origin-p0 p','single');await page.locator('#bookmark-selection').click();await page.locator('#bookmark-name').fill('选择内容标签');await page.locator('#bookmark-save').click();assert.equal(await page.evaluate(()=>current().bookmarks.some(b=>b.name==='选择内容标签')),true);await page.waitForSelector('.user-bookmark-marker');await page.locator('#bookmark-ball').click();assert.equal(await page.locator('#bookmark-list').getByText('选择内容标签').isVisible(),true);assert.equal(await page.locator('#bookmark-list').getByText('旧用户标签').isVisible(),true);assert.equal(await page.locator('#bookmark-list .bookmark-target').count(),2,'标题与公式不能自动生成书签');await page.locator('#bookmark-ball').click();
+ await menu('#menu-origin-p0 p','single');await page.locator('#annotate').click();assert.equal(await page.evaluate(()=>current().entries.length),1);assert.equal(await page.locator('#annotation-editor').isVisible(),true);await page.locator('#send-annotation').click();assert.equal(await page.evaluate(()=>current().entries[0].question),'');assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');
+ await menu('#menu-origin-p0 p','single');await page.locator('#annotate').click();assert.equal(await page.locator('#annotation-editor').isVisible(),true);await page.locator('#annotation-input').fill('批注草稿');await page.locator('#send-annotation').click();
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();assert.equal(await page.evaluate(()=>answerMarking),true);assert.match(await page.locator('#thread').evaluate(el=>getComputedStyle(el.querySelector('.answer p')).cursor),/pen\.svg/);
+ assert.equal(await page.locator('#menu-origin .question-text').evaluate(el=>getComputedStyle(el).cursor),'text');
+ await title.scrollIntoViewIfNeeded();
+ for(const cursor of Object.values(await titleCursors()))assert.match(cursor,/pen\.svg/);
+ const markedFormula=await title.locator('.math').boundingBox();
+ const markedLabel=await title.locator('.heading-label').boundingBox();
+ await page.mouse.move(markedFormula.x+markedFormula.width/2,markedFormula.y+markedFormula.height/2);
+ await page.mouse.down();
+ assert.equal(await page.locator('.heading-toggle:focus').count(),1,'the heading gains focus on press');
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','press alone does not fold');
+ await page.mouse.move(markedLabel.x+5,markedLabel.y+markedLabel.height/2,{steps:4});
+ assert.equal(await page.evaluate(()=>getSelection().isCollapsed),true,'drag starting in a heading stays with the hyperlink');
+ await page.mouse.up();
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'false','releasing on the same heading folds');
+ await title.locator('.heading-collapsed').click();
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','the folded hint reopens in marking mode');
+ assert.equal(await page.evaluate(()=>answerMarking&&current().entries.length===2),true,'folding keeps marking mode and adds no annotation');
+ await menu('#menu-origin-p4 td');assert.ok(Math.abs((await answerMenu.boundingBox()).height-358.125)<.3,'table opens with the inherited reading line height');await page.keyboard.press('Escape');
+ await menu('#menu-origin-p0 p');assert.ok(Math.abs((await answerMenu.boundingBox()).height-358.125)<.3,'marking menu uses the reading line height');await page.keyboard.press('Escape');
+ assert.equal(await page.evaluate(()=>answerMarking),true,'first Escape closes only the popup');
+ await page.evaluate(()=>{getSelection().removeAllRanges();document.querySelector('#menu-origin-p0 p').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0}));});assert.equal(await page.evaluate(()=>current().entries.length),2,'未选择任何内容不能创建批注');
+ await page.evaluate(()=>{const p=document.querySelector('#menu-origin-p0 p'),r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,1);getSelection().removeAllRanges();getSelection().addRange(r);p.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0}));});assert.equal(await page.evaluate(()=>current().entries.length),3);assert.equal(await page.locator('#annotation-editor').isVisible(),true);await page.locator('#send-annotation').click();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>answerMarking),false);
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();await page.keyboard.press('Escape');assert.equal(await page.locator('#status').textContent(),'已退出回答批注模式。');await page.waitForTimeout(3150);assert.equal(await page.locator('#status').isHidden(),true,'退出提示须自动收起');
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();await page.keyboard.press('Escape');await page.evaluate(()=>status('新的状态提示'));await page.waitForTimeout(3150);assert.equal(await page.locator('#status').textContent(),'新的状态提示','旧计时器不能清除新状态');
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();await page.evaluate(()=>status(''));await page.keyboard.press('Escape');assert.equal(await page.locator('#status').textContent(),'已退出回答批注模式。','空状态退出时仍应短暂提示');
+ await menu('#menu-origin-p0 p');await page.locator('#annotate').click();await page.evaluate(()=>status('保存失败'));await page.keyboard.press('Escape');assert.equal(await page.locator('#status').textContent(),'保存失败','退出不得覆盖更重要的新状态');
+ const selectedRect=await page.evaluate(()=>{const p=document.querySelector('#menu-origin-p0 p'),r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,3);getSelection().removeAllRanges();getSelection().addRange(r);const box=r.getBoundingClientRect();return {x:box.left+box.width/2,y:box.top+box.height/2};});await page.mouse.click(selectedRect.x,selectedRect.y,{button:'right'});await page.locator('#annotate').click();assert.equal(await page.locator('#annotation-editor').isVisible(),true,'在选区内右击应保留选区');await page.locator('#send-annotation').click();
+ await page.evaluate(()=>{const p=document.querySelector('#menu-origin-p0 p'),r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,3);getSelection().removeAllRanges();getSelection().addRange(r);});await page.locator('#menu-origin-p1 p').click({button:'right'});await page.locator('#annotate').click();assert.equal(await page.locator('#annotation-editor').isHidden(),true,'右击其他段落不能使用旧选区');assert.equal(await page.evaluate(()=>answerMarking),true);assert.equal(await page.evaluate(()=>current().entries.length),4);await page.keyboard.press('Escape');
+ for(const selector of ['#menu-origin-p2 .math','#menu-origin-p3 img','#menu-origin-p4 table']){await menu(selector);const ctx=await page.evaluate(()=>context);assert.ok(ctx.quote,selector);assert.ok(ctx.paragraph,selector);}
+ for(const [selector,name] of [['#menu-origin-p2 .math','公式标签'],['#menu-origin-p3 img','图片标签'],['#menu-origin-p4 table','表格标签']]){await menu(selector);assert.equal(await page.locator('#bookmark-selection').isEnabled(),true,name);await page.locator('#bookmark-selection').click();await page.locator('#bookmark-name').fill(name);await page.locator('#bookmark-save').click();assert.equal(await page.evaluate(name=>current().bookmarks.some(b=>b.name===name&&b.scope==='media'),name),true);}
+ await page.evaluate(()=>{const first=document.querySelector('#menu-origin-p0 p').firstChild,r=document.createRange();r.setStart(first,0);r.setEnd(first,3);getSelection().removeAllRanges();getSelection().addRange(r);const target=document.querySelector('#menu-origin-p2 .math'),rect=target.getBoundingClientRect();target.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));});await page.locator('#bookmark-selection').click();await page.locator('#bookmark-name').fill('旧选区旁的公式');await page.locator('#bookmark-save').click();assert.equal(await page.evaluate(()=>current().bookmarks.find(b=>b.name==='旧选区旁的公式').scope),'media');
+ await page.reload();await page.waitForTimeout(250);await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copied=value}}));assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');
+ for(const [selector,name] of [['#menu-origin-p2 .math','公式标签'],['#menu-origin-p3 img','图片标签'],['#menu-origin-p4 table','表格标签']]){await page.locator('#bookmark-ball').click();await page.locator('#bookmark-search').fill(name);await page.locator('#bookmark-list').getByText(name).click();assert.equal(await page.locator('#bookmark-panel').isHidden(),true);await page.waitForTimeout(150);assert.equal(await page.locator(selector).evaluate(el=>{const rect=el.getBoundingClientRect(),view=document.querySelector('#reader').getBoundingClientRect();return rect.bottom>view.top&&rect.top<view.bottom}),true,name+' 应定位到来源');}
+ await menu('#menu-origin-p4 td');await page.locator('#copy-selection').click();assert.equal(await page.evaluate(()=>window.copied),'甲\n乙\n一\n二\n');
+ await menu('#menu-origin-p4 td');await page.locator('#copy-answer').click();assert.equal(await page.evaluate(()=>window.copied),'一');
+ await menu('#menu-origin-p0 p','single');const originalId=await page.evaluate(()=>current().id);await page.evaluate(()=>{window.oldSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('denied','QuotaExceededError')}});await page.locator('#branch-conversation').click();assert.equal(await page.evaluate(()=>current().id),originalId);assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');await page.evaluate(()=>Storage.prototype.setItem=window.oldSetItem);
+ await menu('#menu-origin-p0 p','single');await page.locator('#branch-conversation').click();assert.equal(await page.locator('#branch-origin-return').count(),1);assert.equal(await page.evaluate(()=>current().inheritedContext[0].question),'原问题');assert.equal(await page.evaluate(()=>current().entries[0].sourceLocked),true);
+ const child=await page.evaluate(()=>current().id);await page.locator('#branch-origin-return').click();assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');assert.equal(await page.evaluate(()=>current().entries.some(e=>e.question==='批注草稿')),true);
+ await page.evaluate(id=>openConversation(id),child);await page.locator('#composer').fill('追问');await page.evaluate(()=>{window.oldSetItem=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException('denied','QuotaExceededError')}});await page.locator('#send').click();assert.equal(await page.locator('#composer').inputValue(),'追问');assert.equal(await page.evaluate(()=>current().turns.length),0);assert.equal(await page.evaluate(()=>current().entries[0].sourceLocked),true);await page.evaluate(()=>Storage.prototype.setItem=window.oldSetItem);await page.locator('#send').click();assert.equal(await page.evaluate(()=>current().turns.length),1,await page.locator('#status').textContent());assert.equal(await page.evaluate(()=>current().turns[0].request.inheritedContext[0].question),'原问题');assert.equal(await page.evaluate(()=>current().turns[0].annotations[0].sourceLocked),true);assert.equal(await page.locator('#branch-origin-return').count(),0);
+ await page.evaluate(()=>{const old=state.conversations.find(c=>c.turns.some(t=>t.id==='menu-origin'));openConversation(old.id)});assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');
+ for(const [selector,preview] of [['#menu-origin-p2 .math','.branch-origin-view .katex'],['#menu-origin-p3 img','.branch-origin-view img'],['#menu-origin-p4 table','.branch-origin-view table']]){await menu(selector);await page.locator('#branch-conversation').click();assert.equal(await page.locator(preview).count()>0,true,selector+' 来源预览');await page.locator('#branch-origin-return').click();assert.equal(await page.locator('#composer').inputValue(),'原会话未发送草稿');}
+ await page.evaluate(()=>{
+  current().turns.push({id:'menu-rich',question:'富表复制',answer:'| 甲 | 乙 | 丙 |\n|---|---|---|\n| 一 | | $x+2$ |\n| 二 | | |',segments:[]});
+  renderConversation();
+ });
+ await menu('#menu-rich-p0 td');await page.locator('#copy-selection').click();
+ assert.equal(await page.evaluate(()=>window.copied),'甲\n乙\n丙\n一\n $x+2$ \n二\n');
+ const more=await page.evaluate(()=>{
+  const ids=['同一标题甲一','同一标题甲二','第四个会话','🌱第五个会话','关闭的会话'].map((title,i)=>{
+   const id='target-'+i;
+   state.conversations.push({id,title,draft:'草稿'+i,entries:[],turns:[],next:1});return id;
+  });
+  openTabs=[current().id,...ids.slice(0,4)];
+  return ids;
+ });
+ await menu('#menu-origin-p1 p','single');
+ const widths=await page.evaluate(()=>{
+  const surface=document.createElement('div'),fallback=document.createElement('button');
+  surface.append(fallback); document.body.append(surface);
+  const actual=[['A','B'],['123456','B'],['甲乙丙丁戊己','B'],['🌱第五个会','B'],['A','A'],
+   ['123456','12345X'],['甲乙丙丁戊己','甲乙丙丁戊庚'],['🌱第五个会','🌱第五个会话']].map(names=>{
+    renderAnnotationTargets(fallback,names.map(title=>({title})),()=>{});
+    return parseFloat(surface.style.width);
+   });
+  surface.remove();return actual;
+ });
+ [155.2,174.23,199.05,203.52,178.53,205.27,230.08,234.56].forEach((w,i)=>assert.ok(Math.abs(widths[i]-w)<.01));
+ assert.ok(Math.abs((await page.locator('#answer-menu').boundingBox()).width-230.08)<.03);
+ const direct=page.locator('#answer-menu > button[data-annotation-target]');
+ assert.equal(await direct.count(),4);
+ assert.deepEqual((await direct.allTextContents()).slice(1,3),['批注到会话“同一标题甲”（1）','批注到会话“同一标题甲”（2）']);
+ await direct.last().hover();
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),'第四个会话');
+ await page.keyboard.press('Escape');
+ assert.equal(await direct.last().getAttribute('aria-expanded'),'false');
+ await direct.last().click();
+ const children=page.locator('.annotation-target-children button');
+ assert.ok(Math.abs((await page.locator('.annotation-target-children').boundingBox()).width-134.48)<.03);
+ assert.deepEqual(await children.allTextContents(),['第四个会话','🌱第五个会']);
+ await children.last().click();
+ await page.locator('#annotation-input').fill('另一会话的批注');
+ await page.locator('#annotation-input').press('Control+Enter');
+ assert.deepEqual(await page.evaluate(id=>{
+  const c=state.conversations.find(c=>c.id===id);
+  return [c.draft,c.entries[0].question,c.entries[0].sourceConversationId===current().id];
+ },more[3]),['草稿3','另一会话的批注',true]);
+ await page.locator('[data-annotation-owner="target-3"]').click();
+ assert.equal(await page.locator('#annotation-input').inputValue(),'另一会话的批注');
+ await page.locator('#annotation-input').press('Control+Enter');
+ await menu('#menu-origin-p1 p');await direct.first().click();
+ await title.scrollIntoViewIfNeeded();
+ const count=await page.evaluate(()=>current().entries.length);
+ const row=await title.boundingBox(),text=await title.locator('.heading-label').boundingBox();
+ await page.mouse.move(row.x+row.width-6,row.y+row.height/2);
+ await page.mouse.down();await page.mouse.move(text.x+1,row.y+row.height/2,{steps:8});await page.mouse.up();
+ assert.equal(await title.locator('.heading-toggle').getAttribute('aria-expanded'),'true','drag from whitespace keeps the heading expanded');
+ assert.equal(await page.evaluate(()=>current().entries.length),count+1,'drag from whitespace annotates the selected title');
+ assert.deepEqual(errors,[]);console.log('PASS answer menu order, pointer paragraph, media, annotations, inherited context, protected origin and drafts');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

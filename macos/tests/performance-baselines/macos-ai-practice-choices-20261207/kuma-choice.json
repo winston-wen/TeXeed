@@ -1,0 +1,440 @@
+{
+  "group": "choice",
+  "build": "2235abb6",
+  "theme": "ristretto",
+  "dpi": 192,
+  "panelDip": [
+    876,
+    727
+  ],
+  "coordinates": "panelXYWH 相对面板左上。内部图形和焦点容器相对选项左上，轮廓坐标相对对应容器。颜色为 AARRGGBB。",
+  "labelCommon": {
+    "actualFace": "Hiragino Sans GB / W3",
+    "glyphWeight": "Light",
+    "controlWeight": "Normal",
+    "em": 18,
+    "glyphFill": "#FFFFF1F3",
+    "optionMarginLTRB": [
+      3,
+      0,
+      10,
+      0
+    ]
+  },
+  "radio": {
+    "labels": [
+      "方案甲",
+      "方案乙"
+    ],
+    "panelXYWHNormal": [
+      [
+        135.24667,
+        259.29,
+        73,
+        22.4
+      ],
+      [
+        225.49333,
+        259.29,
+        73,
+        22.4
+      ]
+    ],
+    "panelXYWHLocked": [
+      [
+        135.24667,
+        438.07333,
+        73,
+        22.4
+      ],
+      [
+        225.49333,
+        438.07333,
+        73,
+        22.4
+      ]
+    ],
+    "paddingLTRB": [
+      4,
+      -1,
+      0,
+      0
+    ],
+    "labelLayoutX": 19,
+    "labelBaselineY": 17.45,
+    "labelInkInsetsLTRB": [
+      [
+        19.936,
+        2.168,
+        2.16,
+        3.618
+      ],
+      [
+        19.936,
+        2.168,
+        1.602,
+        3.636
+      ]
+    ],
+    "ring": {
+      "xywh": [
+        1,
+        1,
+        12,
+        12
+      ],
+      "templateRadius": 100,
+      "strokeBounds": [
+        0.5,
+        0.5,
+        11,
+        11
+      ],
+      "fillBounds": [
+        1,
+        1,
+        10,
+        10
+      ],
+      "strokeWidth": 1
+    },
+    "dot": {
+      "xywh": [
+        4,
+        4,
+        6,
+        6
+      ],
+      "ellipseBounds": [
+        0,
+        0,
+        6,
+        6
+      ],
+      "opacityUnchecked": 0,
+      "opacityChecked": 1
+    },
+    "paintKey": [
+      "ringStroke",
+      "ringFill",
+      "dotFill"
+    ],
+    "paint": {
+      "normal": [
+        "#FF707070",
+        "#FFFFFFFF",
+        "#FF212121"
+      ],
+      "checked": [
+        "#FF707070",
+        "#FFFFFFFF",
+        "#FF212121"
+      ],
+      "over": [
+        "#FF5593FF",
+        "#FFF3F9FF",
+        "#FF212121"
+      ],
+      "overChecked": [
+        "#FF5593FF",
+        "#FFF3F9FF",
+        "#FF212121"
+      ],
+      "locked": [
+        "#FFBCBCBC",
+        "#FFE6E6E6",
+        "#FF707070"
+      ],
+      "focus": [
+        "#FF707070",
+        "#FFFFFFFF",
+        "#FF212121"
+      ]
+    },
+    "keyboardFocus": {
+      "adornerXYWH": [
+        0,
+        0,
+        73,
+        22.4
+      ],
+      "paintContainerXYWH": [
+        14,
+        0,
+        59,
+        22.4
+      ],
+      "strokeBounds": [
+        0.5,
+        0.5,
+        58,
+        21.4
+      ],
+      "stroke": "#FFFFF1F3",
+      "width": 1,
+      "dash": [
+        1,
+        2
+      ]
+    }
+  },
+  "checkbox": {
+    "labels": [
+      "标记一",
+      "标记二"
+    ],
+    "panelXYWHNormal": [
+      [
+        135.24667,
+        292.19,
+        74,
+        23.4
+      ],
+      [
+        226.49333,
+        292.19,
+        74,
+        23.4
+      ]
+    ],
+    "panelXYWHLocked": [
+      [
+        135.24667,
+        470.97333,
+        74,
+        23.4
+      ],
+      [
+        226.49333,
+        470.97333,
+        74,
+        23.4
+      ]
+    ],
+    "paddingLTRB": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "labelLayoutX": 20,
+    "labelBaselineY": 18.45,
+    "labelInkInsetsLTRB": [
+      [
+        20.576,
+        3.474,
+        1.08,
+        3.582
+      ],
+      [
+        20.576,
+        3.474,
+        1.278,
+        3.582
+      ]
+    ],
+    "square": {
+      "xywh": [
+        0,
+        4.7,
+        14,
+        14
+      ],
+      "radius": 2,
+      "strokeBounds": [
+        0.5,
+        0.5,
+        13,
+        13
+      ],
+      "fillBounds": [
+        1,
+        1,
+        12,
+        12
+      ],
+      "strokeWidth": 1
+    },
+    "tick": {
+      "xywh": [
+        1,
+        5.7,
+        12,
+        12
+      ],
+      "path": "M2,6 L5,9 L10,2",
+      "pathBounds": [
+        2,
+        2,
+        8,
+        7
+      ],
+      "strokeWidth": 1.5,
+      "visibleWhenChecked": true,
+      "visibleWhenUnchecked": false
+    },
+    "paintKey": [
+      "squareStroke",
+      "squareFill",
+      "tickStroke",
+      "effectiveIconOpacity"
+    ],
+    "paint": {
+      "normal": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        1
+      ],
+      "checked": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        1
+      ],
+      "over": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        1
+      ],
+      "overChecked": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        1
+      ],
+      "locked": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        0.45
+      ],
+      "focus": [
+        "#FF938889",
+        "#FF211C1C",
+        "#FFF9CC6C",
+        1
+      ]
+    },
+    "keyboardFocus": {
+      "adornerXYWH": [
+        0,
+        0,
+        74,
+        23.4
+      ],
+      "paintContainerXYWH": [
+        2,
+        2,
+        70,
+        19.4
+      ],
+      "strokeBounds": [
+        0.5,
+        0.5,
+        69,
+        18.4
+      ],
+      "stroke": "#FFFFF1F3",
+      "width": 1,
+      "dash": [
+        1,
+        2
+      ]
+    }
+  },
+  "nativeInput": {
+    "stepKey": [
+      "action",
+      "focusAfter",
+      "checkedAfter"
+    ],
+    "steps": [
+      [
+        "点击方案甲",
+        "方案甲",
+        [
+          "方案甲"
+        ]
+      ],
+      [
+        "Tab",
+        "方案乙",
+        [
+          "方案甲"
+        ]
+      ],
+      [
+        "Right",
+        "方案乙",
+        [
+          "方案甲"
+        ]
+      ],
+      [
+        "Space",
+        "方案乙",
+        [
+          "方案乙"
+        ]
+      ],
+      [
+        "Tab",
+        "标记一",
+        [
+          "方案乙"
+        ]
+      ],
+      [
+        "Space",
+        "标记一",
+        [
+          "方案乙",
+          "标记一"
+        ]
+      ],
+      [
+        "再次点击方案甲，再按 Right",
+        "方案乙",
+        [
+          "方案甲",
+          "标记一"
+        ]
+      ],
+      [
+        "点击标记二，再按 Left",
+        "标记一",
+        [
+          "方案甲",
+          "标记一",
+          "标记二"
+        ]
+      ],
+      [
+        "Space",
+        "标记一",
+        [
+          "方案甲",
+          "标记二"
+        ]
+      ]
+    ],
+    "locked": {
+      "checkedBeforeAfter": [
+        "方案乙",
+        "标记一"
+      ],
+      "submittedBeforeAfter": {
+        "radio:w-path": "b",
+        "checkbox:w-flag1": "true",
+        "checkbox:w-flag2": "false"
+      },
+      "pointerOnDisabledRadio": "本次点击后焦点在 MarkdownView，提交值保留。",
+      "wrapperSetup": "夹具先把焦点置于禁用字段的外层容器，再发原生键。",
+      "rightOnRadioWrapper": "焦点仍在外层容器，提交值保留。",
+      "spaceOnRadioWrapper": "焦点进入「解锁本轮题目」按钮，提交值保留。",
+      "tabOnCheckboxWrapper": "焦点进入「解锁本轮题目」按钮，提交值保留。"
+    }
+  }
+}

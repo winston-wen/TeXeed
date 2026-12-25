@@ -1,0 +1,37 @@
+{
+  "pausedAfterUnlock": {
+    "paused": true,
+    "pauseReason": "题目已解锁，请填写后决定是否继续排队。",
+    "canDispatch": false,
+    "items": [
+      {
+        "id": "first-queued",
+        "kind": "queue",
+        "prompt": "排队第一条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      },
+      {
+        "id": "second-queued",
+        "kind": "queue",
+        "prompt": "排队第二条",
+        "state": "pending",
+        "entryCount": 1,
+        "error": null
+      }
+    ],
+    "error": null
+  },
+  "preservedQueueOnReopen": true,
+  "requestsBeforeResume": 0,
+  "submittedAfterResume": [
+    "排队第一条",
+    "排队第二条"
+  ],
+  "submittedAnswer": "确认后再发送",
+  "preservedQueueMedia": true,
+  "preservedComposerDraft": true,
+  "preservedExistingPauseReason": "已有一条消息发送结果未知。",
+  "emptyQueueHasNoPause": true
+}

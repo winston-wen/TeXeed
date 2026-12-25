@@ -1,0 +1,89 @@
+{
+  "longBaseline" : {
+    "artworkHeight" : 15.635798194345355,
+    "artworkWidth" : 2000,
+    "nestedHorizontalScrollers" : 0,
+    "sameLine" : false,
+    "visibleWidth" : 970
+  },
+  "preview" : {
+    "font" : "TimesNewRomanPSMT",
+    "inkHeight" : 16.34765625,
+    "inkWidth" : 19.51171875,
+    "size" : 18
+  },
+  "short" : [
+    {
+      "anchorGlyphY" : 1415.8753830194473,
+      "anchorScreenY" : 80.25,
+      "clipTop" : 1335.6253830194473,
+      "fontName" : "TimesNewRomanPSMT",
+      "fontSize" : 18,
+      "formulaLineY" : 1345.6253830194473,
+      "formulaX" : 128,
+      "inkHeight" : 16.34765625,
+      "inkWidth" : 19.51171875,
+      "link" : "texeed-equation:formula-geometry\/formula-width-body\/229",
+      "numberLineY" : 1345.6253830194473,
+      "numberRightGap" : 24,
+      "numberX" : 925.01171875,
+      "readerWidth" : 970,
+      "resize" : {
+
+      },
+      "sameLine" : true,
+      "selectedTeX" : "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "width" : 970
+    },
+    {
+      "anchorGlyphY" : 1415.8753830194473,
+      "anchorScreenY" : 80.25,
+      "clipTop" : 1335.6253830194473,
+      "fontName" : "TimesNewRomanPSMT",
+      "fontSize" : 18,
+      "formulaLineY" : 1345.6253830194473,
+      "formulaX" : 128,
+      "inkHeight" : 16.34765625,
+      "inkWidth" : 19.51171875,
+      "link" : "texeed-equation:formula-geometry\/formula-width-body\/229",
+      "numberLineY" : 1345.6253830194473,
+      "numberRightGap" : 24,
+      "numberX" : 575.01171875,
+      "readerWidth" : 620,
+      "resize" : {
+        "dispatchMs" : 11.377625,
+        "netLiveBytes" : 386576,
+        "settledMs" : 143.72162499999999,
+        "visibleControls" : 28
+      },
+      "sameLine" : true,
+      "selectedTeX" : "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "width" : 620
+    },
+    {
+      "anchorGlyphY" : 1415.8753830194473,
+      "anchorScreenY" : 80.25,
+      "clipTop" : 1335.6253830194473,
+      "fontName" : "TimesNewRomanPSMT",
+      "fontSize" : 18,
+      "formulaLineY" : 1345.6253830194473,
+      "formulaX" : 128,
+      "inkHeight" : 16.34765625,
+      "inkWidth" : 19.51171875,
+      "link" : "texeed-equation:formula-geometry\/formula-width-body\/229",
+      "numberLineY" : 1345.6253830194473,
+      "numberRightGap" : 24,
+      "numberX" : 925.01171875,
+      "readerWidth" : 970,
+      "resize" : {
+        "dispatchMs" : 9.5745000000000005,
+        "netLiveBytes" : 35600,
+        "settledMs" : 148.482834,
+        "visibleControls" : 28
+      },
+      "sameLine" : true,
+      "selectedTeX" : "$$\nE=mc^2\\label{energy}\\tag{6}$$\n",
+      "width" : 970
+    }
+  ]
+}

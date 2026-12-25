@@ -1,0 +1,20 @@
+{
+  "before": [
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16368, "menuUpdateMs": 0.160334, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 73.040875, "sourceTitle": "切换源码与排版", "toggleHeap": 790912, "toggleMs": 3.598125, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16720, "menuUpdateMs": 0.175292, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 70.737459, "sourceTitle": "切换源码与排版", "toggleHeap": 787072, "toggleMs": 3.685792, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 22576, "menuUpdateMs": 0.169375, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 73.022584, "sourceTitle": "切换源码与排版", "toggleHeap": 795712, "toggleMs": 3.598417, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16368, "menuUpdateMs": 0.177584, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 73.077666, "sourceTitle": "切换源码与排版", "toggleHeap": 785680, "toggleMs": 3.664541, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16720, "menuUpdateMs": 0.17625, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 72.978792, "sourceTitle": "切换源码与排版", "toggleHeap": 786656, "toggleMs": 3.653084, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16368, "menuUpdateMs": 0.17325, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 73.078041, "sourceTitle": "切换源码与排版", "toggleHeap": 790480, "toggleMs": 3.660416, "visibleControls": 23},
+    {"formatEnabled": false, "logsEnabled": true, "menuHeap": 16368, "menuUpdateMs": 0.170083, "presentedTitle": "切换源码与排版", "saveTitle": "保存", "settledMs": 73.1315, "sourceTitle": "切换源码与排版", "toggleHeap": 785072, "toggleMs": 3.715208, "visibleControls": 23}
+  ],
+  "after": [
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16784, "menuUpdateMs": 0.147292, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 73.007292, "sourceTitle": "切换到就地编辑", "toggleHeap": 783552, "toggleMs": 3.58075, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16432, "menuUpdateMs": 0.177833, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 68.821584, "sourceTitle": "切换到就地编辑", "toggleHeap": 788048, "toggleMs": 3.709, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16784, "menuUpdateMs": 0.184958, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 71.426625, "sourceTitle": "切换到就地编辑", "toggleHeap": 798864, "toggleMs": 3.705709, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16432, "menuUpdateMs": 0.177542, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 73.124375, "sourceTitle": "切换到就地编辑", "toggleHeap": 787584, "toggleMs": 3.687125, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16784, "menuUpdateMs": 0.169125, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 72.256959, "sourceTitle": "切换到就地编辑", "toggleHeap": 793616, "toggleMs": 3.682292, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16784, "menuUpdateMs": 0.191792, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 70.923125, "sourceTitle": "切换到就地编辑", "toggleHeap": 803216, "toggleMs": 3.603709, "visibleControls": 21},
+    {"formatEnabled": false, "logsEnabled": false, "menuHeap": 16784, "menuUpdateMs": 0.185958, "presentedTitle": "切换到 Markdown 源码", "saveTitle": "保存", "settledMs": 73.106583, "sourceTitle": "切换到就地编辑", "toggleHeap": 787184, "toggleMs": 3.683833, "visibleControls": 21}
+  ]
+}

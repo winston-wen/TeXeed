@@ -1,0 +1,158 @@
+{
+  "beforeRevision": "bdcfbee",
+  "macOS": "27.2.1",
+  "architecture": "arm64",
+  "functional": {
+    "before": {
+      "deletedAfterEdit": 1,
+      "deleteHelp": "删除批注",
+      "dispatchMS": 4.91766667983029,
+      "documentHintsAfterOne": [
+        true,
+        true
+      ],
+      "doneTooltip": "保存并关闭浮窗\n⌘↩",
+      "firstHint": true,
+      "hintAfterEdit": true,
+      "liveBytesChanged": 1299072,
+      "settledMS": 45.955500012496486,
+      "slowClicksDeleted": [
+        1,
+        1
+      ],
+      "visibleControls": 7
+    },
+    "candidate": {
+      "deletedAfterEdit": 0,
+      "deleteHelp": "再点一下删除",
+      "dispatchMS": 4.8314166779164225,
+      "documentDoubleClickRemovedOnce": true,
+      "documentHintsAfterOne": [
+        false,
+        false
+      ],
+      "doneTooltip": "保存并关闭浮窗\nCtrl+Enter",
+      "firstHint": true,
+      "hintAfterEdit": false,
+      "keyboardRepeatIgnored": true,
+      "liveBytesChanged": 1281616,
+      "pointerExitDisarmsAnswer": true,
+      "protectedSourceDisabled": true,
+      "savedText": [
+        "甲乙"
+      ],
+      "settledMS": 47.193166668876074,
+      "slowClicksDeleted": [
+        0,
+        0
+      ],
+      "visibleControls": 7
+    }
+  },
+  "pairs": [
+    {
+      "candidate": {
+        "dispatchMS": 5.038749994128011,
+        "settledMS": 49.18204166460782,
+        "liveBytesChanged": 1282784,
+        "visibleControls": 7
+      },
+      "before": {
+        "dispatchMS": 4.60587500128895,
+        "settledMS": 46.30899999756366,
+        "liveBytesChanged": 1305840,
+        "visibleControls": 7
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 4.567708325339481,
+        "settledMS": 44.97654165606946,
+        "liveBytesChanged": 1298944,
+        "visibleControls": 7
+      },
+      "candidate": {
+        "dispatchMS": 4.437958326889202,
+        "settledMS": 45.857083328883164,
+        "liveBytesChanged": 1282464,
+        "visibleControls": 7
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 4.932000010740012,
+        "settledMS": 44.98495833831839,
+        "liveBytesChanged": 1279296,
+        "visibleControls": 7
+      },
+      "before": {
+        "dispatchMS": 7.412166669382714,
+        "settledMS": 48.7859583372483,
+        "liveBytesChanged": 1289520,
+        "visibleControls": 7
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 4.927125002723187,
+        "settledMS": 46.586625001509674,
+        "liveBytesChanged": 1298640,
+        "visibleControls": 7
+      },
+      "candidate": {
+        "dispatchMS": 4.92945832957048,
+        "settledMS": 45.37875000096392,
+        "liveBytesChanged": 1279056,
+        "visibleControls": 7
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 4.970291673089378,
+        "settledMS": 45.367875005467795,
+        "liveBytesChanged": 1283184,
+        "visibleControls": 7
+      },
+      "before": {
+        "dispatchMS": 5.8188333350699395,
+        "settledMS": 46.01562500465661,
+        "liveBytesChanged": 1305152,
+        "visibleControls": 7
+      }
+    },
+    {
+      "before": {
+        "dispatchMS": 4.184374993201345,
+        "settledMS": 44.6923333365703,
+        "liveBytesChanged": 1298848,
+        "visibleControls": 7
+      },
+      "candidate": {
+        "dispatchMS": 4.4749166700057685,
+        "settledMS": 45.56887499347795,
+        "liveBytesChanged": 1282384,
+        "visibleControls": 7
+      }
+    },
+    {
+      "candidate": {
+        "dispatchMS": 4.467083344934508,
+        "settledMS": 45.23466667160392,
+        "liveBytesChanged": 1282992,
+        "visibleControls": 7
+      },
+      "before": {
+        "dispatchMS": 4.0697083313716576,
+        "settledMS": 44.904083319124766,
+        "liveBytesChanged": 1301696,
+        "visibleControls": 7
+      }
+    }
+  ],
+  "pairedMedianChange": {
+    "dispatchMS": 0.002333326847292483,
+    "settledMS": 0.3305833524791524,
+    "liveBytesChanged": -18704,
+    "visibleControls": 0
+  }
+}

@@ -1,0 +1,1236 @@
+{
+  "baseline": "6a7975e",
+  "platform": "macOS 27.2.1 (26B7131), Mac18,1, Apple M6",
+  "fixture": "AppKit offscreen owner 800 by 580 points; source selection NSRange(2, 3)",
+  "order": "baseline then candidate in even pairs, candidate then baseline in odd pairs",
+  "phases": {
+    "fullscreen_install": {
+      "immediateMs": {
+        "beforeMedian": 0.127,
+        "candidateMedian": 0.13,
+        "pairedMedian": -0.003,
+        "pairedRange": [
+          -0.039,
+          0.034
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 38.41,
+        "candidateMedian": 38.536,
+        "pairedMedian": 0.722,
+        "pairedRange": [
+          -2.127,
+          2.869
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": 1183536,
+        "candidateMedian": 1188400,
+        "pairedMedian": 2512,
+        "pairedRange": [
+          -4448,
+          7616
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 0,
+        "candidateMedian": 0,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    },
+    "right_theme": {
+      "immediateMs": {
+        "beforeMedian": 0.274,
+        "candidateMedian": 1.431,
+        "pairedMedian": 1.147,
+        "pairedRange": [
+          1.12,
+          1.248
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 42.531,
+        "candidateMedian": 39.75,
+        "pairedMedian": -0.269,
+        "pairedRange": [
+          -4.337,
+          2.704
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": 54416,
+        "candidateMedian": -80208,
+        "pairedMedian": -130464,
+        "pairedRange": [
+          -142544,
+          -103136
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 24,
+        "candidateMedian": 18,
+        "pairedMedian": -6,
+        "pairedRange": [
+          -6,
+          -6
+        ]
+      }
+    },
+    "left_theme": {
+      "immediateMs": {
+        "beforeMedian": 0.16,
+        "candidateMedian": 2.249,
+        "pairedMedian": 2.084,
+        "pairedRange": [
+          1.796,
+          2.269
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 46.259,
+        "candidateMedian": 47.173,
+        "pairedMedian": 0.914,
+        "pairedRange": [
+          -4.532,
+          2.079
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": -304432,
+        "candidateMedian": 156976,
+        "pairedMedian": 459776,
+        "pairedRange": [
+          433936,
+          464544
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 18,
+        "candidateMedian": 24,
+        "pairedMedian": 6,
+        "pairedRange": [
+          6,
+          6
+        ]
+      }
+    },
+    "right_f": {
+      "immediateMs": {
+        "beforeMedian": 0.228,
+        "candidateMedian": 1.065,
+        "pairedMedian": 0.837,
+        "pairedRange": [
+          0.773,
+          0.959
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 46.281,
+        "candidateMedian": 44.848,
+        "pairedMedian": 0.859,
+        "pairedRange": [
+          -7.75,
+          6.644
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": -630448,
+        "candidateMedian": -511280,
+        "pairedMedian": 119232,
+        "pairedRange": [
+          110976,
+          125728
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 18,
+        "candidateMedian": 16,
+        "pairedMedian": -2,
+        "pairedRange": [
+          -2,
+          -2
+        ]
+      }
+    },
+    "right_a": {
+      "immediateMs": {
+        "beforeMedian": 0.508,
+        "candidateMedian": 1.174,
+        "pairedMedian": 0.674,
+        "pairedRange": [
+          0.579,
+          0.869
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 42.982,
+        "candidateMedian": 43.959,
+        "pairedMedian": 0.487,
+        "pairedRange": [
+          -8.636,
+          7.959
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": -610816,
+        "candidateMedian": -441104,
+        "pairedMedian": 168592,
+        "pairedRange": [
+          157040,
+          171600
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 16,
+        "candidateMedian": 16,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    },
+    "equivalent_open_theme": {
+      "immediateMs": {
+        "beforeMedian": 2.6,
+        "candidateMedian": 1.63,
+        "pairedMedian": -0.982,
+        "pairedRange": [
+          -1.159,
+          -0.326
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 42.575,
+        "candidateMedian": 45.296,
+        "pairedMedian": 0.279,
+        "pairedRange": [
+          -5.789,
+          5.548
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": -667984,
+        "candidateMedian": -570672,
+        "pairedMedian": 96896,
+        "pairedRange": [
+          85088,
+          99680
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 18,
+        "candidateMedian": 18,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    },
+    "equivalent_return_theme": {
+      "immediateMs": {
+        "beforeMedian": 4.496,
+        "candidateMedian": 2.857,
+        "pairedMedian": -1.595,
+        "pairedRange": [
+          -1.824,
+          -0.577
+        ]
+      },
+      "settledMs": {
+        "beforeMedian": 44.876,
+        "candidateMedian": 40.928,
+        "pairedMedian": -0.503,
+        "pairedRange": [
+          -6.483,
+          3.01
+        ]
+      },
+      "heapDelta": {
+        "beforeMedian": 77792,
+        "candidateMedian": 77488,
+        "pairedMedian": -304,
+        "pairedRange": [
+          -688,
+          -176
+        ]
+      },
+      "visibleControls": {
+        "beforeMedian": 24,
+        "candidateMedian": 24,
+        "pairedMedian": 0,
+        "pairedRange": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "pair": 0,
+      "warmup": true,
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1182944,
+          "immediateMs": 0.135958,
+          "phase": "fullscreen_install",
+          "settledMs": 39.015708,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 78736,
+          "immediateMs": 0.237875,
+          "phase": "right_theme",
+          "settledMs": 46.605,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -304896,
+          "immediateMs": 0.138875,
+          "phase": "left_theme",
+          "settledMs": 46.225417,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -626480,
+          "immediateMs": 0.260791,
+          "phase": "right_f",
+          "settledMs": 43.593958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -608128,
+          "immediateMs": 0.505625,
+          "phase": "right_a",
+          "settledMs": 46.618542,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -661488,
+          "immediateMs": 2.608125,
+          "phase": "equivalent_open_theme",
+          "settledMs": 45.693,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77664,
+          "immediateMs": 3.604416,
+          "phase": "equivalent_return_theme",
+          "settledMs": 49.26475,
+          "visibleControls": 24
+        }
+      ],
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1187056,
+          "immediateMs": 0.127708,
+          "phase": "fullscreen_install",
+          "settledMs": 38.46675,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -88656,
+          "immediateMs": 1.43725,
+          "phase": "right_theme",
+          "settledMs": 40.919041,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 158096,
+          "immediateMs": 2.291,
+          "phase": "left_theme",
+          "settledMs": 48.396458,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -511504,
+          "immediateMs": 1.080417,
+          "phase": "right_f",
+          "settledMs": 38.1975,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -440016,
+          "immediateMs": 1.118209,
+          "phase": "right_a",
+          "settledMs": 44.366667,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -570480,
+          "immediateMs": 1.614167,
+          "phase": "equivalent_open_theme",
+          "settledMs": 47.706208,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77488,
+          "immediateMs": 3.015917,
+          "phase": "equivalent_return_theme",
+          "settledMs": 49.102459,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 1,
+      "warmup": false,
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1185168,
+          "immediateMs": 0.123292,
+          "phase": "fullscreen_install",
+          "settledMs": 38.162167,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -64848,
+          "immediateMs": 1.5085,
+          "phase": "right_theme",
+          "settledMs": 42.590417,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 146160,
+          "immediateMs": 2.202083,
+          "phase": "left_theme",
+          "settledMs": 48.263167,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -512304,
+          "immediateMs": 1.084542,
+          "phase": "right_f",
+          "settledMs": 44.473792,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -445136,
+          "immediateMs": 1.108334,
+          "phase": "right_a",
+          "settledMs": 41.61325,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -572240,
+          "immediateMs": 1.560042,
+          "phase": "equivalent_open_theme",
+          "settledMs": 44.493917,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77488,
+          "immediateMs": 2.690666,
+          "phase": "equivalent_return_theme",
+          "settledMs": 40.919666,
+          "visibleControls": 24
+        }
+      ],
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1181088,
+          "immediateMs": 0.126541,
+          "phase": "fullscreen_install",
+          "settledMs": 36.866541,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 73232,
+          "immediateMs": 0.294709,
+          "phase": "right_theme",
+          "settledMs": 46.040542,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -306176,
+          "immediateMs": 0.159792,
+          "phase": "left_theme",
+          "settledMs": 46.263792,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -626480,
+          "immediateMs": 0.219709,
+          "phase": "right_f",
+          "settledMs": 37.830292,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -602176,
+          "immediateMs": 0.529333,
+          "phase": "right_a",
+          "settledMs": 36.922833,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -657328,
+          "immediateMs": 2.567208,
+          "phase": "equivalent_open_theme",
+          "settledMs": 39.759458,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77664,
+          "immediateMs": 4.498125,
+          "phase": "equivalent_return_theme",
+          "settledMs": 43.952625,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "warmup": false,
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1189248,
+          "immediateMs": 0.137542,
+          "phase": "fullscreen_install",
+          "settledMs": 38.410083,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 40224,
+          "immediateMs": 0.228834,
+          "phase": "right_theme",
+          "settledMs": 43.139125,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -300848,
+          "immediateMs": 0.197125,
+          "phase": "left_theme",
+          "settledMs": 43.979791,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -630384,
+          "immediateMs": 0.206208,
+          "phase": "right_f",
+          "settledMs": 46.294166,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -611072,
+          "immediateMs": 0.363333,
+          "phase": "right_a",
+          "settledMs": 44.794458,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -669008,
+          "immediateMs": 2.572208,
+          "phase": "equivalent_open_theme",
+          "settledMs": 42.574708,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77792,
+          "immediateMs": 4.644167,
+          "phase": "equivalent_return_theme",
+          "settledMs": 43.074708,
+          "visibleControls": 24
+        }
+      ],
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1189472,
+          "immediateMs": 0.130167,
+          "phase": "fullscreen_install",
+          "settledMs": 39.132042,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -80208,
+          "immediateMs": 1.463417,
+          "phase": "right_theme",
+          "settledMs": 38.802125,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 161712,
+          "immediateMs": 2.249167,
+          "phase": "left_theme",
+          "settledMs": 39.447875,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -508176,
+          "immediateMs": 1.036459,
+          "phase": "right_f",
+          "settledMs": 47.153375,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -442480,
+          "immediateMs": 1.232333,
+          "phase": "right_a",
+          "settledMs": 45.281291,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -569328,
+          "immediateMs": 1.589917,
+          "phase": "equivalent_open_theme",
+          "settledMs": 42.854083,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77104,
+          "immediateMs": 2.820042,
+          "phase": "equivalent_return_theme",
+          "settledMs": 44.581458,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "warmup": false,
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1191152,
+          "immediateMs": 0.159709,
+          "phase": "fullscreen_install",
+          "settledMs": 38.3875,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -102224,
+          "immediateMs": 1.421333,
+          "phase": "right_theme",
+          "settledMs": 39.750416,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 130208,
+          "immediateMs": 2.12675,
+          "phase": "left_theme",
+          "settledMs": 39.81925,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -504720,
+          "immediateMs": 0.988375,
+          "phase": "right_f",
+          "settledMs": 38.530958,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -438384,
+          "immediateMs": 1.145792,
+          "phase": "right_a",
+          "settledMs": 44.658292,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -569328,
+          "immediateMs": 1.629583,
+          "phase": "equivalent_open_theme",
+          "settledMs": 47.722958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77232,
+          "immediateMs": 2.837958,
+          "phase": "equivalent_return_theme",
+          "settledMs": 40.329125,
+          "visibleControls": 24
+        }
+      ],
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1183536,
+          "immediateMs": 0.125291,
+          "phase": "fullscreen_install",
+          "settledMs": 40.514916,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 40320,
+          "immediateMs": 0.28425,
+          "phase": "right_theme",
+          "settledMs": 37.046875,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -303728,
+          "immediateMs": 0.33075,
+          "phase": "left_theme",
+          "settledMs": 42.7335,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -630448,
+          "immediateMs": 0.21525,
+          "phase": "right_f",
+          "settledMs": 46.2805,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -604672,
+          "immediateMs": 0.472209,
+          "phase": "right_a",
+          "settledMs": 42.982459,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -668944,
+          "immediateMs": 2.6005,
+          "phase": "equivalent_open_theme",
+          "settledMs": 48.31325,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77792,
+          "immediateMs": 4.390333,
+          "phase": "equivalent_return_theme",
+          "settledMs": 44.876083,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "warmup": false,
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1183232,
+          "immediateMs": 0.127209,
+          "phase": "fullscreen_install",
+          "settledMs": 38.141792,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 54416,
+          "immediateMs": 0.274375,
+          "phase": "right_theme",
+          "settledMs": 38.3435,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -304432,
+          "immediateMs": 0.148583,
+          "phase": "left_theme",
+          "settledMs": 46.253375,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -631408,
+          "immediateMs": 0.228083,
+          "phase": "right_f",
+          "settledMs": 41.893208,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -611744,
+          "immediateMs": 0.507584,
+          "phase": "right_a",
+          "settledMs": 39.354667,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -667984,
+          "immediateMs": 2.600875,
+          "phase": "equivalent_open_theme",
+          "settledMs": 42.448959,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77792,
+          "immediateMs": 4.495875,
+          "phase": "equivalent_return_theme",
+          "settledMs": 41.430958,
+          "visibleControls": 24
+        }
+      ],
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1185744,
+          "immediateMs": 0.125833,
+          "phase": "fullscreen_install",
+          "settledMs": 38.535666,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -76048,
+          "immediateMs": 1.394042,
+          "phase": "right_theme",
+          "settledMs": 39.228958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 156976,
+          "immediateMs": 2.30725,
+          "phase": "left_theme",
+          "settledMs": 44.056458,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -511248,
+          "immediateMs": 1.064875,
+          "phase": "right_f",
+          "settledMs": 44.847791,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -441840,
+          "immediateMs": 1.221542,
+          "phase": "right_a",
+          "settledMs": 47.313833,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -569536,
+          "immediateMs": 1.713583,
+          "phase": "equivalent_open_theme",
+          "settledMs": 45.946042,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77104,
+          "immediateMs": 2.900375,
+          "phase": "equivalent_return_theme",
+          "settledMs": 40.928084,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "warmup": false,
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1188400,
+          "immediateMs": 0.126584,
+          "phase": "fullscreen_install",
+          "settledMs": 38.147084,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -84000,
+          "immediateMs": 1.431375,
+          "phase": "right_theme",
+          "settledMs": 42.614958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 160016,
+          "immediateMs": 2.252208,
+          "phase": "left_theme",
+          "settledMs": 48.349042,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -515600,
+          "immediateMs": 1.117292,
+          "phase": "right_f",
+          "settledMs": 44.731667,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -440016,
+          "immediateMs": 1.121209,
+          "phase": "right_a",
+          "settledMs": 39.170709,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -572384,
+          "immediateMs": 1.550959,
+          "phase": "equivalent_open_theme",
+          "settledMs": 47.640417,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77488,
+          "immediateMs": 2.906125,
+          "phase": "equivalent_return_theme",
+          "settledMs": 49.067667,
+          "visibleControls": 24
+        }
+      ],
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1183168,
+          "immediateMs": 0.165875,
+          "phase": "fullscreen_install",
+          "settledMs": 39.864375,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 54752,
+          "immediateMs": 0.294541,
+          "phase": "right_theme",
+          "settledMs": 42.531291,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -304528,
+          "immediateMs": 0.15925,
+          "phase": "left_theme",
+          "settledMs": 46.269666,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -631472,
+          "immediateMs": 0.243208,
+          "phase": "right_f",
+          "settledMs": 46.353958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -610816,
+          "immediateMs": 0.499125,
+          "phase": "right_a",
+          "settledMs": 39.395791,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -664976,
+          "immediateMs": 2.662333,
+          "phase": "equivalent_open_theme",
+          "settledMs": 42.092916,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77792,
+          "immediateMs": 4.563542,
+          "phase": "equivalent_return_theme",
+          "settledMs": 46.057417,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "warmup": false,
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1189840,
+          "immediateMs": 0.127,
+          "phase": "fullscreen_install",
+          "settledMs": 36.39625,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 54896,
+          "immediateMs": 0.224333,
+          "phase": "right_theme",
+          "settledMs": 43.963791,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -313616,
+          "immediateMs": 0.157125,
+          "phase": "left_theme",
+          "settledMs": 46.27575,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -627440,
+          "immediateMs": 0.260416,
+          "phase": "right_f",
+          "settledMs": 43.830416,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -603232,
+          "immediateMs": 0.52725,
+          "phase": "right_a",
+          "settledMs": 46.65425,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -665456,
+          "immediateMs": 2.796833,
+          "phase": "equivalent_open_theme",
+          "settledMs": 46.373458,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77664,
+          "immediateMs": 4.383125,
+          "phase": "equivalent_return_theme",
+          "settledMs": 47.04925,
+          "visibleControls": 24
+        }
+      ],
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1185392,
+          "immediateMs": 0.130959,
+          "phase": "fullscreen_install",
+          "settledMs": 39.265167,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -48240,
+          "immediateMs": 1.472333,
+          "phase": "right_theme",
+          "settledMs": 41.126958,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 146160,
+          "immediateMs": 2.24125,
+          "phase": "left_theme",
+          "settledMs": 47.9065,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -516464,
+          "immediateMs": 1.218917,
+          "phase": "right_f",
+          "settledMs": 47.313292,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -441104,
+          "immediateMs": 1.17375,
+          "phase": "right_a",
+          "settledMs": 38.018458,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -570672,
+          "immediateMs": 1.638084,
+          "phase": "equivalent_open_theme",
+          "settledMs": 45.295667,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77488,
+          "immediateMs": 2.945875,
+          "phase": "equivalent_return_theme",
+          "settledMs": 40.566209,
+          "visibleControls": 24
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "warmup": false,
+      "candidate": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1189120,
+          "immediateMs": 0.131917,
+          "phase": "fullscreen_install",
+          "settledMs": 40.338167,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -84752,
+          "immediateMs": 1.402625,
+          "phase": "right_theme",
+          "settledMs": 37.446291,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 160144,
+          "immediateMs": 2.429958,
+          "phase": "left_theme",
+          "settledMs": 47.173125,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -511280,
+          "immediateMs": 1.059792,
+          "phase": "right_f",
+          "settledMs": 47.145458,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -440016,
+          "immediateMs": 1.256958,
+          "phase": "right_a",
+          "settledMs": 43.958583,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -572112,
+          "immediateMs": 1.686,
+          "phase": "equivalent_open_theme",
+          "settledMs": 42.312959,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77488,
+          "immediateMs": 2.856917,
+          "phase": "equivalent_return_theme",
+          "settledMs": 46.773917,
+          "visibleControls": 24
+        }
+      ],
+      "baseline": [
+        {
+          "fullscreenMenus": 0,
+          "heapDelta": 1190208,
+          "immediateMs": 0.148333,
+          "phase": "fullscreen_install",
+          "settledMs": 38.887291,
+          "visibleControls": 0
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 39904,
+          "immediateMs": 0.25525,
+          "phase": "right_theme",
+          "settledMs": 37.715083,
+          "visibleControls": 24
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -296240,
+          "immediateMs": 0.161292,
+          "phase": "left_theme",
+          "settledMs": 46.259292,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -630512,
+          "immediateMs": 0.263667,
+          "phase": "right_f",
+          "settledMs": 46.357667,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -611616,
+          "immediateMs": 0.518042,
+          "phase": "right_a",
+          "settledMs": 46.63525,
+          "visibleControls": 16
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": -669008,
+          "immediateMs": 2.01175,
+          "phase": "equivalent_open_theme",
+          "settledMs": 48.102125,
+          "visibleControls": 18
+        },
+        {
+          "fullscreenMenus": 1,
+          "heapDelta": 77760,
+          "immediateMs": 3.433458,
+          "phase": "equivalent_return_theme",
+          "settledMs": 46.431917,
+          "visibleControls": 24
+        }
+      ]
+    }
+  ]
+}

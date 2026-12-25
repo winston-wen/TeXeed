@@ -1,0 +1,221 @@
+{
+  "baseline": "6b55965",
+  "browser": "159.0.8154.6",
+  "pairs": [
+    {
+      "index": 0,
+      "warmup": true,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "immediateMs": 0.3999999761581421,
+        "settledMs": 29.69999998807907,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137396
+      },
+      "candidate": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 29.69999998807907,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137428
+      }
+    },
+    {
+      "index": 1,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "immediateMs": 0.30000001192092896,
+        "settledMs": 29.599999994039536,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137420
+      },
+      "baseline": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 29.099999994039536,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137388
+      }
+    },
+    {
+      "index": 2,
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 30,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137388
+      },
+      "candidate": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 29.69999998807907,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137428
+      }
+    },
+    {
+      "index": 3,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "immediateMs": 0.30000001192092896,
+        "settledMs": 29.5,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137412
+      },
+      "baseline": {
+        "immediateMs": 0.29999998211860657,
+        "settledMs": 29.599999994039536,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137384
+      }
+    },
+    {
+      "index": 4,
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 29.900000005960464,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137384
+      },
+      "candidate": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 28.900000005960464,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137408
+      }
+    },
+    {
+      "index": 5,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "immediateMs": 0.29999998211860657,
+        "settledMs": 29.69999998807907,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137420
+      },
+      "baseline": {
+        "immediateMs": 0.30000001192092896,
+        "settledMs": 29.599999994039536,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137384
+      }
+    },
+    {
+      "index": 6,
+      "warmup": false,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "immediateMs": 0.5,
+        "settledMs": 29.5,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137388
+      },
+      "candidate": {
+        "immediateMs": 0.30000001192092896,
+        "settledMs": 30.80000001192093,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137424
+      }
+    },
+    {
+      "index": 7,
+      "warmup": false,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "immediateMs": 0.3999999761581421,
+        "settledMs": 29.599999994039536,
+        "visibleControls": 3,
+        "choiceFocused": true,
+        "netHeapBytes": 137744
+      },
+      "baseline": {
+        "immediateMs": 0.4000000059604645,
+        "settledMs": 29.900000005960464,
+        "visibleControls": 3,
+        "choiceFocused": false,
+        "netHeapBytes": 137372
+      }
+    }
+  ],
+  "summary": {
+    "immediateMs": {
+      "baselineMedian": 0.4,
+      "candidateMedian": 0.3,
+      "pairedMedian": -0.0,
+      "pairedRange": [
+        -0.2,
+        0.0
+      ]
+    },
+    "settledMs": {
+      "baselineMedian": 29.6,
+      "candidateMedian": 29.6,
+      "pairedMedian": -0.1,
+      "pairedRange": [
+        -1.0,
+        1.3
+      ]
+    },
+    "netHeapBytes": {
+      "baselineMedian": 137384,
+      "candidateMedian": 137420,
+      "pairedMedian": 36,
+      "pairedRange": [
+        24,
+        372
+      ]
+    },
+    "visibleControls": {
+      "baselineMedian": 3,
+      "candidateMedian": 3,
+      "pairedMedian": 0,
+      "pairedRange": [
+        0,
+        0
+      ]
+    }
+  },
+  "method": "Fresh page at 849x700, same production prototype except focus behavior, DOM click in the visible Settings page. First layout and two animation frames. V8 used heap."
+}
