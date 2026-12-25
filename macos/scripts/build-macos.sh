@@ -26,7 +26,11 @@ swift_cache="$repo/artifacts/swift-macos"
 destination="$repo/artifacts/macos"
 mkdir -p "$destination"
 staging="$(mktemp -d "$destination/.texeed-build.XXXXXXXX")"
-trap 'rm -rf "$staging"' EXIT
+cleanup_staging() {
+    [[ "$staging" == "$destination"/.texeed-build.???????? && -d "$staging" && ! -L "$staging" ]] || return 1
+    find "$staging" -xdev -depth -delete
+}
+trap cleanup_staging EXIT
 bundle="$staging/TeXeed.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/"{Runtime,Licenses,Assets/Fonts}
 
@@ -51,8 +55,13 @@ mkdir -p "$bundle/Contents/Resources/Assets/Emoji"
 cp src/TeXeed.App/Assets/Emoji/{index.json,LICENSE-EMOJI-DATASOURCE.txt} "$bundle/Contents/Resources/Assets/Emoji/"
 mkdir -p "$bundle/Contents/Resources/Assets/Cursors"
 cp prototypes/ai-chat-v02/assets/ui-cursors/{pen,grab,grabbing,move}.svg "$bundle/Contents/Resources/Assets/Cursors/"
-cp -R ../examples/ResearchNote prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
-find "$bundle/Contents/Resources/ResearchNote" -name .texeed -type d -prune -exec rm -rf {} +
+cp -R prototypes/ai-chat-v02/vendor/katex "$bundle/Contents/Resources/"
+/usr/bin/python3 - "$bundle/Contents/Resources/ResearchNote" <<'PY'
+import shutil
+import sys
+
+shutil.copytree("../examples/ResearchNote", sys.argv[1], symlinks=True, ignore=shutil.ignore_patterns(".texeed"))
+PY
 
 icon="src/TeXeed.App/Assets/TeXeed.png"
 iconset="$staging/TeXeed.iconset"

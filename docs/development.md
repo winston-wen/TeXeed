@@ -34,7 +34,7 @@ pwsh -NoProfile -File ./scripts/test-windows.ps1
 pwsh -NoProfile -File ./scripts/test-windows.ps1 -Suite Formula
 ```
 
-第一条命令依次运行全部分组，第二条只复测公式组。GitHub Actions 在独立的 Windows 环境并行调用同一入口。沿用 `codex/macos-*` 平台开发分支时，Windows 工作流跳过该分支的推送和相关拉取请求。
+第一条命令依次运行全部分组，第二条只复测公式组。GitHub Actions 在独立的 Windows 环境并行调用同一入口。[双端 CI](ci.md) 按 PR 文件差异选择平台。
 
 CI 在 Core 通过后还会检查 Windows 程序内编译的提示词。可在仓库根目录复测。
 
@@ -109,9 +109,9 @@ dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build
 
 发布前核对版本号、构建、测试和产物，提交源码快照。源码包含主题、锁文件和许可证；发布二进制、个人配置与测试输出放在忽略目录中。组件许可证见 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)。
 
-推送到 `main` 后，GitHub Actions 由 `build` 生成对应提交的共享运行时 ZIP 和 SHA-256 文件。`build`、`checks` 的全部四组及 `full-ui-regression` 均通过后才能创建 `v<版本>` 的 GitHub Release。完整回归失败时，可在该次 Actions 运行的 `TeXeed-full-ui-diagnostics` 制品查看日志和截图。验证 PDF 跟随时对照实际 SyncTeX 目标和渲染可见页，窗口高度和缩放只用于计算目标位置。
+推送与主线提交版本匹配的 `windows-v<版本>` 标签后，GitHub Actions 由 `build` 生成对应提交的共享运行时 ZIP 和 SHA-256 文件。`build`、`checks` 的全部四组及 `full-ui-regression` 均通过后才能创建同名的 GitHub Release。完整回归失败时，可在该次 Actions 运行的 `TeXeed-full-ui-diagnostics` 制品查看日志和截图。验证 PDF 跟随时对照实际 SyncTeX 目标和渲染可见页，窗口高度和缩放只用于计算目标位置。
 
-更改版本号后通过正常提交和推送触发发布。预发布版本标记为 prerelease。同名标签必须指向同一提交。PR 和手动运行只构建、执行测试和上传 Actions 制品。
+日常合并不发布。预发布版本标记为 prerelease。同名标签必须指向同一提交。PR 和手动运行只构建、执行测试和上传 Actions 制品。
 
 ## 代码与数据
 
