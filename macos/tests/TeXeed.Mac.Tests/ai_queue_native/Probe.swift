@@ -1,5 +1,10 @@
 import AppKit
 
+// AppKit otherwise shrinks the 727 pt fixture to fit the runner's visible desktop.
+@MainActor private final class QueueTestWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @main @MainActor struct AIQueueProbe {
     struct Failure: LocalizedError { let errorDescription: String? }
 
@@ -28,7 +33,7 @@ import AppKit
         let comparison = CommandLine.arguments.dropFirst(3).contains("--measurement")
         let started = clock()
         let initialHeap = heap()
-        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
+        let window = QueueTestWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
         let view = AIWorkspaceView(frame: window.contentLayoutRect)
@@ -232,7 +237,7 @@ import AppKit
         let project = CommandLine.arguments[1]
         let output = URL(fileURLWithPath: CommandLine.arguments[2])
         let recording = CommandLine.arguments.contains("--record-handoff")
-        let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
+        let window = QueueTestWindow(contentRect: NSRect(x: 80, y: 80, width: 876, height: 727), styleMask: [.titled, .resizable],
                               backing: .buffered, defer: false)
         if ProcessInfo.processInfo.environment["TEXEED_QUEUE_OFFSCREEN"] == "1" { window.alphaValue = 0 }
         let view = AIWorkspaceView(frame: window.contentLayoutRect)
@@ -386,6 +391,8 @@ import AppKit
                 rect(button).map { ["title": button.title, "rect": $0] as [String: Any] }
             }
         }]
+        result["viewport"] = rect(view)
+        result["scale"] = Double(view.window?.backingScaleFactor ?? 1)
         result["dock"] = rect(panel)
         result["header"] = rect(identifier("TeXeed.AI.Queue.Header"))
         result["list"] = rect(identifier("TeXeed.AI.Queue.Scroll"))
@@ -401,14 +408,26 @@ import AppKit
               let rows = sample["rows"] as? [[Double]], let editor = sample["composerEditor"] as? [Double]
         else { throw Failure(errorDescription: "Incomplete native queue hierarchy: \(String(describing: value))") }
         func near(_ actual: Double, _ expected: Double) -> Bool { abs(actual - expected) < 0.31 }
-        try check(near(dock[0], 21) && near(dock[2], 840) && near(header[1]-dock[1], 5) &&
+        guard let viewport = sample["viewport"] as? [Double], let scale = sample["scale"] as? Double,
+              scale > 0, viewport[2] == 876, viewport[3] == 727 else {
+            throw Failure(errorDescription: "Expected an 876 × 727 queue viewport: \(sample)")
+        }
+        // Auto Layout snaps the outer stack to physical pixels. Rows retain fractional
+        // point heights and are aligned six points above the lower composer guide.
+        let height = (paused ? 21.29 : 15.96) + Double(count) * 22.29 + 11
+        let dockHeight = scale == 1 ? height.rounded() : height
+        try check(near(dock[0], 21) && near(dock[2], 840) && near(header[1]-dock[1], 5 + dockHeight - height) &&
                   near(header[3], paused ? 21.29 : 15.96) && near(list[1]-header[1]-header[3], 0) &&
                   near(list[3], Double(count)*22.29) && near(dock[3] + dock[1], editor[1]) &&
-                  near(dock[3], header[3]+list[3]+11) && near(editor[1],607) && rows.count==count &&
+                  near(dock[3], dockHeight) && near(editor[1],607) && rows.count==count &&
                   rows.enumerated().allSatisfy { index,row in near(row[1]-list[1], 3+Double(index)*22.29) && near(row[3],19.29) },
                   "Queue docking or composer guides differ from KUMA: \(sample)")
-        if paused, let resume = sample["resume"] as? [Double] {
-            try check(near(resume[0],794) && near(resume[2],64) && near(resume[3],21.29), "Paused queue button axes differ: \(resume)")
+        if paused {
+            let resume = try require("resume button", sample["resume"] as? [Double])
+            // The installed Chinese fallback and Microsoft YaHei UI have different advances.
+            let title = Double(AIBranchNavigationTypography.advance("继续排队", size: 13))
+            try check(near(resume[0] + resume[2], 858) && near(resume[2], title + 12) && near(resume[3], 21.29),
+                      "Paused queue button axes differ: \(resume)")
         }
     }
 

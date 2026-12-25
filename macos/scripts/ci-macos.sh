@@ -26,15 +26,16 @@ bridge="$runtime/TeXeed.Mac.Bridge"
 tests=tests/TeXeed.Mac.Tests
 out="$PWD/artifacts/ci"
 
-swift --version
-"${DOTNET:-dotnet}" --version
-python3 --version
-bash scripts/build-macos.sh
-/usr/bin/codesign --verify --deep --strict "$app"
-/usr/bin/codesign --display --verbose=2 "$app" 2>&1 | grep -Fx 'Signature=adhoc'
+build_app() {
+    swift --version
+    "${DOTNET:-dotnet}" --version
+    python3 --version
+    bash scripts/build-macos.sh
+    /usr/bin/codesign --verify --deep --strict "$app"
+    /usr/bin/codesign --display --verbose=2 "$app" 2>&1 | grep -Fx 'Signature=adhoc'
 
-# Resolve a Markdown heading through the C ABI used by the Swift app.
-python3 - "$runtime" <<'PY'
+    # Resolve a Markdown heading through the C ABI used by the Swift app.
+    python3 - "$runtime" <<'PY'
 import ctypes
 import sys
 from pathlib import Path
@@ -50,14 +51,31 @@ key = "中文".encode("utf-16-le")
 assert anchor(source, len(source) // 2, key, len(key) // 2) == 3
 print("PASS bundled PDFium and Markdown NativeAOT")
 PY
+    "${DOTNET:-dotnet}" run --project ../prompts/tests -c Release -- macos "$bridge.dll"
+}
 
-"${DOTNET:-dotnet}" run --project ../prompts/tests -c Release -- macos "$bridge.dll"
-"${DOTNET:-dotnet}" run --project "$tests/chatgpt_oauth_probe" -c Release
-for probe in directory_workspace ai_prompt ai_follow_up_queue ai_steering ai_context_memory ai_practice ai_math_breaks; do
-    echo "Running ${probe}_bridge.py"
-    python3 "$tests/${probe}_bridge.py" "$bridge"
-done
+test_bridge() {
+    "${DOTNET:-dotnet}" run --project "$tests/chatgpt_oauth_probe" -c Release
+    for probe in directory_workspace ai_prompt ai_follow_up_queue ai_steering ai_context_memory ai_practice ai_math_breaks; do
+        echo "Running ${probe}_bridge.py"
+        python3 "$tests/${probe}_bridge.py" "$bridge"
+    done
+}
 
-# Both AppKit probes compile production Swift sources against a local fixture.
-python3 "$tests/ai_queue_native/run.py" "$bridge" --output "$out/queue"
-python3 "$tests/markdown_table_context_native/run.py" --bridge "$bridge" --output "$out/table"
+test_queue() {
+    python3 "$tests/ai_queue_native/run.py" "$bridge" --output "$out/queue"
+}
+
+test_table() {
+    python3 "$tests/markdown_table_context_native/run.py" --bridge "$bridge" --output "$out/table"
+}
+
+# Run all stages locally. The workflow reports each stage separately.
+case "${1:-all}" in
+    all) build_app; test_bridge; test_queue; test_table ;;
+    build) build_app ;;
+    bridge) test_bridge ;;
+    queue) test_queue ;;
+    table) test_table ;;
+    *) echo "Expected all, build, bridge, queue or table" >&2; exit 2 ;;
+esac
