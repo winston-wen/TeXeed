@@ -42,7 +42,7 @@ def build(root, directory, multi=False):
     return binary
 
 
-def seed(directory, bridge, multi=False):
+def seed(directory, bridge, multi=False, notes=False):
     project = directory / "Project"
     project.mkdir(parents=True)
     home = directory / "core"
@@ -79,6 +79,8 @@ def seed(directory, bridge, multi=False):
     turn_id = state["turns"][0]["id"]
     segment = state["turns"][0]["segments"][0]
     for index, (quote, text) in enumerate([(FIRST, "原批注一"), (SECOND, "原批注二")]):
+        if notes and not index:
+            text += "甲" * 145 + "👩‍💻末尾"
         selection = dict(turnId=turn_id, segmentId=segment["id"], offset=ANSWER.index(quote), length=len(quote),
                          quote=quote, revision=segment["revision"])
         updated = call("aiAnnotationAdd", annotation=dict(kind="answer", answer=selection), text=text)
@@ -117,6 +119,8 @@ def main():
         binaries.append(("before", before))
     binaries.append(("candidate", args.candidate_binary or build(REPO, run / "candidate", multi=True)))
     if not args.compare_menus:
+        project, env = seed(run / "notes", args.bridge.resolve(), notes=True)
+        subprocess.run([binaries[-1][1], project, "--notes"], env=env, timeout=30, check=True)
         project, env = seed(run / "multi", args.bridge.resolve(), multi=True)
         subprocess.run([binaries[-1][1], project, "--multi"], env=env, timeout=30, check=True)
     if not args.compare_menus:

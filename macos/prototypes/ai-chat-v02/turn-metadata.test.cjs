@@ -98,7 +98,7 @@ function requestFixture(mode){
   structuredClone,document:{activeElement:null,addEventListener:noop},crypto:require('node:crypto').webcrypto,
   DATA:{prompts:{answer:'合成说明',title:'合成标题'},playback:{answer:'第二次飞得更远。',answerHtml:'<p>第二次飞得更远。</p>'}},
   closePopups:noop,refreshEditors:noop,renderTabs:noop,status:noop,setBusy:noop,renderTurns:noop,scrollEnd:noop,persist:()=>true,
-  readingEndPinned:()=>false,cancelReadingRestore:noop,
+  queueReadingNavigation(){runtime.located=true;},readingEndPinned:()=>false,cancelReadingRestore:noop,
   record:action=>records.push({action,conversation:JSON.parse(JSON.stringify(conversation))}),
   setTimeout:callback=>{timers.push(callback);return timers.length;},clearTimeout:id=>cancelled.push(id)
  });
@@ -127,6 +127,7 @@ for(const mode of ['normal','program-failure']){
  request.timers[0]();
  const expected=mode==='program-failure'?'程序中止':'答复';
  assert.equal(context.turnEnd(request.turn).action,expected,'Completion action for '+mode);
+ assert.equal(Boolean(request.runtime.located),mode==='normal');
  assert.equal(request.turn.incomplete,mode==='program-failure');
  assert.equal(request.turn.endReason,mode==='program-failure'?'program':undefined,'New failure must persist its explicit cause');
  assert.ok(request.turn[mode==='program-failure'?'endedAt':'answeredAt'],'Completion must record its timestamp');

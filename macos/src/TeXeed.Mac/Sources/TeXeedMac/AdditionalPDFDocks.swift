@@ -243,6 +243,7 @@ final class AdditionalPDFDocks: NSView {
     static let dragType = NSPasteboard.PasteboardType("TeXeed.Desktop.workspace-tab")
 
     var onSelect: ((String) -> Void)?
+    var configureTabExport: ((NSMenu, String) -> Void)?
     var onClose: (([String]) -> Void)?
     var onInverse: ((String, Int, Double, Double) -> Void)?
     var onUserScroll: ((String) -> Void)?
@@ -925,6 +926,7 @@ final class AdditionalPDFDocks: NSView {
     private func createPane(_ id: String, frame: NSRect) -> AdditionalPDFPane {
         let pane = AdditionalPDFPane(frame: frame)
         pane.onSelect = { [weak self] path in self?.onSelect?(path) }
+        pane.configureTabExport = configureTabExport
         pane.onClose = { [weak self] keys in self?.onClose?(keys) }
         pane.onShowSourcePreview = { [weak self] path in self?.onShowSourcePreview?(path) }
         pane.onRenameConversation = { [weak self] key in self?.onRenameConversation?(key) }
@@ -1082,6 +1084,7 @@ private final class PDFDockSplit: NSSplitView, NSSplitViewDelegate {
 @MainActor
 private final class AdditionalPDFPane: NSView {
     var onSelect: ((String) -> Void)?
+    var configureTabExport: ((NSMenu, String) -> Void)?
     var onClose: (([String]) -> Void)?
 
     fileprivate let header = WorkspaceTabStrip()
@@ -1288,6 +1291,7 @@ private final class AdditionalPDFPane: NSView {
             item.representedObject = paths
             menu.addItem(item)
         }
+        if tabs.indices.contains(position) { configureTabExport?(menu, tabs[position]) }
         return menu
     }
 

@@ -3,7 +3,7 @@
     <DefineConstants>$(DefineConstants);TEXEED_MAC_MARKDOWN</DefineConstants>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.7.162</Version>
+    <Version>0.7.177</Version>
     <DefineConstants>$(DefineConstants);TEXEED_MAC_BRIDGE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

@@ -55,9 +55,9 @@ assert.equal(context.serialize(heading),'Deep title\n');assert.equal(context.ser
 const formulaTarget={passage:renderedAnswer.passages[11],closest:selector=>selector==='.answer'?renderedAnswer:selector==='.passage'?formulaTarget.passage:null,scrollIntoView(){},classList:{add(){}}};
 renderedAnswer=answer();formulaTarget.passage=renderedAnswer.passages[11];
 formulaTarget.passage.closest=selector=>selector==='.answer'?renderedAnswer:null;
-context.$=()=>formulaTarget;context.renderTurns=()=>{};context.scrollToReadingTarget=(el,block)=>el.scrollIntoView({block});context.closeEquationPreview=()=>{};context.cancelReadingRestore=()=>{};context.queueReadingNavigation=callback=>callback();context.saveReading=()=>{};
+context.persist=()=>{};context.Node={TEXT_NODE:3};context.$=()=>formulaTarget;context.renderTurns=()=>{};context.scrollToReadingTarget=(el,block)=>el.scrollIntoView({block});context.closeEquationPreview=()=>{};context.cancelReadingRestore=()=>{};context.queueReadingNavigation=callback=>callback();context.saveReading=()=>{};
 vm.runInContext(app.slice(app.indexOf('function revealFoldedTurn('),app.indexOf('function changeFoldRun(')),context);
-vm.runInContext(app.slice(app.indexOf('function revealHeadingAncestors('),app.indexOf('let annotationPosition=')),context);
+vm.runInContext(app.slice(app.indexOf('function expandSections('),app.indexOf('let annotationPosition=')),context);
 const formulaStart=app.indexOf('function jumpToEquation(');
 vm.runInContext(app.slice(formulaStart,app.indexOf('let equationPreviewLink',formulaStart)),context);
 turn.sections={p0:true,p2:true,p4:true,p6:true,p8:true,p10:true,p12:true};

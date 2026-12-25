@@ -1,0 +1,218 @@
+{
+  "baseline": "0e35b6f7dbb50797fede62f6b41559e5c92a25b9",
+  "fixtureSHA256": "19d48edc8bdf65b5e6e85655f0c62c2906c2977e44e3c38211ca73f5e69e6ea2",
+  "bridgeSHA256": "bffdaaba2dc3ebe4f3f174c27544e490b10f81969a9b1237cfa7f68136c7d78c",
+  "probeSHA256": "d702036366e316987c42242bfb80a24b4be38afbc55f042ecf5e2f31c0467c9d",
+  "environment": {
+    "os": "27.3.1",
+    "machine": "arm64",
+    "build": "26C91",
+    "cpu": "Apple M6",
+    "conditions": "Optimized AppKit and PDFKit with real three-page TeX and bidirectional SyncTeX on both builds. Hidden window, actual input handlers, menu presentation recorded."
+  },
+  "warmup": {
+    "baseline": {
+      "twoWay": {
+        "caret": 40,
+        "crossPageDrag": {
+          "distancePoints": 40,
+          "sourceCaretLine": 40,
+          "sourceViewportLine": 117,
+          "syncTeXLine": 117,
+          "visiblePage": 3
+        },
+        "dispatchMS": 0.430583,
+        "followSettledMS": 342.804417,
+        "menuLiveBytes": 3275552,
+        "menuReadyMS": 13.103958,
+        "mouseWheelVerified": true,
+        "sameGridVerified": true,
+        "settledLiveBytes": 4223856,
+        "settledMS": 1690.017167,
+        "viewport": 117,
+        "viewportReadyMS": 1255.353375,
+        "visibleControls": 30
+      }
+    },
+    "candidate": {
+      "twoWay": {
+        "caret": 40,
+        "crossPageDrag": {
+          "distancePoints": 40,
+          "sourceCaretLine": 40,
+          "sourceViewportLine": 117,
+          "syncTeXLine": 117,
+          "visiblePage": 3
+        },
+        "dispatchMS": 0.198167,
+        "followSettledMS": 246.628625,
+        "menuLiveBytes": 80688,
+        "menuReadyMS": 15.121333,
+        "mouseWheelVerified": true,
+        "sameGridVerified": true,
+        "settledLiveBytes": 634288,
+        "settledMS": 1494.152417,
+        "viewport": 117,
+        "viewportReadyMS": 1077.415084,
+        "visibleControls": 30
+      }
+    }
+  },
+  "paired": [
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.22925,
+          "followSettledMS": 251.704375,
+          "menuLiveBytes": 3562336,
+          "menuReadyMS": 15.108542,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 4097024,
+          "settledMS": 1497.938458,
+          "viewport": 117,
+          "viewportReadyMS": 1082.314833,
+          "visibleControls": 30
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.219333,
+          "followSettledMS": 231.498625,
+          "menuLiveBytes": 185136,
+          "menuReadyMS": 16.241375,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 873872,
+          "settledMS": 1462.64875,
+          "viewport": 117,
+          "viewportReadyMS": 1042.898083,
+          "visibleControls": 30
+        }
+      }
+    },
+    {
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.211334,
+          "followSettledMS": 250.072292,
+          "menuLiveBytes": -400480,
+          "menuReadyMS": 16.533625,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 937952,
+          "settledMS": 1508.80925,
+          "viewport": 117,
+          "viewportReadyMS": 1095.605167,
+          "visibleControls": 30
+        }
+      },
+      "baseline": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.233625,
+          "followSettledMS": 239.905209,
+          "menuLiveBytes": 4215152,
+          "menuReadyMS": 15.093167,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 4441552,
+          "settledMS": 1447.918209,
+          "viewport": 117,
+          "viewportReadyMS": 1036.976667,
+          "visibleControls": 30
+        }
+      }
+    },
+    {
+      "baseline": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.214,
+          "followSettledMS": 255.88325,
+          "menuLiveBytes": 4138112,
+          "menuReadyMS": 15.691542,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 3950800,
+          "settledMS": 1486.1825,
+          "viewport": 117,
+          "viewportReadyMS": 1049.180041,
+          "visibleControls": 30
+        }
+      },
+      "candidate": {
+        "twoWay": {
+          "caret": 40,
+          "crossPageDrag": {
+            "distancePoints": 40,
+            "sourceCaretLine": 40,
+            "sourceViewportLine": 117,
+            "syncTeXLine": 117,
+            "visiblePage": 3
+          },
+          "dispatchMS": 0.3015,
+          "followSettledMS": 245.314667,
+          "menuLiveBytes": 840096,
+          "menuReadyMS": 15.103416,
+          "mouseWheelVerified": true,
+          "sameGridVerified": true,
+          "settledLiveBytes": 1142816,
+          "settledMS": 1456.1145,
+          "viewport": 117,
+          "viewportReadyMS": 1039.5295,
+          "visibleControls": 30
+        }
+      }
+    }
+  ],
+  "pairedMedianDelta": {
+    "twoWay": {
+      "dispatchMS": -0.00991700000000001,
+      "followSettledMS": -10.568583000000018,
+      "menuReadyMS": 1.1328330000000015,
+      "settledMS": -30.067999999999984,
+      "menuLiveBytes": -3377200,
+      "settledLiveBytes": -3223152,
+      "visibleControls": 0
+    }
+  }
+}

@@ -54,6 +54,7 @@ import AppKit
     }
     var followMode = 2
     var debounceMs = 1000
+    var onSVG: ((URL) -> Void)?
     var onState: (() -> Void)?
     var onStatusMessage: ((String) -> Void)?
     var onPreview: ((String?) -> Void)?
@@ -288,6 +289,12 @@ import AppKit
         scheduleIndex()
     }
 
+    private func showResource(_ file: ProjectFile) {
+        let url = URL(fileURLWithPath: file.path)
+        if url.pathExtension.lowercased() == "svg", let onSVG { onSVG(url) }
+        else { updateStatusMessage("项目资源：\(file.relativePath)") }
+    }
+
     func selectSource(_ rawPath: String, willActivateFromProjectFiles: ((String) -> Void)? = nil,
                       didActivate: ((String) -> Void)? = nil) {
         sourceSelectionRevision += 1
@@ -295,7 +302,7 @@ import AppKit
         let fromProjectFiles = willActivateFromProjectFiles != nil
         if let file = files[path] {
             if !file.isEditable {
-                if fromProjectFiles { updateStatusMessage("项目资源：\(file.relativePath)") }
+                if fromProjectFiles { showResource(file) }
                 else { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
                 return
             }
@@ -321,7 +328,7 @@ import AppKit
                 let file: ProjectFile = try await Bridge.required(request)
                 guard isCurrent() else { return }
                 if fromProjectFiles && !file.isEditable {
-                    updateStatusMessage("项目资源：\(file.relativePath)")
+                    showResource(file)
                     return
                 }
                 rememberFile(file)

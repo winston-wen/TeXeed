@@ -136,7 +136,11 @@ window.turnDecision=(()=>{
       turn.answer=[previous,reply].filter(Boolean).join('\n\n');
       delete turn.answerHtml;
       if(!persist()){undo();turn.answer=previous;turn.answerHtml=previousHtml;}
-      if(visible)renderTurns(true);
+      if(visible){
+        const area=$('reader'),follow=readingEndPinned()||area.scrollHeight-area.scrollTop-area.clientHeight<=2;
+        renderTurns(true);
+        if(follow&&!turn.decision&&conversation.turns.at(-1)===turn)scrollAnswerStart(turn);
+      }
     };
     if($('playback-mode').value==='compression')replayCompression(conversation,job,complete);
     else job.timers.push(setTimeout(complete,playbackResponseMs));

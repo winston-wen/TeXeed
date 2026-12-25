@@ -44,21 +44,22 @@ function rebuildTitles(){
 rebuildTitles();
 const cycleStart=app.indexOf('function cycleWorkspaceTab(');
 vm.runInContext(app.slice(cycleStart,app.indexOf("document.addEventListener('keydown'",cycleStart)),c);
+node('composer').focus=()=>{focus='composer:'+c.activeView;};
 function cycle(shiftKey=false,options={}){
- const input={key:'Tab',ctrlKey:true,shiftKey,prevented:false,stopped:false,
+ const input={target:node('composer'),key:'Tab',ctrlKey:true,shiftKey,prevented:false,stopped:false,
   preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...options};
  c.cycleWorkspaceTab(input);assert.equal(input.stopped,input.prevented);return input.prevented;
 }
 assert(!cycle(false,{target:node('annotation-input')}));assert.equal(c.activeView,'one');
 assert(cycle());assert.equal(c.activeView,'settings');assert.equal(focus,'settings');
-assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'two');
-assert(cycle());assert.equal(c.activeView,'one');assert.equal(focus,'one');
-assert(cycle(true));assert.equal(c.activeView,'two');assert.equal(focus,'two');
+assert(cycle());assert.equal(c.activeView,'two');assert.equal(focus,'composer:two');
+assert(cycle());assert.equal(c.activeView,'one');assert.equal(focus,'composer:one');
+assert(cycle(true));assert.equal(c.activeView,'two');assert.equal(focus,'composer:two');
 assert(cycle(false,{repeat:true}));assert.equal(c.activeView,'two');
 modal=true;assert(!cycle());assert.equal(c.activeView,'two');modal=false;
 assert(!cycle(false,{ctrlKey:false}));
 assert.deepEqual(c.state.conversations.map(item=>item.draft),['未发送的输入','另一份输入']);
-console.log('Workspace cycle: forward and backward wrapping, rebuilt title focus, modal protection and retained drafts passed.');
+console.log('Workspace cycle: forward and backward wrapping, composer and settings focus, modal protection and retained drafts passed.');
 
 const blank={id:'blank',title:'新对话',draft:'',entries:[],turns:[],permission:'完全访问',model:'default',effort:'高'};
 let next=1;

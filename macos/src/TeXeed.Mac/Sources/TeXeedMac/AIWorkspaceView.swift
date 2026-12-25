@@ -272,7 +272,7 @@ private extension NSAttributedString.Key {
     func setExternalPins(_ references: [AIReference]) {
         let next = references.compactMap { item -> AnswerAnnotationTarget? in
             guard !item.protected, let number = item.readingNumber, let anchor = item.answerAnchor else { return nil }
-            return .init(id: item.id, number: number, anchor: anchor)
+            return .init(id: item.id, number: number, anchor: anchor, comment: item.text)
         }
         guard next != externalPins else { return }
         let old = Set(externalPins.map(\.id))
@@ -393,6 +393,7 @@ private extension NSAttributedString.Key {
     private var idleFoldSurfaces: [AITurnFoldFocusTarget] = []
     private var answerDividers: [(range: NSRange, footer: Bool)] = []
     private struct TurnOrdinal {
+        var divider: NSRange? = nil
         let label: String
         var sample: NSRange
     }
@@ -443,6 +444,7 @@ private extension NSAttributedString.Key {
         var offset: Int
         let key: TableIdentity
         let view: AIReadingTable
+        var spacerSize: NSSize
         var draftOrigin = false
     }
 
@@ -477,6 +479,7 @@ private extension NSAttributedString.Key {
         let id: String
         let number: Int
         let anchor: AIAnswerAnchor
+        let comment: String
     }
 
     private struct AnswerAnnotationLocation {
@@ -745,7 +748,7 @@ private extension NSAttributedString.Key {
         if let composerInnerLine { paint(composerInnerLine, dark ? palette.line : palette.practiceGuide) }
         updateComposerDivider(focused: composerPanelHasFocus)
         composer.textColor = palette.ink
-        composer.insertionPointColor = palette.ink
+        composer.insertionPointColor = palette.revisionCaret
         let font = AIComposerTypography.font(dark: dark)
         if let viewport = composer.enclosingScrollView as? AIComposerViewport {
             viewport.applyFontMetrics(font)
@@ -760,6 +763,7 @@ private extension NSAttributedString.Key {
         composer.typingAttributes = typing
         composerLines.labelFont = font
         composerLines.ink = palette.muted
+        composerLines.focusedPaper = EditorPalette(dark: dark).question
         composerLines.paper = paper
         composerLines.needsDisplay = true
         status.ink = palette.chatMuted
@@ -787,6 +791,8 @@ private extension NSAttributedString.Key {
             next?.children != current?.children || next?.branchAnchor != current?.branchAnchor ||
             next?.branchTablePreview != current?.branchTablePreview || next?.showsUnsentBranchOrigin != current?.showsUnsentBranchOrigin
         if replacingConversation {
+            minimizedNotes.removeAll()
+            fullNotes.removeAll()
             sentAttachmentPreview = nil
             cancelWidthReadingRestore()
             (window as? TeXeedWindow)?.cancelReadingDrag(for: self)
@@ -835,7 +841,7 @@ private extension NSAttributedString.Key {
         let annotationTargets = (next?.references.compactMap { reference -> AnswerAnnotationTarget? in
             guard reference.sourceConversationId == next?.id, !reference.protected,
                   let number = reference.readingNumber, let anchor = reference.answerAnchor else { return nil }
-            return AnswerAnnotationTarget(id: reference.id, number: number, anchor: anchor)
+            return AnswerAnnotationTarget(id: reference.id, number: number, anchor: anchor, comment: reference.text)
         } ?? []) + externalPins
         let annotationsChanged = annotationTargets != answerAnnotationTargets
         answerAnnotationTargets = annotationTargets
@@ -873,6 +879,11 @@ private extension NSAttributedString.Key {
         if transcriptChanged {
             renderTranscript(scrollToEnd: scrollToEnd,
                              preservingReadingTurn: (continuingPractice || completingReply || preservingReadingTurn) && !replacingConversation)
+            if completingReply, scrollToEnd, !replacingConversation, let divider = turnOrdinals.last?.divider,
+               let row = foldTextRect(divider, line: true) {
+                let clip = reading.contentView
+                scrollReading(to: max(0, row.minY - 5), clip: clip)
+            }
         }
         else if annotationsChanged || bookmarkFlagsChanged {
             if annotationsChanged { resolveAnswerAnnotations() }
@@ -2455,11 +2466,17 @@ private extension NSAttributedString.Key {
             var headingNumbers = [Int](repeating: 0, count: 6)
             let editing = revisionSurfaces[turn.id]
             let segments = editing?.revision.userDraft?.segments ?? turn.segments
+            func appendAnswerDivider() {
+                if !live && !turn.incomplete, let last = turnOrdinals.indices.last, turnOrdinals[last].divider == nil {
+                    turnOrdinals[last].divider = NSRange(location: result.length, length: 1)
+                }
+                appendDivider()
+            }
             let process = Dictionary(grouping: turn.activities ?? [], by: \.beforeSegmentId)
             if let note = editing?.notice, !note.isEmpty { append(note + "\n", revisionNotice) }
             for segment in segments {
                 for activity in process[segment.id] ?? [] { appendActivity(activity, turn: turn.id) }
-                if segment.kind != "text" { appendDivider() }
+                if segment.kind != "text" { appendAnswerDivider() }
                 else { result.append(Self.answerTop) }
                 let branches = (current?.children ?? []).filter { $0.anchor.turnId == turn.id && ($0.anchor.segmentId == segment.id || segment.linkOffsets?[$0.id] != nil) }
                 let links = branches.compactMap { branch -> (Int, AIBranchLink)? in
@@ -2478,7 +2495,7 @@ private extension NSAttributedString.Key {
                 }
             }
             if segments.isEmpty, editing?.revision.userDraft == nil, !turn.answer.isEmpty {
-                appendDivider()
+                appendAnswerDivider()
                 let answerStart = result.length
                 append(turn.answer + "\n", answerBody)
                 appendSelectionSpan(.answer(turn.id, nil), from: answerStart)
@@ -2578,6 +2595,7 @@ private extension NSAttributedString.Key {
         if let layout = transcript.layoutManager, (layout.delegate != nil) != hasReadingJoinBaselines {
             layout.delegate = hasReadingJoinBaselines ? self : nil
         }
+        clearNoteLayout(restoring: false)
         transcript.textStorage?.setAttributedString(result)
         let mounted = Set(practicePlacements.map { ObjectIdentifier($0.view) })
         for view in previousPractice where !mounted.contains(ObjectIdentifier(view)) {
@@ -2894,9 +2912,10 @@ private extension NSAttributedString.Key {
             }
         }
         guard let graphics = NSGraphicsContext.current?.cgContext else { return }
-        for ordinal in visibleMarkers(turnOrdinals, in: visible, range: { NSRange(location: $0.sample.location, length: 1) }) {
-            guard let row = foldTextRect(NSRange(location: ordinal.sample.location, length: 1), line: true),
-                  dirtyInTranscript.intersects(row), let midline = readingInkMidline(ordinal.sample) else { continue }
+        for ordinal in visibleMarkers(turnOrdinals, in: visible, range: { $0.divider ?? $0.sample }) {
+            let mark = ordinal.divider ?? NSRange(location: ordinal.sample.location, length: 1)
+            guard let row = foldTextRect(mark, line: true), dirtyInTranscript.intersects(row),
+                  let midline = ordinal.divider != nil ? row.minY + 8.5 : readingInkMidline(ordinal.sample) else { continue }
             let value = NSAttributedString(string: ordinal.label, attributes: [.font: AIReadingTypography.body,
                                                                                 .foregroundColor: palette.chatHeading])
             let line = CTLineCreateWithAttributedString(value)
@@ -3172,6 +3191,7 @@ private extension NSAttributedString.Key {
     private func resolveAnswerAnnotations() {
         answerAnnotationLocations.removeAll(keepingCapacity: true)
         guard !answerAnnotationTargets.isEmpty else {
+            clearNoteLayout(restoring: true)
             for button in answerAnnotationButtons.values { button.removeFromSuperview() }
             answerAnnotationButtons.removeAll()
             return
@@ -3199,9 +3219,124 @@ private extension NSAttributedString.Key {
             let offset = span.visibleRange(NSIntersectionRange(span.source, raw)).location
             answerAnnotationLocations.append(.init(id: target.id, number: target.number, reader: span.reader ?? transcript, offset: offset))
         }
+        layoutNotes()
+    }
+
+    private var minimizedNotes = Set<String>()
+    private var fullNotes = Set<String>()
+    private var noteWidth: CGFloat = 0
+    private var noteStyles: [(range: NSRange, style: NSParagraphStyle)] = []
+    private struct NotePlacement {
+        let item: AnswerAnnotationTarget
+        let paragraph: NSRange
+        let offset: CGFloat
+        let side: Bool
+        let display: AnswerNote.Display
+        var view: AnswerNote?
+    }
+    private var notes: [NotePlacement] = []
+    private var adjustingNotes = false
+
+    private func clearNoteLayout(restoring: Bool) {
+        guard !notes.isEmpty else { return }
+        for note in notes { note.view?.removeFromSuperview() }
+        notes.removeAll()
+        if restoring, let storage = transcript.textStorage {
+            storage.beginEditing()
+            for part in noteStyles where NSMaxRange(part.range) <= storage.length {
+                storage.addAttribute(.paragraphStyle, value: part.style, range: part.range)
+            }
+            storage.endEditing()
+        }
+        noteStyles.removeAll()
+    }
+
+    private func toggleNote(_ id: String, full: Bool) {
+        if full {
+            if !fullNotes.insert(id).inserted { fullNotes.remove(id) }
+        } else if !minimizedNotes.insert(id).inserted { minimizedNotes.remove(id) }
+        layoutNotes()
+        updateFoldOverlay()
+    }
+
+    // Reserve space only in paragraphs carrying a note. Controls remain outside
+    // the text storage, so copying and source offsets stay unchanged.
+    private func layoutNotes() {
+        guard !adjustingNotes, let storage = transcript.textStorage else { return }
+        adjustingNotes = true
+        defer { adjustingNotes = false }
+        let saved = practiceReadingAnchor()
+        clearNoteLayout(restoring: true)
+        noteWidth = reading.contentSize.width
+        let width = readingLanes.answerWidth
+        let targets = Dictionary(answerAnnotationTargets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var groups: [NSRange: [AnswerAnnotationTarget]] = [:]
+        for location in answerAnnotationLocations {
+            guard !minimizedNotes.contains(location.id), let item = targets[location.id],
+                  !item.comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+            let offset = location.reader === transcript ? location.offset :
+                tablePlacements.first { $0.view.textView === location.reader }?.offset
+            guard let offset, offset < storage.length else { continue }
+            let paragraph = storage.mutableString.paragraphRange(for: NSRange(location: offset, length: 0))
+            groups[paragraph, default: []].append(item)
+        }
+        for (paragraph, items) in groups {
+            guard let original = storage.attribute(.paragraphStyle, at: paragraph.location, effectiveRange: nil) as? NSParagraphStyle,
+                  let style = original.mutableCopy() as? NSMutableParagraphStyle else { continue }
+            // Embedded full-width controls retain their own width. Put notes below them.
+            let side = width >= 760 && storage.mutableString.range(of: "\u{fffc}", range: paragraph).location == NSNotFound
+            let noteSize = side ? 236 : max(80, width)
+            var height: CGFloat = 0
+            for item in items {
+                let display = AnswerNote.Display(comment: item.comment, width: noteSize, dark: palette.dark, full: fullNotes.contains(item.id))
+                notes.append(NotePlacement(item: item, paragraph: paragraph, offset: height, side: side, display: display))
+                height += display.size.height + 7
+            }
+            noteStyles.append((paragraph, original))
+            if side {
+                style.tailIndent = min(0, style.tailIndent) - 252
+                storage.addAttribute(.paragraphStyle, value: style.copy(), range: paragraph)
+                let actual = foldTextRect(paragraph)?.height ?? 0
+                height = max(0, height - actual)
+            }
+            style.paragraphSpacing += height + 7
+            storage.addAttribute(.paragraphStyle, value: style, range: paragraph)
+        }
+        if let saved { restorePracticeReading(saved.range, screenY: saved.screenY) }
+    }
+
+    private func placeNotes() {
+        guard !notes.isEmpty, !adjustingNotes else { return }
+        if abs(noteWidth - reading.contentSize.width) > 0.5 { layoutNotes() }
+        for number in notes.indices {
+            let note = notes[number]
+            let index = note.side ? note.paragraph.location : max(note.paragraph.location, NSMaxRange(note.paragraph) - 2)
+            guard let line = foldTextRect(NSRange(location: index, length: 1), line: true) else { continue }
+            let origin = transcript.convert(NSPoint(x: readingLanes.textLeading + (note.side ? readingLanes.answerWidth - 236 : 0),
+                y: (note.side ? line.minY : line.maxY + 4) + note.offset), to: foldOverlay)
+            guard NSRect(origin: origin, size: note.display.size).intersects(foldOverlay.bounds) else {
+                note.view?.removeFromSuperview()
+                notes[number].view = nil
+                continue
+            }
+            if let view = note.view {
+                if view.frame.origin != origin { view.setFrameOrigin(origin) }
+                continue
+            }
+            let id = note.item.id
+            let view = AnswerNote(number: note.item.number, display: note.display, dark: palette.dark)
+            view.edit = { [weak self, weak view] in
+                if let view { self?.onEditAnswerAnnotation?(id, view) }
+            }
+            view.toggle = { [weak self] full in self?.toggleNote(id, full: full) }
+            view.setFrameOrigin(origin)
+            notes[number].view = view
+            foldOverlay.addSubview(view)
+        }
     }
 
     private func placeAnswerAnnotations() {
+        placeNotes()
         let bounds = foldOverlay.bounds
         var visible = [ObjectIdentifier: NSRange]()
         var placed = [NSRect]()
@@ -3243,7 +3378,8 @@ private extension NSAttributedString.Key {
         button.wantsLayer = true
         button.layer?.cornerRadius = 10
         button.fire = { [weak self, weak button] in
-            if let button { self?.onEditAnswerAnnotation?(id, button) }
+            if self?.minimizedNotes.contains(id) == true { self?.toggleNote(id, full: false) }
+            else if let button { self?.onEditAnswerAnnotation?(id, button) }
         }
         answerAnnotationButtons[id] = button
         foldOverlay.addSubview(button)
@@ -4119,7 +4255,10 @@ private extension NSAttributedString.Key {
                 activityTabStops[key] = activityTabStops[key]?.map { (transform($0.range), $0.activity) }
             }
             for index in answerDividers.indices { answerDividers[index].range = transform(answerDividers[index].range) }
-            for index in turnOrdinals.indices { turnOrdinals[index].sample = transform(turnOrdinals[index].sample) }
+            for index in turnOrdinals.indices {
+                turnOrdinals[index].sample = transform(turnOrdinals[index].sample)
+                turnOrdinals[index].divider = turnOrdinals[index].divider.map(transform)
+            }
             for index in tablePlacements.indices {
                 tablePlacements[index].offset = transform(NSRange(location: tablePlacements[index].offset, length: 1)).location
             }
@@ -4228,10 +4367,15 @@ private extension NSAttributedString.Key {
                 updateReadingPlacement(index, width: footerWidth, height: AILiveReplyStatus.lineHeight, storage: storage)
             }
         }
-        for placement in tablePlacements {
+        for index in tablePlacements.indices {
+            let placement = tablePlacements[index]
             let tableWidth = placement.draftOrigin ? draftTableViewportWidth : width
-            placement.view.resize(to: tableWidth)
-            refreshTableSpacer(placement, width: tableWidth)
+            if placement.view.needsViewportUpdate(tableWidth) { placement.view.resize(to: tableWidth) }
+            let size = NSSize(width: tableWidth, height: placement.view.preferredHeight)
+            if size != placement.spacerSize {
+                tablePlacements[index].spacerSize = size
+                refreshTableSpacer(placement, width: tableWidth)
+            }
         }
         let outer = visibleCharacters(of: transcript)
         if hasDisplayFormulaRows { placeDisplayFormulaScrollers(in: outer) }
@@ -4930,7 +5074,7 @@ private extension NSAttributedString.Key {
                 placeholder.addAttribute(.texeedEmbeddedTable, value: view.textView, range: NSRange(location: 0, length: placeholder.length))
                 tableAttributes[.texeedTableBoundary] = true
                 placeholder.append(NSAttributedString(string: "\n", attributes: tableAttributes))
-                tablePlacements.append(.init(offset: result.length, key: key, view: view, draftOrigin: draftOrigin))
+                tablePlacements.append(.init(offset: result.length, key: key, view: view, spacerSize: NSSize(width: tableWidth, height: view.preferredHeight), draftOrigin: draftOrigin))
                 bodySpans.append(.init(turn: turn, segment: segment, range: NSRange(location: result.length, length: 1),
                                        source: table.range, atom: true))
                 result.append(placeholder)
@@ -9153,4 +9297,68 @@ extension NSAttributedString.Key {
     if let data = board.data(forType: .tiff),
        let bitmap = NSBitmapImageRep(data: data) { return bitmap.representation(using: .png, properties: [:]) }
     return nil
+}
+
+@MainActor private final class AnswerNote: NSView {
+    var edit: (() -> Void)?
+    var toggle: ((Bool) -> Void)?
+    override var isFlipped: Bool { true }
+
+    struct Display {
+        let more: Bool
+        let full: Bool
+        let value: NSAttributedString
+        let size: NSSize
+
+        init(comment: String, width: CGFloat, dark: Bool, full: Bool) {
+            self.full = full
+            let prefix = comment.prefix(150)
+            more = prefix.endIndex != comment.endIndex
+            let text = more && !full ? String(prefix) + "…" : comment
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.lineBreakMode = .byCharWrapping
+            paragraph.minimumLineHeight = 22
+            value = NSAttributedString(string: text, attributes: [
+                .font: NSFont.systemFont(ofSize: 15), .paragraphStyle: paragraph,
+                .foregroundColor: dark ? NSColor.white : NSColor.black
+            ])
+            let height = ceil(value.boundingRect(with: NSSize(width: width - 24, height: .greatestFiniteMagnitude),
+                                                  options: [.usesLineFragmentOrigin, .usesFontLeading]).height)
+            size = NSSize(width: width, height: height + 38)
+        }
+    }
+
+    init(number: Int, display: Display, dark: Bool) {
+        let width = display.size.width
+        let height = display.size.height - 38
+        let value = display.value
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: height + 38))
+        wantsLayer = true
+        layer?.cornerRadius = 5
+        layer?.backgroundColor = NSColor(srgbRed: dark ? 0.30 : 1, green: dark ? 0.25 : 0.95, blue: dark ? 0.17 : 0.80, alpha: 1).cgColor
+        let label = NSTextField(labelWithString: "批注 \(number)")
+        label.font = .systemFont(ofSize: 12)
+        label.textColor = Palette(dark: dark).chatHeading
+        label.frame = NSRect(x: 8, y: 5, width: max(0, width - 96), height: 18)
+        addSubview(label)
+        func control(_ title: String, x: CGFloat, action: @escaping () -> Void) {
+            let button = ActionButton(title, fire: action)
+            button.frame = NSRect(x: x, y: 2, width: 40, height: 22)
+            button.contentTintColor = label.textColor
+            button.font = label.font
+            addSubview(button)
+        }
+        control("收起", x: width - 44) { [weak self] in self?.toggle?(false) }
+        if display.more { control(display.full ? "缩短" : "展开", x: width - 85) { [weak self] in self?.toggle?(true) } }
+        let body = ActionButton("") { [weak self] in self?.edit?() }
+        body.setAccessibilityIdentifier("TeXeed.AI.NoteBody")
+        body.frame = NSRect(x: 8, y: 25, width: width - 16, height: height + 6)
+        body.alignment = .left
+        body.cell?.wraps = true
+        body.attributedTitle = value
+        body.setAccessibilityLabel("编辑批注 \(number) · \(value.string)")
+        addSubview(body)
+    }
+
+    required init?(coder: NSCoder) { nil }
 }

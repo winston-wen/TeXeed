@@ -15,7 +15,7 @@ import AppKit
                       url.isFileURL, url.host?.isEmpty != false || url.host == "localhost", url.path.hasPrefix("/") {
                 file = url
             } else { return nil }
-            guard ["png","jpg","jpeg","bmp","gif","tif","tiff","ico"].contains(file.pathExtension.lowercased()) else { return nil }
+            guard ["png","jpg","jpeg","bmp","gif","tif","tiff","ico","svg"].contains(file.pathExtension.lowercased()) else { return nil }
             files.append(file)
         }
         return files

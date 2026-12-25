@@ -682,7 +682,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
                 let cellFont = active.row == 0 ? NSFont.systemFont(ofSize: font.pointSize, weight: .semibold) : font
                 if input.font != cellFont { input.font = cellFont }
                 if input.backgroundColor != palette.editor { input.backgroundColor = palette.editor }
-                if input.insertionPointColor != palette.ink { input.insertionPointColor = palette.ink }
+                if input.insertionPointColor != palette.revisionCaret { input.insertionPointColor = palette.revisionCaret }
                 if input.textColor != palette.ink { input.textColor = palette.ink }
                 input.layer?.borderColor = palette.accent.cgColor
                 if verified, draft(at: active) == nil, retryDrafts[active] == nil,
@@ -859,7 +859,7 @@ final class MarkdownNativeTable: NSView, NSTextViewDelegate, TeXeedWindowContext
         input.font = address.row == 0 ? NSFont.systemFont(ofSize: sourceFont.pointSize, weight: .semibold) : sourceFont
         input.alignment = alignment(model?.columns[address.column])
         input.backgroundColor = palette.editor
-        input.insertionPointColor = palette.ink
+        input.insertionPointColor = palette.revisionCaret
         input.textColor = palette.ink
         input.layer?.borderColor = palette.accent.cgColor
         input.setAccessibilityLabel("第 \(address.row + 1) 行，第 \(address.column + 1) 列")
@@ -1651,6 +1651,8 @@ private final class MarkdownTableSurface: NSTextView {
 
 @MainActor
 private final class MarkdownNativeCellInput: CurrencyTextView {
+    override var markdownInput: Bool { true }
+    override var completesMath: Bool { true }
     weak var owner: MarkdownNativeTable?
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 1, event.modifierFlags.intersection([.control, .command, .option]).isEmpty,

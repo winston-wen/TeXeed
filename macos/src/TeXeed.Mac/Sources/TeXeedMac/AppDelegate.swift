@@ -148,6 +148,10 @@ import UniformTypeIdentifiers
         if wrapping, waitForMarkdownEdit({ _ = $0.switchWorkspaceTab(direction, wrapping: true) }) { return true }
         let changed = workspace.switchTab(in: location, direction: direction, wrapping: wrapping,
                                           focusTitle: wrapping && window.isKeyWindow)
+        if changed, wrapping, let key = workspace.activeTab(in: location) {
+            if let id = Self.conversationID(for: key) { conversationTabs[id]?.view.focusComposer() }
+            else if key == Self.aiTab { workspace.aiPane.focusComposer() }
+        }
         return changed || wrapping
     }
 
@@ -454,6 +458,14 @@ import UniformTypeIdentifiers
         }
         aiHistoryPane.onMutation = { [weak self] mutation in self?.applyHistoryMutation(mutation) }
         window.canRestoreProjectPlacement = { [weak self] in self?.state.opening == false }
+        state.onSVG = { [weak self] url in
+            guard let self else { return }
+            guard let image = AIReadingPictures.localImage(url) else {
+                state.updateStatusMessage("无法预览 SVG，请检查格式和文件大小（上限 8 MiB）。")
+                return
+            }
+            AIImagePreview.present(image: image, alternative: url.lastPathComponent, from: workspace, dark: dark)
+        }
         state.onState = { [weak self] in
             guard let self else { return }
             let finishedOpening = projectWasOpening && !state.opening
@@ -488,6 +500,8 @@ import UniformTypeIdentifiers
         state.onAICompilePreview = { [weak self] path, pdf in self?.publishAICompilePreview(path, pdf: pdf) == true }
         for group in WorkspaceTabGroup.allCases { connectSourceEditor(workspace.sourceEditor(in: group)) }
         workspace.onDockSourceEditor = { [weak self] editor in self?.connectSourceEditor(editor) }
+        workspace.configureTabExport = { [weak self] in self?.configureTabExport($0, entry: $1) }
+        workspace.additionalDocks.configureTabExport = workspace.configureTabExport
         workspace.onCloseWorkspaceTabs = { [weak self] keys in self?.closeWorkspaceTabs(keys) }
         workspace.onRenameConversationTab = { [weak self] key in self?.renameAIConversationTab(key) }
         workspace.onMarkdownTableError = { [weak self] message in self?.state.updateStatus(message) }
@@ -1186,6 +1200,9 @@ import UniformTypeIdentifiers
     }
 
     private func wirePDFAnnotations(_ preview: PDFPreview, for mainPath: String?) {
+        preview.appendExport = { [weak self] menu in
+            if let mainPath { self?.installExport(menu, entry: mainPath) }
+        }
         preview.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
         preview.onEditPendingAnnotation = { [weak self] id, pin in self?.openPDFAnnotationPin(id, at: pin) }
         preview.onReadingNavigationRequested = { [weak self] in
@@ -3009,6 +3026,23 @@ import UniformTypeIdentifiers
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if menu === exportMenu {
+            menu.removeAllItems()
+            for path in state.entryOrder.sorted() { installExport(menu, entry: path, showingPath: true) }
+            return
+        }
+        if let item = menu.items.last, item.action == #selector(exportPDF(_:)),
+           let path = (item.representedObject as? String) ?? (item.representedObject as? ExportTarget)?.entry {
+            menu.removeItem(item)
+            installExport(menu, entry: path)
+            if menu.items.last?.action == #selector(exportPDF(_:)), menu.items.last?.representedObject == nil {
+                menu.items.last?.representedObject = path
+            }
+            return
+        }
+        if let item = menu.items.first(where: { $0.submenu === exportMenu }) {
+            item.isEnabled = state.entryOrder.contains { state.entries[$0]?.project.isMarkdown == false }
+        }
         if let item = menu.items.first(where: { $0.action == #selector(insertMarkdownTable) }) {
             item.isHidden = language != "Markdown" || !workspace.editor.isPresentingMarkdown || !workspace.editor.isEditable
         }
@@ -3133,21 +3167,85 @@ import UniformTypeIdentifiers
         return state.mainPath
     }
 
-    @objc private func export() {
-        guard let entry = outputEntry, let path = state.entries[entry]?.pdfPath else { return }
-        let projectName = state.projectPath.flatMap { state.entries[$0]?.project.name }
-        let name = projectName ?? URL(fileURLWithPath: entry).deletingPathExtension().lastPathComponent
+    private let exportMenu = NSMenu(title: "导出 PDF")
+
+    // A sheet can outlive a compile, a tab switch or even the entire project.
+    private struct ExportTarget: Equatable {
+        let session: Int
+        let entry: String
+        let generation: Int
+        let url: URL
+        let previous: Bool
+        let modified: Date
+        let bytes: Int
+        let fileID: UInt64
+    }
+
+    private func exportTarget(_ entry: String) -> ExportTarget? {
+        guard let output = state.entries[entry], !output.project.isMarkdown,
+              let path = output.pdfPath,
+              let attrs = try? FileManager.default.attributesOfItem(atPath: path),
+              attrs[.type] as? FileAttributeType == .typeRegular,
+              let modified = attrs[.modificationDate] as? Date,
+              let bytes = attrs[.size] as? Int, bytes > 0,
+              let fileID = attrs[.systemFileNumber] as? UInt64 else { return nil }
+        return ExportTarget(session: state.projectSession, entry: entry, generation: output.pdfGeneration,
+                            url: URL(fileURLWithPath: path), previous: output.compilation?.success == false,
+                            modified: modified, bytes: bytes, fileID: fileID)
+    }
+
+    private func installExport(_ menu: NSMenu, entry: String, showingPath: Bool = false) {
+        guard AdditionalPDFDocks.isPDFKey(entry), let project = state.entries[entry]?.project, !project.isMarkdown else { return }
+        let target = exportTarget(entry)
+        let relative = project.files.first { $0.path == entry }?.relativePath ?? URL(fileURLWithPath: entry).lastPathComponent
+        let suffix = target == nil ? "（无 PDF）" : target?.previous == true ? "（上次成功版本）…" : "…"
+        let item = NSMenuItem(title: (showingPath ? relative : "导出 PDF") + suffix, action: #selector(exportPDF(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = target
+        item.toolTip = "导出 " + relative + suffix
+        item.isEnabled = target != nil
+        menu.addItem(item)
+    }
+
+    private func configureTabExport(_ menu: NSMenu, entry: String) {
+        guard AdditionalPDFDocks.isPDFKey(entry) else { return }
+        // Tab menus persist across builds. Resolve the current PDF only when opened.
+        let marker = NSMenuItem(title: "导出 PDF", action: #selector(exportPDF(_:)), keyEquivalent: "")
+        marker.representedObject = entry
+        marker.target = self
+        menu.addItem(marker)
+        menu.delegate = self
+    }
+
+    @objc private func exportPDF(_ item: NSMenuItem) {
+        guard let target = item.representedObject as? ExportTarget else { return }
+        guard exportTarget(target.entry) == target, let project = state.entries[target.entry]?.project else {
+            state.updateStatusMessage("编译结果已变化，请重新选择。")
+            return
+        }
+        let source = URL(fileURLWithPath: target.entry)
         let panel = NSSavePanel()
-        panel.title = "导出 PDF"
-        panel.nameFieldStringValue = name + ".pdf"
+        panel.title = item.toolTip ?? "导出 PDF"
+        panel.directoryURL = URL(fileURLWithPath: project.root, isDirectory: true)
+        panel.nameFieldStringValue = (project.isolateEntryOutputs ? source.deletingPathExtension().lastPathComponent : project.name) + ".pdf"
         panel.allowedContentTypes = [.pdf]
         panel.beginSheetModal(for: window) { [weak self] response in
-            guard response == .OK, let destination = panel.url else { return }
+            guard response == .OK, let destination = panel.url, let self else { return }
             do {
-                let data = try Data(contentsOf: URL(fileURLWithPath: path))
-                try data.write(to: destination, options: .atomic)
-                self?.state.updateStatus("已导出 PDF")
-            } catch { self?.present(error) }
+                guard self.exportTarget(target.entry) == target else {
+                    self.state.updateStatusMessage("编译结果已变化，未导出。")
+                    return
+                }
+                if destination.standardizedFileURL != target.url.standardizedFileURL {
+                    let data = try Data(contentsOf: target.url)
+                    guard self.exportTarget(target.entry) == target else {
+                        self.state.updateStatusMessage("编译结果已变化，未导出。")
+                        return
+                    }
+                    try data.write(to: destination, options: .atomic)
+                }
+                self.state.updateStatus("已导出 PDF" + (target.previous ? "（上次成功版本）" : "") + " · " + destination.lastPathComponent)
+            } catch { self.present(error) }
         }
     }
 
@@ -3288,7 +3386,10 @@ import UniformTypeIdentifiers
         files.addItem(.separator())
         add(files, "保存并编译", #selector(save), "s")
         add(files, "重新加载项目", #selector(reload))
-        add(files, "导出 PDF…", #selector(export))
+        exportMenu.delegate = self
+        exportMenu.autoenablesItems = false
+        files.addItem(withTitle: "导出 PDF", action: nil, keyEquivalent: "").submenu = exportMenu
+        files.delegate = self
         add(files, "打印与预览…", #selector(printPDF), "p")
         add(files, "打印与预览…", #selector(printPDF), "p", [.command, .shift])
         files.items.last?.isHidden = true
@@ -3373,7 +3474,7 @@ import UniformTypeIdentifiers
         case #selector(stop): return state.building
         case #selector(build), #selector(sync), #selector(showProjectPreview): return project?.isMarkdown == false && !state.opening
         case #selector(printPDF): return project != nil && !state.opening
-        case #selector(export): return outputEntry.flatMap { state.entries[$0]?.pdfPath } != nil
+        case #selector(exportPDF(_:)): return (item.representedObject as? ExportTarget).map { exportTarget($0.entry) == $0 } ?? false
         case #selector(closeTab):
             if NSApp.keyWindow?.accessibilityIdentifier() == AIRevisionHistoryDialog.excerptWindowID {
                 item.title = "关闭窗口"
