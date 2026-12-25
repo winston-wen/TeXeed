@@ -106,7 +106,16 @@ internal sealed class AiFollowUpQueue
         if (index < 0 || delta is not (-1 or 1)) return false;
         var other = index + delta;
         while (other >= 0 && other < _data.Items.Count && _data.Items[other].State == "accepted") other += delta;
+#if TEXEED_MAC_BRIDGE
+        // Swap the pending slots without shifting the accepted steering history.
+        if (other < 0 || other >= _data.Items.Count ||
+            _data.Items[index] is not { Kind: "queue", State: "pending" } ||
+            _data.Items[other] is not { Kind: "queue", State: "pending" }) return false;
+        (_data.Items[index], _data.Items[other]) = (_data.Items[other], _data.Items[index]);
+        return true;
+#else
         return other >= 0 && other < _data.Items.Count && MoveRelative(id, _data.Items[other].Id, delta > 0);
+#endif
     }
 
     // Resolve both IDs under the queue's write gate. A dispatch may have changed the visible rows during a drag.

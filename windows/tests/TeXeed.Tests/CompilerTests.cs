@@ -68,7 +68,7 @@ public static class CompilerTests
 
             var executable = Environment.ProcessPath ?? throw new Exception("Test executable path unavailable");
             if (Path.GetFileNameWithoutExtension(executable).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
-                throw new Exception("Run compiler integration tests via the test apphost (dotnet run --project tests/TeXeed.Tests).");
+                throw new Exception("Run compiler integration tests via the test apphost (dotnet run --project windows/tests/TeXeed.Tests).");
             var settings = new AppSettings { Engine = TexEngine.PdfLaTeX, EnginePath = executable };
             Environment.SetEnvironmentVariable("TEXEED_TEST_FAKE_ENGINE", "success");
             var success = await service.CompileAsync(project, settings);

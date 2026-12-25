@@ -56,7 +56,7 @@ internal static partial class Program
             throw new InvalidOperationException("草稿已改变，请确认后重新排队。");
         var prompt = ValidateDraft(draft).Trim();
         var entries = SnapshotSelectedEntries(root, conversation, ct);
-        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasContent))
+        if (prompt.Length == 0 && !entries.Any(AiAnnotationSubmission.HasReferenceContent))
             throw new ArgumentException("请输入消息，或选择要发送的标注。");
         ValidateSendBatch(prompt, entries, []);
         queue.Enqueue(targetTurnId is null ? "queue" : "steer", prompt, entries, targetTurnId, activeSource);
@@ -117,7 +117,7 @@ internal static partial class Program
     {
         if (submitted.Any(entry => entry.HasUnresolvedAttachmentMetadata))
             throw new InvalidOperationException("旧版附件元数据无法安全匹配。原数据已保留。");
-        if (!hasFormResponse && string.IsNullOrWhiteSpace(text) && !submitted.Any(AiAnnotationSubmission.HasContent))
+        if (!hasFormResponse && string.IsNullOrWhiteSpace(text) && !submitted.Any(AiAnnotationSubmission.HasReferenceContent))
             throw new ArgumentException("请输入问题，或选择要发送的标注。");
         if (submitted.Count > 20 || submitted.Sum(item => (long)item.Question.Length + (item.AnswerAnchor?.Quote.Length ?? 0) +
                 item.Sources.Sum(source => (long)source.Text.Length)) + text.Length + forms.Sum(form => (long)AiForms.Describe(form).Length + 100) > 80_000 ||

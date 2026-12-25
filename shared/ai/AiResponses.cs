@@ -452,7 +452,11 @@ internal sealed partial class AiResponses(AiConnection connection, Func<TimeSpan
             if (mathRepairs > 0 && calls.Length > 0) throw new InvalidOperationException("公式校对阶段不得调用项目工具，本轮未完成。");
             if (preparedResponseFormat is not null && calls.Any(call => !canAskPreparedDecision ||
                 call?["name"]?.ToString().Split('.').Last() != "ask_user"))
+#if TEXEED_MAC_BRIDGE
                 throw new InvalidOperationException("结构化答复返回了未经授权的工具调用，已停止处理。");
+#else
+                throw new InvalidOperationException("公式修正服务返回了工具调用，已停止修正。");
+#endif
             if (preparedInput is not null && !relatedReview && !canAskPreparedDecision && calls.Length > 0)
                 throw new InvalidOperationException("内部请求不允许调用工具。");
             void AppendOutput(bool includeText = false)
