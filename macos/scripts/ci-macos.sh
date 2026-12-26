@@ -25,12 +25,13 @@ runtime="$app/Contents/Resources/Runtime"
 bridge="$runtime/TeXeed.Mac.Bridge"
 tests=tests/TeXeed.Mac.Tests
 out="$PWD/artifacts/ci"
+export TEXEED_CI_SWIFT_BATCH=1
 
 build_app() {
     swift --version
     "${DOTNET:-dotnet}" --version
     python3 --version
-    bash scripts/build-macos.sh
+    TEXEED_CI_PARALLEL_BUILD=1 bash scripts/build-macos.sh
     /usr/bin/codesign --verify --deep --strict "$app"
     /usr/bin/codesign --display --verbose=2 "$app" 2>&1 | grep -Fx 'Signature=adhoc'
 
@@ -56,10 +57,8 @@ PY
 
 test_bridge() {
     "${DOTNET:-dotnet}" run --project "$tests/chatgpt_oauth_probe" -c Release
-    for probe in directory_workspace ai_prompt ai_follow_up_queue ai_steering ai_context_memory ai_practice ai_math_breaks; do
-        echo "Running ${probe}_bridge.py"
-        python3 "$tests/${probe}_bridge.py" "$bridge"
-    done
+    python3 scripts/ci-bridge.py "$bridge" \
+        "$tests"/{ai_practice,ai_follow_up_queue,ai_steering,ai_context_memory,directory_workspace,ai_prompt,ai_math_breaks}_bridge.py
 }
 
 test_queue() {

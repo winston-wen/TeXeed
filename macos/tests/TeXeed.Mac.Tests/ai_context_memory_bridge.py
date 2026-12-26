@@ -2,7 +2,7 @@
 
 import argparse
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 import re
@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 from threading import Thread
+
+from loopback_server import LoopbackServer
 
 
 def verify(bridge, folder):
@@ -80,7 +82,7 @@ def verify(bridge, folder):
     def main_record(book):
         return next(item for item in book['Conversations'] if item['Id'] == 'main')
 
-    with ThreadingHTTPServer(('127.0.0.1', 0), Provider) as server:
+    with LoopbackServer(Provider) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:

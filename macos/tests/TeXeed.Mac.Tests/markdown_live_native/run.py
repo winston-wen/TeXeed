@@ -17,6 +17,7 @@ import tempfile
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 import mac_history
+from native_ci import compile_flags
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -39,8 +40,9 @@ def build_probe(root, result, probe_name, flags=(), *, foreground=True):
         "CFBundleExecutable": "MarkdownLiveProbe", "CFBundlePackageType": "APPL",
     }))
     shutil.copytree(ROOT / "prototypes/ai-chat-v02/vendor/katex", bundle / "Contents/Resources/katex")
+    files = sorted(sources.glob("*.swift")) + [HERE / probe_name]
     subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-parse-as-library", *flags,
-                    *map(str, sorted(sources.glob("*.swift"))), HERE / probe_name, "-o", executable], check=True)
+                    *compile_flags(files, result), *files, "-o", executable], check=True)
     return executable
 
 

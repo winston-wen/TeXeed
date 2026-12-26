@@ -3,7 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 from pathlib import Path
@@ -18,6 +18,8 @@ import time
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 import mac_history
+from loopback_server import LoopbackServer
+from native_ci import compile_flags
 
 
 HERE = Path(__file__).resolve().parent
@@ -30,11 +32,12 @@ def build(source_root, directory, optimize=False):
     executable.parent.mkdir(parents=True)
     (app / 'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='org.texeed.AIQueueProbe', CFBundleExecutable='AIQueueProbe', CFBundlePackageType='APPL')))
     sources = source_root / 'src/TeXeed.Mac/Sources/TeXeedMac'
-    flags = ['-O', '-j', '4'] if optimize else ['-j', '8']
     probe = directory / 'Probe.swift'
     probe.write_bytes((HERE / 'Probe.swift').read_bytes())
-    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', *flags, *map(str, sorted(
-        file for file in sources.glob('*.swift') if file.name != 'AppDelegate.swift')), str(probe), '-o', executable], check=True)
+    files = sorted(file for file in sources.glob('*.swift') if file.name != 'AppDelegate.swift') + [probe]
+    flags = ['-O', '-j', '4'] if optimize else (compile_flags(files, directory) or ['-j', '8'])
+    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', *flags,
+                    *files, '-o', executable], check=True)
     fonts = app / 'Resources' / 'Assets' / 'Fonts'
     fonts.mkdir(parents=True)
     shutil.copy2(ROOT / 'src/TeXeed.App/Assets/Fonts/IBMPlexSans-Regular.otf', fonts)
@@ -127,7 +130,7 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
-    server = ThreadingHTTPServer(('127.0.0.1', 0), Response)
+    server = LoopbackServer(Response)
     worker = Thread(target=server.serve_forever, daemon=True)
     worker.start()
     (home / 'ai' / 'mac-profiles.json').write_text(json.dumps(dict(ActiveProfileId='proof', Profiles=[dict(
