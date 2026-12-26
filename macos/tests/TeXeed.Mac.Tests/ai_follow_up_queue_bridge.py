@@ -2,13 +2,15 @@
 
 import argparse
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 from threading import Event, Thread
+
+from loopback_server import LoopbackServer
 
 
 QUEUE = '__texeed_followups_v1'
@@ -62,7 +64,7 @@ def verify(directory, bridge):
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
-    server = ThreadingHTTPServer(('127.0.0.1', 0), Responses)
+    server = LoopbackServer(Responses)
     worker = Thread(target=server.serve_forever, daemon=True)
     worker.start()
 

@@ -26,7 +26,10 @@ swift_cache="$repo/artifacts/swift-macos"
 destination="$repo/artifacts/macos"
 mkdir -p "$destination"
 staging="$(mktemp -d "$destination/.texeed-build.XXXXXXXX")"
+runtime_pid=""
 cleanup_staging() {
+    # A failed Swift build must not remove a directory still used by dotnet.
+    if [[ -n "$runtime_pid" ]]; then wait "$runtime_pid" || true; fi
     [[ "$staging" == "$destination"/.texeed-build.???????? && -d "$staging" && ! -L "$staging" ]] || return 1
     find "$staging" -xdev -depth -delete
 }
@@ -34,14 +37,28 @@ trap cleanup_staging EXIT
 bundle="$staging/TeXeed.app"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/"{Runtime,Licenses,Assets/Fonts}
 
+build_runtime() {
+    "$dotnet" publish src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj --configuration Release \
+        --runtime "$rid" --self-contained --output "$bundle/Contents/Resources/Runtime"
+    "$dotnet" publish src/TeXeed.Mac.MarkdownEdit/TeXeed.Mac.MarkdownEdit.csproj --configuration Release \
+        --runtime "$rid" --output "$staging/MarkdownEdit"
+    cp "$staging/MarkdownEdit/TeXeed.Mac.MarkdownEdit.dylib" "$bundle/Contents/Resources/Runtime/"
+}
+
+# CI can build the independent runtime while Swift compiles the release app.
+if [[ "${TEXEED_CI_PARALLEL_BUILD:-0}" == 1 ]]; then
+    build_runtime &
+    runtime_pid=$!
+fi
 swift build --package-path src/TeXeed.Mac --scratch-path "$swift_cache" --configuration release
 swift_output="$(swift build --package-path src/TeXeed.Mac --scratch-path "$swift_cache" --configuration release --show-bin-path)"
 cp "$swift_output/TeXeedMac" "$bundle/Contents/MacOS/"
-"$dotnet" publish src/TeXeed.Mac.Bridge/TeXeed.Mac.Bridge.csproj --configuration Release \
-    --runtime "$rid" --self-contained --output "$bundle/Contents/Resources/Runtime"
-"$dotnet" publish src/TeXeed.Mac.MarkdownEdit/TeXeed.Mac.MarkdownEdit.csproj --configuration Release \
-    --runtime "$rid" --output "$staging/MarkdownEdit"
-cp "$staging/MarkdownEdit/TeXeed.Mac.MarkdownEdit.dylib" "$bundle/Contents/Resources/Runtime/"
+if [[ -n "$runtime_pid" ]]; then
+    wait "$runtime_pid"
+    runtime_pid=""
+else
+    build_runtime
+fi
 
 cp src/TeXeed.Mac/Info.plist "$bundle/Contents/Info.plist"
 cp THIRD-PARTY-NOTICES.md ../licenses/{dotnet-LICENSE.txt,dotnet-ThirdPartyNotices.txt,Markdig-LICENSE.txt,GitHub-Theme-LICENSE.txt} \

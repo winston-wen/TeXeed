@@ -2,7 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
 import json
@@ -10,6 +10,8 @@ import os
 import re
 import subprocess
 import tempfile
+
+from loopback_server import LoopbackServer
 
 repository = Path(__file__).resolve().parents[2]
 bundled_bridge = repository / "artifacts/macos/TeXeed.app/Contents/Resources/Runtime/TeXeed.Mac.Bridge"
@@ -125,7 +127,7 @@ def server_for(plan):
             except Exception as error:
                 errors.append(error)
                 self.send_error(400)
-    with ThreadingHTTPServer(("127.0.0.1",0), Model) as server:
+    with LoopbackServer(Model) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()
         try:

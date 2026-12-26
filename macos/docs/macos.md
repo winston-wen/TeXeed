@@ -14,6 +14,35 @@ scripts/build-macos.sh
 
 TeX 自动检测覆盖 MacTeX 的 `/Library/TeX/texbin`、常见 TeX Live 目录和 Homebrew。设置中可指定引擎或 SyncTeX 的绝对路径。随包提供 ResearchNote，首次打开时复制到个人应用支持目录。
 
+### macOS CI 耗时与复测
+
+[双端检查和发布条件](../../docs/ci.md)保持不变。一个 macOS 作业内，Swift Release 与 .NET 运行时并行构建，两边完成后再签名、检查应用和打包。任一路失败都不能替换原构建包。常规本机发布仍按原顺序构建。
+
+AppKit 队列和 Markdown 表格分别编译及运行，保留原测试入口、命名剪贴板和断言。CI 让 Swift 按批处理主文件，最多八个编译任务。每个探针单独生成目标文件映射，避免编译器与链接器采用不同的临时文件名。SDK 模块使用编译器默认缓存。性能基准命令沿用原有编译参数。
+
+OAuth 检查后，七组 Bridge 用例以最多三个子进程并行，各自使用独立项目和状态目录。组内请求仍按原顺序执行。模拟服务只监听 127.0.0.1 的动态端口，绑定时跳过主机名反查。日志按组列出用时和退出码，任一组失败会使整个阶段失败。
+
+从仓库根目录依次测量，保持与 GitHub Actions 相同的阶段边界。两次使用相同工具链和依赖缓存，分别从没有项目构建产物的工作树开始。
+
+```sh
+time bash macos/scripts/ci-macos.sh build
+time bash macos/scripts/package-macos.sh
+time bash macos/scripts/ci-macos.sh queue
+time bash macos/scripts/ci-macos.sh table
+time bash macos/scripts/ci-macos.sh bridge
+```
+
+Mac 0.7.177（442）在 Apple M6、macOS 27.3.1、Swift 6.4.4、.NET 10.0.404、Python 3.15.2 上的单次墙钟时间如下，单位为秒。对照提交为 `068cfc9f`。两次签名类型、提示词指纹和回归通过记录一致。托管机的完整耗时另以 Actions 作业日志为准。
+
+| 阶段 | 对照 | 优化后 |
+| --- | ---: | ---: |
+| build | 76 | 66 |
+| package | 3 | 4 |
+| queue | 16 | 15 |
+| table | 44 | 12 |
+| bridge | 41 | 16 |
+| 合计 | 180 | 113 |
+
 ### 本机正式发布
 
 ```sh

@@ -2,7 +2,7 @@
 
 import argparse
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from threading import Thread
 from time import monotonic_ns
@@ -10,6 +10,8 @@ import json
 import os
 import subprocess
 import tempfile
+
+from loopback_server import LoopbackServer
 
 
 CONTEXT_MARKERS = {
@@ -164,7 +166,7 @@ def check_practice(folder, bridge, attachment_evidence=None, context_evidence=No
             self.end_headers()
             self.wfile.write(data)
 
-    server=ThreadingHTTPServer(('127.0.0.1',0), Responses)
+    server=LoopbackServer(Responses)
     server.errors=[]
     thread=Thread(target=server.serve_forever,daemon=True)
     thread.start()
