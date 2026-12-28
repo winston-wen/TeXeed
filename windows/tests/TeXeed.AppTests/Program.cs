@@ -152,6 +152,11 @@ internal static partial class Program
                     result = 0; return;
                 }
                 await Task.Delay(200);
+                if (args.Contains("--gif-preview-only"))
+                {
+                    await CheckGifPreviewAsync(window, output);
+                    await CloseAndObserveAsync(window, "GIF preview"); result = 0; return;
+                }
                 if (args.Contains("--svg-preview-only"))
                 {
                     await CheckSvgPreviewAsync(window, output);
