@@ -466,6 +466,9 @@ internal sealed class MarkdownPicture : Border
         {
             if (SvgPicture.IsSvg(uri)) return new Dimensions { Intrinsic = SvgPicture.Measure(uri.LocalPath) };
             using var stream = File.Open(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (GifPlayback.IsGif(uri) && GifPlayback.LogicalSize(stream) is { } size)
+                return new Dimensions { Intrinsic = size };
+            stream.Position = 0;
             var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
             return new Dimensions { Intrinsic = new Size(frame.Width, frame.Height) };
         }
@@ -521,6 +524,15 @@ internal sealed class MarkdownPicture : Border
                     : await LoadRemoteSvgAsync(cancellation.Token);
                 Svg = svg;
                 bitmap = svg.Preview;
+            }
+            else if (GifPlayback.IsGif(_uri))
+            {
+                var bytes = _uri.IsFile
+                    ? await File.ReadAllBytesAsync(_uri.LocalPath, cancellation.Token)
+                    : await Client.GetByteArrayAsync(_uri, cancellation.Token);
+                var animation = await Task.Run(() => GifPlayback.Decode(bytes), cancellation.Token);
+                if (cancellation.IsCancellationRequested) return;
+                bitmap = animation?.Attach(this) ?? await Task.Run(() => ImagePreview.LoadBitmap(new MemoryStream(bytes, false)), cancellation.Token);
             }
             else if (_uri.IsFile)
             {

@@ -3209,6 +3209,7 @@ public sealed partial class LatexEditor
                 if ((block?.ShowImageSource == true || block == null && line == _caretLine?.Line) &&
                     picture.Child is TextBlock loading) FormatImageStatus(loading, "正在读取");
                 if (SvgPicture.IsSvg(picture.SourceUri)) box.ToolTip = "Ctrl+单击放大 SVG";
+                else if (GifPlayback.IsGif(picture.SourceUri)) box.ToolTip = "Ctrl+单击放大 GIF";
                 picture.LoadFinished = () => FinishPicture(line, box.SourceColumn, box);
             }
             box.PreviewMouseLeftButtonDown += (_, e) =>
@@ -3225,7 +3226,8 @@ public sealed partial class LatexEditor
                 press = null;
                 if (line.IsDeleted || !_attached || e.RightButton == MouseButtonState.Pressed ||
                     (e.GetPosition(box) - start).Length > SystemParameters.MinimumHorizontalDragDistance) return;
-                if (Keyboard.Modifiers == ModifierKeys.Control && content is MarkdownPicture { Svg: not null, Child: Image image })
+                if (Keyboard.Modifiers == ModifierKeys.Control && content is MarkdownPicture { Child: Image image } media &&
+                    (media.Svg != null || GifPlayback.IsGif(media.SourceUri)))
                 {
                     e.Handled = true;
                     ImagePreview.Open(image);
