@@ -89,6 +89,8 @@ public sealed partial class LatexEditor
 
     partial void InitializeMarkdownEditing()
     {
+        _mathKeyboard = new MarkdownMathKeyboard(TextArea,
+            () => IsMarkdownDocument && !IsReadOnly && !HasMultipleCarets && InMarkdownMath());
         EnableMarkdownImagePaste();
         PreviewDragEnter += MarkdownImageDrag;
         PreviewDragOver += MarkdownImageDrag;
@@ -251,19 +253,19 @@ public sealed partial class LatexEditor
         };
         TextArea.TextEntering += (_, e) =>
         {
-            if (e.Handled || e.Text.Length == 0) return;
-            if (!IsReadOnly && IsMarkdownDocument && !HasMultipleCarets &&
-                MarkdownMathInput.TryConvert(e.Text, out var typed) && InMarkdownMath())
-            {
-                e.Handled = true;
-                TextArea.PerformTextInput(typed);
-                return;
-            }
-            if (_markdown == null) return;
+            if (_markdown == null || e.Handled || e.Text.Length == 0) return;
             if (_markdown.TryInsertOutsideBlock(e.Text) || _markdown.TryProsePair(e.Text)) e.Handled = true;
             else _markdown.BeginFence(e.Text);
         };
-        TextChanged += (_, _) => _markdown?.Reparse();
+        TextChanged += (_, _) =>
+        {
+            _markdown?.Reparse();
+            if (TextArea.IsKeyboardFocused && IsMarkdownDocument) QueueMarkdownCaretUpdate();
+        };
+        TextArea.SelectionChanged += (_, _) =>
+        {
+            if (TextArea.IsKeyboardFocused && IsMarkdownDocument) QueueMarkdownCaretUpdate();
+        };
         TextArea.TextEntered += (_, _) => _markdown?.TrackPictureInput();
         TextArea.Caret.PositionChanged += (_, _) => QueueMarkdownCaretUpdate();
         TextArea.LostMouseCapture += (_, _) =>
@@ -405,11 +407,14 @@ public sealed partial class LatexEditor
         Options.HighlightCurrentLine = !IsLiveMarkdown;
         UpdateMarkdownPadding();
         ApplyEditorWordWrap(_editorWordWrap || IsLiveMarkdown);
+        _mathKeyboard.Refresh();
         MarkdownModeChanged?.Invoke(this, EventArgs.Empty);
     }
 
     partial void StopMarkdownPresentation()
     {
+        _mathKeyboard.Restore();
+        _mathLines = null;
         _markdownClick = null;
         _markdownWord = null;
         _pendingMarkdownLocation = false;
@@ -535,7 +540,11 @@ public sealed partial class LatexEditor
         if (Padding != padding) Padding = padding;
     }
 
-    partial void RefreshMarkdownBlockAccess() => _markdown?.RefreshBlockAccess();
+    partial void RefreshMarkdownBlockAccess()
+    {
+        _markdown?.RefreshBlockAccess();
+        _mathKeyboard.Refresh();
+    }
 
     partial void ToggleMarkdownPresentation()
     {
@@ -568,10 +577,12 @@ public sealed partial class LatexEditor
 
     private void QueueMarkdownCaretUpdate()
     {
-        if (!IsLiveMarkdown || _markdownCaretUpdate is { Status: DispatcherOperationStatus.Pending }) return;
+        if (_markdownCaretUpdate is { Status: DispatcherOperationStatus.Pending } || !IsMarkdownDocument) return;
+        if (IsMarkdownSourceMode) { _mathKeyboard.Refresh(); return; }
         _markdownCaretUpdate = Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
         {
             _markdownCaretUpdate = null;
+            _mathKeyboard.Update();
             // AvalonEdit hit-tests again on release. Revealing delimiters during
             // a click or drag would move the text under the pointer between hits.
             _deferredMarkdownCaret = TextArea.IsMouseCaptured && Mouse.LeftButton == MouseButtonState.Pressed;
@@ -941,6 +952,8 @@ public sealed partial class LatexEditor
             if (_attached && request == _request && ReferenceEquals(_editor.Document, _document) && version == _document.Version)
             {
                 Apply(layout, source, version, draft);
+                _editor._mathLines = null;
+                _editor._mathKeyboard.Refresh();
                 // The first caret update after switching from source may have
                 // preceded the layout that distinguishes prose from code.
                 if (_editor.TextArea.IsKeyboardFocused && IsSeparator(_document.GetLineByOffset(_editor.CaretOffset)))

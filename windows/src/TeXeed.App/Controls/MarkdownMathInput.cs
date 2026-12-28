@@ -1,4 +1,4 @@
-using System.Text;
+using ICSharpCode.AvalonEdit.Document;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Markdig.Extensions.Mathematics;
@@ -7,11 +7,77 @@ namespace TeXeed.App.Controls;
 
 public sealed partial class LatexEditor
 {
+    private MarkdownMathKeyboard _mathKeyboard = null!;
+
     private bool InMarkdownMath()
     {
         var start = SelectionStart;
         if (_markdown?.MathAtSelection(start, SelectionLength) is bool known) return known;
-        return MarkdownMathInput.Contains(Document.Text, start, SelectionLength);
+        // Source mode (and the interval before a background layout arrives)
+        // has no current line decorations. Index only cross-line syntax.
+        var line = Document.GetLineByOffset(start);
+        if (_mathLines == null || !_mathLines.Matches(Document))
+            _mathLines = new MathLines(Document);
+        return _mathLines.Contains(Document, line, start, SelectionLength);
+    }
+
+    private MathLines? _mathLines;
+
+    private sealed class MathLines
+    {
+        private ITextSourceVersion _version;
+        private readonly List<(DocumentLine First, DocumentLine Last, int Left, int Right, bool Code)> _ranges = [];
+
+        internal MathLines(TextDocument document)
+        {
+            _version = document.Version;
+            var source = document.Text;
+            foreach (var node in Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline).Descendants())
+            {
+                if (node is not (DocumentFormulaBlock or MathInline or CodeBlock or CodeInline) ||
+                    node.Span.Start < 0 || node.Span.End < node.Span.Start || node.Span.End >= source.Length) continue;
+                var first = document.GetLineByOffset(node.Span.Start);
+                var last = document.GetLineByOffset(node.Span.End);
+                if (node is CodeBlock or CodeInline)
+                {
+                    if (first != last || node is CodeBlock) _ranges.Add((first, last, 0, 0, true));
+                }
+                else if (node is DocumentFormulaBlock block)
+                    _ranges.Add((first, last, block.ContentStart - first.Offset, last.EndOffset - block.ContentEnd, false));
+                else if (first != last && node is MathInline math)
+                    _ranges.Add((first, last, math.Span.Start + math.DelimiterCount - first.Offset,
+                        last.EndOffset - math.Span.End - 1 + math.DelimiterCount, false));
+            }
+        }
+
+        internal bool Matches(TextDocument document)
+        {
+            var next = document.Version;
+            if (next == _version) return true;
+            if (!_version.BelongsToSameDocumentAs(next)) return false;
+            foreach (var change in _version.GetChangesTo(next))
+            {
+                if (Structural(change.InsertedText) || Structural(change.RemovedText)) return false;
+                var line = document.GetLineByOffset(Math.Min(document.TextLength, change.Offset));
+                if (_ranges.Any(r => r.First == line || r.Last == line)) return false;
+            }
+            _version = next;
+            return true;
+
+            static bool Structural(ITextSource s) => s.Text.AsSpan().IndexOfAny("\r\n$\\~` \t>") >= 0;
+        }
+
+        internal bool Contains(TextDocument document, DocumentLine line, int start, int length)
+        {
+            foreach (var range in _ranges)
+            {
+                if (line.Offset < range.First.Offset) break;
+                if (line.Offset > range.Last.Offset) continue;
+                return !range.Code && start >= range.First.Offset + range.Left &&
+                    start + length <= range.Last.EndOffset - range.Right;
+            }
+            return MarkdownMathInput.InLine(document, line, start, length);
+        }
     }
 
     private sealed partial class MarkdownPresentation
@@ -36,42 +102,20 @@ public sealed partial class LatexEditor
                     if (item.Kind == MarkdownInlineKind.Code && start >= item.Start + info.OffsetDelta && start < item.End + info.OffsetDelta)
                         return false;
                 }
-            var text = _document.GetText(line);
-            return text.AsSpan(0, start - line.Offset).IndexOfAny('$', '\\') >= 0 &&
-                MarkdownMathInput.Contains(text, start - line.Offset, length);
+            return MarkdownMathInput.InLine(_document, line, start, length);
         }
     }
 }
 
 internal static class MarkdownMathInput
 {
-    // Map the physical US key, including the two-character results of Shift+6 and Shift+-.
-    internal static bool TryConvert(string text, out string converted)
+    private static readonly char[] Markers = ['$', '\\'];
+
+    internal static bool InLine(TextDocument document, DocumentLine line, int start, int length)
     {
-        StringBuilder? result = null;
-        for (var i = 0; i < text.Length; i++)
-        {
-            var c = text[i];
-            var mapped = c switch
-            {
-                '·' or '｀' => '\u0060',
-                '￥' or '¥' => '$',
-                '…' => '^', '—' => '_',
-                '【' or '「' => '[', '】' or '」' => ']',
-                '『' => '{', '』' => '}',
-                '、' => '\\', '。' => '.', '《' => '<', '》' => '>',
-                '“' or '”' => '"', '‘' or '’' => '\'',
-                '　' => ' ',
-                >= '！' and <= '／' or >= '：' and <= '＠' or >= '［' and <= '＿' or >= '｛' and <= '～'
-                    => (char)(c - 0xfee0),
-                _ => c
-            };
-            if (mapped != c) result ??= new StringBuilder(text.Length).Append(text, 0, i);
-            result?.Append(mapped);
-            if (c is '…' or '—' && i + 1 < text.Length && text[i + 1] == c) i++;
-        }
-        converted = result?.ToString() ?? text;
-        return result != null;
+        if (start + length > line.EndOffset || start <= line.Offset ||
+            document.IndexOfAny(Markers, line.Offset, start - line.Offset) < 0) return false;
+        return Contains(document.GetText(line), start - line.Offset, length);
     }
 
     internal static bool Contains(string source, int start, int length)
@@ -80,6 +124,9 @@ internal static class MarkdownMathInput
         if (source.AsSpan(0, start).IndexOfAny('$', '\\') < 0) return false;
         var end = start + length;
         var from = source.AsSpan(0, start).LastIndexOfAny('\r', '\n') + 1;
+        // Ordinary typing in a single unfinished formula needs no Markdown tree.
+        if (source.AsSpan().IndexOfAny((char)96, '~', '[') < 0)
+            return InPair(source.AsSpan(), start, end);
         var document = Markdig.Markdown.Parse(source, MarkdownDocumentLayout.Pipeline);
         foreach (var node in document.Descendants())
         {
@@ -97,37 +144,32 @@ internal static class MarkdownMathInput
             if (node is CodeBlock or CodeInline) return false;
         }
 
-        // Empty and unfinished pairs have no syntax node. Stay on this line,
-        // outside earlier complete formulas, escaped delimiters and code.
-        var prefix = source.AsSpan(from, start - from);
-        for (var i = 0; i < prefix.Length; i++)
+        return InPair(source.AsSpan(from), start - from, end - from);
+    }
+
+    // Also handle pairs with no syntax node yet. A closing delimiter takes
+    // effect as soon as it is complete, even if the TeX body is unfinished.
+    private static bool InPair(ReadOnlySpan<char> line, int start, int end)
+    {
+        for (var i = 0; i < start; i++)
         {
-            if (prefix[i] == '\\')
+            var tail = line[i..];
+            var close = tail.StartsWith("$$") ? "$$" : tail[0] == '$' ? "$" :
+                tail.StartsWith(@"\(") ? @"\)" : tail.StartsWith(@"\[") ? @"\]" : null;
+            if (close == null)
             {
-                if (++i < prefix.Length && prefix[i] is '(' or '[')
-                {
-                    var close = prefix[i] == '(' ? @"\)" : @"\]";
-                    var at = prefix[(i + 1)..].IndexOf(close);
-                    if (at < 0) return true;
-                    i += at + 2;
-                }
+                if (tail[0] == '\\') i++;
+                continue;
             }
-            else if (prefix[i] == '$')
-            {
-                var marker = prefix[i..].StartsWith("$$") ? "$$" : "$";
-                i += marker.Length - 1;
-                var body = prefix[(i + 1)..];
-                var next = body.IndexOf(marker);
-                if (next >= 0 && body[..next].Trim().IsEmpty)
-                {
-                    i += next + marker.Length;
-                    continue;
-                }
-                if (body.Trim().IsEmpty) return source.AsSpan(end).TrimStart().StartsWith("$") || body.IsEmpty;
-                if (char.IsWhiteSpace(body[0]) || body.IndexOf('$') >= 0) continue;
-                // A bare currency amount is common in prose.
-                return !char.IsAsciiDigit(body[0]) || body.IndexOfAnyExcept("0123456789.,") >= 0;
-            }
+            var body = i + close.Length;
+            // A caret between two dollars can be the body of an empty inline pair.
+            if (body > start) return close == "$$" && start == end && line[body..].IndexOf("$$") < 0;
+            var j = body;
+            while (j < line.Length && !line[j..].StartsWith(close))
+                j += line[j] == '\\' && j + 1 < line.Length ? 2 : 1;
+            if (j == line.Length || start <= j)
+                return end <= j && (close != "$" || j < line.Length || body == j || !char.IsWhiteSpace(line[body]));
+            i = j + close.Length - 1;
         }
         return false;
     }
