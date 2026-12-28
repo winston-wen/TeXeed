@@ -38,6 +38,8 @@ window.turnDecision=(()=>{
     const {decisions,answeredAt,endedAt,incomplete,endReason}=turn;
     turn.decisions=[...(decisions||[]),{question:question.question,answer:cancelled?'':question.draft,cancelled}];
     delete turn.decision;
+    // A revision may replace the question or roll back before this event ends.
+    queueMicrotask(renderTabs);
     const at=new Date().toISOString();
     if(cancelled){turn.incomplete=true;turn.endReason='user';turn.endedAt=at;delete turn.answeredAt;}
     else {turn.incomplete=false;turn.answeredAt=at;delete turn.endedAt;delete turn.endReason;}
@@ -46,7 +48,7 @@ window.turnDecision=(()=>{
   function wait(turn,next){
     const old=turn.decision,undo=finish(turn),ending=turn.answeredAt;
     turn.decision=next;delete turn.answeredAt;
-    if(persist())return true;
+    if(persist()){renderTabs();return true;}
     if(undo)undo();else {turn.decision=old;turn.answeredAt=ending;}
     return false;
   }

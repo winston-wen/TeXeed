@@ -37,6 +37,10 @@ public partial class AiPanel : UserControl, IDisposable
     public AiSettingsPanel Settings { get; }
     public event EventHandler? SettingsRequested;
     private int _generation;
+    // Describing a tab must never load deferred conversation bodies.
+    internal static bool ShowTabIndicator(AiConversation chat, AiPanel? panel) =>
+        panel?._operation != null || (chat.DeferredBody == null && chat.Turns.Exists(turn => turn.IsWaitingForInput));
+    internal event Action? ResponseStateChanged;
     private CancellationTokenSource? _operation;
     private TaskCompletionSource? _operationDone;
     private AiSteeringController? _steering;
@@ -266,10 +270,10 @@ public partial class AiPanel : UserControl, IDisposable
         if (_operation is not null) return;
         var operation = new CancellationTokenSource(); var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); _operationDone = done; _operation = operation; UpdateComposerAction(); QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = false; ModelControls.IsEnabled = false; PermissionPicker.IsEnabled = false;
         UpdateRetryActions();
-        try { await work(operation.Token); }
+        try { ResponseStateChanged?.Invoke(); await work(operation.Token); }
         catch (OperationCanceledException) { StatusText.Text = "已停止；本轮已保留，可继续提问。"; }
         catch (Exception ex) { ShowError(ex); }
-        finally { _continuingInputTurn = null; _steering?.Close(); _steering = null; _followUpBuffer = null; _liveQueuedId = null; operation.Dispose(); _operation = null; if (!_disposed) { UpdateComposerAction(); SteerButton.IsEnabled = false; QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = true; ModelControls.IsEnabled = true; PermissionPicker.IsEnabled = true; Entries.IsEnabled = true; Attachments.IsEnabled = true; UpdateRetryActions(); RefreshFollowUps(); } _operationDone = null; done.TrySetResult(); }
+        finally { _continuingInputTurn = null; _steering?.Close(); _steering = null; _followUpBuffer = null; _liveQueuedId = null; operation.Dispose(); _operation = null; if (!_disposed) { UpdateComposerAction(); SteerButton.IsEnabled = false; QueueButton.IsEnabled = false; if (_ownsSettings) Settings.IsEnabled = true; ModelControls.IsEnabled = true; PermissionPicker.IsEnabled = true; Entries.IsEnabled = true; Attachments.IsEnabled = true; UpdateRetryActions(); RefreshFollowUps(); } _operationDone = null; done.TrySetResult(); if (!_disposed) ResponseStateChanged?.Invoke(); }
     }
     private void ShowError(Exception ex) => StatusText.Text = ex is HttpRequestException ? "网络连接失败，请检查网络后重试。问题已保留。" : ex is CryptographicException ? "加密凭据或登录身份验证失败，请重新登录。" : ex.Message;
     private void Remove_Click(object sender, RoutedEventArgs e) { if ((sender as FrameworkElement)?.DataContext is AiEntry entry) RemoveAnnotation(entry); }
