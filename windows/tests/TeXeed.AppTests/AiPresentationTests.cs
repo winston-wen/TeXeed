@@ -45,7 +45,7 @@ internal static partial class Program
             await Settle();
             Rect Bounds() => ((List<(AiEntry Item, Rect Box)>)Field(layer, "_positions")!).Single(x => x.Item == entry).Box;
             Capture(host, Path.Combine(output, "notes-wide.png"));
-            if (host.IsActive && !Descendants<EditorFocus>(host).Any()) throw new Exception("Missing active editor focus cue");
+            if (host.IsActive && (!composer.IsKeyboardFocused || composer.CaretBrush == Brushes.Transparent)) throw new Exception("Missing native composer caret");
             var side = Bounds();
             Console.WriteLine($"Wide note {side} in {view.RenderSize}, input focus {composer.IsKeyboardFocused}");
             if (side.Width < 160 || side.Left < view.ActualWidth/2) throw new Exception("Missing wide margin note");
@@ -87,7 +87,9 @@ internal static partial class Program
             await Settle();
             Capture(host, Path.Combine(output, "source-focus.png"));
             if (host.IsActive && !Descendants<EditorFocus>(host).Any(a => a.AdornedElement == source))
-                throw new Exception("Missing caret on source editor");
+                throw new Exception("Missing focused source gutter");
+            if (source.TextArea.TextView.Layers.OfType<UIElement>().Single(x => x.GetType().Name == "CaretLayer").Opacity != 1)
+                throw new Exception("Native source caret hidden");
             System.Windows.Input.Keyboard.ClearFocus(); await Settle();
             Capture(host, Path.Combine(output, "source-blur.png"));
             ThemeManager.Apply("github-light-default"); source.TextArea.Focus(); await Settle();

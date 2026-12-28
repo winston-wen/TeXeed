@@ -418,10 +418,6 @@ dialog textarea { width:100%; height:220px }
  .equation-target { animation:none }
 }
 
-:root { --input-accent:light-dark(#00846f,#48e4c2) }
-.composer-shell:has(textarea:focus),.code-editor:not(.composer-shell>.code-editor):has(textarea:focus),input:not([type=checkbox],[type=radio]):not(:read-only):focus,.revision-row .words[contenteditable]:focus {
- caret-color:var(--input-accent)
-}
 .composer-shell,.composer-references { background:var(--bg) }
 .composer-shell .line-numbers { min-width:100% }
 .exercise-multiline .exercise-line-numbers { background:transparent }
@@ -429,9 +425,8 @@ dialog textarea { width:100%; height:220px }
 .exercise-multiline:has(textarea:focus:not(:read-only)) .exercise-line-numbers {
  background:light-dark(#f0f2f5,#332c2c)
 }
-.code-editor textarea.show-input-caret,.revision-row .words[contenteditable].drawn-caret:focus {caret-color:transparent}
-.input-caret {position:absolute;pointer-events:none;width:3px;background:var(--input-accent);animation:input-blink .5s step-end infinite}
-@keyframes input-blink {50%{opacity:0}}
+.revision-row .words[contenteditable].drawn-caret:focus {caret-color:transparent}
+.app-tab .thinking-dot {width:10px;height:10px;margin-right:-6px}
 .answer .margin-notes:has(.sticker) {position:static;display:flex;flex-direction:column;align-items:flex-end;gap:7px;margin:7px 0}
 .answer.side-notes {box-sizing:border-box;padding-right:252px}
 .answer.side-notes .margin-notes:has(.sticker) {position:absolute;width:236px;right:-252px;margin:0}

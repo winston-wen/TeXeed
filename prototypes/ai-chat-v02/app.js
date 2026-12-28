@@ -760,7 +760,7 @@ function send(retryTurn=null){
  }
  job.timers.push(setTimeout(finish,mode==='repair'?3200:playbackResponseMs));
 }
-function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);if(id===state.active){running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
+function stopConversation(id=state.active){const job=requests.get(id);if(!job)return;job.timers.forEach(clearTimeout);if(job.turn.decision?.confirmed){turnDecision.finish(job.turn);delete job.turn.answeredAt;}job.turn.incomplete=true;job.turn.endReason='user';job.turn.endedAt=new Date().toISOString();job.turn.segments.push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:job.turn.endedAt});requests.delete(id);renderTabs();if(id===state.active){running=null;setBusy(false);renderTurns();status('已停止；本轮已保留，可继续提问。');}record('stop',{id});}
 function newConversation(){saveReading();const c={id:crypto.randomUUID(),title:'新对话',updatedAt:new Date().toISOString(),turns:[],entries:[],next:1,draft:'',permission:'完全访问',model:defaultModel(),effort:defaultEffort()};state.conversations.push(c);openConversation(c.id);record('new-conversation');$('composer').focus();}
 function search(){const q=$('search-input').value.trim().toLowerCase();matches=q?current().turns.filter(t=>(t.question+' '+t.answer).toLowerCase().includes(q)):[];matchIndex=0;showMatch();}
 function showMatch(){if(!matches.length){$('search-count').textContent='0';return;}matchIndex=(matchIndex+matches.length)%matches.length;$('search-count').textContent=(matchIndex+1)+'/'+matches.length;const turn=matches[matchIndex];if(revealFoldedTurn(turn)){renderTurns();persist(current());}scrollToReadingTarget($(turn.id),'start');saveReading();}
@@ -773,6 +773,10 @@ function renderTabs(){
   let tab=[...root.children].find(t=>t.dataset.tab===id);
   if(!tab){tab=document.createElement('div');tab.className='app-tab';tab.setAttribute('role','tab');tab.tabIndex=0;tab.dataset.tab=id;tab.innerHTML='<span class="tab-label"></span><button data-close-tab="'+esc(id)+'">'+ICON_CLOSE+'</button>';}
   tab.setAttribute('aria-selected',String(activeView===id));tab.title=title;
+  const busy=c&&(requests.has(id)||conversationStorage.loaded(c)&&c.turns.some(t=>t.decision));
+  const lamp=tab.querySelector('.thinking-dot');
+  if(busy&&!lamp)tab.insertAdjacentHTML('afterbegin','<span class="thinking-dot" aria-hidden="true"></span>');
+  else if(!busy&&lamp)lamp.remove();
   const label=tab.querySelector('.tab-label');if(label.textContent!==tabTitle(title))label.textContent=tabTitle(title);
   tab.querySelector('button').setAttribute('aria-label','关闭 '+title);
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);
@@ -987,44 +991,6 @@ function installComposerResize(){const grip=document.createElement('div');grip.c
  grip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();resizeComposer(e.key==='Home'?81:$('composer').clientHeight+(e.key==='ArrowUp'?20:-20));}};
 }
 $('thread').addEventListener('toggle',e=>{if(e.target.matches('.activity')&&e.target.open)mountActivityCode(e.target);},true);
-// Keep native editing, composition and selection. Mirror just the focused textarea for caret geometry.
-const inputCaret=document.createElement('i');
-inputCaret.className='input-caret';
-inputCaret.setAttribute('aria-hidden','true');
-let caretField=null,composing=false;
-function positionInputCaret(){
- const field=caretField;
- if(!field)return;
- const box=field.closest('.code-editor');
- inputCaret.hidden=true;
- if(!box||!field.clientWidth||composing||field.selectionStart!==field.selectionEnd)return;
- const style=getComputedStyle(field),mirror=document.createElement('div'),marker=document.createElement('span');
- mirror.className='editor-measure';
- Object.assign(mirror.style,{font:style.font,lineHeight:style.lineHeight,tabSize:style.tabSize,width:(field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))+'px'});
- marker.textContent=field.value.slice(field.selectionStart)||'\u200b';
- mirror.append(field.value.slice(0,field.selectionStart),marker);box.append(mirror);
- const pos=marker.getClientRects()[0],base=mirror.getBoundingClientRect();mirror.remove();
- if(!pos)return;
- box.append(inputCaret);
- const y=pos.top-base.top+parseFloat(style.paddingTop)-field.scrollTop;
- if(y<0||y>=field.clientHeight)return;
- Object.assign(inputCaret.style,{top:field.offsetTop+y+'px',left:field.offsetLeft+parseFloat(style.paddingLeft)+pos.left-base.left-field.scrollLeft+'px',height:pos.height+'px'});
- inputCaret.hidden=false;
-}
-document.addEventListener('focusin',event=>{
- const field=event.target;
- if(!field.matches('textarea')||field.readOnly||!field.closest('.code-editor'))return;
- caretField=field;field.classList.add('show-input-caret');positionInputCaret();
-});
-document.addEventListener('focusout',event=>{
- if(event.target!==caretField)return;
- caretField.classList.remove('show-input-caret');caretField=null;composing=false;inputCaret.remove();
-});
-document.addEventListener('compositionstart',()=>{if(caretField){composing=true;caretField.classList.remove('show-input-caret');inputCaret.hidden=true;}});
-document.addEventListener('compositionend',()=>{if(caretField){composing=false;caretField.classList.add('show-input-caret');positionInputCaret();}});
-document.addEventListener('selectionchange',positionInputCaret);
-document.addEventListener('scroll',event=>{if(event.target===caretField)positionInputCaret();},true);
-window.addEventListener('resize',positionInputCaret);
 function refreshEditors(){document.querySelectorAll('.code-editor textarea').forEach(updateEditor);}
 function summarizeSnapshot(e){return e.summary||contextText(e).replace(/\s+/g,' ').slice(0,48)||e.question.trim().slice(0,48)||'圈选内容';}
 function migrateSnapshots(){

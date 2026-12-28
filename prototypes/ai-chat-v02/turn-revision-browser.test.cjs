@@ -278,14 +278,14 @@ async function checkCaretBlink(page,editor,dir){
   const confirm=decision.getByRole('button',{name:'确认并继续'});
   assert.match(await decision.textContent(),/原句/);
   await decision.locator('textarea').fill('按提示恢复。');await confirm.click();
-  await page.locator('.thinking-dot').waitFor();
+  await page.locator('#thread .thinking-dot').waitFor();
   await page.reload();
   assert.match(await decision.textContent(),/什么文字/);
-  assert.equal(await page.locator('.thinking-dot').count(),1);
+  assert.equal(await page.locator('#thread .thinking-dot').count(),1);
   assert.match(await page.locator('.thinking-label').innerText(),/等待你确认答案/);
   assert.match(await page.locator('.decision-record').innerText(),/按提示恢复。/);
   await decision.locator('textarea').fill('核对提示后恢复密钥。');await confirm.click();
-  await page.locator('.thinking-dot').waitFor({state:'detached'});
+  await page.locator('#thread .thinking-dot').waitFor({state:'detached'});
   assert.match(await page.locator('#up .answer').innerText(),/核对提示后恢复密钥/);
   assert.deepEqual(await page.evaluate(()=>current().turns[0].readingRevisions.map(v=>v.author)),['用户','AI']);
   await readingAction('up','编辑历史');
@@ -434,7 +434,7 @@ async function checkCaretBlink(page,editor,dir){
     const caret=el.getBoundingClientRect(),range=getSelection().getRangeAt(0).getBoundingClientRect();
     return {x:Math.abs(caret.x-range.x),mid:Math.abs((caret.top+caret.bottom-range.top-range.bottom)/2),color:getComputedStyle(el).backgroundColor};
   });
-  assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(72, 228, 194)',JSON.stringify(geometry));
+  assert(geometry.x<1&&geometry.mid<1&&geometry.color==='rgb(98, 229, 255)',JSON.stringify(geometry));
   await checkCaretBlink(page,editor,dir);
   await page.locator('#composer').focus();assert.equal(await fields.count(),0);
   await page.keyboard.press('Control+s');

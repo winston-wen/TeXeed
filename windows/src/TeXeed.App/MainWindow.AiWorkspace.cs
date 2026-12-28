@@ -20,6 +20,11 @@ public partial class MainWindow
     {
         var panel = new AiPanel(_aiConnection, _aiSettings);
         panel.InitializeBranchUi();
+        panel.ResponseStateChanged += () =>
+        {
+            if (_workspaceTabs.Owner(TabWorkspace.AiConversationKey(panel.ConversationId)) is { } side)
+                UpdateTabStrip(side);
+        };
         panel.ConversationRelationsRequested += (_, id) => OpenAiRelations(id);
         panel.ConversationOpenRequested += async (_, id) => await OpenAiConversationAsync(id);
         panel.AnswerSourceRequested += async (id, anchor, before, after) =>
@@ -306,7 +311,7 @@ public partial class MainWindow
         }
         if (failure is not null) throw failure;
     }
-    private string AiTabTitle(string key) => AiConversationForKey(key)?.TabTitle ?? (TabWorkspace.IsAiRelations(key) ? "会话关系" : key==TabWorkspace.AiHistoryKey ? "AI 会话历史" : key==TabWorkspace.AiSettingsKey ? "AI 设置" : "AI 对话");
+    private static string AiToolTabTitle(string key) => (TabWorkspace.IsAiRelations(key) ? "会话关系" : key==TabWorkspace.AiHistoryKey ? "AI 会话历史" : key==TabWorkspace.AiSettingsKey ? "AI 设置" : "AI 对话");
     private AiConversation? AiConversationForKey(string key) => _aiStore?.Book.Conversations.FirstOrDefault(c=>TabWorkspace.AiConversationKey(c.Id)==key);
     private void AiStoreChanged()
     {
@@ -331,7 +336,9 @@ public partial class MainWindow
             var warning = string.Equals(entry, _activePreviewEntry, StringComparison.OrdinalIgnoreCase) ? _previewWarning : entry is not null && EntryState(entry).Warning;
             return new EditorTab(key, title, false, Warning: warning, FullTitle: entry);
         }
-        return new EditorTab(key, AiTabTitle(key), false, FullTitle: AiConversationForKey(key)?.Title);
+        var chat = AiConversationForKey(key);
+        return new EditorTab(key, chat?.TabTitle ?? AiToolTabTitle(key), false, FullTitle: chat?.Title,
+            Thinking: chat != null && AiPanel.ShowTabIndicator(chat, _aiPanels.GetValueOrDefault(chat.Id)));
     }
     private void AiSettings_Click(object sender,RoutedEventArgs e) { HideMainMenu(false); OpenAiSettings(); }
     private void AiHistory_Click(object sender,RoutedEventArgs e) { HideMainMenu(false); OpenAiHistory(); }

@@ -12,7 +12,7 @@ using TeXeed.App.Services;
 namespace TeXeed.App.Controls;
 
 public sealed record EditorTab(string Path, string Title, bool Modified, bool IsPreview = false, bool Warning = false,
-    string? FullTitle = null, string? PreviewEntry = null, bool PreviewOpen = false);
+    string? FullTitle = null, string? PreviewEntry = null, bool PreviewOpen = false, bool Thinking = false);
 public enum TabCloseScope { This, All, Others, Left, Right }
 public partial class EditorTabStrip : UserControl
 {
@@ -108,7 +108,23 @@ public partial class EditorTabStrip : UserControl
             var tab = tabs[i];
             if (!_views.TryGetValue(tab.Path, out var view)) { view = CreateTab(tab.Path); _views.Add(tab.Path, view); }
             var grid = (Grid)view.Child;
-            var label = (TextBlock)((Button)grid.Children[0]).Content;
+            var title = (Button)grid.Children[0];
+            var row = title.Content as ThinkingTitle;
+            var label = row == null ? (TextBlock)title.Content : (TextBlock)row.Children[1];
+            if (tab.Thinking != (row != null))
+            {
+                if (tab.Thinking)
+                {
+                    title.Content = null;
+                    title.Content = new ThinkingTitle(label);
+                }
+                else
+                {
+                    row!.Children.Remove(label);
+                    title.Content = label;
+                }
+                if (tab.Path == active) reveal = true;
+            }
             var text = tab.Title + (tab.Warning ? " ⚠" : "") + (tab.Modified ? "  ●" : "");
             if (label.Text != text && string.Equals(tab.Path, active, StringComparison.OrdinalIgnoreCase)) reveal = true;
             label.Text = text;
@@ -154,6 +170,47 @@ public partial class EditorTabStrip : UserControl
         var label = (tab.PreviewOpen ? "显示已打开的预览" : "打开预览") + " · " + System.IO.Path.GetFileName(entry);
         eye.ToolTip = label; AutomationProperties.SetName(eye, label);
     }
+    private sealed class ThinkingTitle : StackPanel
+    {
+        private DispatcherTimer? _timer;
+        private bool _running;
+        private readonly System.Windows.Shapes.Ellipse _dot = new() { Width = 10, Height = 10 };
+
+        internal ThinkingTitle(TextBlock label)
+        {
+            Orientation = Orientation.Horizontal;
+            _dot.IsHitTestVisible = false;
+            _dot.Margin = new Thickness(0, 0, 6, 0);
+            Children.Add(_dot);
+            Children.Add(label);
+            _dot.SetResourceReference(Shape.FillProperty, "ChatThinking");
+            Loaded += (_, _) => { SystemParameters.StaticPropertyChanged += SettingsChanged; Update(); };
+            Unloaded += (_, _) => { SystemParameters.StaticPropertyChanged -= SettingsChanged; Stop(); };
+            IsVisibleChanged += (_, _) => Update();
+        }
+
+        private void SettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(SystemParameters.ClientAreaAnimation))
+            { Stop(); Update(); }
+        }
+
+        private void Update()
+        {
+            if (!IsLoaded || !IsVisible) { Stop(); return; }
+            if (_running) return;
+            _running = true;
+            _timer = AiReplyStatus.StartIndicator(_dot, SystemParameters.ClientAreaAnimation);
+        }
+
+        private void Stop()
+        {
+            if (!_running) return;
+            AiReplyStatus.StopIndicator(_dot, ref _timer);
+            _running = false;
+        }
+    }
+
     private Border CreateTab(string path)
     {
         var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

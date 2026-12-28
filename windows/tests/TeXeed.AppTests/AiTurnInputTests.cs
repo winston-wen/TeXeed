@@ -73,6 +73,7 @@ internal static partial class Program
                 await host.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 host.UpdateLayout();
                 var footer = turnId is null ? (AiReplyStatus)panel.FindName("LiveReplyStatus") : Descendants<AiReplyStatus>(View(turnId)).Single();
+                Check(AiPanel.ShowTabIndicator(panel.Conversation, panel), $"Missing tab indicator during {phase}");
                 Check(footer.IsVisible && footer.HasIndicator && footer.IsThinking == (phase != waiting),
                     $"Expected the visible status light at {turnId ?? "ordinary send"} during {phase}.");
                 if (turnId is not null)
@@ -213,6 +214,7 @@ internal static partial class Program
             Script(_ => server.Say("现在按你的选择展开完整例子。"));
             Click(ButtonOn(shown, "确认并继续")); await Idle();
             await Reload();
+            Check(!AiPanel.ShowTabIndicator(panel.Conversation, panel), "Completed conversation retained its tab indicator");
             var completed = Active().Turns[0];
             Check(completed.Id == id && Active().Turns.Count == 2 && !completed.IsWaitingForInput && completed.AnsweredAt.HasValue &&
                 completed.Answer.Contains("完整例子") && completed.InputReplies.Length == 2 && composer.Text == "UNRELATED-COMPOSER-DRAFT" &&

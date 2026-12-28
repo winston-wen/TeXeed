@@ -16,7 +16,10 @@ module.exports=async function checkTurnDecision(page){
   const lamp=turn.locator('.answer-time .thinking-dot');
   await lamp.waitFor();
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
+  const tabLamp=page.locator('#workspace-tabs .thinking-dot');
+  assert.equal(await tabLamp.count(),1);
   await form.waitFor();assert(await confirm.isDisabled());
+  assert.equal(await tabLamp.count(),1);
   assert.equal(await turn.locator('.answer-time').innerText(),'等待你确认答案');
   await lamp.waitFor();
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
@@ -83,8 +86,9 @@ module.exports=async function checkTurnDecision(page){
   const [owner,other]=await page.evaluate(()=>[current().id,state.conversations.find(c=>c.id!==current().id).id]);
   await page.evaluate(id=>openConversation(id),other);
   assert.equal(await page.locator('#thread .thinking-dot').count(),0);
+  assert.equal(await page.locator('#workspace-tabs [aria-selected=false] .thinking-dot').count(),1);
   await page.evaluate(id=>openConversation(id),owner);await lamp.waitFor();
-  await page.locator('#stop').click();await page.reload();
+  await page.locator('#stop').click();assert.equal(await tabLamp.count(),0);await page.reload();
   assert.equal(await lamp.count(),0);
   assert.match(await turn.locator('.answer-time').innerText(),/用户中止/);
   assert.equal(await turn.locator('.decision-record').count(),2);

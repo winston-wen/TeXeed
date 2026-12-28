@@ -37,6 +37,35 @@ internal static partial class Program
         try
         {
             indicatorHost.Show(); await Task.Delay(100);
+            var strip = new EditorTabStrip();
+            indicators.Children.Insert(0, strip);
+            var first = new EditorTab("chat-a", "笔记校对", false);
+            var second = new EditorTab("chat-b", "讨论", false);
+            var busy = first with { };
+            // The same fixture also runs against the pre-indicator build.
+            typeof(EditorTab).GetProperty("Thinking")?.SetValue(busy, true);
+            var samples = new List<string> { "ms,bytes,visible" };
+            for (int i = 0; i < 11; i++)
+            {
+                strip.SetTabs([first, second], second.Path);
+                await strip.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var bytes = GC.GetAllocatedBytesForCurrentThread();
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                strip.SetTabs([busy, second], second.Path);
+                await strip.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                clock.Stop();
+                var allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+                if (i > 0) samples.Add(FormattableString.Invariant($"{clock.Elapsed.TotalMilliseconds:F3},{allocated},{Descendants<FrameworkElement>(strip).Count(x => x.IsVisible)}"));
+            }
+            File.WriteAllLines(Path.Combine(output, "tab-light.csv"), samples);
+            Capture(indicatorHost, Path.Combine(output, "tab-light.png"));
+            var tabDot = Descendants<Ellipse>(strip).Single();
+            Check(tabDot.IsVisible && (SystemParameters.ClientAreaAnimation ? tabDot.HasAnimatedProperties : tabDot.StrokeThickness > 0), "Inactive chat missing its pulse");
+            strip.SetTabs([second, busy], busy.Path);
+            Check(Descendants<Ellipse>(strip).Single() == tabDot, "Tab selection restarted the lamp");
+            strip.SetTabs([second, first], first.Path);
+            await Task.Delay(50);
+            Check(!Descendants<Ellipse>(strip).Any() && !tabDot.HasAnimatedProperties && tabDot.StrokeThickness == 0, "Finished tab kept pulsing");
             var pulse = Descendants<Ellipse>(pulsingStatus).Single(); var blink = Descendants<Ellipse>(blinkingStatus).Single();
             var opacitySamples = new List<double>();
             for (var i = 0; i < 6; i++) { await Task.Delay(160); opacitySamples.Add(pulse.Opacity); }

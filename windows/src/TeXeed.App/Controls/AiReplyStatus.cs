@@ -134,27 +134,42 @@ public sealed class AiReplyStatus : StackPanel
         if (!HasIndicator || !IsLoaded || !IsVisible) { StopPulse(); return; }
         if (_pulsing) return;
         _pulsing = true;
-        if (_animationsEnabled())
-            _indicator.BeginAnimation(OpacityProperty, new DoubleAnimation(.35, 1, TimeSpan.FromSeconds(.8)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-        else
-        {
-            _indicator.SetResourceReference(Shape.StrokeProperty, "ChatThinking");
-            _indicator.StrokeThickness = 1.5;
-            _blinkTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
-            _blinkTimer.Tick += Blink;
-            _blinkTimer.Start();
-        }
+        _blinkTimer = StartIndicator(_indicator, _animationsEnabled());
     }
-    private void Blink(object? sender, EventArgs e)
+
+    internal static DispatcherTimer? StartIndicator(Ellipse indicator, bool animate)
     {
-        if (_indicator.Fill == Brushes.Transparent) _indicator.SetResourceReference(Shape.FillProperty, "ChatThinking");
-        else _indicator.Fill = Brushes.Transparent;
+        if (animate)
+        {
+            indicator.BeginAnimation(OpacityProperty, new DoubleAnimation(.35, 1, TimeSpan.FromSeconds(.8)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            return null;
+        }
+        indicator.SetResourceReference(Shape.StrokeProperty, "ChatThinking");
+        indicator.StrokeThickness = 1.5;
+        var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
+        timer.Tick += (_, _) =>
+        {
+            if (indicator.Fill == Brushes.Transparent) indicator.SetResourceReference(Shape.FillProperty, "ChatThinking");
+            else indicator.Fill = Brushes.Transparent;
+        };
+        timer.Start();
+        return timer;
     }
+
+    internal static void StopIndicator(Ellipse indicator, ref DispatcherTimer? timer)
+    {
+        timer?.Stop();
+        timer = null;
+        indicator.BeginAnimation(OpacityProperty, null);
+        indicator.Opacity = 1;
+        indicator.SetResourceReference(Shape.FillProperty, "ChatThinking");
+        indicator.StrokeThickness = 0;
+    }
+
     private void StopPulse()
     {
         if (!_pulsing) return;
-        if (_blinkTimer is not null) { _blinkTimer.Stop(); _blinkTimer.Tick -= Blink; _blinkTimer = null; }
-        _indicator.BeginAnimation(OpacityProperty, null); _indicator.Opacity = 1;
-        _indicator.SetResourceReference(Shape.FillProperty, "ChatThinking"); _indicator.StrokeThickness = 0; _pulsing = false;
+        StopIndicator(_indicator, ref _blinkTimer);
+        _pulsing = false;
     }
 }
