@@ -183,6 +183,7 @@ internal static partial class Program
                         await CheckMarkdownSamplesAsync(window, output, folder);
                     else
                     {
+                        await CheckListMathBoundaryAsync(window, output);
                         await CheckMarkdownProofreadingAsync();
                         await CheckLongMarkdownFormulasAsync(window, output);
                         // Display editing verifies actual TeX output and needs the
