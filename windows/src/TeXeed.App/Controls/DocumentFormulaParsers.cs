@@ -74,7 +74,9 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         while (container is QuoteBlock or ListItemBlock or ListBlock)
         {
             if (container is QuoteBlock) depth++;
-            if (container is ListItemBlock item) listWidth += item.ColumnWidth;
+            // Markdig can still point at the previous item after a dedent.
+            // Only open items contribute indentation to the formula body.
+            if (container is ListItemBlock { IsOpen: true } item) listWidth += item.ColumnWidth;
             container = container.Parent;
         }
         if (container is not MarkdownDocument) return BlockState.None;

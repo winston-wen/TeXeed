@@ -8,6 +8,59 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 internal static partial class Program
 {
+    private static async Task CheckListMathBoundaryAsync(MainWindow window, string output)
+    {
+        // A dedent can close just the inner list, leaving the outer item or quote open.
+        foreach (var (source, level) in new[]
+        {
+            ("- item\n$$\nx\n$$", 0),
+            ("1. item\r\n\r\n\\[\r\nx\\]", 0),
+            ("1. outer\n   - inner\n\n   $$\n   x\n   $$", 1),
+            ("> 1. item\n>\n> $$\n> x\n> $$", 1)
+        })
+        {
+            var block = MarkdownDocumentLayout.Parse(source).Blocks.Single(b => b.Kind == MarkdownBlockKind.Math);
+            if (block.Level != level || block.Value != "x")
+                throw new Exception($"Wrong formula indentation after list: {source}");
+        }
+
+        const string body = "\\begin{aligned}\na&=\\left\\lfloor\\frac{t}{8}\\right\\rfloor,\\\\\nb&=t\\bmod 8.\n\\end{aligned}";
+        const string tail = "\n\n\n$$\n" + body + "\n$$\n\n下文";
+        const string original = "1." + tail;
+        var file = Path.Combine(output, "list-math.md");
+        File.WriteAllText(file, original);
+        var editor = await OpenMarkdownFixtureAsync(window, file, original);
+        editor.CaretOffset = 2;
+        await SettleMarkdownAsync(window, editor);
+        await WaitForMarkdownAssetsAsync(window, editor);
+        var view = editor.TextArea.TextView;
+        double TextTop() => view.GetOrConstructVisualLine(editor.Document.GetLineByNumber(editor.Document.LineCount)).VisualTop;
+        var top = TextTop();
+        var host = Descendants<ChatFormulaHost>(editor).Single();
+        void CheckPreview()
+        {
+            if (Descendants<ChatFormulaHost>(editor).SingleOrDefault() != host || host.Formula.Asset == null ||
+                host.Formula.Source != body || Math.Abs(TextTop() - top) > .1)
+                throw new Exception($"Typing above display math disturbed the preview: {host.Formula.Error}");
+        }
+
+        var prefix = "1.";
+        foreach (var input in new[] { " ", "标题", "续写" })
+        {
+            editor.TextArea.PerformTextInput(input);
+            prefix += input;
+            window.UpdateLayout();
+            CheckPreview();
+            await SettleMarkdownAsync(window, editor);
+            CheckPreview();
+            if (editor.Text != prefix + tail || editor.CaretOffset != prefix.Length)
+                throw new Exception("List input changed the following formula or moved the caret");
+        }
+        Capture(window, Path.Combine(output, "list-math.png"));
+        editor.Text = original;
+        await SettleMarkdownAsync(window, editor);
+    }
+
     private static async Task CheckQuotedMathAsync(MainWindow window, string output)
     {
         var sum = string.Join("+", Enumerable.Repeat("x^2", 52));
