@@ -62,8 +62,8 @@ details[open]>summary:before { transform:rotate(90deg) }
 .app-tab button svg { width:14px; height:14px }
 .chat { --text-inset:36px; position:relative; min-height:0; width:100%; margin:0; padding-top:10px; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto }
 .chat > .search, .chat > .status { width:min(1100px,calc(100% - 40px)); margin-left:auto; margin-right:auto }
-.bookmark-ball { position:absolute; z-index:20; width:38px; height:38px; padding:0; display:grid; place-items:center; border:1px solid var(--guide); border-radius:50%; background:var(--question); color:var(--accent); box-shadow:0 3px 12px #0005; cursor:grab; touch-action:none }
-.bookmark-ball:active { cursor:grabbing }
+.bookmark-ball { flex:none; margin-left:auto; width:28px; height:28px; padding:4px; color:var(--muted); cursor:pointer; display:grid; place-items:center }
+.bookmark-ball[hidden] { display:none }
 .bookmark-ball svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
 .bookmark-panel { position:absolute; z-index:21; width:min(340px,calc(100% - 12px)); max-height:min(440px,calc(100% - 12px)); display:flex; flex-direction:column; padding:10px; border:1px solid var(--guide); border-radius:9px; background:var(--question); box-shadow:0 8px 24px #0007 }
 .bookmark-panel[hidden] { display:none }
@@ -445,7 +445,7 @@ dialog textarea { width:100%; height:220px }
 </head>
 <body>
 <main class="app">
- <nav class="tabs" aria-label="工作区标签"><button id="ai-menu-button" aria-haspopup="menu" aria-expanded="false">AI</button><div id="workspace-tabs" role="tablist"></div></nav>
+ <nav class="tabs" aria-label="工作区标签"><button id="ai-menu-button" aria-haspopup="menu" aria-expanded="false">AI</button><div id="workspace-tabs" role="tablist"></div>  <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button></nav>
  <section class="chat" id="chat">
   <div class="search" id="search" hidden><input id="search-input" aria-label="查找当前 AI 对话"><span id="search-count">0</span><button id="search-prev" aria-label="上一个匹配">↑</button><button id="search-next" aria-label="下一个匹配">↓</button></div>
   <div class="reading-shell" id="reading-shell"><div class="reader" id="reader" tabindex="0" aria-label="AI 对话记录"><div class="thread" id="thread"></div></div></div>
@@ -460,7 +460,6 @@ dialog textarea { width:100%; height:220px }
     <button class="icon-button send" id="send" aria-label="发送问题" title="发送 · Ctrl+Enter"><svg class="icon" viewBox="0 0 16 16"><path d="M8,15 V1 M2,7 L8,1 14,7"/></svg></button><button class="icon-button send stop" id="stop" aria-label="停止回答" title="停止回答" hidden><svg class="icon" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
    </div>
   </div>
-  <button id="bookmark-ball" class="bookmark-ball" type="button" title="书签 · Ctrl+G；按住左键移动" aria-label="书签" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h10v15l-5-3-5 3z"/></svg></button>
   <section id="bookmark-panel" class="bookmark-panel" aria-label="书签" hidden><input id="bookmark-search" autocomplete="off" placeholder="跳转到书签 · Ctrl+G" aria-label="搜索书签"><div class="bookmark-panel-list" id="bookmark-list"></div></section>
  </section>
  <section class="settings" id="settings" hidden aria-label="AI 设置">
@@ -1427,7 +1426,7 @@ function send(retryTurn=null){
  const finish=()=>{
   if(requests.get(c.id)!==job)return;const visible=state.active===c.id;const follow=visible&&$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<40;
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
-  if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
+  if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：登录或密钥已失效',details:'请在 AI 设置中检查连接并重新登录。',time:t.endedAt});}
   else if(mode==='decision'){
    t.incomplete=false;
    turnDecision.wait(t,{id:crypto.randomUUID(),question:'你想先看哪一种说明？',options:['一步步推导','先看例子'],draft:'',

@@ -44,7 +44,7 @@ internal static partial class Program
                     var history = (FrameworkElement)panel.FindName("History");
                     var end = history.TranslatePoint(new Point(0, 0), panel).Y;
                     var expected = end / 2;
-                    foreach (var label in new[] { "↑ 上游会话", "↓ 下游会话", "会话关系" })
+                    foreach (var label in new[] { "↑ 上游会话", "↓ 下游会话", "书签", "会话关系" })
                     {
                         var button = Descendants<Button>(panel).Single(b => Equals(b.Content, label));
                         var text = Descendants<TextBlock>(button).Single();

@@ -65,9 +65,16 @@ internal static class ProjectReadingStore
         var key = ProjectIdentity.StorageId(project);
         return Path.Combine(home, "reading-history", key + ".json");
     }
-    public static ProjectReadingState? Load(string project)
+    public static ProjectReadingState? Load(string project) => Load(project, out _);
+
+    internal static ProjectReadingState? Load(string project, out Session session)
     {
-        var state = Read(ProjectIdentity.ForEntry(project)) ?? Read(project);
+        var path = PathFor(ProjectIdentity.ForEntry(project));
+        string? content = null;
+        try { content = File.ReadAllText(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        session = new Session(path, content);
+        var state = (content is null ? null : Parse(content)) ?? Read(project);
         if (state?.Entry is not { } entry || Path.GetDirectoryName(entry) is not { } previous) return state;
         var root = Path.GetDirectoryName(Path.GetFullPath(project))!;
         if (root.Equals(previous, StringComparison.OrdinalIgnoreCase)) return state;
@@ -94,17 +101,64 @@ internal static class ProjectReadingStore
     {
         try
         {
-            var state = JsonSerializer.Deserialize<ProjectReadingState>(File.ReadAllText(PathFor(project)), LayoutJson);
+            return Parse(File.ReadAllText(PathFor(project)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+    private static ProjectReadingState? Parse(string json)
+    {
+        try
+        {
+            var state = JsonSerializer.Deserialize<ProjectReadingState>(json, LayoutJson);
             return state?.Version == 1 ? state : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException or NotSupportedException) { return null; }
     }
+    internal sealed class Session(string path, string? baseline)
+    {
+        private static string Hash(string text) => Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+
+        internal bool Save(string project, ProjectReadingState state)
+        {
+            var directory = Path.GetDirectoryName(path)!;
+            Directory.CreateDirectory(directory);
+            var content = JsonSerializer.Serialize(state with { Entry = Path.GetFullPath(project) }, LayoutJson);
+            using var gate = new Mutex(false, @"Local\TeXeed.Layout." + Hash(path.ToUpperInvariant()));
+            try { if (!gate.WaitOne(TimeSpan.FromSeconds(2))) throw new IOException("布局正由其他窗口保存。"); }
+            catch (AbandonedMutexException) { }
+            try
+            {
+                string? current;
+                try { current = File.ReadAllText(path); }
+                catch (FileNotFoundException) { current = null; }
+                if (content == current) { baseline = content; return true; }
+                if (current != baseline)
+                {
+                    var conflicts = Path.Combine(directory, "conflicts", Path.GetFileNameWithoutExtension(path));
+                    Directory.CreateDirectory(conflicts);
+                    var backup = Path.Combine(conflicts, Hash(content) + ".json");
+                    if (!File.Exists(backup)) Write(backup, content);
+                    return false;
+                }
+                Write(path, content);
+                baseline = content;
+                return true;
+            }
+            finally { gate.ReleaseMutex(); }
+        }
+    }
+
+    private static void Write(string path, string content)
+    {
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try { File.WriteAllText(temporary, content); AtomicFile.Replace(temporary, path); }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+
     public static void Save(string project, ProjectReadingState state)
     {
-        state = state with { Entry = Path.GetFullPath(project) };
-        var path = PathFor(ProjectIdentity.ForEntry(state.Entry)); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(state, LayoutJson));
-        AtomicFile.Replace(temporary, path);
+        Load(project, out var session);
+        if (!session.Save(project, state)) throw new IOException("布局已由其他窗口更新。");
     }
 }

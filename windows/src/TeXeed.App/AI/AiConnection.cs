@@ -38,15 +38,32 @@ internal sealed partial class AiConnection : IDisposable
         var profile = settings.ActiveProfile!;
         if (profile.Kind == AiConnectionProfile.Magpie) return MagpieEndpoint(profile.BaseUrl, profile.GatewayKey);
         if (profile.Kind == AiConnectionProfile.LegacyApiKey) return new(ChatGptLogin.Resource, profile.ApiKey, false);
+        return await ChatGptEndpointAsync(profile, token);
+    }
+
+    // Refresh only the requested registration. A test session can use a saved
+    // ChatGPT connection without changing which profile the user has selected.
+    internal async Task<AiAccount> ReadyAccountAsync(AiConnectionProfile profile, CancellationToken token)
+    {
+        await ChatGptEndpointAsync(profile, token, requireActive: false);
+        var ready = Profile(AiCredentials.Load(), profile.Id, AiConnectionProfile.ChatGpt);
+        if (ready.Identity != profile.Identity) throw new InvalidOperationException("连接已更改。");
+        return ready.Account!;
+    }
+
+    private async Task<Endpoint> ChatGptEndpointAsync(AiConnectionProfile profile, CancellationToken token, bool requireActive = true)
+    {
         var account = profile.Account!;
         if (account.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(2)) return new(ChatGptLogin.Resource, account.AccessToken, false);
 
         // Only competing refreshes or revocation of this registration wait for its OAuth exchange.
         var identity = profile.Identity;
         using var refreshGate = await AiCredentials.LockOAuthAsync(profile.Id, token);
-        settings = AiCredentials.Load();
-        if (settings.ConnectionIdentity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
-        account = settings.ActiveProfile!.Account!;
+        var settings = AiCredentials.Load();
+        if (requireActive && settings.ConnectionIdentity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
+        var current = Profile(settings, profile.Id, AiConnectionProfile.ChatGpt);
+        if (current.Identity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
+        account = current.Account!;
         if (account.ExpiresAt > DateTimeOffset.UtcNow.AddMinutes(2)) return new(ChatGptLogin.Resource, account.AccessToken, false);
         var json = await new ChatGptLogin(Http).RefreshTokensAsync(account, token);
         using var gate = await AiCredentials.LockAsync(CancellationToken.None);
@@ -56,7 +73,7 @@ internal sealed partial class AiConnection : IDisposable
             throw new InvalidOperationException("刷新期间该连接的授权已改变。");
         ChatGptLogin.ApplyTokens(target.Account!, json);
         settings.Save();
-        if (settings.ConnectionIdentity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
+        if (requireActive && settings.ConnectionIdentity != identity) throw new InvalidOperationException("刷新期间连接已改变。");
         token.ThrowIfCancellationRequested();
         return new(ChatGptLogin.Resource, target.Account!.AccessToken, false);
     }
@@ -113,14 +130,49 @@ internal sealed partial class AiConnection : IDisposable
     }
     internal async Task<List<AiModel>> ModelsAsync(CancellationToken token, string? expectedIdentity = null)
     {
-        var endpoint = await EndpointAsync(token, expectedIdentity);
-        return await ReadModelsAsync(endpoint, token);
+        var identity = expectedIdentity ?? ConnectionIdentity;
+        for (var attempt = 0; ; attempt++)
+        {
+            var endpoint = await EndpointAsync(token, identity);
+            try
+            {
+                var models = await ReadModelsAsync(endpoint, token);
+                token.ThrowIfCancellationRequested();
+                CheckIdentity(identity);
+                return models;
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested &&
+                (ex is HttpRequestException or OperationCanceledException))
+            {
+                if (attempt != 0) throw new InvalidOperationException("读取模型失败，请检查网络或稍后重试。");
+                await Task.Delay(800, token);
+                CheckIdentity(identity);
+            }
+            catch (Exception ex) when (ex is JsonException or KeyNotFoundException)
+            {
+                throw new InvalidOperationException("模型列表格式不正确，请检查连接地址。");
+            }
+        }
     }
     private async Task<List<AiModel>> ReadModelsAsync(Endpoint endpoint, CancellationToken token)
     {
         using var request = endpoint.Request(HttpMethod.Get, "/models");
         using var response = await ClientFor(request).SendAsync(request, token);
-        if (!response.IsSuccessStatusCode) throw new InvalidOperationException($"读取模型失败（HTTP {(int)response.StatusCode}）。请检查登录、网络或 API Key。");
+        var status = (int)response.StatusCode;
+        if (status is 408 or 500 or 502 or 503 or 504)
+            throw new HttpRequestException("模型服务暂不可用。", null, response.StatusCode);
+        if (!response.IsSuccessStatusCode)
+        {
+            var suggestion = status switch
+            {
+                401 => "请检查密钥或重新登录。",
+                403 => "当前连接没有读取模型的权限。",
+                404 => "请检查模型服务地址。",
+                429 => "请求过于频繁，请稍后再试。",
+                _ => "请检查连接设置。"
+            };
+            throw new InvalidOperationException($"读取模型失败（HTTP {status}）。{suggestion}");
+        }
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token)); var root = json.RootElement;
         if (endpoint.Magpie)
             return root.GetProperty("data").EnumerateArray().Where(m => m.TryGetProperty("id", out var id)

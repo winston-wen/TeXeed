@@ -14,6 +14,7 @@ public partial class MainWindow
     private PdfReadingPosition? _pendingPreviewPosition;
     private string? _restoredPreviewEntry;
 
+    private ProjectReadingStore.Session? _readingSession;
     private void SaveReadingHistory()
     {
         if (_project is null) return;
@@ -42,7 +43,12 @@ public partial class MainWindow
             WindowLeft = bounds.Left, WindowTop = bounds.Top, WindowWidth = bounds.Width, WindowHeight = bounds.Height,
             Maximized = (_fullscreen ? _beforeFullscreenState : WindowState) == WindowState.Maximized, Fullscreen = _fullscreen
         };
-        try { ProjectReadingStore.Save(_project.MainPath, state); }
+        try
+        {
+            if (_readingSession is null) return;
+            if (!_readingSession.Save(_project.MainPath, state))
+                Status("另一窗口已更新布局，当前布局已另存副本。");
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Text.Json.JsonException)
         { Status("浏览位置暂未保存：" + ex.Message); }
     }

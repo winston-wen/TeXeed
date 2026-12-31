@@ -39,8 +39,12 @@ internal sealed partial class AiCredentials
     }
 
     private static string Location => Path.Combine(AiStorage.Home, "credentials.dpapi");
+    // A live integration test may borrow an already authenticated connection in memory.
+    // Its isolated profile must never receive a copy of the user's credentials.
+    internal static Func<AiCredentials>? ReadOnlyConnection { private get; set; }
     internal static AiCredentials Load()
     {
+        if (ReadOnlyConnection is { } read) return read();
         if (!File.Exists(Location)) return new();
         var data = Protect(File.ReadAllBytes(Location), false);
         try { return Read(data); }
@@ -48,6 +52,7 @@ internal sealed partial class AiCredentials
     }
     internal void Save()
     {
+        if (ReadOnlyConnection is not null) throw new InvalidOperationException("当前连接只读。");
         StoreActiveDefaults();
         Directory.CreateDirectory(AiStorage.Home);
         var location = Location;

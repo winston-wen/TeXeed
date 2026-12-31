@@ -75,6 +75,24 @@ public partial class MainWindow
         editor.AddTableAnnotations = (context, table) => AddAnnotations(context, table: table);
         var menu = new ContextMenu();
         AddAnnotations(menu);
+        var preview = new MenuItem { Header = "打开预览", Visibility = Visibility.Collapsed };
+        string? SourceEntry() => editor.CurrentFilePath is { } file && !editor.IsMarkdownDocument
+            ? PreviewEntryForSource(file) : null;
+        menu.Opened += (_, _) =>
+        {
+            var entry = SourceEntry();
+            preview.Visibility = entry is null ? Visibility.Collapsed : Visibility.Visible;
+            if (entry is null) return;
+            var open = _workspaceTabs.Owner(PreviewKeyForEntry(entry)) is not null;
+            preview.Header = open ? "显示已打开的预览" : "打开预览";
+            preview.ToolTip = entry;
+            preview.IsEnabled = !_transitioning;
+        };
+        preview.Click += async (_, _) =>
+        {
+            if (!_transitioning && SourceEntry() is { } entry) await ShowEntryPreviewAsync(entry);
+        };
+        menu.Items.Add(preview);
         menu.Items.Add(new Separator());
         void Command(string title, RoutedCommand command, string gesture)
         {

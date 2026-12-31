@@ -98,6 +98,15 @@ dotnet run --project windows/tests/TeXeed.AppTests -c Release --no-build
 
 当前 AI 原型与脚本测试位于 [prototypes/ai-chat-v02](../prototypes/ai-chat-v02/README.md)。完整测试参数以 `windows/tests/TeXeed.AppTests/Program.cs` 为准。
 
+### Windows 真实模型专项
+
+从仓库根目录用 PowerShell 7.2 或更高版本运行 windows/scripts/test-luna-daily.ps1。依赖本机 TeXeed 已授权的 ChatGPT 连接、GPT-6 Luna、.NET SDK、XeLaTeX、latexmk 和 pdftotext。专项使用隔离桌面和临时项目，消耗模型额度。个人连接不进入 CI。
+
+- 默认验证选取 PDF、随批注发出图片、读取和修改源码、编译、撤销、重做、分别从 Markdown 和 TeX 重开。每次编译后核对 PDF 中的结果。
+- -ExternalEdit 在模型改稿后模拟外部写入，检查编译拦截和恢复。
+- -Recovery 在本地令第一次模型列表查询返回 503、第一次提交返回 401。重开后点击重试并排队另一条消息，使用实际回答核对队列、草稿和持久化结果。
+- -Light 切换浅色，-NoBuild 复用已构建的测试程序。各次运行的截图和隔离数据位于 artifacts/luna-*。
+
 ## 发布
 
 ```powershell

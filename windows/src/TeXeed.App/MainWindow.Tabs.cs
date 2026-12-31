@@ -200,7 +200,13 @@ public partial class MainWindow
     private async Task ShowEntryPreviewAsync(string entry)
     {
         if (_project is null || _closing || _transitioning) return;
-        if (_project.IsMarkdown) { Status("Markdown 文档在编辑区实时排版。"); return; }
+        if (_project.IsMarkdown)
+        {
+            if (!entry.EndsWith(".tex", StringComparison.OrdinalIgnoreCase))
+            { Status("Markdown 文档在编辑区实时排版。"); return; }
+            await OpenProjectEntryAsync(entry, buildIfMissing: false);
+            if (_project is not { IsMarkdown: false } || !_project.MainPath.Equals(entry, StringComparison.OrdinalIgnoreCase)) return;
+        }
         var session = _session;
         var key = PreviewKeyForEntry(entry);
         var owner = _workspaceTabs.Owner(key);

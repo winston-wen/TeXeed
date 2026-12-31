@@ -84,6 +84,7 @@ public partial class MainWindow
             try
             {
                 var order = WorkspaceIconBar.Children.OfType<Button>().Select(b => (string)b.Tag).ToArray();
+                using var held = HoldProject();
                 ProjectExplorerSettings.SaveSidebarOrder(_project.Root, order);
                 return;
             }

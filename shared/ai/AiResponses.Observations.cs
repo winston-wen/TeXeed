@@ -14,7 +14,8 @@ internal sealed partial class AiResponses
         {
             if (segment.Kind != "activity" || segment.Details.Length == 0) continue;
             // Continuations namespace the host event ids with an attempt id.
-            if (segment.Id == "workspace" || segment.Id.EndsWith("-workspace", StringComparison.Ordinal) ||
+            if (segment.Id == "failure" || segment.Id.EndsWith("-failure", StringComparison.Ordinal) ||
+                segment.Id == "workspace" || segment.Id.EndsWith("-workspace", StringComparison.Ordinal) ||
                 segment.Id == "context-history" || segment.Id.EndsWith("-context-history", StringComparison.Ordinal) ||
                 segment.Text == "已压缩工作上下文 · 继续当前任务") continue;
 

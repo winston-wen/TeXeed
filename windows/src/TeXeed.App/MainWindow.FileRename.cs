@@ -60,6 +60,7 @@ public partial class MainWindow
         {
             await PauseWorkAsync();
             await _priorityGate.WaitAsync(); priorityLocked = true;
+            using var held = HoldProject();
             await Task.Run(() => File.Move(previous, next));
             _project = _project with
             {

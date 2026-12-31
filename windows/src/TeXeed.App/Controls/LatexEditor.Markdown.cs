@@ -3691,8 +3691,8 @@ public sealed partial class LatexEditor
                     double y = 0;
                     var rows = visual.TextLines;
                     var em = TextRunProperties.FontRenderingEmSize;
-                    // Code-only rows have a shorter ascent than mixed prose.
-                    double Center(TextLine line) => line.Baseline - Math.Min(em * (grid ? .46 : .42), line.Height * .285);
+                    // Keep the same enclosure when wrapping switches to fixed-grid glyphs.
+                    double Center(TextLine line) => line.Baseline - Math.Min(em * .42, line.Height * .285);
                     for (int i = 0; i < rows.Count; i++)
                     {
                         var row = rows[i];

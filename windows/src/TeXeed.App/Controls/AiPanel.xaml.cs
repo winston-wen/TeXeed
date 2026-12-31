@@ -164,7 +164,7 @@ public partial class AiPanel : UserControl, IDisposable
             else if (e.Key == Key.G && Keyboard.Modifiers == ModifierKeys.Control)
             { OpenBookmarkUi(focusSearch: true); e.Handled = true; }
             else if (e.Key == Key.Escape && _bookmarkSurface?.Visibility == Visibility.Visible)
-            { CloseBookmarkUi(); _bookmarkBall.Focus(); e.Handled = true; }
+            { CloseBookmarkUi(); Composer.Focus(); e.Handled = true; }
             else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
             { MessageSearchPanel.Visibility = Visibility.Visible; MessageSearchBox.Focus(); MessageSearchBox.SelectAll(); e.Handled = true; }
             else if (e.Key == Key.Escape && MessageSearchPanel.IsVisible)
@@ -246,7 +246,15 @@ public partial class AiPanel : UserControl, IDisposable
         {
             await FlushPositionAsync();
             if (_store is not null) { await _store.SaveAsync(); return; }
-            await _saveGate.WaitAsync(); try { var snapshot = _book.Snapshot(); await Task.Run(() => AiStorage.Save(project, snapshot)); } finally { _saveGate.Release(); }
+            await _saveGate.WaitAsync();
+            try
+            {
+                var current = _book;
+                var snapshot = current.Snapshot();
+                await Task.Run(() => AiStorage.Save(project, snapshot));
+                current.StorageRevision = snapshot.StorageRevision;
+            }
+            finally { _saveGate.Release(); }
         }
         catch { _contentDirty = true; throw; }
     }
@@ -657,7 +665,7 @@ public partial class AiPanel : UserControl, IDisposable
             {
                 endReason = token.IsCancellationRequested ? "user" : "program";
                 foreach (var entry in selected.Where(entry => !book.Entries.Contains(entry))) entry.State = "未完成，可重试";
-                buffer.Add(new("failure", "activity", token.IsCancellationRequested ? "已停止。已完成的修改保留；可继续提问。" : "本轮未完成：" + ex.Message));
+                buffer.Add(token.IsCancellationRequested ? new("failure", "activity", "已停止。已完成的修改保留；可继续提问。") : AiFailureNotice.Record(ex));
             }
             finally
             {
@@ -669,7 +677,7 @@ public partial class AiPanel : UserControl, IDisposable
                     Flush();
                     var segments = buffer.Snapshot();
                     var answer = string.Join("\n\n", segments.Where(s => s.Kind == "final").Select(s => s.Text));
-                    if (answer.Length == 0) answer = "[本轮未完成]\n" + string.Join("\n", segments.Where(s => s.Kind == "text" || s.Id == "failure").Select(s => s.Text));
+                    if (answer.Length == 0) answer = "[本轮未完成]\n" + string.Join("\n", segments.Where(s => s.Kind == "text").Select(s => s.Text));
                     var completedTurn = AttachSteeringHistory(pendingTurn with { RevisionRequest = revision is null ? null : revision with { AwaitingReply = waitingForRevisionReply }, Answer = answer, AnsweredAt = answeredAt, EndedAt = endedAt, Incomplete = answeredAt is null, EndReason = endReason, Model = modelId, ReasoningEffort = effort, Segments = segments }, AiFollowUpQueue.Load(book.Active).History);
                     if (answeredAt.HasValue && waitingForRevisionReply) completedTurn = AiTurnInput.WithQuestion(completedTurn, segments);
                     _formGradeCommitPending = completedTurn.AnsweredAt is not null && AiFormGrading.HasCandidate(completedTurn.Answer);
@@ -701,13 +709,22 @@ public partial class AiPanel : UserControl, IDisposable
     public async Task StopAndSaveAsync()
     {
         await StopFollowUpsAsync();
-        _operation?.Cancel();
-        _lifetime.Cancel();
-        if (_operationDone is { } pending) await pending.Task;
-        if (_ownsSettings) await Settings.StopAsync();
-        // Merely opening a document prepares a hidden metadata panel. It has no edits to publish.
-        if (_transcriptDeferred && !_contentDirty) await FlushPositionAsync();
-        else await SaveAsync();
+        try
+        {
+            _operation?.Cancel();
+            if (_operationDone is { } pending) await pending.Task;
+            if (_ownsSettings) await Settings.StopAsync();
+            if (_transcriptDeferred && !_contentDirty) await FlushPositionAsync();
+            else await SaveAsync();
+        }
+        catch (AiRevisionConflict) when (_store is not null)
+        {
+            try { await _store.RecoverDraftsAsync(); }
+            catch { _followUpsClosing = false; throw; }
+        }
+        catch { _followUpsClosing = false; throw; }
     }
+
+    internal void ResumeAfterFailedClose() => _followUpsClosing = false;
     public void Dispose() { CancelLayoutAnchor(); _disposed = true; CancelAnswerMarking(); CancelAnswerExitHint(); ClearBookmarkMarkers(); _autoScroll.Dispose(); _liveOrdinalAlignment.Dispose(); _operation?.Cancel(); _lifetime.Cancel(); _saveTimer.Stop(); Settings.ConnectionChanged -= _settingsChanged; Settings.WorkspaceLabelChanged -= WorkspaceLabel_Changed; if (_ownsSettings) { Settings.Dispose(); _connection.Dispose(); } _lifetime.Dispose(); }
 }

@@ -105,6 +105,7 @@ public partial class MainWindow
             var eligible = paths.Where(path => File.Exists(path) && ProjectExplorerSettings.Resolve(root, Path.GetRelativePath(root, path)) is not null).ToArray();
             var next = add ? _priorityFiles.Concat(eligible).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
                 : _priorityFiles.Except(paths, StringComparer.OrdinalIgnoreCase).ToArray();
+            using var held = HoldProject();
             await Task.Run(() => ProjectExplorerSettings.Save(root, next));
             if (session != _session) return;
             _priorityFiles = next; _priorityProject = root; RefreshPriorityFiles();
