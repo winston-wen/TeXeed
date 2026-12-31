@@ -74,7 +74,8 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
         while (container is QuoteBlock or ListItemBlock or ListBlock)
         {
             if (container is QuoteBlock) depth++;
-            if (container is ListItemBlock item) listWidth += item.ColumnWidth;
+            // After dedenting Markdig can still point at the closed inner item.
+            if (container is ListItemBlock { IsOpen: true } item) listWidth += item.ColumnWidth;
             container = container.Parent;
         }
         if (container is not MarkdownDocument) return BlockState.None;
@@ -120,7 +121,7 @@ internal sealed class DocumentFormulaBlockParser : BlockParser
             if (width == 0) return false;
             line = line[width..];
         }
-        else if (block is ListItemBlock item && !line.IsEmpty)
+        else if (block is ListItemBlock { IsOpen: true } item && !line.IsEmpty)
         {
             if (line.Length - line.TrimStart().Length < item.ColumnWidth) return false;
             line = line[item.ColumnWidth..];

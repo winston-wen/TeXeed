@@ -170,6 +170,7 @@ struct MarkdownEditorLayout: Decodable {
         let content: Content
         let bounds: NSRect
         var overflow: EquationScroll? = nil
+        var animation: MarkdownGIF? = nil
     }
 
     private let textView: NSTextView
@@ -259,7 +260,17 @@ struct MarkdownEditorLayout: Decodable {
         scroll.reflectScrolledClipView(clip)
     }
     private let math: AIReadingMath
-    private let images = NSCache<NSString, NSImage>()
+    private final class PictureAsset {
+        let image: NSImage
+        let animation: MarkdownGIF?
+        @MainActor init?(_ url: URL) {
+            animation = url.pathExtension.lowercased() == "gif" ? MarkdownGIF(url: url) : nil
+            guard let image = animation?.image ?? AIReadingPictures.localImage(url),
+                  image.size.width > 0, image.size.height > 0 else { return nil }
+            self.image = image
+        }
+    }
+    private let images = NSCache<NSString, PictureAsset>()
     private var decorations: [Decoration] = []
     let pictures = MarkdownPictureNavigation()
     // The last source line reserves space below its baseline for a single
@@ -1115,10 +1126,11 @@ struct MarkdownEditorLayout: Decodable {
     private func image(_ path: String?, alternative: String?, width: CGFloat, inline: Bool = false) -> Object? {
         guard let path else { return nil }
         let url = localImageURL(path)
-        if let url, let loaded = loadLocalImage(url) {
+        if let url, let asset = loadLocalImage(url) {
+            let loaded = asset.image
             let ratio = min(1, width / loaded.size.width)
             let size = NSSize(width: loaded.size.width * ratio, height: loaded.size.height * ratio)
-            return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -4, width: size.width + (inline ? 6 : 0), height: size.height))
+            return Object(content: .image(loaded), bounds: NSRect(x: 0, y: -4, width: size.width + (inline ? 6 : 0), height: size.height), animation: asset.animation)
         }
         guard url == nil else { return nil }
         let caption = "[图片] " + (alternative ?? "")
@@ -1128,7 +1140,7 @@ struct MarkdownEditorLayout: Decodable {
     }
 
     private func localImage(_ path: String) -> NSImage? {
-        localImageURL(path).flatMap(loadLocalImage)
+        localImageURL(path).flatMap(loadLocalImage)?.image
     }
 
     private func localImageURL(_ path: String) -> URL? {
@@ -1137,10 +1149,9 @@ struct MarkdownEditorLayout: Decodable {
         return url
     }
 
-    private func loadLocalImage(_ url: URL) -> NSImage? {
+    private func loadLocalImage(_ url: URL) -> PictureAsset? {
         let key = url.standardizedFileURL.path as NSString
-        guard let loaded = images.object(forKey: key) ?? AIReadingPictures.localImage(url),
-              loaded.size.width > 0, loaded.size.height > 0 else { return nil }
+        guard let loaded = images.object(forKey: key) ?? PictureAsset(url) else { return nil }
         images.countLimit = 64
         images.setObject(loaded, forKey: key)
         return loaded
@@ -1541,6 +1552,7 @@ struct MarkdownEditorLayout: Decodable {
         defer {
             if let preview = sourcePreview, case let .image(image) = preview.object.content,
                let frame = previewFrame(), frame.intersects(dirtyRect) {
+                preview.object.animation?.display(in: textView, rect: frame)
                 image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
             }
             if tip != nil { drawTip() } else { tipBounds = .zero }
@@ -1587,6 +1599,7 @@ struct MarkdownEditorLayout: Decodable {
                     if !photo.standalone { bounds.origin.x += 2; bounds.size.width -= 6 }
                     if NSIntersectionRange(textView.selectedRange(), photo.range) == photo.range { opacity = 0.62 }
                 }
+                object.animation?.display(in: textView, rect: bounds)
                 image.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: opacity, respectFlipped: true, hints: nil)
             case let .label(text): text.draw(in: frame)
             case let .imageCaption(text): text.draw(with: frame, options: [.usesLineFragmentOrigin])
@@ -1836,6 +1849,12 @@ struct MarkdownEditorLayout: Decodable {
     func openLink(at point: NSPoint) -> Bool {
         closeFootnote()
         if previewFootnote(at: point) { return true }
+        if let preview = sourcePreview, case let .image(image) = preview.object.content,
+           previewFrame()?.contains(point) == true {
+            AIImagePreview.present(image: image, alternative: storage.mutableString.substring(with: preview.selection),
+                                   from: textView, dark: dark, animation: preview.object.animation)
+            return true
+        }
         guard let layout = verifiedLayout else { return false }
         let origin = textView.textContainerOrigin
         let local = NSPoint(x: point.x - origin.x, y: point.y - origin.y)
@@ -1855,7 +1874,14 @@ struct MarkdownEditorLayout: Decodable {
                 }
             }
         }
-        guard let href = linkTarget(at: point, local: local, glyph: glyph, hit: hit, layout: layout) else { return false }
+        guard let href = linkTarget(at: point, local: local, glyph: glyph, hit: hit, layout: layout) else {
+            guard let photo = pictures.pictures[hit], let object = objects[hit],
+                  case let .image(image) = object.content,
+                  objectFrame(from: hit, bounds: object.bounds).contains(point) else { return false }
+            AIImagePreview.present(image: image, alternative: storage.mutableString.substring(with: photo.label),
+                                   from: textView, dark: dark, animation: object.animation)
+            return true
+        }
         guard let url = URL(string: href), let scheme = url.scheme else {
             guard let followLocalLink else { return false }
             followLocalLink(href)

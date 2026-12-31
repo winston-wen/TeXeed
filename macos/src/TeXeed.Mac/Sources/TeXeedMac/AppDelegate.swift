@@ -651,6 +651,13 @@ import UniformTypeIdentifiers
             selectSourceFromEditor(path)
             sync()
         }
+        editor.previewTarget = { [weak self] path in
+            guard let self, let target = correspondingEntry(path) else { return nil }
+            return SourceEditor.PreviewTarget(source: path, entry: target,
+                open: state.entries[target] != nil && !hiddenPreviews.contains(target),
+                enabled: !state.opening && (!state.building || state.mainPath == target))
+        }
+        editor.onShowPreview = { [weak self] in self?.showSourcePreview(from: $0) }
         editor.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
         editor.annotationDestinations = { [weak self] in
             guard let self else { return [] }
@@ -1024,7 +1031,7 @@ import UniformTypeIdentifiers
     private func updateTabs(_ project: Project) {
         let tabs = state.tabs.compactMap { path -> WorkspaceView.TabDefinition? in
             guard let file = state.files[path] else { return nil }
-            let preview = correspondingEntry(path).map { !hiddenPreviews.contains($0) }
+            let preview = correspondingEntry(path).map { state.entries[$0] != nil && !hiddenPreviews.contains($0) }
             return .init(path: path, title: file.name, selected: path == state.activePath,
                          changed: state.dirty[path] != nil, tooltip: file.relativePath, showsPreview: preview)
         }
@@ -2058,7 +2065,8 @@ import UniformTypeIdentifiers
     }
 
     private func correspondingEntry(_ path: String) -> String? {
-        guard state.files[path]?.kind != "markdown", state.entry?.project.isMarkdown == false else { return nil }
+        guard let project = state.entry?.project, URL(fileURLWithPath: path).pathExtension.lowercased() == "tex" else { return nil }
+        if project.isMarkdown { return path }
         if state.entries[path] != nil { return path }
         if let current = state.entry?.project, current.files.contains(where: { $0.path == path }) { return current.mainPath }
         return state.entryOrder.first(where: { key in
@@ -2067,7 +2075,17 @@ import UniformTypeIdentifiers
     }
 
     private func showSourcePreview(from path: String) {
-        guard let target = correspondingEntry(path), !state.building || state.mainPath == target else { return }
+        guard !state.opening, let target = correspondingEntry(path), !state.building || state.mainPath == target else { return }
+        if state.entry?.project.isMarkdown == true, state.entries[target] == nil {
+            if waitForMarkdownEdit({ $0.showSourcePreview(from: path) }) { return }
+            persistView()
+            state.open(target, buildIfMissing: false) { [weak self] entry in
+                guard let self else { return }
+                hiddenPreviews.remove(entry)
+                requestBaseSelection(entry)
+            }
+            return
+        }
         hiddenPreviews.remove(target)
         if workspace.tabLocation(owning: target) != nil || !state.building {
             selectPreview(target)

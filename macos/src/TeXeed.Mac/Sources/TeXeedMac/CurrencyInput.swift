@@ -82,7 +82,6 @@ import AppKit
     override func resignFirstResponder() -> Bool {
         let ok = super.resignFirstResponder()
         if ok {
-            hideCaret()
             breakUndoCoalescing()
             previousEnd = -1
             enclosingScrollView?.verticalRulerView?.needsDisplay = true
@@ -90,69 +89,21 @@ import AppKit
         return ok
     }
 
-    // TextKit supplies the actual insertion rectangle. Only the focused editor
-    // owns a blinking layer. IME marked text keeps AppKit's composition caret.
-    private final class Caret: NSView {
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    }
-    private var caret: Caret?
-
-    private func hideCaret() {
-        caret?.removeFromSuperview()
-        caret = nil
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        hideCaret()
-        NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
-        if let window {
-            NotificationCenter.default.addObserver(self, selector: #selector(windowResigned),
-                                                   name: NSWindow.didResignKeyNotification, object: window)
-        }
-    }
-
-    @objc private func windowResigned() { hideCaret() }
-
-    override func setSelectedRanges(_ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting: Bool) {
-        if caret != nil && (ranges.count != 1 || ranges.first?.rangeValue != selectedRange()) { hideCaret() }
-        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
-    }
-
-    override func drawInsertionPoint(in rect: NSRect, color: NSColor, turnedOn flag: Bool) {
-        if hasMarkedText() {
-            hideCaret()
-            super.drawInsertionPoint(in: rect, color: color, turnedOn: flag)
+    // Route just this printable key directly. Leaving the formula, moving focus
+    // or switching tabs needs no global input source or conversion-state change.
+    override func keyDown(with event: NSEvent) {
+        if markdownInput, isEditable, window?.firstResponder === self, !hasMarkedText(),
+           event.modifierFlags.isDisjoint(with: [.command, .control, .option, .function]),
+           let text = event.characters, text.utf8.count == 1, let byte = text.utf8.first,
+           (32...126).contains(byte), inMarkdownMath(selectedRange()) {
+            insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0))
             return
         }
-        guard window?.isKeyWindow == true, window?.firstResponder === self, isEditable, selectedRange().length == 0,
-              rect.height > 0 else { hideCaret(); return }
-        let box = NSRect(x: rect.minX, y: rect.minY, width: 3, height: rect.height)
-        if let caret, caret.frame == box {
-            caret.layer?.backgroundColor = insertionPointColor.cgColor
-            return
-        }
-        if !flag { hideCaret(); return }
-        let bar = caret ?? Caret(frame: box)
-        if caret == nil {
-            bar.wantsLayer = true
-            bar.setAccessibilityElement(false)
-            addSubview(bar)
-            caret = bar
-        }
-        bar.frame = box
-        bar.layer?.backgroundColor = insertionPointColor.cgColor
-        let blink = CAKeyframeAnimation(keyPath: "opacity")
-        blink.calculationMode = .discrete
-        blink.values = [1, 0]
-        blink.keyTimes = [0, 0.5]
-        blink.duration = 0.5
-        blink.repeatCount = .infinity
-        bar.layer?.add(blink, forKey: "caret")
+        super.keyDown(with: event)
     }
 
     func inMarkdownMath(_ range: NSRange) -> Bool {
-        MarkdownMathTyping.contains(string as NSString, range)
+        MarkdownMathTyping.contains(textStorage?.mutableString ?? (string as NSString), range)
     }
 
     private func converted(_ text: String, range: NSRange) -> String? {
@@ -251,7 +202,6 @@ import AppKit
     }
 
     override func setMarkedText(_ value: Any, selectedRange: NSRange, replacementRange: NSRange) {
-        hideCaret()
         literal { super.setMarkedText(value, selectedRange: selectedRange, replacementRange: replacementRange) }
     }
 
@@ -304,35 +254,54 @@ enum MarkdownMathTyping {
 
     // Empty and unfinished formulas do not yet have a layout node.
     static func contains(_ source: NSString, _ range: NSRange) -> Bool {
+        guard range.location > 0, range.location <= source.length, range.length <= source.length - range.location else { return false }
         let line = source.lineRange(for: NSRange(location: range.location, length: 0))
-        guard NSMaxRange(range) <= NSMaxRange(line) else { return false }
-        var i = line.location, dollars = 0, ticks = 0
-        var closing: unichar = 0
+        let limit = NSMaxRange(line)
+        guard NSMaxRange(range) <= limit else { return false }
+        var i = line.location
         while i < range.location {
             let c = source.character(at: i)
-            i += 1
-            if c == 96 && closing == 0 && dollars == 0 {
-                let start = i - 1
-                while i < range.location && source.character(at: i) == c { i += 1 }
-                if ticks == 0 { ticks = i - start } else if ticks == i - start { ticks = 0 }
-            } else if ticks == 0 && c == 92 && i < range.location {
-                let next = source.character(at: i)
-                i += 1
-                if next == closing { closing = 0 }
-                else if closing == 0 && (next == 40 || next == 91) { closing = next + 1 }
-            } else if ticks == 0 && closing == 0 && c == 36 {
-                let count = i < range.location && source.character(at: i) == 36 ? 2 : 1
-                i += count - 1
-                if dollars == count { dollars = 0 }
-                else if dollars == 0 { dollars = count }
+            if c == 96 {
+                let start = i
+                repeat { i += 1 } while i < limit && source.character(at: i) == 96
+                let width = i - start
+                while i < limit {
+                    if source.character(at: i) != 96 { i += 1; continue }
+                    let close = i
+                    repeat { i += 1 } while i < limit && source.character(at: i) == 96
+                    if i - close == width { break }
+                }
+                continue
             }
+            let next = i + 1 < limit ? source.character(at: i + 1) : 0
+            let width: Int
+            let last: unichar
+            if c == 36 {
+                width = next == 36 ? 2 : 1
+                last = c
+            } else if c == 92 && (next == 40 || next == 91) {
+                width = 2
+                last = next + 1
+            } else {
+                i += c == 92 ? 2 : 1
+                continue
+            }
+            let body = i + width
+            var j = body
+            while j < limit {
+                let ch = source.character(at: j)
+                if ch == c && (width == 1 || (j + 1 < limit && source.character(at: j + 1) == last)) { break }
+                j += ch == 92 && j + 1 < limit ? 2 : 1
+            }
+            if range.location < body { return c == 36 && range.length == 0 && j == limit }
+            if range.location <= j {
+                if NSMaxRange(range) > j { return false }
+                if width == 1 && j == limit && body < limit,
+                   let first = UnicodeScalar(source.character(at: body)), CharacterSet.whitespaces.contains(first) { return false }
+                return true
+            }
+            i = j + width
         }
-        guard dollars == 1 else { return closing != 0 || dollars == 2 }
-        let prefix = source.substring(with: NSRange(location: line.location, length: range.location - line.location))
-        let tail = prefix.split(separator: "$", omittingEmptySubsequences: false).last ?? ""
-        if tail.isEmpty { return true }
-        let rest = NSRange(location: NSMaxRange(range), length: NSMaxRange(line) - NSMaxRange(range))
-        if source.range(of: "$", range: rest).location != NSNotFound { return true }
-        return tail.first?.isWhitespace == false && !tail.allSatisfy { $0.isNumber || $0 == "." || $0 == "," }
+        return false
     }
 }

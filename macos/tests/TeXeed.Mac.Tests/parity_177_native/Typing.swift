@@ -40,7 +40,7 @@ import AppKit
             check("\\" + open + "(甲,乙)^_\\" + close)
         }
         for (source, caret, expected) in [("$x$", 2, "$x,$"), ("$$", 1, "$,$"), ("正文", 2, "正文，"),
-            ("\u{60}$x$\u{60}", 3, "\u{60}$x，$\u{60}"), ("\\$5", 3, "\\$5，"), ("$100", 4, "$100，")] {
+            ("\u{60}$x$\u{60}", 3, "\u{60}$x，$\u{60}"), ("\\$5", 3, "\\$5，"), ("$100", 4, "$100,"), ("$ 100", 5, "$ 100，")] {
             view.string = source
             view.setSelectedRange(NSRange(location: caret, length: 0))
             input("，")

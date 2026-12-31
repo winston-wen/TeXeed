@@ -18,7 +18,7 @@ import CoreText
         .scrollWheel, .gesture, .magnify, .rotate, .swipe, .smartMagnify, .pressure,
     ]
 
-    static func present(image: NSImage, alternative: String, from source: NSView, dark: Bool) {
+    static func present(image: NSImage, alternative: String, from source: NSView, dark: Bool, animation: MarkdownGIF? = nil) {
         guard let owner = source.window, owner.attachedSheet == nil, NSApp.modalWindow == nil,
               let size = nativeSize(of: image) else { return }
         let previousFocus = owner.firstResponder
@@ -47,7 +47,10 @@ import CoreText
                   event.window === owner || (event.window == nil && NSApp.keyWindow === owner) else { return event }
             return nil
         }
+        animation?.zoom = preview.picture
+        animation?.schedule()
         NSApp.runModal(for: preview.window)
+        animation?.zoom = nil
         if let ownerInputMonitor { NSEvent.removeMonitor(ownerInputMonitor) }
         owner.removeChildWindow(preview.window)
         preview.window.orderOut(nil)

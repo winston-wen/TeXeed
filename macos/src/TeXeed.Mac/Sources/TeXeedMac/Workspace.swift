@@ -132,7 +132,7 @@ import AppKit
     }
 
     func open(_ path: String, asSeparate separate: Bool = false, restoredPaths: [String] = [], rootHint: String? = nil,
-              activateEntry: ((String) -> Void)? = nil) {
+              buildIfMissing: Bool = true, activateEntry: ((String) -> Void)? = nil) {
         guard !building, !opening else { return }
         let path = cleaned(path)
         if !separate, entries[path] != nil {
@@ -151,7 +151,7 @@ import AppKit
             case .cancel: return
             case .save:
                 saveAllAndContinue { [weak self] in
-                    self?.open(path, asSeparate: separate, restoredPaths: restoredPaths, rootHint: rootHint, activateEntry: activateEntry)
+                    self?.open(path, asSeparate: separate, restoredPaths: restoredPaths, rootHint: rootHint, buildIfMissing: buildIfMissing, activateEntry: activateEntry)
                 }
                 return
             case .discard: break
@@ -192,7 +192,7 @@ import AppKit
                     entries[project.mainPath]?.syncAvailable = preview.synctexAvailable
                     entries[project.mainPath]?.current = preview.isCurrent != false && dirty.isEmpty
                     onPreview?(preview.pdfPath)
-                } else if livePreview {
+                } else if buildIfMissing && livePreview {
                     // Schedule the initial build once opening has released the workspace.
                     Task { @MainActor [weak self] in self?.build() }
                 }

@@ -199,7 +199,16 @@ struct MarkdownCellEditor {
     private typealias Free = @convention(c) (UnsafeMutableRawPointer) -> Void
     private let edit: Edit
     private let cells: Cells
+    private let inputRegions: Cells?
     private let blockEdges: Cells?
+
+    func mathInputRegions(_ source: String) -> [Int]? {
+        guard let inputRegions, let length = Int32(exactly: source.utf16.count) else { return nil }
+        var count: Int32 = 0
+        let data = Array(source.utf16).withUnsafeBufferPointer { inputRegions($0.baseAddress, length, &count) }
+        guard let result = try? decode(data, count: count, as: [Int].self), result.count % 4 == 0 else { return nil }
+        return result
+    }
     private typealias Selection = @convention(c) (UnsafePointer<UInt16>?, Int32, Int32, Int32, Int32, Int32,
                                                    UnsafeMutablePointer<Int32>) -> UnsafeMutableRawPointer?
     private let selection: Selection?
@@ -228,6 +237,7 @@ struct MarkdownCellEditor {
               let cells = dlsym(library, "texeed_markdown_table_cells"),
               let release = dlsym(library, "texeed_markdown_free") else { return nil }
         // The .NET Native AOT runtime remains loaded for the process lifetime.
+        self.inputRegions = dlsym(library, "texeed_markdown_input_regions").map { unsafeBitCast($0, to: Cells.self) }
         self.blockEdges = dlsym(library, "texeed_markdown_block_edges").map { unsafeBitCast($0, to: Cells.self) }
         self.selection = dlsym(library, "texeed_markdown_table_selection").map { unsafeBitCast($0, to: Selection.self) }
         self.readHTML = dlsym(library, "texeed_markdown_read_html").map { unsafeBitCast($0, to: ReadHTML.self) }

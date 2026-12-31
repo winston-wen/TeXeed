@@ -1,3 +1,6 @@
+using Markdig.Syntax;
+using Markdig.Extensions.Mathematics;
+using Markdig.Syntax.Inlines;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -93,6 +96,38 @@ internal static class NativeMarkdownTable
         {
             return Fail(outputLength, -2);
         }
+    }
+
+    // UTF-16 intervals for the source editor, including closing delimiters so
+    // that a closing dollar on its own line cannot start another formula.
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_input_regions")]
+    public static unsafe nint InputRegions(ushort* source, int length, int* outputLength)
+    {
+        try
+        {
+            var raw = new string((char*)source, 0, length);
+            var regions = new List<int>();
+            foreach (var node in Markdig.Markdown.Parse(raw, MarkdownDocumentLayout.Pipeline).Descendants())
+            {
+                var (start, end) = (node.Span.Start, node.Span.End + 1);
+                if (start < 0 || start >= end || end > length) continue;
+                switch (node)
+                {
+                    case DocumentFormulaBlock block:
+                        regions.AddRange([start, end, block.ContentStart, block.ContentEnd]);
+                        break;
+                    case MathInline math when raw.AsSpan(start, end - start).IndexOfAny('\r', '\n') >= 0:
+                        regions.AddRange([start, end, start + math.DelimiterCount, end - math.DelimiterCount]);
+                        break;
+                    case CodeBlock:
+                    case CodeInline:
+                        regions.AddRange([start, end, -1, -1]);
+                        break;
+                }
+            }
+            return Encode(regions.ToArray(), Json.Int32Array, outputLength);
+        }
+        catch (Exception) { return Fail(outputLength, -2); }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_block_edges")]

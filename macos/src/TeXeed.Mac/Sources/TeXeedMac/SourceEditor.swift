@@ -23,6 +23,14 @@ final class SourceEditor: NSView, NSTextViewDelegate {
     var onSelectionChange: (() -> Void)?
     var onViewportChange: (() -> Void)?
     var onUserInteraction: ((NSEvent?) -> Void)?
+    struct PreviewTarget {
+        let source: String
+        let entry: String
+        let open: Bool
+        let enabled: Bool
+    }
+    var previewTarget: ((String) -> PreviewTarget?)?
+    var onShowPreview: ((String) -> Void)?
     var onSync: (() -> Void)?
     var onFormat: (() -> Void)?
     var annotationDestinations: (() -> [AIAnnotationDestination])?
@@ -927,6 +935,12 @@ final class SourceEditor: NSView, NSTextViewDelegate {
             guard let self, document === activeDocument else { return false }
             return activePath != nil && onAnnotateSelection != nil
         }
+        document.textView.previewTarget = { [weak self, weak document] in
+            guard let self, document === activeDocument, let path = activePath,
+                  URL(fileURLWithPath: path).pathExtension.lowercased() == "tex" else { return nil }
+            return previewTarget?(path)
+        }
+        document.textView.showPreview = { [weak self] path in self?.onShowPreview?(path) }
         document.textView.contextCommand = { [weak self, weak document] command in
             guard let self, document === activeDocument else { return }
             switch command {
@@ -1615,6 +1629,7 @@ private final class EditorDocument: NSObject, @preconcurrency NSTextStorageDeleg
            NSMaxRange(pending.range) <= NSMaxRange(processedRange) {
             editedRange = pending.range
         } else { editedRange = processedRange }
+        textView.updateInputRegions(storage: textStorage, edited: editedRange, delta: delta)
         if !isLoading {
             annotationAnchors?.edit(range: editedRange, delta: delta)
             if let pendingTableSelections, pendingTableSelections.count > 0 {
@@ -1795,6 +1810,8 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
     var annotationDestinationID: String?
     var annotationDestinations: (() -> [AIAnnotationDestination])?
     var annotationAvailable: (() -> Bool)?
+    var previewTarget: (() -> SourceEditor.PreviewTarget?)?
+    var showPreview: ((String) -> Void)?
     var contextCommand: ((SourceContextCommand) -> Void)?
     var annotate: (([NSRange]) -> Void)?
     var cancelAnnotation: (() -> Void)?
@@ -1861,19 +1878,55 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
         return !TeXCompletion.isComment(source.substring(with: NSRange(location: start, length: selection.location - start)))
     }
 
+    // Each record stores [start, end, bodyStart, bodyEnd] in UTF-16.
+    // Reuse cross-line syntax across ordinary insertions during async layout.
+    private var inputRegions: [Int]?
+
+    func updateInputRegions(storage: NSTextStorage, edited: NSRange, delta: Int) {
+        guard inputRegions != nil else { return }
+        guard delta == edited.length, delta > 0, delta <= 64,
+              storage.mutableString.rangeOfCharacter(from: Self.structural, options: [], range: edited).location == NSNotFound
+        else { inputRegions = nil; return }
+        let at = edited.location
+        for i in stride(from: 0, to: inputRegions!.count, by: 4) {
+            if inputRegions![i+1] < at { continue }
+            if at >= inputRegions![i] {
+                guard at >= inputRegions![i+2], at <= inputRegions![i+3] else { inputRegions = nil; return }
+                inputRegions![i+1] += delta
+                inputRegions![i+3] += delta
+            } else {
+                for j in i..<(i+4) where inputRegions![j] >= 0 { inputRegions![j] += delta }
+            }
+        }
+    }
+
+    private static let structural = CharacterSet(charactersIn: "\r\n$\\~\u{60} \t>")
+
     override func inMarkdownMath(_ range: NSRange) -> Bool {
         if currentCodeFrame != nil { return false }
         if let layout = markdownHistory?.verifiedLayout {
-            for block in layout.blocks where NSLocationInRange(range.location, block.range) {
+            for block in layout.blocks where NSLocationInRange(range.location, block.range) || (block.kind == .math && range.location == NSMaxRange(block.range)) {
                 if block.kind == .code { return false }
                 if block.kind == .math {
                     return range.location >= block.start + 2 && NSMaxRange(range) <= NSMaxRange(block.range) - 2
                 }
             }
             for span in layout.inlines where span.kind == .math || span.kind == .code {
-                guard range.location > span.revealStart && range.location < span.revealStart + span.revealLength else { continue }
+                guard range.location > span.revealStart && range.location <= span.revealStart + span.revealLength else { continue }
                 guard span.kind == .math, let body = span.body(in: string as NSString) else { return false }
                 return range.location >= body.location && NSMaxRange(range) <= NSMaxRange(body)
+            }
+        } else {
+            if inputRegions == nil, case .native(let parser) = MarkdownCellEditing.shared {
+                inputRegions = parser.mathInputRegions(string)
+            }
+            if let regions = inputRegions {
+                for i in stride(from: 0, to: regions.count, by: 4) {
+                    if regions[i] > range.location { break }
+                    if range.location <= regions[i+1] {
+                        return regions[i+2] >= 0 && range.location >= regions[i+2] && NSMaxRange(range) <= regions[i+3]
+                    }
+                }
             }
         }
         return super.inMarkdownMath(range)
@@ -2505,6 +2558,12 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
         AIAnnotationMenuItem.append(to: menu, fallback: markdownHistory == nil ? "批注到当前会话" : "AI 圈点", targets: annotationDestinations?() ?? [],
                                     enabled: annotationAvailable?() == true, target: self,
                                     action: #selector(annotateFromMenu(_:)), selection: selection.map(NSValue.init(range:)))
+        if let preview = previewTarget?() {
+            let command = item(preview.open ? "显示已打开的预览" : "打开预览",
+                               #selector(showPreviewFromMenu(_:)), enabled: preview.enabled)
+            command.toolTip = preview.entry
+            command.representedObject = preview
+        }
         menu.addItem(.separator())
         if let code, currentCodeFrame === code {
             appendCodeCommands(menu, frame: code)
@@ -2584,6 +2643,13 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
 
     @objc private func redo(_ sender: Any?) {
         if canRedoDocumentEdit, markdownHistory?.performHistory(redo: true) != true { documentUndo.redo() }
+    }
+
+    @objc private func showPreviewFromMenu(_ item: NSMenuItem) {
+        guard let previous = item.representedObject as? SourceEditor.PreviewTarget,
+              let current = previewTarget?(), current.enabled, current.source == previous.source,
+              current.entry == previous.entry else { return }
+        showPreview?(current.source)
     }
 
     @objc private func runContextCommand(_ item: NSMenuItem) {
