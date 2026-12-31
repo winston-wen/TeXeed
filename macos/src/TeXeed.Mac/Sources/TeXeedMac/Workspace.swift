@@ -166,6 +166,7 @@ import AppKit
                 var request = BridgeRequest("open")
                 request.mainPath = path
                 request.root = scopedRoot ?? rootHint
+                if scopedRoot != nil { request.directoryIdentity = previous?.directoryIdentity }
                 request.retainedPaths = Array(restoredPaths.prefix(128))
                 request.isolateEntryOutputs = true
                 let project: Project = try await Bridge.required(request)
@@ -251,6 +252,7 @@ import AppKit
                     var open = BridgeRequest("open")
                     open.mainPath = path
                     open.root = main.root
+                    open.directoryIdentity = main.directoryIdentity
                     open.isolateEntryOutputs = true
                     let project: Project = try await Bridge.required(open)
                     guard entry?.project.root == main.root else { return }
@@ -324,6 +326,7 @@ import AppKit
             do {
                 var request = BridgeRequest(fromProjectFiles ? "readProjectFileSelection" : "read")
                 request.root = root
+                request.directoryIdentity = entry?.project.directoryIdentity
                 request.path = path
                 let file: ProjectFile = try await Bridge.required(request)
                 guard isCurrent() else { return }
@@ -443,7 +446,7 @@ import AppKit
         for key in entryOrder {
             guard var value = entries.removeValue(forKey: key) else { continue }
             let old = value.project
-            value.project = Project(root: old.root, mainPath: path(old.mainPath),
+            value.project = Project(root: old.root, directoryIdentity: old.directoryIdentity, mainPath: path(old.mainPath),
                                     name: old.name,
                                     configuredName: old.configuredName,
                                     documentTitle: old.documentTitle, isMarkdown: old.isMarkdown, isolateEntryOutputs: old.isolateEntryOutputs,

@@ -9,6 +9,7 @@ enum ProjectFileRenameConflict: Error {
     private let view: AIWorkspaceView
     private weak var window: NSWindow?
     private var root: String?
+    private var directoryIdentity: String?
     private var notebook: AINotebook?
     private var selectedID: String?
     private var draftTask: Task<Void, Never>?
@@ -20,6 +21,7 @@ enum ProjectFileRenameConflict: Error {
     private var addedPracticeFilesDuringDiscussion = false
 
     private struct PracticeKey: Hashable {
+        let identity: String?
         let root: String
         let conversation: String
         let turn: String
@@ -41,10 +43,12 @@ enum ProjectFileRenameConflict: Error {
     private var pendingAttachmentReads: Set<UUID> = []
     private var loadTask: Task<Void, Never>?
     private var draftEdit: DraftEdit?
+    private var composerOrigin = DraftOrigin("")
     private var cleanupTasks: [Task<Void, Never>] = []
     private var foldEdits: [String: AITurnFoldState] = [:]
     private var headingEdits: [String: (revision: String, folds: [String: Bool])] = [:]
     private struct ViewportWrite: Equatable {
+        let identity: String?
         let root: String
         let conversation: String
         let position: AIReadingPosition
@@ -153,6 +157,8 @@ enum ProjectFileRenameConflict: Error {
     private var queuedReveal: (anchor: AIAnswerAnchor, owner: String?, focusWorkspace: Bool, preserveSelection: Bool)?
 
     private struct AnnotationDraft: Equatable {
+        let version: DraftOrigin?
+        let identity: String?
         let root: String
         let conversation: String
         let id: String
@@ -162,6 +168,7 @@ enum ProjectFileRenameConflict: Error {
     }
 
     private struct InlineReferenceScope: Hashable {
+        let identity: String?
         let root: String
         let conversation: String
         let preserveActive: Bool
@@ -176,7 +183,7 @@ enum ProjectFileRenameConflict: Error {
 
     private var inlineReferenceScope: InlineReferenceScope? {
         guard let root, let selectedID else { return nil }
-        return .init(root: root, conversation: selectedID, preserveActive: onOpenConversation != nil)
+        return .init(identity: directoryIdentity, root: root, conversation: selectedID, preserveActive: onOpenConversation != nil)
     }
 
     var hasCleanup: Bool { !cleanupTasks.isEmpty }
@@ -202,7 +209,19 @@ enum ProjectFileRenameConflict: Error {
         if root == projectRoot { await load(root: projectRoot) }
     }
 
+    // Consecutive edits can arrive while the previous write is in flight.
+    // Advance the comparison text only after that write has succeeded.
+    private final class DraftOrigin: Equatable {
+        var text: String
+        init(_ text: String) { self.text = text }
+        static func == (lhs: DraftOrigin, rhs: DraftOrigin) -> Bool { lhs === rhs }
+    }
+
     private struct DraftEdit: Equatable {
+        let origin: DraftOrigin
+        let identity: String?
+        let recovery = UUID()
+
         let root: String
         let conversation: String
         let text: String
@@ -262,6 +281,7 @@ enum ProjectFileRenameConflict: Error {
             guard let self, let root, let conversation = selectedID else { return nil }
             var request = BridgeRequest("aiActivityRead")
             request.root = root
+            request.directoryIdentity = directoryIdentity
             request.conversationId = conversation
             request.turnId = turn
             request.activityId = activity
@@ -272,7 +292,7 @@ enum ProjectFileRenameConflict: Error {
         view.onPracticeEdit = { [weak self] turn, edit in self?.stagePractice(turn: turn, edit: edit) }
         view.practiceDraftValue = { [weak self] turn, segment, field in
             guard let self, let root, let selectedID else { return nil }
-            return livePracticeDrafts[.init(root: root, conversation: selectedID, turn: turn, segment: segment,
+            return livePracticeDrafts[.init(identity: directoryIdentity, root: root, conversation: selectedID, turn: turn, segment: segment,
                                              kind: field.type, field: field.id)]
         }
         view.onPracticeAttachment = { [weak self] turn, edit, kind in self?.attachPractice(turn: turn, edit: edit, kind: kind) }
@@ -339,12 +359,14 @@ enum ProjectFileRenameConflict: Error {
         view.onDismissItems = { [weak self] in self?.dismissItems() }
     }
 
-    func show(root newRoot: String, selecting id: String? = nil, snapshot: AINotebook? = nil) {
-        if root == newRoot, id == nil || id == selectedID { return }
+    func show(root newRoot: String, selecting id: String? = nil, snapshot: AINotebook? = nil, identity: String? = nil) {
+        let expected = identity ?? ProjectDirectoryView.identity(newRoot)
+        if root == newRoot, directoryIdentity == expected, id == nil || id == selectedID { return }
         if root != nil { retireActiveWork() }
         queuedReveal = nil
         entriesController.resetContext()
         root = newRoot
+        directoryIdentity = expected
         view.setProjectRoot(newRoot)
         selectedID = id
         notebook = nil
@@ -444,7 +466,7 @@ enum ProjectFileRenameConflict: Error {
             sendTask = nil
         }
         if let draft = draftEdit {
-            let write = writeComposer(Self.draftRequest(draft))
+            let write = writeDraft(draft, recovering: true)
             let task = Task { [weak self] in
                 do { _ = try await write.value }
                 catch { self?.alert(error) }
@@ -462,6 +484,7 @@ enum ProjectFileRenameConflict: Error {
             var request = BridgeRequest("aiNotebook")
             request.selectedBodyOnly = true
             request.root = root
+            request.directoryIdentity = directoryIdentity
             request.conversationId = id ?? selectedID
             request.preserveActiveConversation = onOpenConversation != nil
             request.initializeConversationModel = onOpenConversation != nil
@@ -509,6 +532,9 @@ enum ProjectFileRenameConflict: Error {
         }
         let previousReferences = conversation?.references
         notebook = projected
+        if replaceDraft || selectedID != nextID {
+            composerOrigin = DraftOrigin(projected.conversations.first { $0.id == nextID }?.draft ?? "")
+        }
         selectedID = nextID
         if let root, previousReferences != conversation?.references {
             pendingSourceAnnotations = conversation?.references.compactMap { reference in
@@ -536,7 +562,7 @@ enum ProjectFileRenameConflict: Error {
             guard let self, self.root == root, selectedID == conversation else { return }
             viewportWriteDelay = nil
             guard let position = view.snapshotReadingPosition() else { return }
-            writeReadingPosition(.init(root: root, conversation: conversation, position: position))
+            writeReadingPosition(.init(identity: directoryIdentity, root: root, conversation: conversation, position: position))
         }
     }
 
@@ -544,7 +570,7 @@ enum ProjectFileRenameConflict: Error {
         viewportWriteDelay?.cancel()
         viewportWriteDelay = nil
         guard let root, let conversation = selectedID, let position = view.snapshotReadingPosition() else { return }
-        writeReadingPosition(.init(root: root, conversation: conversation, position: position))
+        writeReadingPosition(.init(identity: directoryIdentity, root: root, conversation: conversation, position: position))
     }
 
     private func writeReadingPosition(_ update: ViewportWrite) {
@@ -555,6 +581,7 @@ enum ProjectFileRenameConflict: Error {
             await preceding?.value
             var request = BridgeRequest("aiReadViewport")
             request.root = update.root
+            request.directoryIdentity = update.identity
             request.conversationId = update.conversation
             request.readingPosition = update.position
             do {
@@ -572,6 +599,7 @@ enum ProjectFileRenameConflict: Error {
         for edit in edits { foldEdits[edit.turnId] = edit.after }
         var request = BridgeRequest("aiTurnFold")
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.turnFolds = edits
         saveFoldRequest(request, root: root, id: id)
@@ -585,6 +613,7 @@ enum ProjectFileRenameConflict: Error {
         }
         var request = BridgeRequest("aiHeadingFold")
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.headingFolds = edits
         saveFoldRequest(request, root: root, id: id)
@@ -634,14 +663,14 @@ enum ProjectFileRenameConflict: Error {
 
     private func draftChanged(_ text: String) {
         guard let root, let selectedID else { return }
-        let draft = DraftEdit(root: root, conversation: selectedID, text: text, preserveActive: onOpenConversation != nil)
+        let draft = DraftEdit(origin: composerOrigin, identity: directoryIdentity, root: root, conversation: selectedID, text: text, preserveActive: onOpenConversation != nil)
         draftEdit = draft
         draftTask?.cancel()
         draftTask = Task { [weak self] in
             guard let self else { return }
             do {
                 try await Task.sleep(for: .milliseconds(300))
-                let latest = try await writeComposer(Self.draftRequest(draft)).value
+                let latest = try await writeDraft(draft).value
                 guard draftEdit == draft, self.root == draft.root, selectedID == draft.conversation else { return }
                 acceptDraftSave(latest, for: draft)
             } catch is CancellationError {
@@ -652,21 +681,34 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private static func draftRequest(_ draft: DraftEdit) -> BridgeRequest {
+    private func writeDraft(_ draft: DraftEdit, recovering: Bool = false) -> Task<AINotebook, Error> {
         var request = BridgeRequest("aiDraft")
         request.selectedBodyOnly = true
         request.root = draft.root
+        request.directoryIdentity = draft.identity
         request.conversationId = draft.conversation
         request.text = draft.text
         request.preserveActiveConversation = draft.preserveActive
-        return request
+        if recovering {
+            request.recoverDraftId = draft.recovery.uuidString
+            if let conversation, conversation.id == draft.conversation {
+                request.expectedEntries = conversation.entryVersions
+            }
+        }
+        return writeComposer(request, origin: draft.origin)
     }
 
-    private func writeComposer(_ request: BridgeRequest, applying: ((AINotebook) -> Void)? = nil) -> Task<AINotebook, Error> {
+    private func writeComposer(_ request: BridgeRequest, origin: DraftOrigin? = nil, applying: ((AINotebook) -> Void)? = nil) -> Task<AINotebook, Error> {
         let previous = composerWrite
         let writing = Task<AINotebook, Error> {
             _ = await previous?.result
+            var request = request
+            if let origin { request.expectedDraft = origin.text }
             let saved: AINotebook = try await Bridge.required(request)
+            if let text = request.text, origin != nil,
+               saved.conversations.first(where: { $0.id == request.conversationId })?.draft == text {
+                origin?.text = text
+            }
             applying?(saved)
             return saved
         }
@@ -682,11 +724,21 @@ enum ProjectFileRenameConflict: Error {
         } else { notebook = latest }
     }
 
-    private func flushDraft() async throws {
+    var needsCloseSave: Bool {
+        draftEdit != nil || pendingAnnotation != nil || !pendingPractice.isEmpty ||
+            inlineReferenceScope.map { inlineDrafts[$0]?.isEmpty == false } == true
+    }
+
+    func saveBeforeClose() async throws {
+        try await flushAnnotation()
+        try await flushDraft(recovering: true)
+    }
+
+    private func flushDraft(recovering: Bool = false) async throws {
         try await flushPractice()
         draftTask?.cancel()
         if let pending = draftEdit {
-            let latest = try await writeComposer(Self.draftRequest(pending)).value
+            let latest = try await writeDraft(pending, recovering: recovering).value
             if draftEdit == pending { acceptDraftSave(latest, for: pending) }
         } else { _ = await composerWrite?.result }
     }
@@ -773,6 +825,7 @@ enum ProjectFileRenameConflict: Error {
                 request.steeringChannel = scope?.channel
                 request.turnId = scope?.turn
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.queueAction = operation
                 request.queueItemId = item
@@ -788,11 +841,13 @@ enum ProjectFileRenameConflict: Error {
                     var refresh = BridgeRequest("aiNotebook")
                     refresh.selectedBodyOnly = true
                     refresh.root = root
+                    refresh.directoryIdentity = directoryIdentity
                     refresh.conversationId = id
                     refresh.preserveActiveConversation = true
                     latest = (try? await Bridge.required(refresh)) ?? latest
                     guard queueGeneration == generation else { return }
                 }
+                if usesDraft { composerOrigin.text = "" }
                 if usesDraft, let text, view.clearDraft(ifMatching: text) {
                     draftTask?.cancel()
                     draftEdit = nil
@@ -822,6 +877,7 @@ enum ProjectFileRenameConflict: Error {
     private func recoverQueue(root: String, conversation: String) async throws -> AINotebook {
         var request = BridgeRequest("aiQueue")
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = conversation
         request.queueAction = "recover"
         return try await Bridge.required(request)
@@ -834,7 +890,7 @@ enum ProjectFileRenameConflict: Error {
 
     private func stagePractice(turn: String, edit: AIPracticeEdit) {
         guard let root, let selectedID, canEditPractice(turn) else { return }
-        let key = PracticeKey(root: root, conversation: selectedID, turn: turn, segment: edit.segmentId,
+        let key = PracticeKey(identity: directoryIdentity, root: root, conversation: selectedID, turn: turn, segment: edit.segmentId,
                               kind: edit.type, field: edit.id)
         if view.editsWaitingPracticeDuringSend { livePracticeDrafts[key] = edit.value }
         pendingPractice[key] = edit
@@ -861,6 +917,7 @@ enum ProjectFileRenameConflict: Error {
                 for (key, edit) in edits {
                     var request = BridgeRequest("aiFormUpdate")
                     request.root = key.root
+                    request.directoryIdentity = key.identity
                     request.conversationId = key.conversation
                     request.turnId = key.turn
                     request.formEdit = edit
@@ -919,6 +976,7 @@ enum ProjectFileRenameConflict: Error {
             var request = BridgeRequest("aiNotebook")
             request.selectedBodyOnly = true
             request.root = root
+            request.directoryIdentity = directoryIdentity
             request.conversationId = conversation
             request.preserveActiveConversation = onOpenConversation != nil
             result = try await Bridge.required(request)
@@ -946,6 +1004,7 @@ enum ProjectFileRenameConflict: Error {
                     if duringDiscussion && view.editsWaitingPracticeDuringSend { addedPracticeFilesDuringDiscussion = true }
                     var request = BridgeRequest("aiAttachmentAdd")
                     request.root = root
+                    request.directoryIdentity = directoryIdentity
                     request.conversationId = id
                     request.turnId = turn
                     request.formEdit = edit
@@ -1009,6 +1068,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushPractice()
                 var request = BridgeRequest(command)
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.turnId = turn
                 let value: AINotebook
@@ -1173,6 +1233,7 @@ enum ProjectFileRenameConflict: Error {
                 var request = BridgeRequest("aiNotebook")
                 request.selectedBodyOnly = true
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 let value: AINotebook = try await Bridge.required(request)
                 guard self.root == root else { return }
@@ -1255,9 +1316,14 @@ enum ProjectFileRenameConflict: Error {
                 var request = BridgeRequest(queued == nil ? "aiSend" : "aiDispatchQueued")
                 request.activeSource = source
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = conversation
                 request.preserveActiveConversation = onOpenConversation != nil
                 request.text = retryID == nil && queued == nil ? text : nil
+                if request.text != nil {
+                    request.expectedDraft = text
+                    request.expectedEntries = self.conversation?.entryVersions
+                }
                 request.turnId = retryID
                 request.queueItemId = queued?.id
                 request.profileId = profile.id
@@ -1287,6 +1353,7 @@ enum ProjectFileRenameConflict: Error {
                     if event.event == "accepted" {
                         accepted = true
                         if let turn = event.id { view.acceptLiveTurn(turn, question: event.question, redraw: event.notebook == nil) }
+                        if queued == nil && retryID == nil { composerOrigin.text = "" }
                         if let queued {
                             view.acceptQueuedMessage(queued.id)
                             view.setActivity("正在等待答复…", sending: true, pending: text.isEmpty ? "引用与附件" : text)
@@ -1325,7 +1392,7 @@ enum ProjectFileRenameConflict: Error {
                 showGradeQueuePause(wasPaused: wasPaused)
             } catch is CancellationError {
                 if let revisionReceipt {
-                    _ = await Task { try? await Self.finishRevisionReceipt(root: root, conversation: conversation,
+                    _ = await Task { [directoryIdentity] in try? await Self.finishRevisionReceipt(identity: directoryIdentity, root: root, conversation: conversation,
                                                                           receipt: revisionReceipt, text: "", endReason: "user") }.value
                 }
                 if self.root == root, queueGeneration == generation {
@@ -1345,7 +1412,7 @@ enum ProjectFileRenameConflict: Error {
                 }
             } catch {
                 if let revisionReceipt {
-                    _ = try? await Self.finishRevisionReceipt(root: root, conversation: conversation, receipt: revisionReceipt,
+                    _ = try? await Self.finishRevisionReceipt(identity: directoryIdentity, root: root, conversation: conversation, receipt: revisionReceipt,
                                                              text: error.localizedDescription, endReason: "program")
                 }
                 if self.root == root, queueGeneration == generation {
@@ -1368,6 +1435,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushAnnotation()
                 var request = BridgeRequest("aiBranch")
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.answerSelection = selection
                 request.preserveActiveConversation = onOpenConversation != nil
@@ -1412,6 +1480,7 @@ enum ProjectFileRenameConflict: Error {
     private func writeBookmark(_ request: BridgeRequest, root: String, id: String) {
         var request = request
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.preserveActiveConversation = onOpenConversation != nil
         let previous = bookmarkWrite
@@ -1496,10 +1565,11 @@ enum ProjectFileRenameConflict: Error {
         draftEdit = nil
         var request = BridgeRequest("aiAttachmentAdd")
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.text = after
         request.attachments = [input]
-        let write = writeComposer(request)
+        let write = writeComposer(request, origin: composerOrigin)
         Task { [weak self] in
             guard let self else { return }
             do {
@@ -1587,6 +1657,7 @@ enum ProjectFileRenameConflict: Error {
                     }, loadDetail: {
                         var request = BridgeRequest("aiAnnotationDetail")
                         request.root = scope.root
+                        request.directoryIdentity = scope.identity
                         request.conversationId = scope.conversation
                         request.referenceId = reference.id
                         return try await Bridge.required(request)
@@ -1626,6 +1697,7 @@ enum ProjectFileRenameConflict: Error {
             guard let drafts = inlineDrafts[scope], !drafts.isEmpty else { return }
             var request = BridgeRequest("aiAnnotationUpdate")
             request.root = scope.root
+            request.directoryIdentity = scope.identity
             request.conversationId = scope.conversation
             request.preserveActiveConversation = scope.preserveActive
             request.referenceDrafts = drafts.sorted { $0.key < $1.key }.map {
@@ -1660,6 +1732,7 @@ enum ProjectFileRenameConflict: Error {
         if let attachment { pendingAttachmentReads.insert(attachment) }
         var request = BridgeRequest(command)
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.preserveActiveConversation = onOpenConversation != nil
         configure(&request)
@@ -1765,6 +1838,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushAnnotation()
                 var request = BridgeRequest("aiAnnotationAdd")
                 request.root = projectRoot
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 // Document pins and their receiving conversation must survive the same save.
                 let document = input.kind == "source" || input.kind == "pdf"
@@ -1792,6 +1866,7 @@ enum ProjectFileRenameConflict: Error {
                 try await flushAnnotation()
                 var request = BridgeRequest("aiAnnotationDetail")
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.referenceId = reference.id
                 let detail: AIAnnotationDetail = try await Bridge.required(request)
@@ -1801,11 +1876,13 @@ enum ProjectFileRenameConflict: Error {
                 let editor = AIAnnotationEditor(detail: detail, answerTheme: Palette(dark: view.darkReadingTheme),
                                                 answerNumber: reference.readingNumber)
                 let preserveActive = onOpenConversation != nil
+                let directoryIdentity = self.directoryIdentity
+                let version = detail.entryVersion.map(DraftOrigin.init)
                 editor.onDraft = { [weak self] text, images in
-                    self?.stageAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
+                    self?.stageAnnotation(.init(version: version, identity: directoryIdentity, root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
                 }
                 editor.onDone = { [weak self] text, images in
-                    self?.finishAnnotation(.init(root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
+                    self?.finishAnnotation(.init(version: version, identity: directoryIdentity, root: root, conversation: id, id: reference.id, text: text, images: images, preserveActive: preserveActive))
                 }
                 editor.onRemove = { [weak self] in
                     self?.annotationTask?.cancel()
@@ -1908,12 +1985,18 @@ enum ProjectFileRenameConflict: Error {
         var request = BridgeRequest("aiAnnotationUpdate")
         request.preserveActiveConversation = draft.preserveActive
         request.root = draft.root
+        request.directoryIdentity = draft.identity
         request.conversationId = draft.conversation
         request.referenceId = draft.id
         request.text = draft.text
         request.referenceSelected = selected
         request.annotation = .init(kind: "update", images: draft.images)
-        return try await Bridge.required(request)
+        if let version = draft.version { request.expectedEntries = [draft.id: version.text] }
+        let result: AINotebook = try await Bridge.required(request)
+        if let next = result.conversations.first(where: { $0.id == draft.conversation })?.entryVersions?[draft.id] {
+            draft.version?.text = next
+        }
+        return result
     }
 
     private func changePermissions(anchor: NSView, step: Int? = nil) {
@@ -1945,6 +2028,7 @@ enum ProjectFileRenameConflict: Error {
     private func getRevision(root: String, id: String, turn: String) async throws -> AIRevision {
         var request = BridgeRequest("aiRevision")
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.turnId = turn
         return try await Bridge.required(request)
@@ -2071,6 +2155,7 @@ enum ProjectFileRenameConflict: Error {
             do {
                 var request = BridgeRequest("aiRevisionJoin")
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.turnId = panel.revision.turnId
                 request.revisionVersion = panel.revision.version
@@ -2101,6 +2186,7 @@ enum ProjectFileRenameConflict: Error {
             do {
                 var request = BridgeRequest("aiRevisionUndo")
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.turnId = panel.revision.turnId
                 request.revisionVersion = panel.revision.version
@@ -2132,6 +2218,7 @@ enum ProjectFileRenameConflict: Error {
             do {
                 var request = BridgeRequest(rows == nil ? "aiRevisionCancel" : "aiRevisionDelete")
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = id
                 request.turnId = panel.revision.turnId
                 request.revisionVersion = panel.revision.version
@@ -2160,6 +2247,7 @@ enum ProjectFileRenameConflict: Error {
                                  profile: AIProfile? = nil) async throws -> AIRevision {
         var request = BridgeRequest(command)
         request.root = root
+        request.directoryIdentity = directoryIdentity
         request.conversationId = id
         request.turnId = revision.turnId
         request.revisionVersion = revision.version
@@ -2298,9 +2386,10 @@ enum ProjectFileRenameConflict: Error {
     private func openRevisionHistory(source: String, turn: String, turnNumber: Int,
                                      version: String? = nil, row: String? = nil) {
         guard let root, selectedID != nil else { return }
-        let load: @MainActor (String?, String?) async throws -> AIRevisionHistoryPage = { version, row in
+        let load: @MainActor (String?, String?) async throws -> AIRevisionHistoryPage = { [directoryIdentity] version, row in
             var request = BridgeRequest("aiRevisionHistory")
             request.root = root
+            request.directoryIdentity = directoryIdentity
             request.conversationId = source
             request.turnId = turn
             request.revisionHistoryVersion = version
@@ -2347,6 +2436,7 @@ enum ProjectFileRenameConflict: Error {
         var preview = BridgeRequest("aiRevisionPropose")
         preview.projectToolMailbox = proposalMailbox?.directoryPath
         preview.root = root
+        preview.directoryIdentity = directoryIdentity
         preview.conversationId = id
         preview.turnId = turn
         preview.text = instruction
@@ -2360,6 +2450,7 @@ enum ProjectFileRenameConflict: Error {
         if let receiptID {
             var submit = BridgeRequest("aiRevisionSend")
             submit.root = root
+            submit.directoryIdentity = directoryIdentity
             submit.conversationId = id
             submit.turnId = turn
             submit.text = instruction
@@ -2369,7 +2460,7 @@ enum ProjectFileRenameConflict: Error {
             submit.revisionAnnotationIds = annotationIds
             let accepted: AIRevisionSubmission = try await Bridge.required(submit)
             try checkScope()
-            if let submittedDraft, view.clearDraft(ifMatching: submittedDraft) { draftTask?.cancel(); draftEdit = nil }
+            if let submittedDraft, view.clearDraft(ifMatching: submittedDraft) { composerOrigin.text = ""; draftTask?.cancel(); draftEdit = nil }
             preview.revisionVersion = accepted.version
             view.setActivity("等待 AI 响应", sending: true, retrying: receiptID, redrawTranscript: false)
             apply(accepted.notebook, selection: id, replaceDraft: false)
@@ -2398,7 +2489,7 @@ enum ProjectFileRenameConflict: Error {
             if proposal.changes.isEmpty {
                 if let receiptID {
                     let message = proposal.discussion ?? "第 \(number) 轮不需要修改。"
-                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID, text: message)
+                    _ = try await Self.finishRevisionReceipt(identity: directoryIdentity, root: root, conversation: id, receipt: receiptID, text: message)
                     await load(root: root, completingReply: true)
                 } else if proposal.revisionTaskId != nil {
                     if let submittedDraft { try await clearSubmittedRevisionDraft(root, id: id, instruction: submittedDraft) }
@@ -2416,7 +2507,7 @@ enum ProjectFileRenameConflict: Error {
                 break propose
             case .deny, .option:
                 if let receiptID {
-                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID,
+                    _ = try await Self.finishRevisionReceipt(identity: directoryIdentity, root: root, conversation: id, receipt: receiptID,
                                                              text: "改稿预览已关闭，保留原回答。")
                     await load(root: root, completingReply: true)
                 }
@@ -2433,6 +2524,7 @@ enum ProjectFileRenameConflict: Error {
         try checkScope()
         var save = BridgeRequest("aiRevisionApply")
         save.root = root
+        save.directoryIdentity = directoryIdentity
         save.conversationId = id
         save.turnId = turn
         save.revisionVersion = proposal.version
@@ -2451,6 +2543,7 @@ enum ProjectFileRenameConflict: Error {
             defer { mailbox.finish() }
             var review = BridgeRequest("aiRevisionReviewRelated")
             review.root = root
+            review.directoryIdentity = directoryIdentity
             review.conversationId = id
             review.turnId = turn
             review.text = proposal.reviewInstruction ?? instruction
@@ -2476,7 +2569,7 @@ enum ProjectFileRenameConflict: Error {
                 let changed = result.turns.map(String.init).joined(separator: "、")
                 let status = changed.isEmpty ? "AI 修订已写回原轮。" : "AI 修订已写回原轮及第 \(changed) 轮。"
                 if let receiptID, !changed.isEmpty {
-                    _ = try await Self.finishRevisionReceipt(root: root, conversation: id, receipt: receiptID,
+                    _ = try await Self.finishRevisionReceipt(identity: directoryIdentity, root: root, conversation: id, receipt: receiptID,
                                                              text: "已同步修改第 \(changed) 轮。")
                 }
                 await load(root: root, completingReply: true)
@@ -2493,10 +2586,11 @@ enum ProjectFileRenameConflict: Error {
         }
     }
 
-    private static func finishRevisionReceipt(root: String, conversation: String, receipt: String,
+    private static func finishRevisionReceipt(identity: String?, root: String, conversation: String, receipt: String,
                                               text: String, endReason: String? = nil) async throws -> AINotebook {
         var request = BridgeRequest("aiRevisionFinish")
         request.root = root
+        request.directoryIdentity = identity
         request.conversationId = conversation
         request.revisionReceiptId = receipt
         request.revisionReceiptEndReason = endReason
@@ -2508,8 +2602,8 @@ enum ProjectFileRenameConflict: Error {
         guard self.root == root, selectedID == id,
               view.draft.trimmingCharacters(in: .whitespacesAndNewlines) == instruction.trimmingCharacters(in: .whitespacesAndNewlines)
               else { return }
-        let empty = DraftEdit(root: root, conversation: id, text: "", preserveActive: onOpenConversation != nil)
-        _ = try await writeComposer(Self.draftRequest(empty)).value
+        let empty = DraftEdit(origin: composerOrigin, identity: directoryIdentity, root: root, conversation: id, text: "", preserveActive: onOpenConversation != nil)
+        _ = try await writeDraft(empty).value
         if view.clearDraft(ifMatching: instruction) {
             draftTask?.cancel()
             draftEdit = nil
@@ -2570,6 +2664,7 @@ enum ProjectFileRenameConflict: Error {
                 var request = BridgeRequest("aiPreference")
                 request.selectedBodyOnly = true
                 request.root = root
+                request.directoryIdentity = directoryIdentity
                 request.conversationId = conversation
                 request.preserveActiveConversation = onOpenConversation != nil
                 request.model = model

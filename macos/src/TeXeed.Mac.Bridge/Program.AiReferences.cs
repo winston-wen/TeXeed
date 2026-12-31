@@ -31,7 +31,7 @@ internal static partial class Program
             case BridgeCommand.AiAnnotationDetail:
             {
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
-                return new { Reference = ReferenceSnapshot(book, conversation, entry),
+                return new { Reference = ReferenceSnapshot(book, conversation, entry), EntryVersion = EntryVersion(entry),
                     Images = entry.HasAttachmentImages ? [] : entry.Images.ToArray(),
                     PdfPreviewImage = entry.PdfBlocks.FirstOrDefault()?.ImageBase64,
                     AdditionalPdfPreviews = entry.PdfBlocks.Skip(1).Select(block => block.ImageBase64).ToArray() };
@@ -147,6 +147,7 @@ internal static partial class Program
                     break;
                 }
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
+                CheckEntryVersions(conversation, request, all: false);
                 if (request.Text is { } text) entry.Question = ValidateDraft(text);
                 if (request.ReferenceSelected is { } selected) entry.ReferenceSelected = selected;
                 if (request.Annotation?.Images is { } images)

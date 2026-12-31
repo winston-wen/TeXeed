@@ -77,6 +77,7 @@ internal static partial class Program
         }
 
         ct.ThrowIfCancellationRequested();
+        MacWorkspaceIdentity.Check();
         try { MoveProjectFile(previous, next); }
         catch (IOException error) when (!previous.Equals(next, StringComparison.OrdinalIgnoreCase) && (File.Exists(next) || Directory.Exists(next)))
         {

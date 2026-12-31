@@ -23,20 +23,43 @@ internal static class MacWorkspaceIdentity
     [DllImport("libSystem.B.dylib", EntryPoint = "stat$INODE64")]
     private static extern int StatIntel(string path, out FileStatus status);
 
+    // Same Darwin fields and textual form as ProjectDirectoryView.identity.
+    internal static string? DirectoryIdentity(string root)
+    {
+        if (!OperatingSystem.IsMacOS()) return null;
+        var result = RuntimeInformation.ProcessArchitecture == Architecture.X64
+            ? StatIntel(root, out var status) : Stat(root, out status);
+        return result != 0 || status.Inode == 0 ? null :
+            FormattableString.Invariant($"directory:{status.Device}:{status.Inode}:{status.Seconds}:{status.Nanoseconds}");
+    }
+
+    private static readonly AsyncLocal<(string Root, string Id)?> Expected = new();
+
+    internal static void Bind(string root, string? id)
+    {
+        if (id == null) return; // Older clients did not send an identity.
+        Expected.Value = (Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), id);
+        Check();
+    }
+
+    internal static void Check()
+    {
+        if (Expected.Value is { } expected && DirectoryIdentity(expected.Root) != expected.Id)
+            throw new IOException("项目目录已移动或被替换。请保留当前草稿，重新打开原项目。");
+    }
+
     private static readonly Dictionary<string, string> Resolved = new(StringComparer.Ordinal);
 
     internal static string StorageId(string root)
     {
         root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        Check();
         lock (Resolved)
         {
             if (Resolved.TryGetValue(root, out var id)) return id;
             var legacy = AiStorage.Hash(root.ToUpperInvariant());
-            if (!OperatingSystem.IsMacOS()) return legacy;
-            var result = RuntimeInformation.ProcessArchitecture == Architecture.X64
-                ? StatIntel(root, out var status) : Stat(root, out status);
-            if (result != 0 || status.Inode == 0) return legacy;
-            var identity = AiStorage.Hash($"{status.Device}:{status.Inode}:{status.Seconds}:{status.Nanoseconds}");
+            if (DirectoryIdentity(root) is not { } directory) return legacy;
+            var identity = AiStorage.Hash(directory["directory:".Length..]);
             var folder = Path.Combine(AiStorage.Home, "directories");
             Directory.CreateDirectory(folder);
             var binding = Path.Combine(folder, identity + ".id");
@@ -89,6 +112,7 @@ internal static class MacWorkspaceIdentity
             record["Version"] ??= 1;
             record["MacStorageId"] = id;
             File.WriteAllText(temporary, record.ToJsonString());
+            Check();
             File.Move(temporary, path, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)

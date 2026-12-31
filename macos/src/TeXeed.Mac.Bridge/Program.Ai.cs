@@ -182,7 +182,13 @@ internal static partial class Program
             case BridgeCommand.AiDraft:
             {
                 var conversation = FindConversation(book, Required(request.ConversationId, "conversationId"));
-                conversation.Draft = ValidateDraft(Required(request.Text, "text"));
+                var draft = ValidateDraft(Required(request.Text, "text"));
+                if (request.ExpectedDraft != null && conversation.Draft != request.ExpectedDraft && conversation.Draft != draft)
+                {
+                    RecoverComposer(book, conversation, request, draft);
+                    break;
+                }
+                conversation.Draft = draft;
                 UpdateDraftMentions(conversation, conversation.Draft);
                 if (request.PreserveActiveConversation != true) book.ActiveConversationId = conversation.Id;
                 break;
@@ -307,6 +313,12 @@ internal static partial class Program
         {
             var book = AiStorage.Load(root);
             var conversation = FindConversation(book, conversationId);
+            if (!retrying && !dispatching)
+            {
+                if (request.ExpectedDraft != null && conversation.Draft != request.ExpectedDraft)
+                    throw new IOException("另一窗口已更改草稿，请核对后再发送。");
+                CheckEntryVersions(conversation, request, all: true);
+            }
             sendPermission = conversation.Permission;
             AiFollowUpQueue? queue = null;
             AiFollowUpMessage? queued = null;
@@ -518,6 +530,54 @@ internal static partial class Program
     private static AiConversation FindConversation(AiNotebook book, string id) => book.Conversations.FirstOrDefault(conversation => conversation.Id == id)
         ?? throw new InvalidOperationException("找不到该 AI 会话，请重新打开会话列表。");
 
+    // The token covers the original quotation, selection, images and opaque
+    // attachment metadata. No attachment bytes are sent back to the UI.
+    private static string EntryVersion(AiEntry entry) => AiStorage.Hash(JsonSerializer.Serialize(entry));
+
+    private static void CheckEntryVersions(AiConversation conversation, BridgeRequest request, bool all)
+    {
+        if (request.ExpectedEntries is not { } versions) return;
+        if ((all && versions.Count != conversation.Entries.Count) ||
+            versions.Any(pair => conversation.Entries.FirstOrDefault(item => item.Id == pair.Key) is not { } entry ||
+                EntryVersion(entry) != pair.Value))
+            throw new IOException("另一窗口已修改引用或附件。请保留当前窗口并核对内容。");
+    }
+
+    // Called with the notebook lock held. Never replay a stale notebook or
+    // copy transcript, queue, branch or practice state into a recovery draft.
+    private static void RecoverComposer(AiNotebook book, AiConversation source, BridgeRequest request, string text)
+    {
+        if (!Guid.TryParse(request.RecoverDraftId, out var id))
+            throw new IOException("另一窗口已更改草稿。本窗口的内容仍在编辑框中，关闭时将保留草稿副本。");
+        var key = id.ToString("N");
+        var previous = book.Conversations.FirstOrDefault(c => c.Id == key);
+        if (previous != null)
+        {
+            if (previous.Draft == text && previous.Permission == AiPermission.ReadOnly) return;
+            throw new IOException("草稿副本已更改，请保留窗口并核对两个版本。");
+        }
+        CheckEntryVersions(source, request, all: false);
+        var requested = request.ExpectedEntries ?? new();
+        var entries = source.Entries.Where(e => requested.ContainsKey(e.Id)).ToList();
+        if (entries.Count != requested.Count || entries.Any(e => !e.CanRemoveReference ||
+            e.AttachmentFormOrigin.Length != 0 || e.State != "待提交" || e.SentReferencePart.HasValue ||
+            e.SentAttachmentPart.HasValue || e.HasUnresolvedAttachmentMetadata))
+            throw new IOException("引用或表单已变化，无法单独保存草稿。请保留窗口并核对内容。");
+        if (text.Length == 0 && entries.Count == 0) return;
+        var copy = new AiConversation
+        {
+            Id = key, Title = "草稿副本 · " + source.Title, Permission = AiPermission.ReadOnly, Draft = text
+        };
+        foreach (var entry in entries)
+        {
+            var item = entry.Snapshot();
+            item.Id = Guid.NewGuid().ToString("N");
+            item.Selected = item.ReferenceSelected = item.AttachmentSelected = false;
+            copy.Entries.Add(item);
+        }
+        book.Conversations.Add(copy);
+    }
+
     private static string ValidateDraft(string text) => text.Length <= MaximumDraftLength ? text
         : throw new ArgumentException("AI 草稿最多 20 万字符。");
 
@@ -562,6 +622,7 @@ internal static partial class Program
             Children = BranchLinks(book, conversation),
             References = PendingReferences(book, conversation),
             Attachments = AttachmentSnapshot(conversation),
+            EntryVersions = conversation.Entries.ToDictionary(e => e.Id, EntryVersion),
             FollowUps = FollowUpSnapshot(conversation),
             Turns = conversation.Turns.Select(turn => TurnSnapshot(book, conversation, turn,
                 conversation.Id == (renderedConversationId ?? book.ActiveConversationId))).ToArray()

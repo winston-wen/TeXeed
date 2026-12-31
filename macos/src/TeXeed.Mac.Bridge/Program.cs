@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TeXeed.Core;
+using TeXeed.App.AI;
 
 namespace TeXeed.Mac.Bridge;
 
@@ -45,6 +46,17 @@ internal static partial class Program
 
     private static async Task<object?> ExecuteAsync(BridgeRequest request, BridgeOutput? output, CancellationToken ct)
     {
+        if (request.DirectoryIdentity != null)
+            MacWorkspaceIdentity.Bind(Required(request.Root, "root"), request.DirectoryIdentity);
+        // Serialize the disk read, comparison and replacement across Mac windows.
+        // AI sends acquire their own notebook lock and dispatch file operations separately.
+        using var mutation = request.Root is { } root && request.Command is BridgeCommand.Save
+            or BridgeCommand.RenameProjectFile or BridgeCommand.SetProjectName or BridgeCommand.AiProjectCreate
+            or BridgeCommand.Compile
+            ? await MacAiProfiles.LockAsync(Path.Combine(AiStorage.Home, "directories",
+                AiStorage.Hash(MacWorkspaceIdentity.DirectoryIdentity(root) ?? Path.GetFullPath(root)) + ".write-lock"), ct)
+            : null;
+        MacWorkspaceIdentity.Check();
         if (request.Command == BridgeCommand.Detect) return CompileService.DetectTools();
         if (request.Command == BridgeCommand.SourceMatches) return FindSourceMatches(request, ct);
         if (request.Command == BridgeCommand.Format) return new { text = LatexFormatter.Format(Required(request.Text, "text")) };
@@ -111,7 +123,8 @@ internal static partial class Program
         {
             IsolateEntryOutputs = request.IsolateEntryOutputs
         };
-        if (request.Command == BridgeCommand.Open) TeXeed.App.AI.MacWorkspaceIdentity.Index(project.Root);
+        MacWorkspaceIdentity.Check();
+        if (request.Command == BridgeCommand.Open) MacWorkspaceIdentity.Index(project.Root);
         var settings = request.Settings ?? new AppSettings();
         var changeContents = request.Contents;
         var retained = request.RetainedPaths ?? [];
@@ -134,7 +147,7 @@ internal static partial class Program
 
     private static object Snapshot(TexProject project) => new
     {
-        project.Root, project.MainPath, project.Name, project.ConfiguredName, project.DocumentTitle, project.IsMarkdown,
+        project.Root, DirectoryIdentity = MacWorkspaceIdentity.DirectoryIdentity(project.Root), project.MainPath, project.Name, project.ConfiguredName, project.DocumentTitle, project.IsMarkdown,
         project.IsolateEntryOutputs, project.Warnings, project.Files, Index = DocumentIndex(project)
     };
 
@@ -191,6 +204,7 @@ internal static partial class Program
                 throw new IOException($"文件已被其他程序修改。请先重新载入，避免覆盖更改：{file.RelativePath}");
             changes.Add(fullPath, Required(change.Content, "content"));
         }
+        MacWorkspaceIdentity.Check();
         var saved = await service.SaveAsync(project with { Files = project.Files.Concat(detached).ToArray() }, changes, ct);
         return await KeepFilesAsync(service, saved, retainedPaths.Concat(changes.Keys), ct);
     }
@@ -239,6 +253,10 @@ internal static partial class Program
         public required BridgeCommand Command { get; init; }
         public string? MainPath { get; init; }
         public string? Root { get; init; }
+        public string? DirectoryIdentity { get; init; }
+        public string? ExpectedDraft { get; init; }
+        public string? RecoverDraftId { get; init; }
+        public Dictionary<string, string>? ExpectedEntries { get; init; }
         public string? Path { get; init; }
         public string[]? RetainedPaths { get; init; }
         public bool IsolateEntryOutputs { get; init; }

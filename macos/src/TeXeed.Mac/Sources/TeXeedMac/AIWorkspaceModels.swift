@@ -518,6 +518,7 @@ struct AIConversation: Decodable {
     let lastSentAt: String?
     var references: [AIReference]
     var attachments: [AIAttachment]
+    var entryVersions: [String: String]?
     let children: [AIBranchLink]
     var bookmarks: [AIBookmark]?
     var bookmarkSort: String?
@@ -700,6 +701,7 @@ struct AIRevisionDraftState: Decodable {
 }
 
 struct AIAnnotationDetail: Decodable {
+    var entryVersion: String?
     let reference: AIReference
     let images: [AIPastedQuoteImage]
     let pdfPreviewImage: String?
