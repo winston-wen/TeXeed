@@ -55,6 +55,12 @@ scripts/publish-macos.sh --app artifacts/macos/TeXeed.app
 
 正式发布更新固定安装路径 `~/Applications/TeXeed.app`，保留旧版应用，并注册同一应用身份 `TeXeed.Desktop`。若程序坞已经固定 TeXeed，发布脚本刷新原固定项的路径和书签，不改变位置或其他项目，也不会新建固定项。程序坞有变化时会短暂重载；单独验证可用 `/usr/bin/python3 scripts/update-macos-dock.py --app "$HOME/Applications/TeXeed.app" --check`。如果旧版仍在运行，先保存并正常退出，再从程序坞打开新版；发布脚本不会强行关闭编辑器。
 
+同一路径更换图标时，程序坞可能沿用原固定项缓存的图像。自 0.7.183（444）起，正式发布的 --refresh 根据 TeXeed.icns 内容计算程序坞固定项的数值标识，避开零和其他应用正在使用的标识。只更新原有的 TeXeed 项，保留位置及其他属性。再次安装相同图标时标识不变。--check 只读取设置。验收时同时检查屏幕上的实际图标，启动后与退出后各看一次。
+
+在 macos 目录运行 python3 tests/TeXeed.Mac.Tests/update_macos_dock.py 验证同路径刷新、重复安装、标识冲突和未固定情形。python3 tests/TeXeed.Mac.Tests/macos_publish.py --built-app artifacts/macos/TeXeed.app 在临时目录验证签名、版本、运行中拒绝替换及安装失败回滚。两组均由 Mac CI 运行，不操作真实程序坞。
+
+发布版本标签时，单独推送 macos-vX.Y.Z。另行推送功能标签。GitHub 对一次推送超过三个标签的操作[不产生标签推送事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)，须检查匹配版本标签的工作流及实际发布制品。
+
 固定身份仅用于本机发布。外层签名由应用标识与固定证书共同校验；它不同于每版都变的临时签名，不需要把证书加入系统信任。密钥保存在当前用户的独立签名钥匙串中。构建只在签名期间解锁，之后重新锁定。发布前核对新旧应用身份，避免误装临时签名版本而重置授权。签名库与解锁凭据不提交到 Git，也不随应用分发；勿把已配置的固定身份随意删除或替换。
 
 从旧临时签名版切到固定签名的第一回，原先保存在「登录」钥匙串里的 ChatGPT 授权或 API 密钥可能仍需要确认；这是对新身份的一次迁移，每个旧项目的许可由 macOS 分开管辖。认准是自己安装的 TeXeed，再选择「始终允许」。不删除或迁移原有令牌，不关闭钥匙串保护，也不把该系统对话框强制换成 Touch ID。以后同身份升级无需因版本变化反复确认，单独锁住钥匙串或撤销许可不在此限。
