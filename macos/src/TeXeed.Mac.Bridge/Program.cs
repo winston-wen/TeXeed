@@ -12,6 +12,14 @@ internal static partial class Program
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
     };
+    [DllImport("libSystem.B.dylib", EntryPoint = "getppid")]
+    private static extern int ParentId();
+
+    // The app closes stdin immediately after writing one request. EOF is not
+    // a cancellation signal. Watch the original parent only for native streams.
+    private static bool LostStreamHost() => OperatingSystem.IsMacOS() &&
+        int.TryParse(Environment.GetEnvironmentVariable("TEXEED_STREAM_HOST"), out var pid) && pid > 1 && ParentId() != pid;
+
     public static async Task Main()
     {
         using var cancellation = new CancellationTokenSource();
@@ -30,6 +38,10 @@ internal static partial class Program
             var request = await JsonSerializer.DeserializeAsync<BridgeRequest>(Console.OpenStandardInput(), Json, cancellation.Token)
                 ?? throw new ArgumentException("缺少 TeXeed 请求。");
             if (request.Stream) output = new BridgeOutput(Json);
+            if (request.Stream && LostStreamHost()) throw new OperationCanceledException();
+            await using var host = request.Stream && Environment.GetEnvironmentVariable("TEXEED_STREAM_HOST") != null
+                ? new Timer(_ => { if (LostStreamHost()) cancellation.Cancel(); }, null, 1000, 1000)
+                : null;
             response = new(true, await ExecuteAsync(request, output, cancellation.Token), null);
         }
         catch (OperationCanceledException)

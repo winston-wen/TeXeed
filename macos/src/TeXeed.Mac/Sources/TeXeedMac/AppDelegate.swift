@@ -1070,12 +1070,12 @@ import UniformTypeIdentifiers
             previews[index].selected = previews[index].path == primaryPreviewEntry
         }
         if aiTabOpen {
-            previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI))
+            previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI, activity: implicitAI.tabActivity))
         }
         previews += conversationOrder.compactMap { id in
             guard let tab = conversationTabs[id] else { return nil }
             let key = Self.conversationKey(id)
-            return .init(path: key, title: tab.title, selected: key == focusedWorkspaceTab, tooltip: tab.title, isConversation: true)
+            return .init(path: key, title: tab.title, selected: key == focusedWorkspaceTab, tooltip: tab.title, isConversation: true, activity: tab.controller.tabActivity)
         }
         if aiSettingsTabOpen {
             previews.append(.init(path: Self.aiSettingsTab, title: "AI 设置", selected: showingAISettings))
@@ -1681,7 +1681,7 @@ import UniformTypeIdentifiers
                     input.isEditable = true
                     confirm.isEnabled = true
                     cancel.isEnabled = true
-                    sheet.makeFirstResponder(input)
+                    _ = sheet.makeFirstResponder(input)
                 }
             }
         }
@@ -2918,7 +2918,7 @@ import UniformTypeIdentifiers
         relationshipRead = Task { [weak self] in
             guard let self else { return }
             do {
-                let metadata = try await AIConversationRelation.read(root: root)
+                let metadata = try await AIConversationRelation.read(root: root, identity: state.entry?.project.directoryIdentity)
                 guard !Task.isCancelled, state.entry?.project.root == root else { return }
                 let available = Set(metadata.map(\.id))
                 let removed = relationshipOrder.filter { Self.relationshipID(for: $0).map(available.contains) != true }

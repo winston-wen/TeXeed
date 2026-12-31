@@ -504,14 +504,14 @@ async function checkCaretBlink(page,editor,dir){
   const confirm=decision.locator('xpath=ancestor::article[1]').getByRole('button',{name:'确认并继续',exact:true});
   assert.match(await decision.textContent(),/原句/);
   await decision.locator('textarea').fill('按提示恢复。');await confirm.click();
-  await page.locator('.thinking-dot').waitFor();
+  await page.locator('#thread .thinking-dot').waitFor();
   await page.reload();
   await decision.filter({hasText:/什么文字/}).waitFor();
   assert.match(await decision.textContent(),/什么文字/);
-  assert.equal(await page.locator('.thinking-dot').count(),1);
+  assert.equal(await page.locator('#thread .thinking-dot').count(),1);
   assert.match(await page.locator('.decision-record').innerText(),/按提示恢复。/);
   await decision.locator('textarea').fill('核对提示后恢复密钥。');await confirm.click();
-  await page.locator('.thinking-dot').waitFor({state:'detached'});
+  await page.locator('#thread .thinking-dot').waitFor({state:'detached'});
   assert.match(await page.locator('#up .answer').innerText(),/核对提示后恢复密钥/);
   assert.deepEqual(await page.evaluate(()=>current().turns[0].readingRevisions.map(v=>v.author)),['用户','AI']);
   await readingAction('up','编辑历史');

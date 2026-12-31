@@ -243,7 +243,7 @@ internal static partial class Program
             else
             {
                 using var connection = new AiConnection(profile, bearer);
-                models = (await connection.ModelsAsync(ct)).Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal)).ToArray();
+                models = (await connection.ModelsAsync(ct, synchronizeDefaults)).Where(model => bearer.Length == 0 || !model.Id.Contains(bearer, StringComparison.Ordinal)).ToArray();
             }
             var visible = models.Select(model => new
                 {
@@ -494,7 +494,7 @@ internal static partial class Program
         if (turn.Answer.StartsWith(incomplete, StringComparison.Ordinal) ||
             turn.Segments.Any(segment => segment.Kind == "final"))
             return turn.Answer;
-        var content = string.Join("\n", turn.Segments.Where(segment => segment.Kind == "text" || segment.Id == "failure")
+        var content = string.Join("\n", turn.Segments.Where(segment => segment.Kind == "text")
             .Select(segment => segment.Text));
         if (string.IsNullOrWhiteSpace(content)) content = turn.Answer;
         return content.Length == 0 ? incomplete : incomplete + "\n" + content;

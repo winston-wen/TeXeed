@@ -199,6 +199,34 @@ private enum Probe {
         let input = try activate()
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
+        #if PARITY_TABLE
+        let cell = try require(input as? CurrencyTextView, "Missing live cell editor")
+        let keyboard = NSTextInputContext.current?.selectedKeyboardInputSource
+        let missing = NSRange(location: NSNotFound, length: 0)
+        let originalCurrency = CurrencyInput.enabled
+        CurrencyInput.enabled = true
+        cell.setSelectedRange(NSRange(location: cell.string.utf16.count, length: 0))
+        cell.insertText("￥", replacementRange: missing)
+        for (text, code) in [("x",7), ("_",27), ("2",19)] {
+            try check(cell.inMarkdownMath(cell.selectedRange()), "cell formula ended before its delimiter")
+            let press = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: UInt16(code))!
+            window.sendEvent(press)
+        }
+        pasteboard.setString("中文，￥", forType: .string)
+        try check(cell.readSelection(from: pasteboard), "cell formula paste")
+        cell.insertText("$", replacementRange: missing)
+        try check(cell.string == "表格选择$x_2中文，￥$" && !cell.inMarkdownMath(cell.selectedRange()), "cell formula paste or exit: " + cell.string)
+        cell.setMarkedText("zhong", selectedRange: NSRange(location: 5, length: 0), replacementRange: missing)
+        try check(cell.hasMarkedText(), "composition did not start after cell formula")
+        cell.insertText("中", replacementRange: missing)
+        try check(!cell.hasMarkedText() && cell.string.hasSuffix("$中") &&
+                  keyboard == NSTextInputContext.current?.selectedKeyboardInputSource, "marked input not restored")
+        cell.insertText("", replacementRange: NSRange(location: 4, length: cell.string.utf16.count - 4))
+        CurrencyInput.enabled = originalCurrency
+        pasteboard.clearContents()
+        #endif
         input.setSelectedRange(NSRange(location: 0, length: 2))
         let types = input.writablePasteboardTypes
         let written = input.writeSelection(to: pasteboard, types: types)

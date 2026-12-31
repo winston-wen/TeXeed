@@ -787,6 +787,7 @@ enum WorkspaceTabLocation: Hashable {
         var showsPreview: Bool? = nil
         var isSource = false
         var isConversation = false
+        var activity: PDFDockTab.Activity? = nil
 
         var key: String { isSource ? "texeed://source:" + path : path }
     }
@@ -2115,7 +2116,8 @@ enum WorkspaceTabLocation: Hashable {
             chip.layer?.cornerRadius = 4
             let tab = PDFDockTab(path: item.key, title: item.title, tooltip: item.tooltip ?? item.path,
                                  changed: item.changed)
-            tab.setTitleColor(item.selected ? palette.accent : palette.muted)
+            tab.bindActivity(item.activity)
+            tab.setTitleColor(item.selected ? palette.accent : palette.muted, lamp: palette.thinking)
             tab.activate = { selection(item.key) }
             if item.isConversation {
                 tab.onDoubleClick = { [weak self] in self?.onRenameConversationTab?(item.key) }

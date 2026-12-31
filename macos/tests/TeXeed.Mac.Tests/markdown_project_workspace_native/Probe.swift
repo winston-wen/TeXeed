@@ -195,6 +195,13 @@ import Darwin
         switch phase {
         #if DIRECTORY_WORKSPACE
         case "directory":
+            window.contentView?.layoutSubtreeIfNeeded()
+            let footer = try require(views(window.contentView).compactMap { $0 as? SourceStatusLabel }
+                .first { !$0.isHiddenOrHasHiddenAncestor && $0.stringValue.hasSuffix("Markdown") }, "Missing language")
+            let line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(footer.stringValue,
+                                                                                        size: 11, ink: .labelColor))
+            try check(footer.bounds.width >= CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)),
+                      "Markdown status text truncated despite available space")
             try check(window.title == "project — TeXeed", "Default folder title missing: " + window.title)
             let bar = try require(window.standardWindowButton(.closeButton)?.superview, "No title bar")
             let point = bar.convert(NSPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)

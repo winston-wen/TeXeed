@@ -1,19 +1,17 @@
 import AppKit
 
 @MainActor final class AIBookmarkShelf: NSView {
-    private static let ballSize: CGFloat = 36
-    private let ball = AIBookmarkBall(frame: .zero)
+    private let button = AIBookmarkButton(frame: .zero)
     private var panel: AIBookmarkPanel?
     private var monitor: Any?
     private var conversation: AIConversation?
     private var liveTurn: String?
-    private var ballOrigin: NSPoint?
     private var sort = "document"
     private var palette = Palette(dark: true)
     weak var workspace: AIWorkspaceView?
     var onOpen: ((AIBookmark) -> Void)?
     var onEdit: ((AIBookmarkAction) -> Void)?
-    var keyboardButton: NSButton { ball }
+    var keyboardButton: NSButton { button }
 
     override var isFlipped: Bool { true }
 
@@ -21,12 +19,10 @@ import AppKit
         super.init(frame: frameRect)
         clipsToBounds = true
         isHidden = true
-        ball.target = self
-        ball.action = #selector(toggle)
-        ball.fire = { [weak self] in self?.toggle() }
-        ball.onClick = { [weak self] in self?.toggle() }
-        ball.onDrag = { [weak self] delta, ended in self?.dragBall(delta, ended: ended) }
-        addSubview(ball)
+        button.cancel = { [weak self] in self?.dismiss() }
+        button.target = self
+        button.action = #selector(toggle)
+        button.fire = { [weak self] in self?.toggle() }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -52,10 +48,9 @@ import AppKit
         conversation = value
         self.liveTurn = liveTurn
         isHidden = value == nil
+        button.isHidden = isHidden
         if previous?.id != value?.id {
             dismiss()
-            dragOrigin = nil
-            ballOrigin = nil
             needsLayout = true
         }
         if previous?.id != value?.id || previous?.bookmarkSort != value?.bookmarkSort {
@@ -70,7 +65,7 @@ import AppKit
 
     func applyTheme(_ palette: Palette) {
         self.palette = palette
-        ball.applyTheme(palette)
+        button.applyTheme(palette)
         panel?.applyTheme(palette)
     }
 
@@ -96,7 +91,7 @@ import AppKit
                     // The shelf starts below the navigation bar. Observe its whole pane
                     // before forwarding the original press to the newly targeted control.
                     if let workspace, workspace.bounds.contains(workspace.convert(event.locationInWindow, from: nil)),
-                       !ball.containsPoint(point), !panel.frame.contains(point) {
+                       !button.bounds.contains(button.convert(point, from: self)), !panel.frame.contains(point) {
                         if panel.containsFocus(window.firstResponder) { window.makeFirstResponder(nil) }
                         dismiss()
                     }
@@ -111,13 +106,13 @@ import AppKit
         if let monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }
         panel?.closeOrder()
         panel?.isHidden = true
-        if focusBall { window?.makeFirstResponder(ball) }
+        if focusBall { window?.makeFirstResponder(button) }
     }
 
     func moveFocusInPanel(reverse: Bool, reader: NSView) -> Bool {
         guard let panel, !panel.isHidden else { return false }
         if !reverse {
-            if window?.firstResponder === ball { return panel.enterSearch() }
+            if window?.firstResponder === button { return panel.enterSearch() }
             if panel.canLeaveOrder { return window?.makeFirstResponder(reader) == true }
         }
         return panel.moveFocusFromOrder(reverse:reverse) || panel.traverseList(reverse:reverse, reader:reader)
@@ -197,45 +192,18 @@ import AppKit
         }.map(\.element)
     }
 
-    private var travel: NSSize {
-        NSSize(width: max(0, bounds.width - Self.ballSize), height: max(0, bounds.height - Self.ballSize))
-    }
-
     private func position() {
-        // A hidden split may briefly be smaller than the ball. Do not commit a
-        // zero travel range before the pane has a usable viewport.
-        guard bounds.width >= Self.ballSize, bounds.height >= Self.ballSize, let conversation else { return }
-        let travel = self.travel
-        let origin = ballOrigin ?? NSPoint(x: travel.width * min(1, max(0, conversation.bookmarkBallX ?? 0.98)),
-                                           y: travel.height * min(1, max(0, conversation.bookmarkBallY ?? 0.45)))
-        let point = NSPoint(x: min(travel.width, max(0, origin.x)), y: min(travel.height, max(0, origin.y)))
-        ballOrigin = point
-        ball.frame = NSRect(origin: NSPoint(x:point.x + 3, y:point.y), size: NSSize(width: Self.ballSize, height: Self.ballSize))
         guard let panel, !panel.isHidden else { return }
         let width = max(0, min(360, bounds.width - 8))
         let height = max(0, min(panel.contentHeight, bounds.height - 8))
-        let left = point.x - width - 8
-        let x = left >= 4 ? left : min(point.x + Self.ballSize + 8, max(4, bounds.width - width - 4))
-        panel.frame = NSRect(x: max(0, x), y: min(point.y, max(0, bounds.height - height)), width: width, height: height)
-    }
-
-    private var dragOrigin: NSPoint?
-
-    private func dragBall(_ delta: NSPoint, ended: Bool) {
-        let start = dragOrigin ?? ballOrigin ?? .zero
-        dragOrigin = ended ? nil : start
-        dismiss()
-        ballOrigin = NSPoint(x: start.x + delta.x, y: start.y + delta.y)
-        position()
-        if ended, let ballOrigin {
-            let travel = self.travel
-            onEdit?(.move(.init(x: travel.width > 0 ? ballOrigin.x / travel.width : 0,
-                                y: travel.height > 0 ? ballOrigin.y / travel.height : 0)))
-        }
+        let trailing = convert(button.bounds, from: button).maxX
+        panel.frame = NSRect(x: max(4, min(bounds.width - 4, trailing) - width),
+                             y: 4, width: width, height: height)
     }
 }
 
-@MainActor private final class AIBookmarkBall: ActionButton, AIItemsFocusable {
+@MainActor private final class AIBookmarkButton: ActionButton, AIItemsFocusable {
+    var cancel: (() -> Void)?
     var keyboardFocus = false { didSet { needsDisplay = true } }
     private var focusInk = NSColor.labelColor
     override func resignFirstResponder() -> Bool {
@@ -243,8 +211,6 @@ import AppKit
         keyboardFocus = false
         return true
     }
-    var onClick: (() -> Void)?
-    var onDrag: ((NSPoint, Bool) -> Void)?
     override var handlesKeyboardActivation: Bool { true }
 
     override init(frame frameRect: NSRect) {
@@ -257,37 +223,14 @@ import AppKit
         setAccessibilityIdentifier("TeXeed.AIBookmarkBall")
         wantsLayer = true
         focusRingType = .none
-        layer?.cornerRadius = 18
-        layer?.borderWidth = 1
     }
 
     required init?(coder: NSCoder) { nil }
 
     override var acceptsFirstResponder: Bool { isEnabled }
-    func containsPoint(_ point: NSPoint) -> Bool {
-        let dx = point.x - frame.midX, dy = point.y - frame.midY
-        return dx * dx + dy * dy <= frame.width * frame.width / 4
-    }
-
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        containsPoint(point) ? super.hitTest(point) : nil
-    }
-
-    override func resetCursorRects() {
-        // AppKit cursor rectangles are axis-aligned. Cover only the circle at backing resolution.
-        let scale = window?.backingScaleFactor ?? 1
-        let step = 1 / scale
-        let radius = bounds.width / 2
-        for y in stride(from: bounds.minY, to: bounds.maxY, by: step) {
-            let dy = y + step / 2 - bounds.midY
-            let half = sqrt(max(0, radius * radius - dy * dy))
-            addCursorRect(NSRect(x: bounds.midX - half, y: y, width: half * 2, height: step), cursor: .pointingHand)
-        }
-    }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
     func applyTheme(_ palette: Palette) {
-        layer?.backgroundColor = palette.panel.cgColor
-        layer?.borderColor = palette.guide.cgColor
         focusInk = palette.chatInk
         contentTintColor = palette.chatMuted
         needsDisplay = true
@@ -318,23 +261,13 @@ import AppKit
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard isEnabled, let window else { return }
         keyboardFocus = false
-        let start = event.locationInWindow
-        var moved = false
-        window.trackEvents(matching: [.leftMouseUp, .leftMouseDragged], timeout: .greatestFiniteMagnitude,
-                           mode: .eventTracking) { next, stop in
-            guard let next else { stop.pointee = true; return }
-            let point = next.locationInWindow
-            let delta = NSPoint(x: point.x - start.x, y: start.y - point.y)
-            if next.type == .leftMouseUp {
-                stop.pointee = true
-                if moved { onDrag?(delta, true) }
-                else if bounds.contains(convert(point, from: nil)) { onClick?() }
-            } else if moved || abs(delta.x) >= 4 || abs(delta.y) >= 4 {
-                moved = true
-                onDrag?(delta, false)
-            }
+        guard let window, isEnabled else { return }
+        // Keep the composer as first responder when toggled with a pointer.
+        window.trackEvents(matching: [.leftMouseUp], timeout: .greatestFiniteMagnitude, mode: .eventTracking) { event, stop in
+            stop.pointee = true
+            if let event, bounds.contains(convert(event.locationInWindow, from: nil)) { fire?() }
+            else { cancel?() }
         }
     }
 }

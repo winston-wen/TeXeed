@@ -4,6 +4,7 @@ import ImageIO
 struct AIAttachmentThumbnailScope: Equatable {
     let root: String
     let conversationId: String
+    var directoryIdentity: String? = nil
 }
 
 struct AIAttachmentThumbnailSource: Decodable, Sendable {

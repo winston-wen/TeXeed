@@ -46,7 +46,7 @@ import ImageIO
     private var decoding = false
     private var timer: Timer?
     private weak var reader: NSView?
-    private var regions = Set<NSRect>()
+    private var regions = [NSRect]()
     weak var zoom: NSImageView?
     private(set) var index = 0
     var scheduled: Bool { timer != nil || decoding }
@@ -66,7 +66,7 @@ import ImageIO
     func display(in view: NSView, rect: NSRect) {
         guard !finished else { return }
         reader = view
-        regions.insert(rect)
+        if !regions.contains(rect) { regions.append(rect) }
         schedule()
     }
 

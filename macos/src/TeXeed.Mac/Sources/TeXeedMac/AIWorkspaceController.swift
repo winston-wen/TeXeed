@@ -30,7 +30,14 @@ enum ProjectFileRenameConflict: Error {
         let field: String
     }
     private var composerWrite: Task<AINotebook, Error>?
-    private var sendTask: Task<Void, Never>?
+    let tabActivity = PDFDockTab.Activity()
+    private var sendTask: Task<Void, Never>? {
+        didSet { updateTabActivity() }
+    }
+
+    private func updateTabActivity() {
+        tabActivity.active = sendTask != nil || conversation?.turns.contains { $0.form?.state == .waiting } == true
+    }
     private var queueTask: Task<Void, Never>?
     private var steering: SteeringScope?
 
@@ -176,6 +183,7 @@ enum ProjectFileRenameConflict: Error {
 
     private struct InlineReferenceEdit {
         var text: String
+        var expected: String?
         var images: [AIInlineImageEdit] = []
         var selected: Bool?
         var revision = UUID()
@@ -398,6 +406,7 @@ enum ProjectFileRenameConflict: Error {
         queuedReveal = nil
         notebook = nil
         pendingSourceAnnotations.removeAll(keepingCapacity: false)
+        tabActivity.active = false
         view.show(nil)
     }
 
@@ -550,6 +559,7 @@ enum ProjectFileRenameConflict: Error {
             view.reveal(queuedReveal.anchor, owner: queuedReveal.owner, moveFocus: !queuedReveal.focusWorkspace,
                         preserveSelection: queuedReveal.preserveSelection)
         }
+        updateTabActivity()
         onNotebookChange?(value)
         if previousReferences != conversation?.references { onPinsChanged?() }
     }
@@ -1601,7 +1611,7 @@ enum ProjectFileRenameConflict: Error {
 
     private func refreshEntries(opening: Bool = false) {
         guard let entriesKind, let conversation, let scope = inlineReferenceScope, opening || itemsPopover.isShown else { return }
-        let listScope = AIAttachmentThumbnailScope(root: scope.root, conversationId: scope.conversation)
+        let listScope = AIAttachmentThumbnailScope(root: scope.root, conversationId: scope.conversation, directoryIdentity: scope.identity)
         if entriesKind == "attachment" {
             entriesController.display(scope: listScope, attachments: conversation.attachments.map { item in
                 let rows = (item.rows ?? []).map { row in
@@ -1669,7 +1679,7 @@ enum ProjectFileRenameConflict: Error {
     private func stageInlineReference(_ scope: InlineReferenceScope, id: String, text: String,
                                       image: AIInlineImageEdit?, confirm: Bool) {
         guard inlineReferenceScope == scope else { return }
-        var draft = inlineDrafts[scope]?[id] ?? InlineReferenceEdit(text: text)
+        var draft = inlineDrafts[scope]?[id] ?? InlineReferenceEdit(text: text, expected: conversation?.entryVersions?[id])
         draft.text = text
         if let image { draft.images.append(image) }
         if confirm { draft.selected = true }
@@ -1700,6 +1710,7 @@ enum ProjectFileRenameConflict: Error {
             request.directoryIdentity = scope.identity
             request.conversationId = scope.conversation
             request.preserveActiveConversation = scope.preserveActive
+            request.expectedEntries = drafts.compactMapValues(\.expected)
             request.referenceDrafts = drafts.sorted { $0.key < $1.key }.map {
                 .init(id: $0.key, text: $0.value.text, imageEdits: $0.value.images, selected: $0.value.selected)
             }
@@ -1712,6 +1723,7 @@ enum ProjectFileRenameConflict: Error {
                     if current.revision == justSaved.revision { inlineDrafts[scope]?[id] = nil }
                     else {
                         // The later edit keeps its text and only the images not acknowledged by this batch.
+                        current.expected = saved.conversations.first { $0.id == scope.conversation }?.entryVersions?[id]
                         current.images.removeFirst(justSaved.images.count)
                         if current.selected == justSaved.selected { current.selected = nil }
                         inlineDrafts[scope]?[id] = current

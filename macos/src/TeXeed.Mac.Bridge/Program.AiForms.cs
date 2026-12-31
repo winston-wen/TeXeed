@@ -339,7 +339,7 @@ internal static partial class Program
         var fresh = result.Segments.ToArray();
         foreach (var segment in fresh)
         {
-            if (segment.Id == "failure") segment.Text = result.Reason == "user" ? "已停止继续本轮。" : "本轮未完成：" + segment.Text;
+            if (segment.Id == "failure" && result.Reason == "user") segment.Text = "已停止继续本轮。";
             segment.Id = running.InputAttemptId + "-" + segment.Id;
         }
         var combined = running.Segments.Concat(fresh).ToList();
@@ -399,6 +399,7 @@ internal static partial class Program
         var grading = (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal);
         string? reason = null;
         string? failure = null;
+        var advice = "";
         AiContextUsage? usage = null;
         AiContextMemory? memory = null;
         void ObserveUsage(AiContextUsage measured)
@@ -427,13 +428,20 @@ internal static partial class Program
                     },
                     revisionTools: revisionTools, revisionNotice: revisionNotice, sendPermission: sendPermission);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { reason = "user"; failure = "已停止。"; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            var interrupted = LostStreamHost();
+            reason = interrupted ? "program" : "user";
+            failure = interrupted ? "本轮未完成：应用已退出。" : "已停止。";
+        }
         catch (Exception error) when (error is InvalidOperationException or IOException or InvalidDataException
             or UnauthorizedAccessException or NotSupportedException or HttpRequestException or JsonException
             or OperationCanceledException or ArgumentException or FormatException or KeyNotFoundException)
         {
             reason = "program";
-            failure = Redact(error.Message, bearer);
+            var notice = AiFailureNotice.Record(error);
+            failure = notice.Text;
+            advice = notice.Details;
         }
         progress?.Finish();
         var segments = buffer.Snapshot().Where(segment => !segment.IsTransientStatus).ToList();
@@ -448,7 +456,7 @@ internal static partial class Program
             failure = "服务没有返回正文。";
         }
         var now = DateTimeOffset.UtcNow;
-        if (failure is not null) segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = failure, CreatedAt = now });
+        if (failure is not null) segments.Add(new AiSegment { Id = "failure", Kind = "activity", Text = failure, Details = advice, CreatedAt = now });
         return new FormResponse(segments, waiting || revisionTools?.WaitingForReply == true, reason, now, grading, usage, memory);
     }
 }

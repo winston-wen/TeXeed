@@ -539,6 +539,7 @@ import AppKit
                     try Task.checkCancellation()
                     var request = BridgeRequest("aiAttachmentThumbnails")
                     request.root = scope.root
+                    request.directoryIdentity = scope.directoryIdentity
                     request.conversationId = scope.conversationId
                     request.attachmentPreviewIds = Array(keys[start..<min(start + 4, keys.count)])
                     let sources: [AIAttachmentThumbnailSource] = try await Bridge.required(request)

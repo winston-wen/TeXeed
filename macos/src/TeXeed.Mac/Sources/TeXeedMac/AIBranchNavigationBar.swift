@@ -205,10 +205,12 @@ import CoreText
     static let height: CGFloat = 35.29
 
     private let dock = NSView()
+    private let bookmarks: NSButton?
     private let map, upstream, downstream: AIBranchNavigationButton
     override var isFlipped: Bool { true }
 
-    init(map: AIBranchNavigationButton, upstream: AIBranchNavigationButton, downstream: AIBranchNavigationButton) {
+    init(map: AIBranchNavigationButton, upstream: AIBranchNavigationButton, downstream: AIBranchNavigationButton, bookmarks: NSButton? = nil) {
+        self.bookmarks = bookmarks
         self.map = map
         self.upstream = upstream
         self.downstream = downstream
@@ -216,6 +218,7 @@ import CoreText
         setAccessibilityIdentifier("TeXeed.AIBranchToolbar")
         dock.setAccessibilityIdentifier("TeXeed.AI.BranchNavigationDock")
         addSubview(dock)
+        if let bookmarks { dock.addSubview(bookmarks) }
         for (button, id) in [(map, "Relations"), (upstream, "Upstream"), (downstream, "Downstream")] {
             button.focusRingType = .none
             button.textLeadingInset = 9
@@ -234,7 +237,10 @@ import CoreText
         func button(_ x: CGFloat, _ width: CGFloat) -> NSRect {
             NSRect(x: x, y: 0, width: max(0, width), height: Self.controlHeight)
         }
-        map.frame = button(max(0, dock.bounds.width - 73), min(70, dock.bounds.width - 6))
+        let end = max(0, dock.bounds.width - 3)
+        bookmarks?.frame = button(max(0, end - 28), min(28, end))
+        let right = bookmarks.map { $0.frame.minX - 4 } ?? end
+        map.frame = button(max(0, right - 70), min(70, right - 3))
         upstream.frame = button(3, min(79.6967, map.frame.minX - 12))
         let start = upstream.frame.maxX + 9
         downstream.frame = button(start, min(79.6967, map.frame.minX - 3 - start))

@@ -401,6 +401,9 @@ private final class ProcessCall: @unchecked Sendable {
         process.executableURL = try executable()
         let stdin = Pipe()
         let stdout = Pipe()
+        var environment = ProcessInfo.processInfo.environment
+        environment["TEXEED_STREAM_HOST"] = String(getpid())
+        process.environment = environment
         process.standardInput = stdin
         process.standardOutput = stdout
         process.standardError = FileHandle.nullDevice

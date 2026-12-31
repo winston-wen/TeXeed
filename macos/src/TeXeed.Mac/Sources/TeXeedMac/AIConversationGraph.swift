@@ -12,9 +12,10 @@ struct AIConversationRelation: Decodable, Equatable {
         parentConversationId = conversation.parentConversationId
     }
 
-    static func read(root: String) async throws -> [Self] {
+    static func read(root: String, identity: String? = nil) async throws -> [Self] {
         var request = BridgeRequest("aiRelations")
         request.root = root
+        request.directoryIdentity = identity
         return try await Bridge.required(request)
     }
 }

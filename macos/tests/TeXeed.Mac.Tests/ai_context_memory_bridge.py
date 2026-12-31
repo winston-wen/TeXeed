@@ -30,6 +30,11 @@ def verify(bridge, folder):
         dict(Id='recent-1', Question='继续这个实验', Answer='记录第一次观察。'),
         dict(Id='recent-2', Question='看看误差', Answer=recent_marker),
     ]
+    for item in history:
+        item["Segments"] = [
+            dict(Id=event, Kind="activity", Text="local failure", Details="private-transport-marker")
+            for event in ("failure", "attempt-7-failure")
+        ] + [dict(Id="manual", Kind="activity", Text="review", Details="decision-" + item["Id"])]
     notebook.write_text(json.dumps(dict(ActiveConversationId='main', Conversations=[
         dict(Id='main', Title='长会话', Turns=history, Permission=2),
         dict(Id='branch', Title='追问', ParentConversationId='main', Permission=2,
@@ -105,6 +110,10 @@ def verify(bridge, folder):
             assert main_record(book)['Turns'][0]['Answer'] == history[0]['Answer']
             assert any(old_marker in input_text(s) for s in summaries) and old_marker not in input_text(requests[0])
             assert recent_marker in input_text(requests[0]) and '新问题一：请继续' in input_text(requests[0])
+            assert "private-transport-marker" in notebook.read_text()
+            assert "private-transport-marker" not in json.dumps(summaries + requests)
+            assert any("decision-old" in input_text(item) for item in summaries)
+            assert "decision-recent-2" in input_text(requests[0])
             prior_summaries = len(summaries)
 
             send('main', '新问题二：继续使用现有约束')

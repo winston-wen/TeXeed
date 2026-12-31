@@ -1904,7 +1904,7 @@ function send(retryTurn=null,queued=null){
   }
   const visible=state.active===c.id;const follow=visible&&(readingEndPinned()||$('reader').scrollHeight-$('reader').scrollTop-$('reader').clientHeight<=2);
   if(mode==='failure'){job.retryCount=(job.retryCount||0)+1;const wait=Math.min(30,2**Math.min(job.retryCount-1,5));const countdown=remaining=>{if(requests.get(c.id)!==job)return;if(!remaining){finish();return;}setPendingStatus(job,'网络连接中断，'+remaining+' 秒后重试 · 第 '+job.retryCount+' 次');job.timers.push(setTimeout(()=>countdown(remaining-1),1000));};countdown(wait);record('network-retry',{attempt:job.retryCount});return;}
-  if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：程序无法继续处理。',details:'原型预编失败事件。',time:t.endedAt});}
+  if(mode==='program-failure'){t.incomplete=true;t.endReason='program';t.endedAt=new Date().toISOString();selected.forEach(e=>e.state='未完成，可重试');t.segments.push({kind:'activity',text:'本轮未完成：请求未完成',details:'请检查连接和请求内容后重试。',time:t.endedAt});}
   else if(mode==='decision'){
    t.incomplete=false;
    turnDecision.wait(t,{id:crypto.randomUUID(),question:'你想先看哪一种说明？',options:['一步步推导','先看例子'],draft:'',
@@ -1953,7 +1953,7 @@ function stopConversation(id=state.active){
  (turn.segments??=[]).push({kind:'activity',text:'已停止。已完成的修改保留；可继续提问。',time:turn.endedAt});
  requests.delete(id);
  if(id===state.active){cancelReadingRestore();running=null;setBusy(false);renderTurns();status(continuation?'':'已停止；本轮已保留，可继续提问。');}
- record('stop',{id});
+ renderTabs();record('stop',{id});
 }
 function newConversation(){
  saveReading();
@@ -2013,6 +2013,10 @@ function renderTabs(){
   let tab=[...root.children].find(t=>t.dataset.tab===id);
   if(!tab){tab=document.createElement('div');tab.className='app-tab';tab.setAttribute('role','tab');tab.tabIndex=0;tab.dataset.tab=id;tab.innerHTML='<span class="tab-label"></span><button data-close-tab="'+esc(id)+'">'+ICON_CLOSE+'</button>';}
   tab.setAttribute('aria-selected',String(activeView===id));tab.title=title;
+  const busy=c&&(requests.has(id)||conversationStorage.loaded(c)&&c.turns.some(t=>t.decision));
+  const lamp=tab.querySelector('.thinking-dot');
+  if(busy&&!lamp)tab.insertAdjacentHTML('afterbegin','<span class="thinking-dot" aria-hidden="true"></span>');
+  else if(!busy&&lamp)lamp.remove();
   const label=tab.querySelector('.tab-label'),displayTitle=tabTitle(title);if(label.textContent!==displayTitle)label.textContent=displayTitle;
   tab.querySelector('button').setAttribute('aria-label','关闭 '+title);
   if(root.children[index]!==tab)root.insertBefore(tab,root.children[index]||null);

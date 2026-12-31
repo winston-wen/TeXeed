@@ -85,6 +85,9 @@ import AppKit
             window.orderOut(nil)
             return
         }
+        #if TAB_ACTIVITY
+        try await verifyTabs(controller, view, window, project: project, output: output)
+        #endif
         let queue = try require("queue action", queueAction)
 
         let draftA = "queued 1"
@@ -186,6 +189,9 @@ import AppKit
         try await until("stop paused the remaining queue") {
             button("继续排队", in: view) != nil && visibleLabels(view).contains("待处理消息 · 已暂停")
         }
+        #if TAB_ACTIVITY
+        try await until("cancelled tab still breathing") { !controller.tabActivity.active }
+        #endif
         try check(composer.string == "independent current draft", "Stopping replaced the independent composer draft")
         geometry["paused"] = geometryOfQueue(view)
         if !comparison {
@@ -203,8 +209,14 @@ import AppKit
         if !comparison { try await until("manual resume reveals the new question before any response") { (try? readingOffset(view)) ?? 0 > 800 } }
         geometry["resumedReadingOffset"] = try readingOffset(view)
         measures["resumeHandoffMs"] = clock() - resumeStart
+        #if TAB_ACTIVITY
+        try check(controller.tabActivity.active, "resumed tab did not light")
+        #endif
         try Data().write(to: output.appendingPathComponent("release-2"))
         try await until("resumed mock answer persisted") { button("停止", in: view) == nil && transcript(view).contains("mock: 2") }
+        #if TAB_ACTIVITY
+        try await until("finished tab still breathing") { !controller.tabActivity.active }
+        #endif
         try check(composer.string == "independent current draft", "The accepted row consumed a later draft")
         try check(queuePanel(view) === panel && panel.isHidden, "The queue did not reuse and hide its panel after the final handoff")
         controller.close()
@@ -459,6 +471,47 @@ import AppKit
     static func transcript(_ view: NSView) -> String {
         (try? textView("AI 回答阅读区", in: view))?.string ?? ""
     }
+
+    #if TAB_ACTIVITY
+    static func verifyTabs(_ running: AIWorkspaceController, _ view: AIWorkspaceView, _ window: NSWindow,
+                           project: String, output: URL) async throws {
+        let second = AIWorkspaceView(frame: view.bounds)
+        let waiting = AIWorkspaceController(view: second, window: window)
+        let first = PDFDockTab(path: "one", title: "生成中")
+        let next = PDFDockTab(path: "three", title: "等待确认")
+        let strip = NSView(frame: NSRect(x: 0, y: 0, width: 286, height: 32))
+        strip.wantsLayer = true
+        for (index, tab) in [first, next].enumerated() {
+            tab.frame = NSRect(x: index * 136, y: 1, width: 134, height: 30)
+            strip.addSubview(tab)
+        }
+        first.bindActivity(running.tabActivity)
+        next.bindActivity(waiting.tabActivity)
+        func lamp(_ tab: PDFDockTab) -> AIPracticeLamp? { tab.subviews.compactMap { $0 as? AIPracticeLamp }.first }
+        try check(lamp(first) != nil && lamp(next) == nil, "tab light escaped its conversation")
+        window.contentView = second
+        second.addSubview(strip)
+        waiting.show(root: project, selecting: "three")
+        try await until("waiting tab and background tab") { lamp(first) != nil && lamp(next) != nil && button("结束本轮", in: second) != nil }
+        for dark in [true, false] {
+            let palette = Palette(dark: dark)
+            strip.layer?.backgroundColor = palette.panel.cgColor
+            for tab in [first, next] {
+                tab.setTitleColor(palette.chatInk, lamp: palette.thinking)
+                tab.layoutSubtreeIfNeeded()
+                let indicator = try require("missing active lamp", lamp(tab))
+                try check(indicator.frame.width == 10 && indicator.layer?.animation(forKey: "continuation") != nil,
+                          "missing or unanimated tab activity")
+            }
+            try capture(strip, to: output.appendingPathComponent(dark ? "tabs-dark.png" : "tabs-light.png"))
+        }
+        try require("end waiting turn", button("结束本轮", in: second)).performClick(nil)
+        try await until("end waiting turn without stopping the background conversation") { lamp(next) == nil && lamp(first) != nil }
+        waiting.close()
+        await waiting.finishCleanup()
+        window.contentView = view
+    }
+    #endif
 
     static func capture(_ view: NSView, to url: URL) throws {
         view.displayIfNeeded()

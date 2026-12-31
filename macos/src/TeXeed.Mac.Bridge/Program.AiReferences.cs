@@ -90,6 +90,7 @@ internal static partial class Program
             }
             case BridgeCommand.AiAnnotationUpdate:
             {
+                CheckEntryVersions(conversation, request, all: false);
                 if (request.ReferenceDrafts is { Length: > 0 } drafts)
                 {
                     if (drafts.Length > 100 || drafts.Select(draft => draft.Id).Distinct().Count() != drafts.Length)
@@ -147,7 +148,6 @@ internal static partial class Program
                     break;
                 }
                 var entry = FindReferenceEntry(conversation, request.ReferenceId);
-                CheckEntryVersions(conversation, request, all: false);
                 if (request.Text is { } text) entry.Question = ValidateDraft(text);
                 if (request.ReferenceSelected is { } selected) entry.ReferenceSelected = selected;
                 if (request.Annotation?.Images is { } images)
