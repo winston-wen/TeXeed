@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import time
+import zlib
 from urllib.parse import unquote, urlsplit
 
 
@@ -41,7 +42,17 @@ def pin_index(tiles, app):
     return matches[0] if matches else None
 
 
-def updated_tiles(tiles, app, refresh=False):
+def icon_guid(tiles, index, icon):
+    # The Dock can keep the old image under the tile GUID after a same-path
+    # replacement. A repeat installation of the same icon should be a no-op.
+    taken = {tile.get("GUID") for i, tile in enumerate(tiles) if i != index}
+    value = zlib.crc32(icon)
+    while not value or value in taken:
+        value = (value + 1) & 0xffffffff
+    return value
+
+
+def updated_tiles(tiles, app, refresh=False, *, icon=None):
     index = pin_index(tiles, app)
     if index is None:
         return tiles
@@ -55,10 +66,13 @@ def updated_tiles(tiles, app, refresh=False):
         updated.pop(field, None)
     updated["file-data"] = dict(data.get("file-data", {}), _CFURLString=app.as_uri() + "/", _CFURLStringType=15)
     updated["bundle-identifier"] = BUNDLE_ID
-    if updated == data:
+    tile = dict(previous, **{"tile-data": updated})
+    if refresh and icon is not None:
+        tile["GUID"] = icon_guid(tiles, index, icon)
+    if tile == previous:
         return tiles
     result = list(tiles)
-    result[index] = dict(previous, **{"tile-data": updated})
+    result[index] = tile
     return result
 
 
@@ -117,7 +131,8 @@ def main():
     if index is None:
         print("程序坞未固定 TeXeed；未新建固定项。")
         return
-    replacement = updated_tiles(original, app, args.refresh)
+    image = (app / "Contents/Resources/TeXeed.icns").read_bytes() if args.refresh and not args.check else None
+    replacement = updated_tiles(original, app, args.refresh, icon=image)
     if args.check:
         if tile_path(original[index]["tile-data"]) != app:
             raise ValueError("程序坞中的 TeXeed 仍指向其他路径。")
@@ -131,6 +146,8 @@ def main():
     current = read_tiles()
     if pin_index(current, app) != index or tile_path(current[index]["tile-data"]) != app:
         raise RuntimeError("程序坞重新载入后没有保留 TeXeed 的目标或位置。")
+    if image is not None and current[index].get("GUID") != replacement[index]["GUID"]:
+        raise RuntimeError("程序坞重新载入后未保留 TeXeed 图标对应的固定项标识。")
     print(f"程序坞第 {index + 1} 项：{app}（{info['CFBundleShortVersionString']}，构建 {info['CFBundleVersion']}）")
 
 

@@ -6,12 +6,14 @@ import plistlib
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
 
 REPO = Path(__file__).resolve().parents[2]
 PUBLISH = REPO / "scripts/publish-macos.sh"
+sys.path.insert(0, str(PUBLISH.parent))
 
 
 def fixture(bundle, info, marker):

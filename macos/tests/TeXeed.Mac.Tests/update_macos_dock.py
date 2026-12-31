@@ -43,6 +43,29 @@ class DockPinTests(unittest.TestCase):
         self.assertNotIn("book", replacement[0]["tile-data"])
         self.assertIs(rewrite(replacement, APP, refresh=True), replacement)
 
+    def test_same_path_refresh_changes_only_the_icon_identity(self):
+        tiles = [tile("com.example.other", "file:///Applications/Other.app/"),
+                 tile("TeXeed.Desktop", APP.as_uri() + "/", custom=["keep"]),
+                 {"tile-type": "spacer-tile", "tile-data": {}}]
+        original = copy.deepcopy(tiles)
+        old = rewrite(tiles, APP, refresh=True, icon=b"book")
+        new = rewrite(old, APP, refresh=True, icon=b"cockatiel")
+        self.assertNotEqual(old[1]["GUID"], new[1]["GUID"])
+        self.assertEqual(new[1]["tile-data"], original[1]["tile-data"])
+        self.assertEqual((new[0], new[2]), (original[0], original[2]))
+        self.assertEqual(tiles, original)
+        self.assertIs(rewrite(new, APP, refresh=True, icon=b"cockatiel"), new)
+        self.assertIs(rewrite(new, APP, icon=b"book"), new)
+
+    def test_icon_identity_skips_another_pin_with_the_same_number(self):
+        app = tile("TeXeed.Desktop", APP.as_uri() + "/")
+        other = tile("com.example.other", "file:///Applications/Other.app/")
+        other["GUID"] = rewrite([app], APP, refresh=True, icon=b"cockatiel")[0]["GUID"]
+        result = rewrite([app, other], APP, refresh=True, icon=b"cockatiel")
+        self.assertNotEqual(result[0]["GUID"], other["GUID"])
+        self.assertEqual(result[1], other)
+        self.assertIs(rewrite(result, APP, refresh=True, icon=b"cockatiel"), result)
+
     def test_does_not_add_pin_or_change_unrelated_app(self):
         tiles = [tile("com.example.other", APP.as_uri() + "/")]
         self.assertIs(rewrite(tiles, APP, refresh=True), tiles)

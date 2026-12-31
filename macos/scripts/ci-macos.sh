@@ -57,6 +57,8 @@ PY
 
 test_bridge() {
     "${DOTNET:-dotnet}" run --project "$tests/chatgpt_oauth_probe" -c Release
+    python3 "$tests/update_macos_dock.py"
+    python3 "$tests/macos_publish.py" --built-app "$app"
     python3 scripts/ci-bridge.py "$bridge" \
         "$tests"/{ai_practice,ai_follow_up_queue,ai_steering,ai_context_memory,ai_connection,directory_workspace,workspace_safety,ai_prompt,ai_math_breaks}_bridge.py
 }
