@@ -240,7 +240,8 @@ public partial class MainWindow
     private string PreviewKeyForEntry(string path) => string.Equals(path, _project?.MainPath, StringComparison.OrdinalIgnoreCase) ? TabWorkspace.PreviewKey : TabWorkspace.PreviewKeyFor(path);
     private string? PreviewEntryForSource(string path)
     {
-        if (_project is null or { IsMarkdown: true } || !path.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)) return null;
+        if (_project is null || !path.EndsWith(".tex", StringComparison.OrdinalIgnoreCase)) return null;
+        if (_project.IsMarkdown) return path;
         if (_entryPreviews.ContainsKey(path) || path.Equals(_project.MainPath, StringComparison.OrdinalIgnoreCase)) return path;
         if (_activePreviewEntry is { } active && _previewInputs?.Contains(path) == true) return active;
         foreach (var (entry, preview) in _entryPreviews)

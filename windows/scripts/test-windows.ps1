@@ -148,6 +148,7 @@ if (!$Suite) {
                 Invoke-WpfCheck '--ai-relations-surface-only' -Offscreen
                 Invoke-WpfCheck '--ai-history-only' -Offscreen
                 Invoke-WpfCheck '--ai-history-placement' -Offscreen
+                Invoke-WpfCheck '--workspace-safety' -Offscreen
                 Invoke-WpfCheck '--new-markdown-only' -Offscreen
                 Invoke-WpfCheck '--workspace-restore-only' -Offscreen
                 Invoke-WpfCheck '--ai-lazy-storage-only'
@@ -155,6 +156,7 @@ if (!$Suite) {
             }
             Formula {
                 Invoke-WpfCheck '--pdf-export-only' -Offscreen
+                Invoke-WpfCheck '--inline-code-ink' -Offscreen
                 Invoke-WpfCheck '--markdown-formulas-only'
                 Invoke-WpfCheck '--markdown-formula-keys-only'
                 Invoke-WpfCheck '--ai-compact-only' -Offscreen

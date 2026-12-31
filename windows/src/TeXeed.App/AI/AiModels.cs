@@ -30,6 +30,7 @@ public sealed class AiConversation
     public List<AiEntry> Entries { get; set; } = [];
     private List<AiTurn> _turns = [], _inheritedTurns = [];
     internal List<string> PendingRecovery { get; set; } = [];
+    internal string? SourceDigest { get; set; }
     internal AiDeferredBody? DeferredBody { get; set; }
     internal IEnumerable<string> TurnIds => DeferredBody?.Summary.TurnIds ?? _turns.Select(t => t.Id);
     internal long SentPdfBytes => DeferredBody?.Summary.SentPdfBytes ?? _turns.Sum(t => t.SentAnnotations.Sum(e => e.PdfBlocks.Sum(b => (long)b.ImageBase64.Length)));
@@ -41,6 +42,7 @@ public sealed class AiConversation
     }
     internal bool InstallBody(AiTurnBody body)
     {
+        SourceDigest = body.SourceDigest;
         _turns = body.Turns;
         _inheritedTurns = body.InheritedTurns;
         DeferredBody = null;
@@ -142,7 +144,7 @@ public sealed class AiConversation
     }
     internal AiConversation Snapshot() => new()
     {
-        ReadingText = ReadingText,
+        SourceDigest = SourceDigest, ReadingText = ReadingText,
         Id = Id, Title = Title, UpdatedAt = UpdatedAt, LastSentAt = LastSentAt, Draft = Draft, HeaderPinned = HeaderPinned, ReadingOffset = ReadingOffset, ReadingTurnId = ReadingTurnId, ReadingTurnOffset = ReadingTurnOffset, BookmarkBallX = BookmarkBallX, BookmarkBallY = BookmarkBallY, BookmarkSort = BookmarkSort, Bookmarks = Bookmarks.Select(b => b with { FoldKeys = [.. b.FoldKeys] }).ToList(), Turns = _turns.Select(t => t.Snapshot()).ToList(), DeferredBody = DeferredBody, PendingRecovery = [.. PendingRecovery], Permission = Permission, ContextUsage = ContextUsage, ContextMemory = ContextMemory,
         Entries = Entries.Select(e => e.Snapshot()).ToList(), ParentConversationId = ParentConversationId, BranchAnchor = BranchAnchor, BranchContextBefore = BranchContextBefore, BranchContextAfter = BranchContextAfter,
         SelectedModelId = SelectedModelId, SelectedReasoningEffort = SelectedReasoningEffort, ModelPreferenceExplicit = ModelPreferenceExplicit,

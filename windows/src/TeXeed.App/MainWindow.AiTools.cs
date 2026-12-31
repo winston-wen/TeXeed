@@ -117,6 +117,7 @@ public partial class MainWindow
                     if (decision.Choice == "similar") approvals.Add(grant);
                 }
                 CheckSession(token);
+                using var commandRoot = HoldProject();
                 while (_building || _aiToolBusy || _refreshing) { await Task.Delay(50, token); CheckSession(token); }
                 _aiToolBusy = true;
                 _aiShellRunning = true;
@@ -159,6 +160,7 @@ public partial class MainWindow
                     }
                 }
             }
+            using var heldRoot = HoldProject();
             var files = CurrentFiles().Where(f => f.IsEditable).ToArray();
             if (name == "list_files")
             {

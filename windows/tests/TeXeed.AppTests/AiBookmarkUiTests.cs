@@ -25,10 +25,9 @@ internal static partial class Program
         AiBookmarkTarget Target(object row) => (AiBookmarkTarget)row.GetType().GetProperty("Target")!.GetValue(row)!;
         var project = Path.Combine(output, "bookmark-ui.tex");
         var panel = new AiPanel(new AiConnection(new AiFakeHandler()));
+        panel.InitializeBranchUi();
         var host = new Window { Owner = owner, Content = panel, Width = 680, Height = 560, Title = "AI 书签交互测试" };
         host.Show(); host.Activate();
-        GetCursorPos(out var originalPointer);
-        var mouseDown = false;
         try
         {
             await panel.SetProjectAsync(project);
@@ -41,43 +40,9 @@ internal static partial class Program
             Invoke(panel, "RefreshTranscript"); host.UpdateLayout(); await Idle();
             var originalConversation = book.Active.Id;
             var overlay = (Canvas)Field(panel, "_bookmarkOverlay")!;
-            var ball = (Button)Field(panel, "_bookmarkBall")!;
-            async Task Drag(Point destination)
-            {
-                host.Activate(); await Task.Delay(120);
-                var start = ball.PointToScreen(new Point(ball.ActualWidth / 2, ball.ActualHeight / 2));
-                var end = overlay.PointToScreen(destination);
-                Check(SetCursorPos((int)start.X, (int)start.Y), "Cannot place pointer on bookmark ball");
-                GetCursorPos(out var actualPointer);
-                Console.WriteLine($"Bookmark drag setup: ball={start}, screen pointer={actualPointer.X},{actualPointer.Y}, foreground={GetForegroundWindow()}, host={new System.Windows.Interop.WindowInteropHelper(host).Handle}, visible={ball.IsVisible}, bounds={ball.ActualWidth}x{ball.ActualHeight}");
-                await Task.Delay(60); mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero); mouseDown = true;
-                for (var i = 0; i < 25 && !ReferenceEquals(Mouse.Captured, ball); i++) await Task.Delay(40);
-                Check(ReferenceEquals(Mouse.Captured, ball), "Bookmark ball did not capture pointer");
-                Check(SetCursorPos((int)Math.Max(0, end.X), (int)Math.Max(0, end.Y)), "Cannot move bookmark pointer");
-                var expectedX = destination.X < 0 ? 0 : Math.Max(0, overlay.ActualWidth - ball.ActualWidth);
-                var expectedY = destination.Y < 0 ? 0 : Math.Max(0, overlay.ActualHeight - ball.ActualHeight);
-                for (var i = 0; i < 25 && (Math.Abs(Canvas.GetLeft(ball) - expectedX) > .5 || Math.Abs(Canvas.GetTop(ball) - expectedY) > .5); i++) await Task.Delay(40);
-                Check((bool)Field(panel, "_bookmarkMoved")!, "Bookmark ball did not receive the physical drag");
-                mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero); mouseDown = false; await Task.Delay(80); await Idle();
-                Console.WriteLine($"Bookmark drag start={start}, end={end}, actual={Canvas.GetLeft(ball):F2},{Canvas.GetTop(ball):F2}, overlay={overlay.ActualWidth:F2}x{overlay.ActualHeight:F2}");
-            }
             var physical = Environment.GetEnvironmentVariable("TEXEED_BOOKMARK_PHYSICAL") == "1";
-            if (physical)
-            {
-                await Drag(new Point(-600, -600));
-                Check(Canvas.GetLeft(ball) <= .5 && Canvas.GetTop(ball) <= .5, "Bookmark ball escaped top/left bounds");
-                await Drag(new Point(overlay.ActualWidth + 400, overlay.ActualHeight + 400));
-                Check(Math.Abs(Canvas.GetLeft(ball) - Math.Max(0, overlay.ActualWidth - ball.ActualWidth)) < 1 &&
-                    Math.Abs(Canvas.GetTop(ball) - Math.Max(0, overlay.ActualHeight - ball.ActualHeight)) < 1, "Bookmark ball escaped bottom/right bounds");
-            }
-            else
-            {
-                book.Active.BookmarkBallX = 1; book.Active.BookmarkBallY = 1;
-                Invoke(panel, "RestoreBookmarkBallPosition"); host.UpdateLayout(); await Idle();
-                Console.WriteLine("Physical bookmark drag and Ctrl+G skipped; set TEXEED_BOOKMARK_PHYSICAL=1 in an interactive foreground desktop.");
-            }
-            var savedX = book.Active.BookmarkBallX; var savedY = book.Active.BookmarkBallY;
-            Check(savedX > .99 && savedY > .99, "Dragging did not save normalized ball position");
+            Check(overlay.Children.OfType<Button>().Count() == 0, "A floating button obscures the reading area");
+            book.Active.BookmarkBallX = 1; book.Active.BookmarkBallY = 1;
             Check(panel.GetBookmarks().Count == 0, "Headings and formulas must not create bookmarks automatically");
 
             var performanceBookmarks = Environment.GetEnvironmentVariable("TEXEED_BOOKMARK_PERF_USERS") == "1";
@@ -109,7 +74,7 @@ internal static partial class Program
             }
             File.WriteAllText(Path.Combine(output, "bookmark-ui-performance.json"), JsonSerializer.Serialize(new
             { turns = 120, indexed = initialDefaults.Items.Count, coldOpenMs, coldOpenBytes, realizedRows, rowHeights, controlsOpen, visibleControlsOpen, searchTiming }, new JsonSerializerOptions { WriteIndented = true }));
-            ball.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
+            ((Button)Field(panel, "_bookmarkButton")!).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
             if (performanceBookmarks) book.Active.Bookmarks.Clear();
 
             if (physical)
@@ -174,7 +139,7 @@ internal static partial class Program
             await AddLabel("甲标签正文", "Z标签");
             await AddLabel("甲标签正文", "Z标签");
             Check(book.Active.Bookmarks.Count == 3, "Adding duplicate user labels changed or lost selections");
-            ball.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
+            ((Button)Field(panel, "_bookmarkButton")!).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
             Check(users.Items.Count == 3, "Bookmark menu did not show the user bookmarks");
             Check(users.Items.Cast<object>().Select(Target).Select(t => t.Label).SequenceEqual(["Z标签", "Z标签", "A标签"]), "Document order is incorrect");
             search.Text = "A"; await Idle();
@@ -197,23 +162,21 @@ internal static partial class Program
 
             await panel.SaveAsync(); await panel.NewConversationAsync(); host.UpdateLayout(); await Idle();
             Check(!surface.IsVisible && book.Active.Id != originalConversation && book.Active.Bookmarks.Count == 0, "Switching conversation leaked menu or bookmarks");
-            ball.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
-            Check(users.Items.Count == 0 && order.SelectedIndex == 0 && Canvas.GetTop(ball) < overlay.ActualHeight - ball.ActualHeight - 1, "New conversation inherited old sort or ball position");
+            ((Button)Field(panel, "_bookmarkButton")!).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); await Idle();
+            Check(users.Items.Count == 0 && order.SelectedIndex == 0 && book.Active.BookmarkBallX is null, "New conversation inherited old sort or ball position");
             await panel.SelectConversationAsync(originalConversation); host.UpdateLayout(); await Idle();
             Check(!surface.IsVisible && book.Active.Bookmarks.Count == 2 && book.Active.BookmarkSort == "alphabetical" &&
-                Math.Abs(Canvas.GetTop(ball) - (overlay.ActualHeight - ball.ActualHeight)) < 1, "Returning to a conversation lost its menu state or ball position");
+                book.Active.BookmarkBallX == 1, "Returning to a conversation lost its menu state or ball position");
             await panel.SaveAsync(); host.Content = null; panel.Dispose();
             panel = new AiPanel(new AiConnection(new AiFakeHandler())); host.Content = panel; host.UpdateLayout(); await panel.SetProjectAsync(project); await Idle();
             book = (AiNotebook)Field(panel, "_book")!;
             Check(book.Active.Id == originalConversation && book.Active.Bookmarks.Count == 2 && book.Active.BookmarkSort == "alphabetical" && book.Draft == "用户草稿保留", "Reload lost session bookmarks, order, or draft");
-            var reloadedBall = (Button)Field(panel, "_bookmarkBall")!; var reloadedOverlay = (Canvas)Field(panel, "_bookmarkOverlay")!;
-            Check(Math.Abs(Canvas.GetTop(reloadedBall) - (reloadedOverlay.ActualHeight - reloadedBall.ActualHeight)) < 1, "Reload lost the bookmark ball position");
-            Console.WriteLine($"AI bookmark UI: {checks} checks passed ({(physical ? "physical drag and Ctrl+G, " : "")}groups, completion, navigation, labels, sort, isolation and reload).");
+            Check(book.Active.BookmarkBallX == 1 && book.Active.BookmarkBallY == 1, "Legacy position data lost");
+            Console.WriteLine($"AI bookmark UI: {checks} checks passed ({(physical ? "physical Ctrl+G, " : "")}groups, completion, navigation, labels, sort, isolation and reload).");
         }
         finally
         {
-            if (mouseDown) mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
-            Mouse.Capture(null); SetCursorPos(originalPointer.X, originalPointer.Y);
+            Mouse.Capture(null);
             panel.Dispose(); host.Close();
         }
     }

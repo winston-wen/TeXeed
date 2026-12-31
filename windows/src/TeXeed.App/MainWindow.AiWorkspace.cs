@@ -121,8 +121,8 @@ public partial class MainWindow
     }
     private async Task InitializeAiProjectAsync(string project)
     {
-        _lastAiSourcePath = null;
         await StopAiWorkspaceAsync();
+        _lastAiSourcePath = null;
         _aiStore = await AiWorkspaceStore.LoadDirectoryAsync(project);
         if (_aiStore.EmptyCleanupBackupFailed) Status("无法备份会话，已保留空白会话。");
         _aiStore.Changed += AiStoreChanged;
@@ -136,9 +136,19 @@ public partial class MainWindow
         // Finish it before a project switch snapshots/disposes the remaining panels.
         if (_aiCloseTasks.Count > 0) await Task.WhenAll(_aiCloseTasks.ToArray());
         if (_aiHistory is not null) { await _aiHistory.CommitRenameAsync(); if (_aiHistory.Parent is Panel historyParent) historyParent.Children.Remove(_aiHistory); }
-        foreach (var panel in _aiPanels.Values.Append(_aiPanel).Where(p => p is not null).Distinct().ToArray())
+        var panels = _aiPanels.Values.Append(_aiPanel).Where(p => p is not null).Distinct().ToArray();
+        try
         {
-            await panel.StopAndSaveAsync(); if (panel.Parent is Panel parent) parent.Children.Remove(panel);
+            foreach (var panel in panels) await panel.StopAndSaveAsync();
+        }
+        catch
+        {
+            foreach (var panel in panels) panel.ResumeAfterFailedClose();
+            throw;
+        }
+        foreach (var panel in panels)
+        {
+            if (panel.Parent is Panel parent) parent.Children.Remove(panel);
             panel.Dispose();
         }
         _aiPanels.Clear(); _closingAi.Clear(); _deletingAi.Clear();
@@ -272,10 +282,17 @@ public partial class MainWindow
             {
                 try
                 {
-                    if (!_aiPanels.Remove(id, out var panel)) continue;
+                    if (!_aiPanels.TryGetValue(id, out var panel)) continue;
+                    try { await panel.StopAndSaveAsync(); }
+                    catch
+                    {
+                        _workspaceTabs.Open(TabWorkspace.AiConversationKey(id));
+                        RefreshWorkspaceViews();
+                        throw;
+                    }
+                    _aiPanels.Remove(id);
                     try
                     {
-                        await panel.StopAndSaveAsync();
                         if (_aiStore is { } store)
                         {
                             if (store.RemoveClosedDuplicateBlank(id))

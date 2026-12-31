@@ -5,7 +5,11 @@ using TeXeed.App.Services;
 
 namespace TeXeed.App.AI;
 
-internal sealed record AiTurnBody(List<AiTurn> Turns, List<AiTurn> InheritedTurns);
+internal sealed class AiRevisionConflict() : IOException("其他窗口已更新此目录的 AI 会话。请保留当前草稿，重新打开项目后再保存。");
+internal sealed record AiTurnBody(List<AiTurn> Turns, List<AiTurn> InheritedTurns)
+{
+    internal string? SourceDigest { get; set; }
+}
 internal sealed record AiBodySummary(string[] TurnIds, string[] RevisedTurnIds, int InheritedCount, DateTimeOffset? LastSend, long SentPdfBytes);
 internal sealed record AiDeferredBody(string Path, string Id, AiBodySummary Summary)
 {
@@ -19,7 +23,9 @@ internal sealed record AiDeferredBody(string Path, string Id, AiBodySummary Summ
     {
         var json = db.Read("SELECT body FROM transcripts WHERE id=?", Id)
             ?? throw new InvalidDataException("找不到会话正文：" + Id);
-        return JsonSerializer.Deserialize<AiTurnBody>(json) ?? throw new InvalidDataException("会话正文无效。");
+        var body = JsonSerializer.Deserialize<AiTurnBody>(json) ?? throw new InvalidDataException("会话正文无效。");
+        body.SourceDigest = db.Read("SELECT digest FROM transcripts WHERE id=?", Id);
+        return body;
     }
 }
 
@@ -107,7 +113,7 @@ internal static partial class AiStorage
                 }
                 // A stale second window must never prune a newer directory snapshot.
                 if (directoryStore && db.Read("SELECT value FROM catalog WHERE id=3") != revision)
-                    throw new IOException("其他窗口已更新此目录的 AI 会话。请保留当前草稿，重新打开项目后再保存。");
+                    throw new AiRevisionConflict();
                 db.Execute("CREATE TEMP TABLE retained(id TEXT PRIMARY KEY)");
                 var changedBodies = new HashSet<string>();
                 var rows = new List<Row>();
@@ -122,6 +128,7 @@ internal static partial class AiStorage
                         c.Materialize();
                         var json = JsonSerializer.Serialize(new AiTurnBody(c.Turns, c.InheritedTurns));
                         var digest = Hash(json);
+                        c.SourceDigest = digest;
                         if (db.Read("SELECT digest FROM transcripts WHERE id=?", c.Id) != digest)
                         {
                             db.Execute("INSERT OR REPLACE INTO transcripts VALUES(?,?,?)", c.Id, digest, json);
@@ -155,7 +162,11 @@ internal static partial class AiStorage
                     db.Execute("INSERT OR REPLACE INTO catalog VALUES(1,?)", catalog);
                 db.Execute("COMMIT");
             }
-            if (create) File.Move(target, path);
+            if (create)
+            {
+                try { File.Move(target, path); }
+                catch (IOException) when (directoryStore && File.Exists(path)) { throw new AiRevisionConflict(); }
+            }
             book.StorageRevision = revision;
             foreach (var id in removed)
             {

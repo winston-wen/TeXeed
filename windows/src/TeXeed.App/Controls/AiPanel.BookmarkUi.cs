@@ -12,17 +12,14 @@ namespace TeXeed.App.Controls;
 
 public partial class AiPanel
 {
-    private const double BookmarkBallSize = 36;
+    private Button? _bookmarkButton;
     private Canvas _bookmarkOverlay = null!;
-    private Button _bookmarkBall = null!;
     private Border? _bookmarkSurface;
     private TextBox? _bookmarkSearch;
     private ListBox? _userBookmarks;
     private TextBlock? _bookmarkEmpty;
     private ComboBox? _bookmarkOrder;
     private IReadOnlyList<AiBookmarkTarget> _bookmarkItems = [];
-    private Point _bookmarkPress, _bookmarkStart;
-    private bool _bookmarkDragging, _bookmarkMoved, _bookmarkPositioned;
 
     private sealed record BookmarkRow(AiBookmarkTarget Target)
     {
@@ -34,101 +31,19 @@ public partial class AiPanel
         _bookmarkOverlay = new Canvas { ClipToBounds = true };
         Grid.SetRowSpan(_bookmarkOverlay, 4); Panel.SetZIndex(_bookmarkOverlay, 10);
         ChatRoot.Children.Add(_bookmarkOverlay);
-        _bookmarkBall = new Button { Width = BookmarkBallSize, Height = BookmarkBallSize, Padding = new Thickness(9),
-            BorderThickness = new Thickness(1), Cursor = Cursors.Hand, ToolTip = "书签与跳转 · Ctrl+G" };
-        _bookmarkBall.SetResourceReference(Control.BackgroundProperty, "PanelBackground");
-        _bookmarkBall.SetResourceReference(Control.BorderBrushProperty, "Guide");
-        _bookmarkBall.SetResourceReference(Control.ForegroundProperty, "Muted");
-        AutomationProperties.SetName(_bookmarkBall, "书签与跳转");
-        var template = new ControlTemplate(typeof(Button));
-        var chrome = new FrameworkElementFactory(typeof(Border));
-        chrome.SetValue(Border.CornerRadiusProperty, new CornerRadius(BookmarkBallSize / 2));
-        chrome.SetBinding(Border.BackgroundProperty, new Binding("Background") { RelativeSource = RelativeSource.TemplatedParent });
-        chrome.SetBinding(Border.BorderBrushProperty, new Binding("BorderBrush") { RelativeSource = RelativeSource.TemplatedParent });
-        chrome.SetBinding(Border.BorderThicknessProperty, new Binding("BorderThickness") { RelativeSource = RelativeSource.TemplatedParent });
-        var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
-        presenter.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center); presenter.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
-        chrome.AppendChild(presenter); template.VisualTree = chrome; _bookmarkBall.Template = template;
-        var icon = new System.Windows.Shapes.Path { Data = Geometry.Parse("M3,2 H13 V15 L8,12 3,15 Z"), Width = 16, Height = 16,
-            Stretch = Stretch.Uniform, StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false };
-        icon.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new Binding("Foreground") { Source = _bookmarkBall });
-        _bookmarkBall.Content = icon;
-        _bookmarkBall.PreviewMouseLeftButtonDown += BookmarkBall_Down;
-        _bookmarkBall.PreviewMouseMove += BookmarkBall_Move;
-        _bookmarkBall.PreviewMouseLeftButtonUp += BookmarkBall_Up;
-        _bookmarkBall.LostMouseCapture += (_, _) => _bookmarkDragging = false;
-        _bookmarkBall.Click += (_, _) => ToggleBookmarkUi();
-        _bookmarkOverlay.Children.Add(_bookmarkBall);
-        _bookmarkOverlay.SizeChanged += (_, _) => PositionBookmarkBall();
+        _bookmarkOverlay.SizeChanged += (_, _) => PlaceBookmarkSurface();
         ChatRoot.PreviewMouseDown += (_, e) =>
         {
-            if (_bookmarkSurface?.Visibility == Visibility.Visible && !WithinBookmarkElement(e.OriginalSource as DependencyObject, _bookmarkSurface) &&
-                !WithinBookmarkElement(e.OriginalSource as DependencyObject, _bookmarkBall)) CloseBookmarkUi();
+            if (_bookmarkSurface?.Visibility == Visibility.Visible &&
+                !WithinBookmarkElement(e.OriginalSource as DependencyObject, _bookmarkSurface) &&
+                (_bookmarkButton is null || !WithinBookmarkElement(e.OriginalSource as DependencyObject, _bookmarkButton))) CloseBookmarkUi();
         };
-        Loaded += (_, _) => PositionBookmarkBall();
     }
 
-    private void RestoreBookmarkBallPosition()
-    {
-        _bookmarkPositioned = false;
-        CloseBookmarkUi();
-        PositionBookmarkBall();
-    }
-
-    private void PositionBookmarkBall()
-    {
-        if (_bookmarkOverlay.ActualWidth <= 0 || _bookmarkOverlay.ActualHeight <= 0) return;
-        var width = Math.Max(0, _bookmarkOverlay.ActualWidth - BookmarkBallSize);
-        var height = Math.Max(0, _bookmarkOverlay.ActualHeight - BookmarkBallSize);
-        if (!_bookmarkPositioned)
-        {
-            Canvas.SetLeft(_bookmarkBall, width * Math.Clamp(_book.Active.BookmarkBallX ?? .98, 0, 1));
-            Canvas.SetTop(_bookmarkBall, height * Math.Clamp(_book.Active.BookmarkBallY ?? .45, 0, 1));
-            _bookmarkPositioned = true;
-        }
-        else
-        {
-            Canvas.SetLeft(_bookmarkBall, Math.Clamp(Canvas.GetLeft(_bookmarkBall), 0, width));
-            Canvas.SetTop(_bookmarkBall, Math.Clamp(Canvas.GetTop(_bookmarkBall), 0, height));
-        }
-        PlaceBookmarkSurface();
-    }
-
-    private void BookmarkBall_Down(object sender, MouseButtonEventArgs e)
-    {
-        _bookmarkPress = e.GetPosition(_bookmarkOverlay);
-        _bookmarkStart = new Point(Canvas.GetLeft(_bookmarkBall), Canvas.GetTop(_bookmarkBall));
-        _bookmarkDragging = _bookmarkBall.CaptureMouse(); _bookmarkMoved = false; e.Handled = true;
-    }
-    private void BookmarkBall_Move(object sender, MouseEventArgs e)
-    {
-        if (!_bookmarkDragging || e.LeftButton != MouseButtonState.Pressed) return;
-        var point = e.GetPosition(_bookmarkOverlay); var dx = point.X - _bookmarkPress.X; var dy = point.Y - _bookmarkPress.Y;
-        if (!_bookmarkMoved && Math.Abs(dx) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(dy) < SystemParameters.MinimumVerticalDragDistance) return;
-        _bookmarkMoved = true; CloseBookmarkUi();
-        Canvas.SetLeft(_bookmarkBall, Math.Clamp(_bookmarkStart.X + dx, 0, Math.Max(0, _bookmarkOverlay.ActualWidth - BookmarkBallSize)));
-        Canvas.SetTop(_bookmarkBall, Math.Clamp(_bookmarkStart.Y + dy, 0, Math.Max(0, _bookmarkOverlay.ActualHeight - BookmarkBallSize)));
-        e.Handled = true;
-    }
-    private void BookmarkBall_Up(object sender, MouseButtonEventArgs e)
-    {
-        if (!_bookmarkDragging) return;
-        var moved = _bookmarkMoved; _bookmarkDragging = false; _bookmarkBall.ReleaseMouseCapture();
-        if (moved)
-        {
-            var width = Math.Max(0, _bookmarkOverlay.ActualWidth - BookmarkBallSize);
-            var height = Math.Max(0, _bookmarkOverlay.ActualHeight - BookmarkBallSize);
-            _book.Active.BookmarkBallX = width > 0 ? Canvas.GetLeft(_bookmarkBall) / width : 0;
-            _book.Active.BookmarkBallY = height > 0 ? Canvas.GetTop(_bookmarkBall) / height : 0;
-            Dirty();
-        }
-        else ToggleBookmarkUi();
-        e.Handled = true;
-    }
-    private void ToggleBookmarkUi()
+    internal void ToggleBookmarkUi()
     {
         if (_bookmarkSurface?.Visibility == Visibility.Visible) CloseBookmarkUi();
-        else OpenBookmarkUi(focusSearch: false);
+        else OpenBookmarkUi(focusSearch: true);
     }
     private void OpenBookmarkUi(bool focusSearch)
     {
@@ -178,7 +93,7 @@ public partial class AiPanel
         _bookmarkSurface = new Border { Child = scroll, Padding = new Thickness(12), CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(1), Visibility = Visibility.Collapsed };
         _bookmarkSurface.SetResourceReference(Border.BackgroundProperty, "PanelBackground"); _bookmarkSurface.SetResourceReference(Border.BorderBrushProperty, "Guide");
-        _bookmarkSurface.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { CloseBookmarkUi(); _bookmarkBall.Focus(); e.Handled = true; } };
+        _bookmarkSurface.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { CloseBookmarkUi(); Composer.Focus(); e.Handled = true; } };
         _bookmarkOverlay.Children.Add(_bookmarkSurface);
     }
     private ListBox CreateBookmarkList(bool user)
@@ -250,11 +165,8 @@ public partial class AiPanel
         _bookmarkSurface.Width = Math.Max(0, Math.Min(360, _bookmarkOverlay.ActualWidth - 8));
         _bookmarkSurface.MaxHeight = Math.Max(0, _bookmarkOverlay.ActualHeight - 8);
         _bookmarkSurface.Measure(new Size(_bookmarkSurface.Width, _bookmarkSurface.MaxHeight));
-        var x = Canvas.GetLeft(_bookmarkBall); var y = Canvas.GetTop(_bookmarkBall);
-        var left = x - _bookmarkSurface.Width - 8;
-        if (left < 4) left = Math.Min(x + BookmarkBallSize + 8, Math.Max(4, _bookmarkOverlay.ActualWidth - _bookmarkSurface.Width - 4));
-        Canvas.SetLeft(_bookmarkSurface, Math.Max(0, left));
-        Canvas.SetTop(_bookmarkSurface, Math.Clamp(y, 0, Math.Max(0, _bookmarkOverlay.ActualHeight - _bookmarkSurface.DesiredSize.Height)));
+        Canvas.SetRight(_bookmarkSurface, 4);
+        Canvas.SetTop(_bookmarkSurface, 4);
     }
     private async void BookmarkSearch_KeyDown(object sender, KeyEventArgs e)
     {

@@ -110,6 +110,7 @@ public partial class MainWindow
     {
         try
         {
+            using var held = HoldProject();
             var saved = await _projects.SetNameAsync(project, name);
             if (_project?.Root != project.Root) return;
             _project = _project with { ConfiguredName = saved.ConfiguredName };

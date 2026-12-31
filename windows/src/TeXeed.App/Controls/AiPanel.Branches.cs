@@ -28,6 +28,10 @@ public partial class AiPanel
         ChatRoot.RowDefinitions.Insert(0, new RowDefinition { Height = GridLength.Auto });
         History.Margin = new Thickness(0, 4, 0, 0);
         var bar = new DockPanel { Margin = new Thickness(20, 7, 14, 3), VerticalAlignment = VerticalAlignment.Center, LastChildFill = false };
+        var bookmark = new Button { Content = "书签", ToolTip = "书签与跳转 · Ctrl+G", Padding = new Thickness(8, 3, 8, 3),
+            Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+        bookmark.Click += (_, _) => ToggleBookmarkUi();
+        _bookmarkButton = bookmark;
         var map = new Button { Content = "会话关系", Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center };
         var parent = new Button { Content = "↑ 上游会话", Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center };
         var children = new Button { Content = "↓ 下游会话", Padding = new Thickness(8, 3, 8, 3), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
@@ -52,7 +56,20 @@ public partial class AiPanel
             if (menu.Items.Count > 0) menu.IsOpen = true;
         };
         map.Click += (_, _) => ConversationRelationsRequested?.Invoke(this, _book.Active.Id);
-        DockPanel.SetDock(map, Dock.Right); bar.Children.Add(map); bar.Children.Add(parent); bar.Children.Add(children);
+        DockPanel.SetDock(map, Dock.Right); bar.Children.Add(map);
+        DockPanel.SetDock(bookmark, Dock.Right); bar.Children.Add(bookmark);
+        System.Windows.Automation.AutomationProperties.SetName(parent, "上游会话");
+        System.Windows.Automation.AutomationProperties.SetName(children, "下游会话");
+        bar.SizeChanged += (_, _) =>
+        {
+            var compact = bar.ActualWidth < 320;
+            if (compact == Equals(parent.Content, "↑")) return;
+            parent.Content = compact ? "↑" : "↑ 上游会话";
+            children.Content = compact ? "↓" : "↓ 下游会话";
+            parent.ToolTip = compact ? "上游会话" : null;
+            children.ToolTip = compact ? "下游会话" : null;
+        };
+        bar.Children.Add(parent); bar.Children.Add(children);
         ChatRoot.Children.Add(bar); Grid.SetRow(bar, 0);
     }
 

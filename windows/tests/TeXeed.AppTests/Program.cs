@@ -113,6 +113,11 @@ internal static partial class Program
             Console.SetOut(log);
             Console.SetError(log);
         }
+        var live = args.Contains("--luna-daily");
+        if (live && (Directory.EnumerateFileSystemEntries(output).Any() ||
+            Environment.GetEnvironmentVariable("TEXEED_PRIVATE_DESKTOP") != "1"))
+            throw new InvalidOperationException("Use test-luna-daily.ps1 with a new, isolated profile.");
+        if (live) PrepareLunaConnection();
         SettingsMigrationTests.Run(Path.Combine(output, "settings-migration"));
         var config = Path.Combine(output, "profile"); Directory.CreateDirectory(config);
         Environment.SetEnvironmentVariable("TEXEED_HOME", config);
@@ -121,7 +126,7 @@ internal static partial class Program
             || expectedAiHome.StartsWith(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TeXeed") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("UI tests require an isolated AI credentials directory.");
         Console.WriteLine("Isolated test AI home: " + expectedAiHome);
-        File.WriteAllText(Path.Combine(config, "settings.json"), JsonSerializer.Serialize(new AppSettings { LivePreview = false }));
+        File.WriteAllText(Path.Combine(config, "settings.json"), JsonSerializer.Serialize(args.Contains("--light") ? new AppSettings { LivePreview = false, ThemeId = "github-light-default" } : new AppSettings { LivePreview = false }));
         if (args.Contains("--ai-context-compression-only"))
         {
             CheckAiCompressionAsync().GetAwaiter().GetResult();
@@ -152,6 +157,26 @@ internal static partial class Program
                     result = 0; return;
                 }
                 await Task.Delay(200);
+                if (args.Contains("--inline-code-ink"))
+                {
+                    await CheckInlineCodeInkAsync(window, output);
+                    await CloseAndObserveAsync(window, "inline code"); result = 0; return;
+                }
+                if (args.Contains("--workspace-safety"))
+                {
+                    await CheckWorkspaceSafetyAsync(window, output);
+                    await CloseAndObserveAsync(window, "workspace safety"); result = 0; return;
+                }
+                if (live)
+                {
+                    if (args.Contains("--recovery"))
+                    {
+                        await CheckLunaRecoveryAsync(window, output).WaitAsync(TimeSpan.FromMinutes(6));
+                        await CloseAndObserveAsync(window, "Luna retry");
+                    }
+                    else await CheckLunaDailyAsync(window, output, args.Contains("--external-edit")).WaitAsync(TimeSpan.FromMinutes(6));
+                    result = 0; return;
+                }
                 if (args.Contains("--gif-preview-only"))
                 {
                     await CheckGifPreviewAsync(window, output);

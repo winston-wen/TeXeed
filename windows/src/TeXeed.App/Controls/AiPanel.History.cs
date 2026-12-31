@@ -66,8 +66,8 @@ public partial class AiPanel
         _followUpsClosing = false;
         CloseMentions();
         ClearBookmarkMarkers();
+        CloseBookmarkUi();
         _autoScroll.Stop();
-        RestoreBookmarkBallPosition();
         _restoringReading = true;
         _updating = true;
         Composer.Text = _book.Draft;

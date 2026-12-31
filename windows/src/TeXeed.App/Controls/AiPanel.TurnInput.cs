@@ -132,7 +132,7 @@ public partial class AiPanel
             catch (Exception ex)
             {
                 endReason = token.IsCancellationRequested ? "user" : "program";
-                buffer.Add(new("failure", "activity", token.IsCancellationRequested ? "已停止继续本轮。" : "本轮未完成：" + ex.Message));
+                buffer.Add(token.IsCancellationRequested ? new("failure", "activity", "已停止继续本轮。") : AiFailureNotice.Record(ex));
             }
             if (journal is not null) await journal.StopAsync();
             var fresh = buffer.Snapshot();

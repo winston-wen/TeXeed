@@ -300,7 +300,8 @@ public sealed partial class LatexEditor
         // Keep the original glyph metrics for drawing. Only the outer Markdown
         // row takes the additional leading, including rows made entirely of code.
         internal TextEmbeddedObjectMetrics GlyphMetrics => new(_width, _height, _baseline);
-        private double Lift => _inlineCode ? _properties.FontRenderingEmSize * (2d / 15) : 0;
+        // Match the centered text run used before the span needs grid wrapping.
+        private double Lift => _inlineCode ? _properties.FontRenderingEmSize / 15 : 0;
         public override TextEmbeddedObjectMetrics Format(double remainingParagraphWidth)
         {
             if (!_inlineCode) return GlyphMetrics;

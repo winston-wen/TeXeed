@@ -163,6 +163,10 @@ public partial class MainWindow : Window
         return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
+    private string? _directoryId;
+    private IDisposable HoldProject() =>
+        Services.ProjectIdentity.Acquire(_project!.Root, _directoryId, out _);
+
     private Task OpenAsync(string path)
     {
         path = Path.GetFullPath(path);
@@ -186,7 +190,8 @@ public partial class MainWindow : Window
             if (!await ConfirmLeaveAsync()) return;
             SaveReadingHistory();
             if (createNew) CreateEmptyDocument(path);
-            var history = ProjectReadingStore.Load(path);
+            using var opening = Services.ProjectIdentity.Acquire(Path.GetDirectoryName(Path.GetFullPath(path))!, null, out var directoryId);
+            var history = ProjectReadingStore.Load(path, out var readingSession);
             var requested = path;
             if (ProjectFile.IsMarkdownPath(path) && history?.Entry is { } previous &&
                 Path.GetDirectoryName(previous)?.Equals(Path.GetDirectoryName(path), StringComparison.OrdinalIgnoreCase) == true &&
@@ -199,14 +204,16 @@ public partial class MainWindow : Window
                 preparedIndex.Update(project.Files);
                 return ProjectExplorerSettings.LoadSidebarOrder(project.Root);
             });
+            if (_aiStore is null || !_aiStore.Project.Equals(AI.AiStorage.DirectoryKey(project.MainPath), StringComparison.OrdinalIgnoreCase))
+                await InitializeAiProjectAsync(project.MainPath);
             _session++; _revision = 0; _pdfRevision = -1; _pdfGeneration++; _navigationRequest++;
             _followAwaitingSourceInteraction = false; _previewUserOwnsView = false;
             _externalChangePending = false; _assetChangePending = false;
-            if (_aiStore is null || !_aiStore.Project.Equals(AI.AiStorage.DirectoryKey(project.MainPath), StringComparison.OrdinalIgnoreCase))
-                await InitializeAiProjectAsync(project.MainPath);
             SetAiMarking(false);
             DisposeAdditionalPreviews();
             _pendingFollowSources.Clear(); _pendingFollowPreviews.Clear();
+            _directoryId = directoryId;
+            _readingSession = readingSession;
             _previewWarning = false; _project = project; _entryPreviews.Clear(); _restoredPreviewEntry = null; _activePreviewEntry = project.IsMarkdown ? null : project.MainPath; _changes.Clear(); _tabs.Clear(); _pdfPath = null; _previewProject = null; _previewInputs = null;
             // The XAML preview already exists even if the restored workspace has no PDF tab.
             if (!project.IsMarkdown) PreviewContainerForKey(TabWorkspace.PreviewKey);
@@ -371,6 +378,7 @@ public partial class MainWindow : Window
         try
         {
             if (_project == null || session != _session || (_transitioning || _closing) && !duringTransition) return false;
+            using var held = HoldProject();
             var original = _project;
             var snapshot = _changes.Where(change => includeFile is null || includeFile(change.Key))
                 .ToDictionary(change => change.Key, change => change.Value, StringComparer.OrdinalIgnoreCase);
@@ -462,6 +470,7 @@ public partial class MainWindow : Window
         _liveTimer.Stop(); CancelBuildMenuItem.IsEnabled = true;
         try
         {
+            using var held = HoldProject();
             cancellationToken.ThrowIfCancellationRequested();
             if (!await SaveAsync(reportErrors: reportErrors, includeFile: AffectsCompilation)
                 || session != _session || epoch != _buildEpoch || _project == null || _transitioning || _closing) return;
@@ -772,6 +781,7 @@ public partial class MainWindow : Window
             if (session != _session || _project == null || _transitioning || _closing || _changes.Count > 0) return;
             var assetChanged = _assetChangePending;
             _externalChangePending = false; _assetChangePending = false;
+            using var held = HoldProject();
             var updated = await _projects.LoadAsync(_project.MainPath);
             var previewCurrent = _previewInputs is null || await _previewInputs.IsCurrentAsync(_projects);
             if (session != _session || _transitioning || _closing || _changes.Count > 0)

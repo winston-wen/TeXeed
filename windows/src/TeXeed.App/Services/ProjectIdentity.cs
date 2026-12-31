@@ -27,6 +27,33 @@ internal static class ProjectIdentity
 
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
+    private static string DirectoryId(FileInfoByHandle info) =>
+        Hash($"directory:{info.Volume:X8}{info.IndexHigh:X8}{info.IndexLow:X8}{info.Created.dwHighDateTime:X8}{info.Created.dwLowDateTime:X8}");
+
+    // Compare the actual directory, never the user-writable workspace index.
+    // Holding this handle prevents a rename while the operation is running.
+    internal static SafeFileHandle Acquire(string root, string? expected, out string identity)
+    {
+        SafeFileHandle Open(uint access) => CreateFileW(root, access, FileShare.ReadWrite,
+            IntPtr.Zero, FileMode.Open, 0x02000000, IntPtr.Zero);
+        var handle = Open(1); // FILE_LIST_DIRECTORY
+        if (handle.IsInvalid)
+        {
+            handle.Dispose();
+            handle = Open(0);
+        }
+        if (handle.IsInvalid)
+        {
+            handle.Dispose();
+            throw new IOException("项目目录不可用，操作已取消。请检查目录位置。");
+        }
+        identity = GetFileInformationByHandle(handle, out var info) && (info.IndexHigh | info.IndexLow) != 0
+            ? DirectoryId(info) : Hash("path:" + root.ToUpperInvariant());
+        if (expected is null || expected == identity) return handle;
+        handle.Dispose();
+        throw new IOException("项目目录已被替换，操作已取消。请恢复原目录或另存草稿。");
+    }
+
     // The virtual filename keeps Path.GetDirectoryName usable for relative image and attachment links.
     internal static string ForEntry(string entry)
     {
@@ -37,7 +64,7 @@ internal static class ProjectIdentity
             return Path.Combine(root, Prefix + Hash("path:" + root.ToUpperInvariant()));
 
         // Validate the index against the actual directory. A copied or forged index cannot select a different notebook.
-        var id = Hash($"directory:{info.Volume:X8}{info.IndexHigh:X8}{info.IndexLow:X8}{info.Created.dwHighDateTime:X8}{info.Created.dwLowDateTime:X8}");
+        var id = DirectoryId(info);
         const string name = "workspace.json";
         try
         {
