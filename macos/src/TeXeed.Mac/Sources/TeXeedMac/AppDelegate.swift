@@ -182,6 +182,10 @@ import UniformTypeIdentifiers
     private var favorites: [String] = []
     private var restoredRoot: String?
     private var lastRestoredProject: String?
+    private var restoredIdentity: String?
+    private var viewSession: ProjectViewSession?
+    private var openingView: ProjectViewSession?
+    private var reportedViewConflict = false
     private var lastRestoredWindowSession: Int?
     private var projectWasOpening = false
     private var sidebarCache: (root: String, date: Date, catalog: ProjectFileCatalog)?
@@ -239,6 +243,7 @@ import UniformTypeIdentifiers
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if waitForConversationSaves(nil, { _ in sender.terminate(nil) }) { return .terminateCancel }
         if waitForHistoryEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         if waitForMarkdownEdit({ _ in sender.terminate(nil) }) { return .terminateCancel }
         persistView()
@@ -262,6 +267,7 @@ import UniformTypeIdentifiers
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if waitForConversationSaves(nil, { [weak sender] _ in sender?.performClose(nil) }) { return false }
         if waitForHistoryEdit({ [weak sender] _ in sender?.performClose(nil) }) { return false }
         if waitForMarkdownEdit({ [weak sender] _ in sender?.performClose(nil) }) { return false }
         persistView()
@@ -651,6 +657,13 @@ import UniformTypeIdentifiers
             selectSourceFromEditor(path)
             sync()
         }
+        editor.previewTarget = { [weak self] path in
+            guard let self, let target = correspondingEntry(path) else { return nil }
+            return SourceEditor.PreviewTarget(source: path, entry: target,
+                open: state.entries[target] != nil && !hiddenPreviews.contains(target),
+                enabled: !state.opening && (!state.building || state.mainPath == target))
+        }
+        editor.onShowPreview = { [weak self] in self?.showSourcePreview(from: $0) }
         editor.onAnnotationError = { [weak self] in self?.state.updateStatus($0) }
         editor.annotationDestinations = { [weak self] in
             guard let self else { return [] }
@@ -898,7 +911,14 @@ import UniformTypeIdentifiers
             return
         }
 
-        if restoredRoot != project.root {
+        if restoredRoot != project.root || restoredIdentity != project.directoryIdentity {
+            restoredIdentity = project.directoryIdentity
+            if let identity = project.directoryIdentity {
+                if openingView?.identity == identity { viewSession = openingView }
+                else { viewSession = try? ProjectViewSession(identity: identity) }
+            } else { viewSession = nil }
+            openingView = nil
+            reportedViewConflict = false
             closeAllAIConversations()
             restoredRoot = project.root
             readPendingDocumentAnnotations(root: project.root)
@@ -943,7 +963,7 @@ import UniformTypeIdentifiers
                 aiTabOpen = keys.contains(Self.aiTab)
                 aiSettingsTabOpen = keys.contains(Self.aiSettingsTab)
                 aiHistoryOpen = keys.contains(Self.aiHistoryTab)
-                if aiHistoryOpen { aiHistoryPane.show(root: project.root) }
+                if aiHistoryOpen { aiHistoryPane.show(root: project.root, identity: project.directoryIdentity) }
                 if aiSettingsTabOpen { aiSettingsPane.open() }
                 var seen = Set<String>()
                 relationshipOrder = keys.filter { Self.relationshipID(for: $0) != nil && seen.insert($0).inserted }
@@ -957,7 +977,7 @@ import UniformTypeIdentifiers
                     if dockFocus != nil { focusedPDFDockID = saved["focusedPDFDock"] as? String }
                 }
             }
-            if aiTabOpen { implicitAI.show(root: project.root) }
+            if aiTabOpen { implicitAI.show(root: project.root, identity: project.directoryIdentity) }
             if let mode = savedView(project.mainPath)?["sidebar"] as? Int, let sidebarMode = SidebarMode(rawValue: mode) {
                 workspace.changeMode(sidebarMode, notify: false)
             } else {
@@ -1024,7 +1044,7 @@ import UniformTypeIdentifiers
     private func updateTabs(_ project: Project) {
         let tabs = state.tabs.compactMap { path -> WorkspaceView.TabDefinition? in
             guard let file = state.files[path] else { return nil }
-            let preview = correspondingEntry(path).map { !hiddenPreviews.contains($0) }
+            let preview = correspondingEntry(path).map { state.entries[$0] != nil && !hiddenPreviews.contains($0) }
             return .init(path: path, title: file.name, selected: path == state.activePath,
                          changed: state.dirty[path] != nil, tooltip: file.relativePath, showsPreview: preview)
         }
@@ -1050,12 +1070,12 @@ import UniformTypeIdentifiers
             previews[index].selected = previews[index].path == primaryPreviewEntry
         }
         if aiTabOpen {
-            previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI))
+            previews.append(.init(path: Self.aiTab, title: "AI 对话", selected: showingAI, activity: implicitAI.tabActivity))
         }
         previews += conversationOrder.compactMap { id in
             guard let tab = conversationTabs[id] else { return nil }
             let key = Self.conversationKey(id)
-            return .init(path: key, title: tab.title, selected: key == focusedWorkspaceTab, tooltip: tab.title, isConversation: true)
+            return .init(path: key, title: tab.title, selected: key == focusedWorkspaceTab, tooltip: tab.title, isConversation: true, activity: tab.controller.tabActivity)
         }
         if aiSettingsTabOpen {
             previews.append(.init(path: Self.aiSettingsTab, title: "AI 设置", selected: showingAISettings))
@@ -1288,9 +1308,11 @@ import UniformTypeIdentifiers
         storedDocumentAnnotationsRead?.cancel()
         storedDocumentAnnotations = nil
         storedSourceAnnotationTargets = []
+        let identity = state.entry?.project.directoryIdentity
         storedDocumentAnnotationsRead = Task { [weak self] in
             var request = BridgeRequest("aiPendingDocumentAnnotations")
             request.root = root
+            request.directoryIdentity = identity
             guard let value: AIPendingDocumentAnnotations = try? await Bridge.required(request),
                   !Task.isCancelled, let self, state.entry?.project.root == root else { return }
             storedDocumentAnnotations = value
@@ -1389,7 +1411,7 @@ import UniformTypeIdentifiers
         func validate() throws {
             try Task.checkCancellation()
             guard !state.opening, let project = state.entry?.project,
-                  AIProjectToolMailbox.canonicalPath(project.root) == root else {
+                  project.matchesDirectory, AIProjectToolMailbox.canonicalPath(project.root) == root else {
                 throw BridgeError(message: "项目已切换，操作已停止。")
             }
         }
@@ -1416,6 +1438,7 @@ import UniformTypeIdentifiers
             else {
                 var read = BridgeRequest("read")
                 read.root = root
+                read.directoryIdentity = state.entry?.project.directoryIdentity
                 read.path = relative
                 file = try await Bridge.required(read)
             }
@@ -1439,6 +1462,7 @@ import UniformTypeIdentifiers
             guard let relative = request.relative, let text = request.content else { return .failure("新建源码请求不完整。") }
             var create = BridgeRequest("aiProjectCreate")
             create.root = root
+            create.directoryIdentity = state.entry?.project.directoryIdentity
             create.path = relative
             create.text = text
             let file: ProjectFile = try await Bridge.required(create)
@@ -1572,7 +1596,8 @@ import UniformTypeIdentifiers
     }
 
     private var explorerPreferences: ExplorerPreferences? {
-        state.entry.map { ExplorerPreferences(root: URL(fileURLWithPath: $0.project.root, isDirectory: true)) }
+        guard let project = state.entry?.project, project.matchesDirectory else { return nil }
+        return ExplorerPreferences(root: URL(fileURLWithPath: project.root, isDirectory: true))
     }
 
     private func setPriority(_ path: String, add: Bool) {
@@ -1656,7 +1681,7 @@ import UniformTypeIdentifiers
                     input.isEditable = true
                     confirm.isEnabled = true
                     cancel.isEnabled = true
-                    sheet.makeFirstResponder(input)
+                    _ = sheet.makeFirstResponder(input)
                 }
             }
         }
@@ -2058,7 +2083,8 @@ import UniformTypeIdentifiers
     }
 
     private func correspondingEntry(_ path: String) -> String? {
-        guard state.files[path]?.kind != "markdown", state.entry?.project.isMarkdown == false else { return nil }
+        guard let project = state.entry?.project, URL(fileURLWithPath: path).pathExtension.lowercased() == "tex" else { return nil }
+        if project.isMarkdown { return path }
         if state.entries[path] != nil { return path }
         if let current = state.entry?.project, current.files.contains(where: { $0.path == path }) { return current.mainPath }
         return state.entryOrder.first(where: { key in
@@ -2067,7 +2093,17 @@ import UniformTypeIdentifiers
     }
 
     private func showSourcePreview(from path: String) {
-        guard let target = correspondingEntry(path), !state.building || state.mainPath == target else { return }
+        guard !state.opening, let target = correspondingEntry(path), !state.building || state.mainPath == target else { return }
+        if state.entry?.project.isMarkdown == true, state.entries[target] == nil {
+            if waitForMarkdownEdit({ $0.showSourcePreview(from: path) }) { return }
+            persistView()
+            state.open(target, buildIfMissing: false) { [weak self] entry in
+                guard let self else { return }
+                hiddenPreviews.remove(entry)
+                requestBaseSelection(entry)
+            }
+            return
+        }
         hiddenPreviews.remove(target)
         if workspace.tabLocation(owning: target) != nil || !state.building {
             selectPreview(target)
@@ -2169,6 +2205,8 @@ import UniformTypeIdentifiers
     private func closeWorkspaceTabs(_ tabs: [String]) {
         guard !tabs.isEmpty, !waitForMarkdownEdit({ $0.closeWorkspaceTabs(tabs) }) else { return }
         let keys = Set(tabs)
+        let closing = tabs.compactMap(Self.conversationID(for:)).compactMap { conversationTabs[$0]?.controller }
+        if waitForConversationSaves(closing + (keys.contains(Self.aiTab) ? [implicitAI] : []), { $0.closeWorkspaceTabs(tabs) }) { return }
         if let pendingPreviewActivation, keys.contains(pendingPreviewActivation.entry) { cancelPendingPreviewActivation() }
         if keys.contains(Self.aiHistoryTab), waitForHistoryEdit({ $0.closeWorkspaceTabs(tabs) }) { return }
         baseTabInteraction += 1
@@ -2380,6 +2418,7 @@ import UniformTypeIdentifiers
             }
             return
         }
+        if waitForConversationSaves(nil, { $0.open(path, separate: separate, restore: restore) }) { return }
         if restore { recoverDirectoryView(for: cleaned, separate: separate) }
         let previous = restore ? savedView(cleaned) : nil
         let paths = previous?["tabs"] as? [String] ?? []
@@ -2524,15 +2563,7 @@ import UniformTypeIdentifiers
 
     private func persistView() {
         guard let project = state.entry?.project, !state.opening, lastRestoredProject != nil else { return }
-        if let path = state.projectPath, lastRestoredWindowSession == state.projectSession {
-            let placement = window.projectWindowPlacement
-            var windowPlacements = defaults.dictionary(forKey: "projectWindowPlacements") ?? [:]
-            let previousRecord = windowPlacements[path] as? [String: Any]
-            if previousRecord.flatMap(ProjectWindowPlacement.init(record:)) != placement {
-                windowPlacements[path] = placement.record
-                defaults.set(windowPlacements, forKey: "projectWindowPlacements")
-            }
-        }
+        guard project.matchesDirectory else { return }
         let pos = workspace.editor.location
         var storage = defaults.dictionary(forKey: "projectViews") ?? [:]
         var snapshot: [String: Any] = [
@@ -2565,9 +2596,37 @@ import UniformTypeIdentifiers
             if let reading = workspace.additionalDocks.preview(for: path)?.readingState() { previewReadings[path] = reading }
         }
         snapshot["pdfReadings"] = try? JSONEncoder().encode(previewReadings)
-        if let identity = ProjectDirectoryView.identity(project.root) {
+        if let identity = project.directoryIdentity {
+            do {
+                guard let viewSession, viewSession.identity == identity else { throw CocoaError(.fileReadCorruptFile) }
+                guard try viewSession.save(snapshot) else {
+                    if !reportedViewConflict {
+                        reportedViewConflict = true
+                        state.updateStatus("其他窗口已保存布局。本窗口的布局副本已存入 reading-history/conflicts。")
+                    }
+                    return
+                }
+            } catch let error as POSIXError where error.code == .EWOULDBLOCK {
+                queueViewPersistence()
+                return
+            } catch {
+                if !reportedViewConflict {
+                    reportedViewConflict = true
+                    state.updateStatus("布局保存失败 · " + error.localizedDescription)
+                }
+                return
+            }
             snapshot["directoryIdentity"] = identity
             storage[identity] = snapshot
+        }
+        if let path = state.projectPath, lastRestoredWindowSession == state.projectSession {
+            let placement = window.projectWindowPlacement
+            var windowPlacements = defaults.dictionary(forKey: "projectWindowPlacements") ?? [:]
+            let previousRecord = windowPlacements[path] as? [String: Any]
+            if previousRecord.flatMap(ProjectWindowPlacement.init(record:)) != placement {
+                windowPlacements[path] = placement.record
+                defaults.set(windowPlacements, forKey: "projectWindowPlacements")
+            }
         }
         for path in state.entryOrder { storage[path] = snapshot }
         defaults.set(storage, forKey: "projectViews")
@@ -2579,7 +2638,8 @@ import UniformTypeIdentifiers
         var root = (path as NSString).deletingLastPathComponent
         if !separate, let parent = old?["projectRoot"] as? String, path.hasPrefix(parent + "/") { root = parent }
         guard let identity = ProjectDirectoryView.identity(root) else { return }
-        let previous = storage[identity] as? [String: Any] ?? storage.values.lazy.compactMap { $0 as? [String: Any] }.first {
+        openingView = try? ProjectViewSession(identity: identity)
+        let previous = openingView?.original ?? storage[identity] as? [String: Any] ?? storage.values.lazy.compactMap { $0 as? [String: Any] }.first {
             $0["directoryIdentity"] == nil && $0["projectRoot"] as? String == root
         }
         if let previous, let original = previous["projectRoot"] as? String {
@@ -2709,6 +2769,7 @@ import UniformTypeIdentifiers
                 var request = BridgeRequest("aiNew")
                 request.selectedBodyOnly = true
                 request.root = root
+                request.directoryIdentity = state.entry?.project.directoryIdentity
                 request.reuseEmptyConversation = true
                 let busy = conversationOrder.filter { id in
                     if self.conversationTabs[id]?.controller.preventsBlankReuse == true { return true }
@@ -2732,7 +2793,7 @@ import UniformTypeIdentifiers
         conversationTabs[id] = tab
         conversationOrder.append(id)
         refreshCrossPins()
-        controller.show(root: root, selecting: id, snapshot: snapshot)
+        controller.show(root: root, selecting: id, snapshot: snapshot, identity: state.entry?.project.directoryIdentity)
         return tab
     }
 
@@ -2788,6 +2849,7 @@ import UniformTypeIdentifiers
             do {
                 var request = BridgeRequest("aiFocusConversation")
                 request.root = root
+                request.directoryIdentity = state.entry?.project.directoryIdentity
                 request.conversationId = id
                 let _: Bool = try await Bridge.required(request)
                 if state.entry?.project.root == root && aiHistoryOpen && !aiHistoryPane.isHiddenOrHasHiddenAncestor {
@@ -2856,7 +2918,7 @@ import UniformTypeIdentifiers
         relationshipRead = Task { [weak self] in
             guard let self else { return }
             do {
-                let metadata = try await AIConversationRelation.read(root: root)
+                let metadata = try await AIConversationRelation.read(root: root, identity: state.entry?.project.directoryIdentity)
                 guard !Task.isCancelled, state.entry?.project.root == root else { return }
                 let available = Set(metadata.map(\.id))
                 let removed = relationshipOrder.filter { Self.relationshipID(for: $0).map(available.contains) != true }
@@ -2921,10 +2983,31 @@ import UniformTypeIdentifiers
         defer { aiHistoryPane.activatingHeader = false }
         requestBaseSelection(Self.aiHistoryTab)
         update()
-        aiHistoryPane.show(root: root)
+        aiHistoryPane.show(root: root, identity: state.entry?.project.directoryIdentity)
         if fromHeader { focusAITabHeader(Self.aiHistoryTab) }
         else { aiHistoryPane.focusSearch() }
         queueViewPersistence()
+    }
+
+    private var finishingConversationSaves = false
+    private func waitForConversationSaves(_ owners: [AIWorkspaceController]? = nil,
+                                          _ action: @escaping (AppDelegate) -> Void) -> Bool {
+        let dirty = (owners ?? aiControllers).filter(\.needsCloseSave)
+        guard !dirty.isEmpty else { return false }
+        guard !finishingConversationSaves else { return true }
+        finishingConversationSaves = true
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                for owner in dirty { try await owner.saveBeforeClose() }
+                finishingConversationSaves = false
+                action(self)
+            } catch {
+                finishingConversationSaves = false
+                present(error)
+            }
+        }
+        return true
     }
 
     private func waitForHistoryEdit(_ action: @escaping (AppDelegate) -> Void) -> Bool {
@@ -2961,7 +3044,7 @@ import UniformTypeIdentifiers
                 guard isCurrent() else { return }
                 try await flushAIHistoryWrites(root: root)
                 guard isCurrent() else { return }
-                let mutation = try await AIHistoryService.rename(root: root, id: id, title: title)
+                let mutation = try await AIHistoryService.rename(root: root, identity: state.entry?.project.directoryIdentity, id: id, title: title)
                 guard isCurrent() else { return }
                 applyHistoryMutation(mutation)
                 if aiHistoryOpen { aiHistoryPane.refresh() }
@@ -2990,7 +3073,7 @@ import UniformTypeIdentifiers
         aiRecentRefresh = Task { [weak self] in
             guard let self else { return }
             do {
-                let value = try await AIHistoryService.catalog(root: root, recentOnly: true)
+                let value = try await AIHistoryService.catalog(root: root, identity: state.entry?.project.directoryIdentity, recentOnly: true)
                 guard !Task.isCancelled, state.entry?.project.root == root else { return }
                 aiRecent = value.recent
                 installRecentItems()
@@ -3123,6 +3206,7 @@ import UniformTypeIdentifiers
         else { closePreview(focusedWorkspaceTab) }
     }
     @objc private func closeWorkspace() {
+        if waitForConversationSaves(nil, { $0.closeWorkspace() }) { return }
         if waitForHistoryEdit({ $0.closeWorkspace() }) { return }
         if waitForMarkdownEdit({ $0.closeWorkspace() }) { return }
         persistView()

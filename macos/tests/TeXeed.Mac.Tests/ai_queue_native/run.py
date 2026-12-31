@@ -36,6 +36,8 @@ def build(source_root, directory, optimize=False):
     probe.write_bytes((HERE / 'Probe.swift').read_bytes())
     files = sorted(file for file in sources.glob('*.swift') if file.name != 'AppDelegate.swift') + [probe]
     flags = ['-O', '-j', '4'] if optimize else (compile_flags(files, directory) or ['-j', '8'])
+    if source_root == ROOT and not optimize:
+        flags += ["-DTAB_ACTIVITY"]
     subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', *flags,
                     *files, '-o', executable], check=True)
     fonts = app / 'Resources' / 'Assets' / 'Fonts'
@@ -69,9 +71,13 @@ def run(bridge, output, executable=None, measuring=False, expected_requests=3, s
         source.write_text('selected source only')
         entries.append(dict(Id='selection', Title='main.tex', Selected=True, Question='', Sources=[dict(
             File=source.name, StartLine=1, EndLine=1, Offset=0, Text=source.read_text(), Revision=sha256(source.read_bytes()).hexdigest())]))
+    waiting = dict(Id='wait', Question='方向', Prompt='方向', Answer='确认方向\n\n{{text:pending}}', EndReason='input',
+                   PendingInputSegmentIds=['ask'], texeedFormProtocolVersion=1, CreatedAt=stamp, SentAt=stamp,
+                   Segments=[dict(Id='ask', Kind='final', Text='确认方向\n\n{{text:pending}}', CreatedAt=stamp)])
     notebook.write_text(json.dumps(dict(ActiveConversationId='one', Conversations=[
         dict(Id='one', Title='Queue fixture', Turns=[long_turn], Entries=entries),
         dict(Id='two', Title='Legacy fixture', Draft='second conversation draft', __texeed_followups_v1=legacy),
+        *([] if measuring else [dict(Id='three', Title='等待', Turns=[waiting])]),
     ])))
     local_fonts = Path.home() / 'Library/Application Support/TeXeed/Fonts/WindowsUI'
     if local_fonts.is_dir():

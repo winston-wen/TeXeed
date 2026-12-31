@@ -71,7 +71,7 @@ def fixture(directory):
                                     Revision=sha256(source.encode()).hexdigest().upper())))
     conversation = dict(Id="root", Title="书签位置对照", Permission=2, Draft=draft,
                         Turns=[turn("source", QUESTION, ANSWER), turn("tail", "补充", tail)],
-                        Bookmarks=old, FutureSentinel={"receipt":"keep"})
+                        Bookmarks=old, BookmarkBallX=0.98, BookmarkBallY=0.45, FutureSentinel={"receipt":"keep"})
     (records / (key + ".json")).write_text(json.dumps(dict(ActiveConversationId="root", Conversations=[conversation]),
                                                       ensure_ascii=False))
     user = directory / "user"
@@ -93,10 +93,12 @@ def pdf_commands(pdf):
             yield b" ".join(commands)
 
 
-def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
+def exercise(directory, binary, bridge, baseline, keyboard_parity=False, legacy=False):
     project, user, home, path = fixture(directory)
     environment = dict(os.environ, TEXEED_MAC_BRIDGE=str(bridge), TEXEED_HOME=str(home), CFFIXED_USER_HOME=str(user))
     flags = ["--baseline"] if baseline else []
+    if legacy:
+        flags.append("--legacy-shelf")
     if keyboard_parity:
         flags.append("--keyboard-parity")
     proc = subprocess.run([binary, project, *flags], capture_output=True, text=True, timeout=60, env=environment)
@@ -161,7 +163,7 @@ def exercise(directory, binary, bridge, baseline, keyboard_parity=False):
     assert saved["FutureSentinel"] == {"receipt": "keep"}
     if not baseline:
         assert saved["BookmarkSort"] == "alphabetical"
-        assert 0 < saved["BookmarkBallX"] < 1 and 0 < saved["BookmarkBallY"] < 1
+        assert legacy or (saved["BookmarkBallX"], saved["BookmarkBallY"]) == (0.98, 0.45)
         assert {b["Id"] for b in saved["Bookmarks"]} == {f"bookmark-{i}" for i in range(8) if i != 4}
 
         def call(command, **fields):
@@ -221,7 +223,7 @@ def main():
         for index in range(args.pairs + 1):
             pair = {}
             for label, probe, bridge, baseline, keyboard_parity in variants if index % 2 == 0 else reversed(variants):
-                pair[label] = exercise(run / f"{label}-{index}", probe, bridge, baseline, keyboard_parity)
+                pair[label] = exercise(run / f"{label}-{index}", probe, bridge, baseline, keyboard_parity, label == "baseline")
             if index:
                 samples.append(pair)
         (run / "paired.json").write_text(json.dumps(dict(baseline=args.compare, warmupPairs=1, pairs=samples),

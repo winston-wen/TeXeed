@@ -65,6 +65,8 @@ internal static partial class Program
                         CountMentions(draft, token) <= conversation.Entries.Count(entry => EntryMention(entry) == token))
                         throw new ArgumentException("路径引用与草稿中的候选不一致。");
                     additions[0].AdditionalData = new() { [AiEntry.MentionTokenKey] = JsonSerializer.SerializeToElement(token) };
+                    if (request.ExpectedDraft != null && conversation.Draft != request.ExpectedDraft && conversation.Draft != draft)
+                        throw new IOException("另一窗口已更改草稿，未添加路径引用。");
                     conversation.Draft = draft;
                 }
                 else if (inputs.Any(input => input.MentionToken is not null))

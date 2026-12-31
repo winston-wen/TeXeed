@@ -234,6 +234,7 @@ internal sealed class MacProjectToolSession
             }
             token.ThrowIfCancellationRequested();
             ValidatePath(root, safeRelative);
+            MacWorkspaceIdentity.Check();
             File.Move(temporary, path, overwrite: false);
             return new(path, safeRelative, Kind(path), content);
         }

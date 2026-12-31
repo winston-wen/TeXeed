@@ -66,27 +66,16 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
         let origin = view.textContainerOrigin
         let edges = markdown.codeEdges(range)
         color.setFill()
-        for (index, rect) in UnsafeBufferPointer(start: rects, count: count).enumerated() {
+        func shade(_ rect: NSRect, center: CGFloat, left: Bool, right: Bool) {
             let height = min(rect.height - 2, font.pointSize * 4 / 3)
-            guard height > 0, rect.width > 0 else { continue }
-            var center = rect.midY
-            if rect.height > 27 {
-                let point = NSPoint(x: rect.midX - origin.x, y: rect.midY - origin.y)
-                let glyph = glyphIndex(for: point, in: container)
-                if isValidGlyphIndex(glyph) {
-                    let baseline = origin.y + lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY + location(forGlyphAt: glyph).y
-                    center = baseline - (font.ascender + font.descender) / 2
-                }
-            }
-            let left = index == 0 && edges.left
-            let right = index == count - 1 && edges.right
+            guard height > 0, rect.width > 0 else { return }
             let inset = MarkdownTextPresentation.codeInset
             let x = left ? max(origin.x, rect.minX - inset) : rect.minX
             let y = min(rect.maxY - height, max(rect.minY, center - height / 2))
             let box = NSRect(x: x, y: y, width: rect.maxX - x + (right ? inset : 0), height: height)
-            guard left || right else { box.fill(); continue }
+            guard left || right else { box.fill(); return }
             let radius = min(4.5, box.width / 2)
-            guard let context = NSGraphicsContext.current?.cgContext else { box.fill(); continue }
+            guard let context = NSGraphicsContext.current?.cgContext else { box.fill(); return }
             context.beginPath()
             context.move(to: CGPoint(x: box.midX, y: box.minY))
             func side(_ x: CGFloat, _ y: CGFloat, _ next: CGFloat, rounded: Bool) {
@@ -104,6 +93,26 @@ final class SourceFixedGridLayout: NSLayoutManager, @preconcurrency NSLayoutMana
             side(box.minX, box.maxY, box.minY, rounded: left)
             context.closePath()
             context.fillPath()
+        }
+        for (index, rect) in UnsafeBufferPointer(start: rects, count: count).enumerated() {
+            let left = index == 0 && edges.left
+            let right = index == count - 1 && edges.right
+            if rect.height <= 27 {
+                shade(rect, center: rect.midY, left: left, right: right)
+                continue
+            }
+            // TextKit can coalesce several full-width wrapped rows into one
+            // background rectangle. Keep each row on its own text baseline.
+            let local = rect.offsetBy(dx: -origin.x, dy: -origin.y)
+            let glyphs = glyphRange(forBoundingRect: local.insetBy(dx: 0, dy: 0.5), in: container)
+            enumerateLineFragments(forGlyphRange: glyphs) { line, _, _, span, _ in
+                guard line.maxY > local.minY + 0.5, line.minY < local.maxY - 0.5 else { return }
+                let row = NSRect(x: rect.minX, y: line.minY + origin.y, width: rect.width, height: line.height)
+                let baseline = row.minY + self.location(forGlyphAt: span.location).y
+                let center = line.height <= 27 ? row.midY : baseline - (font.ascender + font.descender) / 2
+                shade(row, center: center, left: left && line.minY <= local.minY + 0.5,
+                      right: right && line.maxY >= local.maxY - 0.5)
+            }
         }
     }
 

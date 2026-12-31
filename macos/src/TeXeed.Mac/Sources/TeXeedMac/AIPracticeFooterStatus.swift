@@ -230,9 +230,11 @@ import QuartzCore
 
 @MainActor final class AIPracticeLamp: NSView {
     static let diameter: CGFloat = 13
+    private let size: CGFloat
     private var tint: CGColor = NSColor.clear.cgColor
 
-    init(frame: NSRect, identifier: String = "AIPracticeContinuationIndicator") {
+    init(frame: NSRect, identifier: String = "AIPracticeContinuationIndicator", diameter: CGFloat? = nil) {
+        size = diameter ?? Self.diameter
         super.init(frame: frame)
         self.identifier = NSUserInterfaceItemIdentifier(identifier)
         setAccessibilityElement(false)
@@ -260,7 +262,6 @@ import QuartzCore
         shape.removeAllAnimations()
         guard window != nil, !isHiddenOrHasHiddenAncestor else { return }
         let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        let size = Self.diameter
         let inset: CGFloat = reduced ? 0.75 : 0
         shape.path = CGPath(ellipseIn: CGRect(x: inset, y: inset, width: size - inset * 2, height: size - inset * 2), transform: nil)
         shape.fillColor = tint

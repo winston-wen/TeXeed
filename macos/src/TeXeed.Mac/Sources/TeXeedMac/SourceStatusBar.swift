@@ -47,7 +47,9 @@ import CoreText
 
     override var isFlipped: Bool { true }
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets() }
-    override var intrinsicContentSize: NSSize { naturalSize }
+    // AppKit snaps the two edges separately. A fractional point lost to
+    // backing alignment must not turn a fully fitting language into “Markdo…”.
+    override var intrinsicContentSize: NSSize { NSSize(width: ceil(naturalSize.width), height: naturalSize.height) }
 
     init(_ text: String) {
         super.init(frame: .zero)

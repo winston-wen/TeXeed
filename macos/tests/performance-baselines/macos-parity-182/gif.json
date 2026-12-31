@@ -1,0 +1,250 @@
+[
+  {
+    "variant": "baseline",
+    "round": 0,
+    "warmup": true,
+    "dark": {
+      "netHeap": 9715344,
+      "visible": 1,
+      "firstMs": 253.483167,
+      "frames": [
+        0
+      ]
+    },
+    "light": {
+      "visible": 1,
+      "netHeap": 777328,
+      "frames": [
+        0
+      ],
+      "firstMs": 264.28525
+    }
+  },
+  {
+    "variant": "candidate",
+    "round": 0,
+    "warmup": true,
+    "partialSeconds": [
+      0.00012458333367248997,
+      0.21172695833229227,
+      0.42334229166590376,
+      0.6345612500008428,
+      0.8448397083338932,
+      1.056836708332412
+    ],
+    "dark": {
+      "netHeap": 9647344,
+      "visible": 1,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "firstMs": 282.820958
+    },
+    "light": {
+      "visible": 1,
+      "firstMs": 247.692875,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "netHeap": -80624
+    }
+  },
+  {
+    "variant": "candidate",
+    "round": 1,
+    "warmup": false,
+    "partialSeconds": [
+      0.00013891666458221152,
+      0.21823770833361777,
+      0.4386034583330911,
+      0.6552961666675401,
+      0.8744817500009958,
+      1.089843291665602
+    ],
+    "dark": {
+      "visible": 1,
+      "firstMs": 252.641708,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "netHeap": 9720208
+    },
+    "light": {
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "visible": 1,
+      "firstMs": 267.275166,
+      "netHeap": -98544
+    }
+  },
+  {
+    "variant": "baseline",
+    "round": 1,
+    "warmup": false,
+    "light": {
+      "visible": 1,
+      "firstMs": 263.926042,
+      "netHeap": 772528,
+      "frames": [
+        0
+      ]
+    },
+    "dark": {
+      "netHeap": 9698064,
+      "firstMs": 259.65775,
+      "visible": 1,
+      "frames": [
+        0
+      ]
+    }
+  },
+  {
+    "variant": "baseline",
+    "round": 2,
+    "warmup": false,
+    "dark": {
+      "frames": [
+        0
+      ],
+      "netHeap": 9750864,
+      "firstMs": 254.794708,
+      "visible": 1
+    },
+    "light": {
+      "visible": 1,
+      "netHeap": 780592,
+      "frames": [
+        0
+      ],
+      "firstMs": 262.902125
+    }
+  },
+  {
+    "variant": "candidate",
+    "round": 2,
+    "warmup": false,
+    "dark": {
+      "visible": 1,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "firstMs": 253.270875,
+      "netHeap": 9945088
+    },
+    "light": {
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "netHeap": -94560,
+      "visible": 1,
+      "firstMs": 253.097709
+    },
+    "partialSeconds": [
+      0.00013733333253185265,
+      0.21849441666563507,
+      0.434956458331726,
+      0.6517515833329526,
+      0.8688187916668539,
+      1.0889831666645478
+    ]
+  },
+  {
+    "variant": "candidate",
+    "round": 3,
+    "warmup": false,
+    "dark": {
+      "visible": 1,
+      "netHeap": 9873808,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      "firstMs": 258.224458
+    },
+    "partialSeconds": [
+      0.00012599999899975955,
+      0.216799166664714,
+      0.43279233333305456,
+      0.6523587500014401,
+      0.8714387916661508,
+      1.0882870416680817
+    ],
+    "light": {
+      "netHeap": -79248,
+      "visible": 1,
+      "firstMs": 258.995,
+      "frames": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ]
+    }
+  },
+  {
+    "variant": "baseline",
+    "round": 3,
+    "warmup": false,
+    "dark": {
+      "firstMs": 255.660333,
+      "netHeap": 9786272,
+      "visible": 1,
+      "frames": [
+        0
+      ]
+    },
+    "light": {
+      "firstMs": 250.818125,
+      "visible": 1,
+      "frames": [
+        0
+      ],
+      "netHeap": 769968
+    }
+  }
+]

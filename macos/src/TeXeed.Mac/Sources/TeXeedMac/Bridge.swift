@@ -2,6 +2,10 @@ import Foundation
 
 struct Project: Decodable {
     let root: String
+    var directoryIdentity: String? = nil
+    var matchesDirectory: Bool {
+        directoryIdentity == nil || directoryIdentity == ProjectDirectoryView.identity(root)
+    }
     let mainPath: String
     var name: String
     var configuredName: String? = nil
@@ -129,6 +133,7 @@ struct BridgeRequest: Encodable {
     let command: String
     var mainPath: String?
     var root: String?
+    var directoryIdentity: String?
     var path: String?
     var retainedPaths: [String]?
     var isolateEntryOutputs: Bool?
@@ -155,6 +160,9 @@ struct BridgeRequest: Encodable {
     var reuseEmptyConversation: Bool?
     var selectedBodyOnly: Bool?
     var preserveActiveConversation: Bool?
+    var expectedDraft: String?
+    var recoverDraftId: String?
+    var expectedEntries: [String: String]?
     var initializeConversationModel: Bool?
     var syncActiveModelDefaults: Bool?
     var excludedConversationIds: [String]?
@@ -225,6 +233,7 @@ struct BridgeRequest: Encodable {
         self.command = command
         mainPath = project?.mainPath
         root = project?.root
+        directoryIdentity = project?.directoryIdentity
         isolateEntryOutputs = project?.isolateEntryOutputs
     }
 }
@@ -392,6 +401,9 @@ private final class ProcessCall: @unchecked Sendable {
         process.executableURL = try executable()
         let stdin = Pipe()
         let stdout = Pipe()
+        var environment = ProcessInfo.processInfo.environment
+        environment["TEXEED_STREAM_HOST"] = String(getpid())
+        process.environment = environment
         process.standardInput = stdin
         process.standardOutput = stdout
         process.standardError = FileHandle.nullDevice

@@ -2,7 +2,7 @@
 (function(){
  const canvas=$('bookmark-canvas'),ball=$('bookmark-ball'),panel=$('bookmark-panel'),search=$('bookmark-search'),order=$('bookmark-sort'),list=$('bookmark-list'),chat=$('chat'),dialog=$('bookmark-dialog'),name=$('bookmark-name');
  const orderOptions=$('bookmark-sort-options'),orderRows=[...orderOptions.querySelectorAll('[data-order]')];
- let pending=null,items=[],selected=-1,drag=null,citationScope=null;
+ let pending=null,items=[],selected=-1,citationScope=null;
  const active=()=>!chat.hidden&&activeView===state.active;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
  let markerFrame=0,markerElements=[];
@@ -48,34 +48,20 @@
   }
  }
  window.refreshUserBookmarkMarkers=()=>{if(!markerFrame&&((current().bookmarks||[]).length||markerElements.length))markerFrame=requestAnimationFrame(drawUserBookmarkMarkers);};
- let ballOrigin=null;
- function position(){
-  if(!active())return;
-  const pos=current().bookmarkBall||state.bookmarkBall||{x:.98,y:.45};
-  const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
-  if(canvas.clientWidth<ball.offsetWidth||canvas.clientHeight<ball.offsetHeight)return;
-  const x=clamp(ballOrigin?.x??pos.x*maxX,0,maxX),y=clamp(ballOrigin?.y??pos.y*maxY,0,maxY);
-  ballOrigin={x,y};
-  ball.style.left=(3+x)+'px';
-  ball.style.top=y+'px';
-  placePanel();
- }
+ function position(){ball.hidden=!active();placePanel();}
  let positionedConversation=null;
  window.refreshBookmarkShelf=()=>{
   const id=active()?current().id:null;
   if(id===positionedConversation)return;
   positionedConversation=id;
-  ballOrigin=null;
   close();
   position();
  };
  function placePanel(){
-  if(panel.hidden||!ballOrigin)return;
-  const {width,height}=canvas.getBoundingClientRect(),box=panel.getBoundingClientRect();
-  const left=ballOrigin.x-box.width-8;
-  const right=Math.min(ballOrigin.x+ball.offsetWidth+8,Math.max(4,width-box.width-4));
-  panel.style.left=Math.max(0,left>=4?left:right)+'px';
-  panel.style.top=clamp(ballOrigin.y,0,Math.max(0,height-box.height))+'px';
+  if(panel.hidden)return;
+  const frame=canvas.getBoundingClientRect(),box=panel.getBoundingClientRect();
+  panel.style.left=Math.max(4,ball.getBoundingClientRect().right-frame.left-box.width)+'px';
+  panel.style.top='4px';
  }
  function byDocument(a,b){const left=$(a.block),right=$(b.block);if(left&&right&&left!==right){const relation=left.compareDocumentPosition(right);if(relation&Node.DOCUMENT_POSITION_FOLLOWING)return -1;if(relation&Node.DOCUMENT_POSITION_PRECEDING)return 1;}const turns=current().turns,li=turns.findIndex(t=>t.id===a.turn),ri=turns.findIndex(t=>t.id===b.turn);return li-ri||(a.offset||0)-(b.offset||0);}
  function refresh(){
@@ -303,22 +289,8 @@
  $('bookmark-selection').onclick=nameBookmark;
  $('bookmark-citation').onclick=nameBookmark;
  $('bookmark-cancel').onclick=()=>dialog.close();$('bookmark-form').onsubmit=event=>{event.preventDefault();const label=name.value.trim();if(!label||!pending)return;current().bookmarks||=[];current().bookmarks.push({...pending,id:crypto.randomUUID(),name:label});persist();dialog.close();pending=null;window.refreshUserBookmarkMarkers();};
- ball.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:parseFloat(ball.style.left)-3,top:parseFloat(ball.style.top),moved:false};ball.setPointerCapture(event.pointerId);});
- ball.addEventListener('pointermove',event=>{
-  if(!drag||drag.id!==event.pointerId)return;
-  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-  if(Math.abs(dx)>=4||Math.abs(dy)>=4)drag.moved=true;
-  if(!drag.moved)return;
-  close();
-  const maxX=Math.max(0,canvas.clientWidth-ball.offsetWidth),maxY=Math.max(0,canvas.getBoundingClientRect().height-ball.offsetHeight);
-  ballOrigin=null;
-  current().bookmarkBall={x:maxX?clamp(drag.left+dx,0,maxX)/maxX:0,y:maxY?clamp(drag.top+dy,0,maxY)/maxY:0};
-  position();
- });
- function toggle(){if(panel.hidden)open(false);else close();}
- ball.addEventListener('pointerup',event=>{if(!drag||drag.id!==event.pointerId)return;const moved=drag.moved;drag=null;if(moved)persist();else toggle();});
- ball.addEventListener('pointercancel',()=>{drag=null;});
- ball.addEventListener('click',event=>{if(event.detail===0)toggle();});
+ ball.addEventListener('mousedown',event=>event.preventDefault());
+ ball.addEventListener('click',()=>{if(panel.hidden)open(false);else close();});
  search.addEventListener('paste',event=>{
   if(!event.clipboardData)return;
   const text=event.clipboardData.getData('text/plain');

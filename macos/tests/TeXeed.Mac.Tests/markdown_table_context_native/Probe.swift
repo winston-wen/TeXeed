@@ -199,6 +199,34 @@ private enum Probe {
         let input = try activate()
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
+        #if PARITY_TABLE
+        let cell = try require(input as? CurrencyTextView, "Missing live cell editor")
+        let keyboard = NSTextInputContext.current?.selectedKeyboardInputSource
+        let missing = NSRange(location: NSNotFound, length: 0)
+        let originalCurrency = CurrencyInput.enabled
+        CurrencyInput.enabled = true
+        cell.setSelectedRange(NSRange(location: cell.string.utf16.count, length: 0))
+        cell.insertText("￥", replacementRange: missing)
+        for (text, code) in [("x",7), ("_",27), ("2",19)] {
+            try check(cell.inMarkdownMath(cell.selectedRange()), "cell formula ended before its delimiter")
+            let press = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: UInt16(code))!
+            window.sendEvent(press)
+        }
+        pasteboard.setString("中文，￥", forType: .string)
+        try check(cell.readSelection(from: pasteboard), "cell formula paste")
+        cell.insertText("$", replacementRange: missing)
+        try check(cell.string == "表格选择$x_2中文，￥$" && !cell.inMarkdownMath(cell.selectedRange()), "cell formula paste or exit: " + cell.string)
+        cell.setMarkedText("zhong", selectedRange: NSRange(location: 5, length: 0), replacementRange: missing)
+        try check(cell.hasMarkedText(), "composition did not start after cell formula")
+        cell.insertText("中", replacementRange: missing)
+        try check(!cell.hasMarkedText() && cell.string.hasSuffix("$中") &&
+                  keyboard == NSTextInputContext.current?.selectedKeyboardInputSource, "marked input not restored")
+        cell.insertText("", replacementRange: NSRange(location: 4, length: cell.string.utf16.count - 4))
+        CurrencyInput.enabled = originalCurrency
+        pasteboard.clearContents()
+        #endif
         input.setSelectedRange(NSRange(location: 0, length: 2))
         let types = input.writablePasteboardTypes
         let written = input.writeSelection(to: pasteboard, types: types)
@@ -216,6 +244,13 @@ private enum Probe {
         #if PARITY_TABLE
         guard case let .native(parser) = MarkdownCellEditing.shared else { throw Failure("Need native table editing") }
         let raw = "| 甲 | 乙 |\r\n| --- | --- |\r\n| 左\\|右 | 3<br>4 |"
+        for (sample, allowed) in [("plain text", true), ("", true), ("    code", false),
+                                  ("$x+y$", false), ("~~~\ncode\n~~~", false), ("# 标题", false)] {
+            let offset = sample.hasPrefix("~~~") ? 5 : min(2, sample.utf16.count)
+            let edit = MarkdownTableTransfer.paste(raw, at: NSRange(location: offset, length: 0),
+                                                   in: sample as NSString, layout: nil, parser: parser)
+            try check((edit != nil) == allowed, "pending table destination: " + sample)
+        }
         let model = try require(parser.restructure(raw)?.table(at: 0), "Cannot parse escaped pipe")
         for (first, last, end, expected) in [(2, 2, 3, "左\\|右"), (2, 3, 6, "左\\|右 | 3<br>4"), (3, 3, 6, "3<br>4")] {
             let r = try require(parser.sourceSelection(model, first: first, start: 0, last: last, end: end), "Missing source range")
@@ -237,7 +272,7 @@ private enum Probe {
         commands.performActionForItem(at: commands.index(of: cut))
         let expected = whole.replacingOccurrences(of: "表格选择", with: "单元选择")
         try check(ProbeBoard.board.string(forType: .string) == expected && !editor.text.contains("单元选择"), "Cut lost clipboard or left table")
-        try await Task.sleep(for: .milliseconds(350))
+        // Paste in the same event cycle before asynchronous layout can finish.
         source.setSelectedRange(NSRange(location: 2, length: 0))
         source.paste(nil)
         try check(editor.text.hasPrefix("这是\r\n\r\n" + expected + "\r\n\r\n普通段落"), "Paste failed: \(editor.text)")

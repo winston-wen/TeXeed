@@ -1,0 +1,101 @@
+{
+  "baseline": "ff1d600c",
+  "candidate": "6fdd768f",
+  "bridge": "6fdd768f",
+  "fixture": "ai_bookmark_shelf_native --keyboard-parity",
+  "build": "swiftc -O -j 8",
+  "units": "bytes",
+  "measurement": "heap --sortBySize before Cmd+G and after settling, 3s pause each; all zones and Class.methodCache._buckets",
+  "pairs": [
+    {
+      "old": {
+        "start": {
+          "total": 12805691,
+          "cache": 927584
+        },
+        "done": {
+          "total": 15062471,
+          "cache": 870176
+        },
+        "delta": {
+          "total": 2256780,
+          "cache": -57408
+        }
+      },
+      "new": {
+        "start": {
+          "total": 12295227,
+          "cache": 375488
+        },
+        "done": {
+          "total": 15121511,
+          "cache": 868224
+        },
+        "delta": {
+          "total": 2826284,
+          "cache": 492736
+        }
+      }
+    },
+    {
+      "old": {
+        "start": {
+          "total": 11180139,
+          "cache": 926752
+        },
+        "done": {
+          "total": 15086615,
+          "cache": 869248
+        },
+        "delta": {
+          "total": 3906476,
+          "cache": -57504
+        }
+      },
+      "new": {
+        "start": {
+          "total": 10649963,
+          "cache": 375552
+        },
+        "done": {
+          "total": 15101719,
+          "cache": 868864
+        },
+        "delta": {
+          "total": 4451756,
+          "cache": 493312
+        }
+      }
+    },
+    {
+      "old": {
+        "start": {
+          "total": 12831275,
+          "cache": 926784
+        },
+        "done": {
+          "total": 15059863,
+          "cache": 869888
+        },
+        "delta": {
+          "total": 2228588,
+          "cache": -56896
+        }
+      },
+      "new": {
+        "start": {
+          "total": 12273595,
+          "cache": 375552
+        },
+        "done": {
+          "total": 15100535,
+          "cache": 868256
+        },
+        "delta": {
+          "total": 2826940,
+          "cache": 492704
+        }
+      }
+    }
+  ]
+}

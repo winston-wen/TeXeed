@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import Darwin
 
 @main @MainActor struct RealProjectToolsFixture {
@@ -19,6 +20,59 @@ import Darwin
         let window = delegate.fixtureWindow
         let workspace = delegate.fixtureWorkspace
         let state = delegate.fixtureState
+        let pdf = ProcessInfo.processInfo.environment["TEXEED_FIXTURE_PDF"] != nil
+        func compile(_ expected: String) async throws -> String {
+            state.settings.engine = "xeLaTeX"
+            state.build()
+            try await wait("compiled PDF " + expected) { !state.building && state.entry?.pdfPath != nil }
+            let file = state.entry!.pdfPath!
+            let text = PDFDocument(url: URL(fileURLWithPath: file))?.string ?? ""
+            guard text.contains(expected) else { throw BridgeError(message: "PDF mismatch: " + text + state.status) }
+            return file
+        }
+        if CommandLine.arguments.contains("reopened") {
+            var request = BridgeRequest("aiNotebook")
+            request.root = state.entry!.project.root
+            let book: AINotebook = try await Bridge.required(request)
+            let conversation = book.conversations.first { !$0.turns.isEmpty }!
+            precondition(state.activeText.contains("模型修改"))
+            precondition(conversation.turns.last!.references.contains { $0.text == "校对这个位置" && !$0.pdfBlocks.isEmpty })
+            _ = try await compile("模型修改")
+            print("PASS reopened annotated turn, revised source and rebuilt PDF in another process")
+            let stale = AppDelegate()
+            stale.seedWorkspace(path)
+            try await wait("second window") { stale.fixtureState.entry != nil && !stale.fixtureState.opening }
+            for owner in [delegate, stale] {
+                owner.openChat(conversation.id)
+                try await wait("window conversation loaded") { owner.fixtureChatPane != nil }
+            }
+            func type(_ text: String, in owner: AppDelegate) throws {
+                let input = try findText(named: "AIComposer", in: owner.fixtureChatPane!)
+                precondition(owner.fixtureWindow.makeFirstResponder(input))
+                input.insertText(text, replacementRange: NSRange(location: 0, length: input.string.utf16.count))
+            }
+            try type("甲窗口的新草稿", in: delegate)
+            var saved = false
+            for _ in 0..<30 {
+                let result: AINotebook = try await Bridge.required(request)
+                if result.conversations.contains(where: { $0.id == conversation.id && $0.draft == "甲窗口的新草稿" }) {
+                    saved = true
+                    break
+                }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            precondition(saved)
+            try type("乙窗口的未发草稿", in: stale)
+            stale.closeFixtureProject()
+            try await wait("conflicting editor closed safely") { stale.fixtureState.entry == nil }
+            let after: AINotebook = try await Bridge.required(request)
+            let copy = after.conversations.filter { $0.draft == "乙窗口的未发草稿" }
+            precondition(copy.count == 1 && copy[0].title.hasPrefix("草稿副本") && copy[0].turns.isEmpty && copy[0].permission == .readOnly)
+            precondition(after.conversations.contains { $0.id == conversation.id && $0.draft == "甲窗口的新草稿" && !$0.turns.isEmpty })
+            print("PASS two AppKit windows, close project before debounce, recover both drafts and preserve annotated turn")
+            return
+        }
+        let initialPDF = pdf ? try await compile("原有") : nil
         let edit = try findText(named: "EditorTextView", in: workspace.editor)
         precondition(window.makeFirstResponder(edit))
         let spot = (edit.string as NSString).range(of: "原有")
@@ -36,7 +90,15 @@ import Darwin
         permission.conversationId = fixtureNotebook.activeConversationId
         permission.permission = .fullAccess
         let _: AINotebook = try await Bridge.required(permission)
-        delegate.openChat()
+        if let initialPDF {
+            var quote = BridgeRequest("aiAnnotationAdd")
+            quote.root = scopedRoot
+            quote.conversationId = fixtureNotebook.activeConversationId
+            quote.annotation = try PDFPreview.fixtureQuote(initialPDF)
+            quote.text = "校对这个位置"
+            let _: AINotebook = try await Bridge.required(quote)
+        }
+        delegate.openChat(pdf ? fixtureNotebook.activeConversationId : nil)
         try await wait("selected conversation tab is attached") { delegate.fixtureChatPane != nil }
         let chat = delegate.fixtureChatPane!
         let composer = try findText(named: "AIComposer", in: chat)
@@ -61,11 +123,15 @@ import Darwin
         let saved = try Data(contentsOf: URL(fileURLWithPath: path))
         precondition(saved.starts(with: [0xef,0xbb,0xbf]))
         print("PASS actual AppDelegate, native Cmd+Enter composer, live SourceEditor tool mutation, registered side file, Core CAS save/BOM/CRLF")
+        if pdf { _ = try await compile("模型修改") }
         window.makeFirstResponder(edit)
         edit.undoManager?.undo()
         try await wait("native source editor Undo") { state.activeText.contains("用户草稿") && state.activeText.contains("原有") && !state.activeText.contains("模型修改") }
         let afterUndo = try Data(contentsOf: URL(fileURLWithPath: path))
         precondition(afterUndo == saved)
+        edit.undoManager?.redo()
+        try await wait("native source editor Redo") { state.activeText.contains("模型修改") && !state.activeText.contains("原有") }
+        if pdf { _ = try await compile("模型修改") }
         print("PASS actual editor Undo restores the prior unsaved draft, leaving previous on-disk save intact")
     }
 

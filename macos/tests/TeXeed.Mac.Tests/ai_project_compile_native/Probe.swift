@@ -119,7 +119,7 @@ import PDFKit
         try check(state.entries[broken]?.compilation?.success == false && state.entries[broken]?.pdfPath == nil &&
                   state.previewCompilation?.diagnostics.contains { $0.line > 0 && !$0.isWarning } == true,
                   "The real failing entry did not retain useful diagnostics")
-        try check(stages.contains("正在编译…") && stages.contains { $0.hasPrefix("编译失败") },
+        try check(stages.contains("正在排版，仍可继续编辑…") && stages.contains("编译未完成 · 已保留上次预览，请查看编译输出"),
                   "Workspace statuses did not expose real build progress and failure")
         try check(reader.document?.string?.contains(alternateMarker) == true,
                   "The failed verification replaced the established PDF")

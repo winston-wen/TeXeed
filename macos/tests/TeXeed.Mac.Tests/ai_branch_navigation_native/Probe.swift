@@ -120,14 +120,14 @@ import Darwin
             try near(frame(dock), [20, 7, 842, 25.29], "navigation dock", tolerance: 0.005)
             try near(frame(up), [23, 7, 79.70, 25.29], "up", tolerance: 0.005)
             try near(frame(down), [111.70, 7, 79.70, 25.29], "down", tolerance: 0.005)
-            try near(frame(map), [789, 7, 70, 25.29], "map", tolerance: 0.005)
+            try near(frame(map), [757, 7, 70, 25.29], "map", tolerance: 0.005)
             // The reader and its parent both extend to the pane edge since Windows 0.6.27.
-            try near(frame(scroll.contentView), [8, 39.29, 854, 566.71], "reading clip", tolerance: 0.005)
+            try near(frame(scroll.contentView), [8, 39.29, 854, 534.71], "reading clip", tolerance: 0.005)
             let rail = try need(scroll.verticalScroller, "missing reading rail")
-            try near(frame(rail), [862, 39.29, 14, 566.71], "reading rail", tolerance: 0.005)
+            try near(frame(rail), [862, 39.29, 14, 534.71], "reading rail", tolerance: 0.005)
             try check(hit(down, center: true) && !hit(down, center: false) && !hit(up, center: true),
                       "rounded or disabled button has the wrong pointer bounds")
-            try check(dock.subviews.compactMap { ($0 as? NSButton)?.title } == ["会话关系", "↑ 上游会话", "↓ 下游会话"],
+            try check(dock.subviews.compactMap { ($0 as? NSButton)?.title } == ["", "会话关系", "↑ 上游会话", "↓ 下游会话"],
                       "logical dock order differs")
         }
         let menu = try need(down.menu, "missing downstream action data")
@@ -246,9 +246,9 @@ import Darwin
             try near(Array(frame(query).prefix(2)), [20, 35.29], "query origin", tolerance: 0.005)
             try near([frame(query)[3]], [30.25], "query height", tolerance: 0.005)
             try near(frame(toolbar), beforeToolbar, "search changed the branch toolbar")
-            try near(opened, [8, 77.54, 854, 528.46], "reading clip with search", tolerance: 0.005)
+            try near(opened, [8, 77.54, 854, 496.46], "reading clip with search", tolerance: 0.005)
             let rail = try need(scroll.verticalScroller, "missing reading rail during search")
-            try near(frame(rail), [862, 77.54, 14, 528.46], "reading rail with search", tolerance: 0.005)
+            try near(frame(rail), [862, 77.54, 14, 496.46], "reading rail with search", tolerance: 0.005)
             try check(query.currentEditor() === window.firstResponder, "search did not get the actual field editor")
         }
         search.onClose?()
@@ -329,7 +329,7 @@ import Darwin
                 owner.currentConversationID == "empty" && map.isEnabled && !down.isEnabled && !ball.isHiddenOrHasHiddenAncestor
             }
             pane.layoutSubtreeIfNeeded()
-            try near(frame(ball),[3 + 840 * 0.98,35.29 + (727 - 35.29 - 36) * 0.45,36,36],"bookmark canvas",tolerance:0.1)
+            try near(frame(ball),[831,7,28,25.29],"toolbar bookmark",tolerance:0.1)
             pane.focusComposer()
             let editor = window.firstResponder
             _ = window.makeFirstResponder(map)
@@ -339,21 +339,16 @@ import Darwin
                 try check(changed && window.firstResponder === target,"empty focus sequence \(String(describing:source)) -> \(target), \(changed) got \(String(describing:window.firstResponder))")
             }
             try check(pane.moveConversationFocus(reverse:false) && window.firstResponder === editor,"empty editor target")
-            let canvas = try need(ball.superview, "missing bookmark canvas")
-            canvas.removeFromSuperview()
-            for width: CGFloat in [380,876,20,876] {
-                canvas.setFrameSize(NSSize(width:width,height:691.71))
-                canvas.layoutSubtreeIfNeeded()
-                try near([ball.frame.minX],[347],"resize clamping",tolerance:0.1)
-            }
+            try check(ball.superview === dock, "bookmark does not share the navigation dock")
             // The standalone window enforces the composer's minimum width.
             // Exercise the same dock independently at split-pane widths.
             toolbar.removeFromSuperview()
-            for (width, expected) in [(860.0,79.70),(380,79.70),(300,79.70),(260,58.30),(200,0)] {
+            for (width, expected) in [(860.0,79.70),(380,79.70),(300,66.30),(260,26.30),(200,0),(860,79.70)] {
                 toolbar.setFrameSize(NSSize(width:width,height:35.29))
                 toolbar.layoutSubtreeIfNeeded()
-                try near([dock.frame.minX + map.frame.minX, map.frame.width], [width - 87,70], "right dock", tolerance:0.01)
-                try near([dock.frame.minX + up.frame.minX, up.frame.width], [23,79.7], "upstream", tolerance:0.01)
+                try near([dock.frame.minX + map.frame.minX, map.frame.width], [width - 119,70], "right dock", tolerance:0.01)
+                try near([dock.frame.minX + up.frame.minX, up.frame.width], [23,min(79.7,width - 151)], "upstream", tolerance:0.01)
+                try near([dock.frame.minX + ball.frame.minX, ball.frame.width], [width - 45,28], "bookmark", tolerance:0.01)
                 try near([down.frame.width], [expected], "clipped downstream", tolerance:0.01)
             }
         }

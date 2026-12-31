@@ -5,13 +5,14 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  const page=await browser.newPage({viewport:{width:1000,height:820}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?preview=visual&test=1');await page.evaluate(()=>document.fonts.ready);
  const before=await page.evaluate(()=>{const c=current();c.draft='保留已有草稿';$('composer').value=c.draft;c.turns=[{id:'bookmark-fixture',question:'合成问题',sentAt:'2026-11-03T08:00:00Z',answeredAt:'2026-11-03T08:01:00Z',answer:'# 第一标题\n\n第一处选择内容。\n\n$$a(X)=2+3X+X^2$$\n\n## 第二标题\n\n第二处选择内容。',sections:{}}];c.bookmarks=[{id:'legacy',name:'旧用户标签',turn:'bookmark-fixture',block:'bookmark-fixture-p1',scope:'block',quote:'第一处选择内容',offset:0,offsetVersion:3}];renderTurns();persist();$('reader').scrollTop=0;return {id:c.id,bookmarks:clone(c.bookmarks),other:state.conversations.find(x=>x.id!==c.id)?.id};});
- const ball=page.locator('#bookmark-ball');assert.equal(await ball.isVisible(),true);const bounds=await ball.boundingBox();for(const [x,y,hit] of [[5,5,false],[5.5,5.5,true],[31,31,false],[30.5,30.5,true],[18,.1,true],[.1,18,true]]){
-  assert.equal(await ball.evaluate((n,[x,y])=>{const box=n.getBoundingClientRect();return document.elementFromPoint(box.x+x,box.y+y)===n},[x,y]),hit,JSON.stringify([x,y]));
- }
- await page.mouse.move(bounds.x+19,bounds.y+19);await page.mouse.down();await page.mouse.move(-500,2000,{steps:5});await page.mouse.up();const moved=await ball.boundingBox(),chat=await page.locator('#chat').boundingBox();assert(moved.x>=chat.x-1&&moved.y+moved.height<=chat.y+chat.height+1);assert.equal(await page.locator('#bookmark-panel').isHidden(),true);
+ const ball=page.locator('#branch-toolbar #bookmark-ball');assert.equal(await ball.isVisible(),true);
+ const chat=await page.locator('#chat').boundingBox(),bounds=await ball.boundingBox(),relation=await page.locator('#branch-relations').boundingBox();
+ assert(bounds.x>=relation.x+relation.width&&Math.abs(bounds.y-relation.y)<.5);
+ await page.mouse.move(bounds.x+14,bounds.y+12);await page.mouse.down();await page.mouse.move(300,400,{steps:5});await page.mouse.up();
+ assert.deepEqual(await ball.boundingBox(),bounds);
  await ball.click();
  const edge=await page.locator('#bookmark-panel').boundingBox();
- assert(Math.abs(edge.x-chat.x-44)<.1&&Math.abs(edge.y+edge.height-chat.y-chat.height)<.1,JSON.stringify({edge,chat}));
+ assert(Math.abs(edge.x+edge.width-bounds.x-bounds.width)<1&&edge.y>bounds.y+bounds.height);
  assert.equal(await page.locator('.bookmark-target:visible').count(),1,'不自动创建标题或公式书签');assert.equal(await page.locator('.bookmark-remove').isVisible(),true);assert.match(await page.locator('#bookmark-list').innerText(),/旧用户标签/);
  await page.locator('#bookmark-search').fill('旧用户标签');await page.keyboard.press('Enter');await page.waitForTimeout(80);assert.equal(await page.locator('#bookmark-panel').isHidden(),true,'旧用户标签可用键盘定位');
  await page.locator('.heading-toggle').first().click();await ball.click();await page.locator('#bookmark-search').fill('旧用户标签');await page.locator('.bookmark-target').click();await page.waitForTimeout(80);assert.equal(await page.locator('#bookmark-fixture-p1').isVisible(),true,'定位标签应展开所在章节');
@@ -159,5 +160,5 @@ let chromium;try{({chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwr
  assert.equal(await page.evaluate(()=>current().bookmarkSort),'dictionary','Escape keeps the previous sort');
  await page.evaluate(()=>{current().bookmarks=current().bookmarks.filter(bookmark=>!bookmark.id.startsWith('page-'));persist();});
  if(before.other){await page.evaluate(id=>openConversation(id),before.other);assert.equal(await page.evaluate(()=>current().bookmarks?.length||0),0);await page.evaluate(id=>openConversation(id),before.id);}await page.reload();assert.deepEqual(await page.evaluate(()=>current().bookmarks),before.bookmarks,'Legacy data survives conversation switch and reload');assert.equal(await page.locator('#composer').inputValue(),'保留已有草稿');await page.waitForSelector('.user-bookmark-marker:visible');
- await page.setViewportSize({width:420,height:820});await ball.click();await page.screenshot({path:path.join(__dirname,'../../artifacts/bookmark-panel-narrow.png')});assert.equal(await page.locator('#bookmark-panel').isVisible(),true);await page.keyboard.press('Escape');assert.deepEqual(errors,[]);console.log('PASS bookmark floating navigation, bounded drag, prefix and keyboard navigation, folding, legacy data preservation and new Ctrl+G');
+ await page.setViewportSize({width:420,height:820});await ball.click();await page.screenshot({path:path.join(__dirname,'../../artifacts/bookmark-panel-narrow.png')});assert.equal(await page.locator('#bookmark-panel').isVisible(),true);await page.keyboard.press('Escape');assert.deepEqual(errors,[]);console.log('PASS toolbar bookmarks, fixed placement, prefix and keyboard navigation, folding, legacy data preservation and new ⌘G');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

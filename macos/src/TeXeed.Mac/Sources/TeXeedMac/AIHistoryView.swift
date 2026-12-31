@@ -35,6 +35,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
     private var rowViews: [String: AIHistoryRow] = [:]
     private var visibleRows: [AIHistoryRow] = []
     private var root: String?
+    private var directoryIdentity: String?
     private var matches: [AIHistoryEntry] = []
     private var activeID: String?
     private var selected: Set<String> = []
@@ -74,20 +75,21 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         if let pendingClickMonitor { NSEvent.removeMonitor(pendingClickMonitor) }
     }
 
-    func show(root requestedRoot: String) {
+    func show(root requestedRoot: String, identity: String? = nil) {
+        let expected = identity ?? ProjectDirectoryView.identity(requestedRoot)
         rootChange?.cancel()
-        if root == requestedRoot { refresh(); return }
+        if root == requestedRoot, directoryIdentity == expected { refresh(); return }
         cancelPendingClick()
         if edit != nil {
             rootChange = Task { [weak self] in
                 guard let self else { return }
                 do {
                     try await finishEditing()
-                    if !Task.isCancelled { reset(to: requestedRoot) }
+                    if !Task.isCancelled { reset(to: requestedRoot, identity: expected) }
                 } catch { report("改名未完成", error) }
             }
         } else {
-            reset(to: requestedRoot)
+            reset(to: requestedRoot, identity: expected)
         }
     }
 
@@ -282,13 +284,14 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
         return true
     }
 
-    private func reset(to newRoot: String) {
+    private func reset(to newRoot: String, identity: String?) {
         queryTask?.cancel()
         queryTask = nil
         pendingQuery = nil
         stopWatchingRename()
         edit = nil
         root = newRoot
+        directoryIdentity = identity
         matches = []
         activeID = nil
         selected = []
@@ -311,7 +314,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
             while let request = pendingQuery, !Task.isCancelled {
                 pendingQuery = nil
                 do {
-                    let catalog = try await AIHistoryService.catalog(root: request.root, query: request.query)
+                    let catalog = try await AIHistoryService.catalog(root: request.root, identity: directoryIdentity, query: request.query)
                     guard !Task.isCancelled, root == request.root else { return }
                     guard pendingQuery == nil else { continue }
                     let anchor = !request.reset && matches.indices.contains(first) ? matches[first].id : nil
@@ -451,7 +454,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
             defer { busy = false; updateStatus() }
             do {
                 try await beforeMutation?()
-                let result = try await AIHistoryService.delete(root: root, ids: ids, openIDs: openConversationIDs?() ?? [])
+                let result = try await AIHistoryService.delete(root: root, identity: directoryIdentity, ids: ids, openIDs: openConversationIDs?() ?? [])
                 guard self.root == root else { return }
                 selected.subtract(result.deletedIds)
                 onMutation?(result)
@@ -605,7 +608,7 @@ final class AIHistoryView: NSView, NSTextFieldDelegate {
             updateStatus()
         }
         try await beforeMutation?()
-        let result = try await AIHistoryService.rename(root: root, id: edit.id, title: title)
+        let result = try await AIHistoryService.rename(root: root, identity: directoryIdentity, id: edit.id, title: title)
         guard self.root == root else { return }
         stopWatchingRename()
         rowViews[edit.id]?.endRename()

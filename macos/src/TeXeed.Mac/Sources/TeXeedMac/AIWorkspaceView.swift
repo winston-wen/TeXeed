@@ -1264,7 +1264,7 @@ private extension NSAttributedString.Key {
         root.spacing = 0
         addPinned(root, to: self)
         if !historyOnly {
-            let navigation = AIBranchNavigationBar(map: relationButton, upstream: sourceButton, downstream: downstreamButton)
+            let navigation = AIBranchNavigationBar(map: relationButton, upstream: sourceButton, downstream: downstreamButton, bookmarks: bookmarkShelf?.keyboardButton)
             let area = ReadingArea(navigation: navigation, surface: readerSurface, scroll: reading)
             attach(area, to: root)
             readingArea = area

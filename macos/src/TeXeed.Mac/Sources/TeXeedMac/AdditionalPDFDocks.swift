@@ -1210,6 +1210,7 @@ private final class AdditionalPDFPane: NSView {
             let title = item?.title ?? Self.fallbackTitle(for: path)
             let tab = PDFDockTab(path: path, title: title, tooltip: item?.tooltip ?? item?.path,
                                  changed: item?.changed == true)
+            tab.bindActivity(item?.activity)
             tab.activate = { [weak self] in
                 self?.onSelect?(path)
                 if AdditionalPDFDocks.isPDFKey(path) { self?.focusTitle(for: path) }
@@ -1255,7 +1256,7 @@ private final class AdditionalPDFPane: NSView {
             let selected = tabs[index] == active
             paint(chip, selected ? palette.panel : palette.sidebar)
             chip.layer?.cornerRadius = 4
-            tab.setTitleColor(selected ? palette.accent : palette.muted)
+            tab.setTitleColor(selected ? palette.accent : palette.muted, lamp: palette.thinking)
             for case let button as ActionButton in chip.arrangedSubviews { button.contentTintColor = palette.muted }
         }
     }
@@ -1303,6 +1304,54 @@ private final class AdditionalPDFPane: NSView {
 
 @MainActor
 final class PDFDockTab: NSButton, NSDraggingSource {
+    // Subscribe only while this chip exists. Splitting a pane recreates the
+    // chip, while the presentation state stays with the conversation.
+    @MainActor final class Activity: NSObject {
+        fileprivate let tabs = NSHashTable<PDFDockTab>.weakObjects()
+        var active = false {
+            didSet {
+                guard oldValue != active else { return }
+                for tab in tabs.allObjects { tab.setActivity(active) }
+            }
+        }
+    }
+    private var indicator: AIPracticeLamp?
+    private var lampColor = NSColor.systemGreen
+    private var indicatorInset: CGFloat { indicator == nil ? 0 : 16 }
+
+    func bindActivity(_ activity: Activity?) {
+        guard let activity else { return }
+        activity.tabs.add(self)
+        setActivity(activity.active)
+    }
+
+    private func setActivity(_ active: Bool) {
+        guard active != (indicator != nil) else { return }
+        if active {
+            let lamp = AIPracticeLamp(frame: .zero, identifier: "TeXeed.AI.TabActivity", diameter: 10)
+            addSubview(lamp)
+            indicator = lamp
+            setAccessibilityValue("处理中或等待确认")
+        } else {
+            indicator?.removeFromSuperview()
+            indicator = nil
+            setAccessibilityValue(nil)
+        }
+        setTitleColor(contentTintColor ?? .labelColor)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        indicator?.frame = NSRect(x: Self.labelInset, y: round(bounds.midY - 5), width: 10, height: 10)
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        return hit === indicator && hit != nil ? self : hit
+    }
+
     var activate: (() -> Void)?
     var onDoubleClick: (() -> Void)?
     let tabKey: String
@@ -1347,16 +1396,18 @@ final class PDFDockTab: NSButton, NSDraggingSource {
 
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
-        size.width = max(size.width, minimumTitleWidth)
+        size.width = max(size.width, minimumTitleWidth + indicatorInset)
         return size
     }
 
     @objc private func invoke() { activate?() }
 
-    func setTitleColor(_ color: NSColor) {
+    func setTitleColor(_ color: NSColor, lamp: NSColor? = nil) {
+        if let lamp { lampColor = lamp }
         let style = NSMutableParagraphStyle()
         style.alignment = .left
-        style.firstLineHeadIndent = Self.labelInset
+        style.firstLineHeadIndent = Self.labelInset + indicatorInset
+        indicator?.display(active: true, color: lampColor)
         style.lineBreakMode = .byClipping
         attributedTitle = NSAttributedString(string: title, attributes: [
             .foregroundColor: color, .font: Self.labelFont, .paragraphStyle: style

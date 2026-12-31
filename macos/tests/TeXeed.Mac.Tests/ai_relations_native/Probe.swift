@@ -43,7 +43,7 @@ private struct Probe {
                 right: .init(tabs: [path, "texeed://ai/root"], active: "texeed://ai/root"),
                 focused: .right
             )
-            defaults.set([path: ["baseTabs": try JSONEncoder().encode(layout), "tabs": [path], "active": path]],
+            defaults.set([path: ["projectRoot": (path as NSString).deletingLastPathComponent, "mainEntries": [path], "baseTabs": try JSONEncoder().encode(layout), "tabs": [path], "active": path]],
                          forKey: "projectViews")
         }
         let delegate = AppDelegate()
@@ -472,8 +472,10 @@ private struct Probe {
     static func toolbarButtons(_ pane: AIWorkspaceView) throws -> (up: NSButton, down: NSButton) {
         let toolbar = try require(views(pane).first { $0.accessibilityIdentifier() == "TeXeed.AIBranchToolbar" }, "missing toolbar")
         let buttons = views(toolbar).compactMap { $0 as? NSButton }
-        let shown = buttons.filter { !$0.isHiddenOrHasHiddenAncestor }.map(\.title)
-        try check(shown == ["会话关系", "↑ 上游会话", "↓ 下游会话"], "unexpected toolbar buttons: \(shown)")
+        let visible = buttons.filter { !$0.isHiddenOrHasHiddenAncestor }
+        try check(visible.first?.accessibilityIdentifier() == "TeXeed.AIBookmarkBall", "missing toolbar bookmark")
+        let shown = visible.map(\.title)
+        try check(shown == ["", "会话关系", "↑ 上游会话", "↓ 下游会话"], "unexpected toolbar buttons: \(shown)")
         let up = try require(buttons.first { $0.title == "↑ 上游会话" }, "missing upstream button")
         let down = try require(buttons.first { $0.title == "↓ 下游会话" }, "missing downstream button")
         return (up, down)
@@ -515,8 +517,10 @@ private struct Probe {
     }
 
     static func openHistory() throws {
-        let ai = NSApp.mainMenu?.item(withTitle: "AI")?.submenu
-        let item = try require(ai?.item(withTitle: "AI 历史")?.submenu?.item(withTitle: "管理 AI 会话历史"), "missing manage history menu")
+        let ai = try require(NSApp.mainMenu?.item(withTitle: "AI")?.submenu, "missing AI menu")
+        ai.delegate?.menuWillOpen?(ai)
+        defer { ai.delegate?.menuDidClose?(ai) }
+        let item = try require(ai.item(withTitle: "管理 AI 会话历史"), "missing manage history menu")
         let action = try require(item.action, "no manage history action")
         try check(NSApp.sendAction(action, to: item.target, from: item), "menu did not dispatch")
     }

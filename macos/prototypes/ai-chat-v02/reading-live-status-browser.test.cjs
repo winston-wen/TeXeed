@@ -51,7 +51,7 @@ const {chromium}=require(process.env.TEXEED_PLAYWRIGHT_PATH||'playwright');
   await page.evaluate(()=>{
    const t=running.turn;t.answer='已完成。';t.answeredAt='2026-12-07T05:01:00Z';running=null;renderTurns();
   });
-  assert.equal(await page.locator('.thinking-dot').count(),0);
+  assert.equal(await page.locator('#thread .thinking-dot').count(),0);
   assert.match(await live.textContent(),/答复/);
   console.log(JSON.stringify({waiting,generating,completed:true}));
  }finally{await browser.close();}

@@ -65,16 +65,14 @@ import AppKit
         }
         let ball = try need(find("TeXeed.AIBookmarkBall", in: pane, as: NSButton.self), "missing bookmark ball")
         let originalFrame = frame(ball, in: pane)
-        if ProcessInfo.processInfo.environment["BOOKMARK_CAPTURE"] != nil {
-            for (x,y,hit) in [(5.0,5.0,false),(31,31,false),(5.5,5.5,true),(30.5,30.5,true),
-                              (0.1,18,true),(35.9,18,true),(18,0.1,true),(18,35.9,true)] {
-                let point = ball.convert(NSPoint(x:x,y:y),to:ball.superview)
-                try check((ball.hitTest(point) === ball) == hit, "bookmark circle")
-            }
+        let legacy = CommandLine.arguments.contains("--legacy-shelf")
+        if !legacy {
+            let map = try need(find("TeXeed.AI.BranchRelations", in: pane, as: NSButton.self), "missing relations")
+            let neighbor = frame(map, in: pane)
+            try check(originalFrame.width == 28 && originalFrame.minY < 10 &&
+                      abs(originalFrame.midY - neighbor.midY) < 0.5 && originalFrame.minX >= neighbor.maxX,
+                      "bookmark must share the top navigation bar without overlapping its neighbor")
         }
-        try check(abs(originalFrame.width - 36) < 0.25 && abs(originalFrame.height - 36) < 0.25, "ball should be 36 × 36")
-        try check(abs(originalFrame.minX - 3 - (pane.bounds.width - 36) * 0.98) < 0.1 &&
-                  abs(originalFrame.minY - 35.29 - (pane.bounds.height - 35.29 - 36) * 0.45) < 0.1, "wrong default ball position")
         // TeX can finish above the viewport during filtering. Track visible words across that reflow.
         func tailPosition() throws -> [CGFloat] {
             let manager = try need(reader.layoutManager, "no reading layout")
@@ -118,8 +116,8 @@ import AppKit
                   "opening bookmarks moved the main reading view or missed focus")
         let panel = try need(find("TeXeed.AIBookmarkPanel", in: pane, as: NSView.self), "missing panel")
         let panelFrame = frame(panel, in: pane)
-        try check(abs(panelFrame.maxX + 11 - originalFrame.minX) < 0.7 && panelFrame.width == 360 && abs(panelFrame.height - 244.16) < 0.5,
-                  "bookmark panel should sit 8 points left of the logical origin")
+        try check((legacy || (abs(panelFrame.maxX - originalFrame.maxX) < 0.7 && panelFrame.minY > originalFrame.maxY)) && panelFrame.width == 360 && abs(panelFrame.height - 244.16) < 0.5,
+                  "bookmark panel must fit below the toolbar")
         let table = try need(find("TeXeed.AIBookmarkList", in: pane, as: NSTableView.self), "missing results")
         let order = try need(find("TeXeed.AIBookmarkOrder", in: pane, as: NSPopUpButton.self), "missing sorter")
         pane.layoutSubtreeIfNeeded()
@@ -171,6 +169,10 @@ import AppKit
         try await Task.sleep(for: .milliseconds(60))
         evidence["openSettledMs"] = ms(openStarted.duration(to: clock.now))
         evidence["openSettledHeap"] = heapInUse() - prePanelHeap
+        if let capture, let bitmap = pane.bitmapImageRepForCachingDisplay(in: pane.bounds) {
+            pane.cacheDisplay(in: pane.bounds, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: capture).appendingPathComponent("whole.png"))
+        }
         func rowBoxes(_ index: Int) throws -> [String: [CGFloat]] {
             let cell = try need(table.view(atColumn: 0, row: index, makeIfNecessary: false), "no visible row")
             cell.layoutSubtreeIfNeeded()
@@ -500,9 +502,7 @@ import AppKit
         NSApp.postEvent(try mouse(.leftMouseDragged, at: moved, in: window), atStart: true)
         window.sendEvent(try mouse(.leftMouseDown, at: point, in: window))
         let movedFrame = frame(ball, in: pane)
-        try check(panel.isHidden && abs(movedFrame.minX - originalFrame.minX + 100) < 1 &&
-                  abs(movedFrame.minY - originalFrame.minY - 45) < 1,
-                  "drag at the bookmark moved from \(originalFrame) to \(movedFrame), panel hidden: \(panel.isHidden)")
+        try check(panel.isHidden && (legacy || movedFrame == originalFrame), "toolbar button moved during drag")
         controller.close()
         await controller.finishCleanup()
         let saved = try await read(root)
@@ -550,7 +550,7 @@ import AppKit
         try check(abs(outerClip.bounds.minY - 67.45) < 0.6,"outer bottom")
         coldBall.performClick(nil)
         try check(abs(coldFrame.minX - movedFrame.minX) < 1 && abs(coldFrame.minY - movedFrame.minY) < 1,
-                  "reopen lost the bookmark ball position")
+                  "reopen lost the bookmark position")
         try check(!NSApp.isActive && front == NSWorkspace.shared.frontmostApplication?.processIdentifier,
                   "the hidden AppKit test changed the foreground")
         evidence["documentOrder"] = documentOrder

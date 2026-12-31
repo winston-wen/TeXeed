@@ -15,6 +15,9 @@ module.exports=async function checkTurnDecision(page){
   const confirm=turn.locator('.answer-time').getByRole('button',{name:'确认并继续',exact:true});
   const lamp=turn.locator('.answer-time .thinking-dot');
   await lamp.waitFor();
+  const headerLamp=page.locator('.app-tab[aria-selected=true] .thinking-dot');
+  await headerLamp.waitFor();
+  assert.equal(await headerLamp.count(),1);
   assert.equal(await lamp.evaluate(el=>getComputedStyle(el).animationName),'thinking-breathe');
   await form.waitFor();assert(await confirm.isDisabled());
   const choices=await form.locator('.decision-options').evaluate(group=>[group.getBoundingClientRect().height,
@@ -114,6 +117,7 @@ module.exports=async function checkTurnDecision(page){
   await form.getByLabel('继续').check();await confirm.click();
   const [owner,other]=await page.evaluate(()=>[current().id,state.conversations.find(c=>c.id!==current().id).id]);
   await page.evaluate(id=>openConversation(id),other);
+  await headerLamp.waitFor({state:'detached'});
   assert.equal(await page.locator('#thread .thinking-dot').count(),0);
   await page.evaluate(id=>openConversation(id),owner);await lamp.waitFor();
   await page.locator('#stop').click();await page.reload();

@@ -195,6 +195,13 @@ import Darwin
         switch phase {
         #if DIRECTORY_WORKSPACE
         case "directory":
+            window.contentView?.layoutSubtreeIfNeeded()
+            let footer = try require(views(window.contentView).compactMap { $0 as? SourceStatusLabel }
+                .first { !$0.isHiddenOrHasHiddenAncestor && $0.stringValue.hasSuffix("Markdown") }, "Missing language")
+            let line = CTLineCreateWithAttributedString(AIBranchNavigationTypography.label(footer.stringValue,
+                                                                                        size: 11, ink: .labelColor))
+            try check(footer.bounds.width >= CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)),
+                      "Markdown status text truncated despite available space")
             try check(window.title == "project — TeXeed", "Default folder title missing: " + window.title)
             let bar = try require(window.standardWindowButton(.closeButton)?.superview, "No title bar")
             let point = bar.convert(NSPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)
@@ -229,6 +236,28 @@ import Darwin
             ai.followSource("main.tex")
             try check(ai.activeSource == "main.tex", "Switch did not follow file")
             evidence["sharedAliasAndDraft"] = true
+            let markdown = try require(editor(), "Missing Markdown")
+            let markdownPoint = markdown.convert(NSPoint(x: 30, y: 30), to: nil)
+            let markdownMenu = try require(markdown.menu(for: mouse(.rightMouseDown, at: markdownPoint)), "Markdown menu")
+            try check(!markdownMenu.items.contains { $0.title.contains("预览") }, "Markdown offered PDF preview")
+            try activate(tex)
+            let source = try require(editor(), "TeX source missing")
+            func previewCommand(_ title: String) throws {
+                let point = source.convert(NSPoint(x: 30, y: 30), to: nil)
+                let menu = try require(source.menu(for: mouse(.rightMouseDown, at: point)), "TeX menu")
+                let command = try require(menu.item(withTitle: title), "No \(title) among \(menu.items.map(\.title))")
+                try check(command.toolTip == tex.path && command.isEnabled, "Preview command targeted a different entry")
+                menu.performActionForItem(at: menu.index(of: command))
+            }
+            try previewCommand("显示已打开的预览")
+            try check(state.mainPath == tex.path, "Wrong TeX entry")
+            workspace.onCloseWorkspaceTabs?([tex.path])
+            try activate(tex)
+            try previewCommand("打开预览")
+            try check(workspace.tabLocation(owning: tex.path) != nil, "Preview not restored")
+            try activate(main)
+            try check(workspace.editor.text == edited, "Menu discarded the draft")
+            evidence["sourcePreview"] = true
         #endif
         case "catalogue":
             var panel: NSView?
