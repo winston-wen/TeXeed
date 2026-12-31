@@ -244,6 +244,13 @@ private enum Probe {
         #if PARITY_TABLE
         guard case let .native(parser) = MarkdownCellEditing.shared else { throw Failure("Need native table editing") }
         let raw = "| 甲 | 乙 |\r\n| --- | --- |\r\n| 左\\|右 | 3<br>4 |"
+        for (sample, allowed) in [("plain text", true), ("", true), ("    code", false),
+                                  ("$x+y$", false), ("~~~\ncode\n~~~", false), ("# 标题", false)] {
+            let offset = sample.hasPrefix("~~~") ? 5 : min(2, sample.utf16.count)
+            let edit = MarkdownTableTransfer.paste(raw, at: NSRange(location: offset, length: 0),
+                                                   in: sample as NSString, layout: nil, parser: parser)
+            try check((edit != nil) == allowed, "pending table destination: " + sample)
+        }
         let model = try require(parser.restructure(raw)?.table(at: 0), "Cannot parse escaped pipe")
         for (first, last, end, expected) in [(2, 2, 3, "左\\|右"), (2, 3, 6, "左\\|右 | 3<br>4"), (3, 3, 6, "3<br>4")] {
             let r = try require(parser.sourceSelection(model, first: first, start: 0, last: last, end: end), "Missing source range")
@@ -265,7 +272,7 @@ private enum Probe {
         commands.performActionForItem(at: commands.index(of: cut))
         let expected = whole.replacingOccurrences(of: "表格选择", with: "单元选择")
         try check(ProbeBoard.board.string(forType: .string) == expected && !editor.text.contains("单元选择"), "Cut lost clipboard or left table")
-        try await Task.sleep(for: .milliseconds(350))
+        // Paste in the same event cycle before asynchronous layout can finish.
         source.setSelectedRange(NSRange(location: 2, length: 0))
         source.paste(nil)
         try check(editor.text.hasPrefix("这是\r\n\r\n" + expected + "\r\n\r\n普通段落"), "Paste failed: \(editor.text)")

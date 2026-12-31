@@ -50,7 +50,8 @@ def main():
         for name in ("SourceEditor.swift", "MarkdownNativeTable.swift"):
             path = snapshot / name
             path.write_text(path.read_text().replace("NSPasteboard.general", "ProbeBoard.board")
-                            .replace("copyTable(to: .general)", "copyTable(to: ProbeBoard.board)"))
+                            .replace("copyTable(to: .general)", "copyTable(to: ProbeBoard.board)")
+                            .replace("super.paste(sender)", "_ = readSelection(from: ProbeBoard.board)"))
         candidate = build(run / "isolated", run / "candidate", "Probe.swift", ("-DPARITY_TABLE",))
 
     def probe(binary, sample, flags=()):

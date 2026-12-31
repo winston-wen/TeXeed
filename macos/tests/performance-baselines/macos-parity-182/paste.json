@@ -1,0 +1,67 @@
+{
+  "baseline": "6fdd768f",
+  "rounds": [
+    {
+      "after": {
+        "syncHeap": 11728,
+        "netHeap": 1583904,
+        "correct": true,
+        "settledMs": 704.7265,
+        "visible": 2,
+        "syncMs": 1.106334
+      },
+      "before": {
+        "correct": false,
+        "settledMs": 746.816584,
+        "syncHeap": 18928,
+        "syncMs": 0.67125,
+        "netHeap": 1224960,
+        "visible": 2
+      }
+    },
+    {
+      "before": {
+        "visible": 2,
+        "settledMs": 703.855166,
+        "syncHeap": 18928,
+        "syncMs": 0.674083,
+        "netHeap": 1592320,
+        "correct": false
+      },
+      "after": {
+        "syncMs": 0.733333,
+        "netHeap": 1208608,
+        "correct": true,
+        "syncHeap": 11728,
+        "visible": 2,
+        "settledMs": 704.069291
+      }
+    },
+    {
+      "after": {
+        "syncMs": 0.750375,
+        "netHeap": 1582400,
+        "syncHeap": 11728,
+        "visible": 2,
+        "settledMs": 704.129708,
+        "correct": true
+      },
+      "before": {
+        "settledMs": 707.041,
+        "syncMs": 0.659625,
+        "visible": 2,
+        "correct": false,
+        "syncHeap": 18928,
+        "netHeap": 1582176
+      }
+    }
+  ],
+  "fixture": "markdown_table_context_native/Probe.swift, source.paste(nil) after cut, no delay, isolated named board, debug Swift",
+  "warmupPairs": 1,
+  "postPasteObservationMs": 700,
+  "order": [
+    "after",
+    "before",
+    "after"
+  ]
+}

@@ -130,6 +130,24 @@ internal static class NativeMarkdownTable
         catch (Exception) { return Fail(outputLength, -2); }
     }
 
+    // A paste immediately following a cut can beat the async document layout.
+    // Check only this command against current text, never against stale offsets.
+    [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_table_destination")]
+    public static unsafe int TableDestination(ushort* source, int length, int lineStart, int lineEnd, int start, int end)
+    {
+        if (lineStart < 0 || lineStart > start || start > end || end > lineEnd || lineEnd > length) return 0;
+        try
+        {
+            var layout = MarkdownDocumentLayout.Parse(new string((char*)source, 0, length));
+            foreach (var block in layout.Blocks)
+                if (block.Start <= lineEnd && block.End > lineStart) return 0;
+            foreach (var span in layout.Inlines)
+                if (span.RevealStart < end && span.RevealStart + span.RevealLength > start) return 0;
+            return 1;
+        }
+        catch (Exception) { return 0; }
+    }
+
     [UnmanagedCallersOnly(EntryPoint = "texeed_markdown_block_edges")]
     public static unsafe nint BlockEdges(ushort* source, int length, int* outputLength)
     {

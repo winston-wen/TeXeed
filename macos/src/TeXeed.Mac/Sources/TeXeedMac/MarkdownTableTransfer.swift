@@ -40,17 +40,21 @@ enum MarkdownTableTransfer {
     }
 
     static func paste(_ value: String, at selection: NSRange, in source: NSString,
-                      layout: MarkdownEditorLayout, parser: MarkdownCellEditor) -> MarkdownEdit? {
+                      layout: MarkdownEditorLayout?, parser: MarkdownCellEditor) -> MarkdownEdit? {
         guard value.contains("|"), value.contains(where: \.isNewline), NSMaxRange(selection) <= source.length else { return nil }
         let line = Line(source, selection.location)
-        guard NSMaxRange(selection) <= line.end,
-              !layout.blocks.contains(where: { $0.start <= line.end && NSMaxRange($0.range) > line.start }),
-              !layout.inlines.contains(where: { $0.revealStart < NSMaxRange(selection) &&
-                  $0.revealStart + $0.revealLength > selection.location }) else { return nil }
+        guard NSMaxRange(selection) <= line.end else { return nil }
         var text = value[...]
         while text.last?.isNewline == true { text.removeLast() }
         guard parser.tableCells(String(text)) != nil else { return nil }
         let row = NSRange(location: line.start, length: line.end - line.start)
+        if let layout {
+            guard !layout.blocks.contains(where: { $0.start <= line.end && NSMaxRange($0.range) > line.start }),
+                  !layout.inlines.contains(where: { $0.revealStart < NSMaxRange(selection) &&
+                      $0.revealStart + $0.revealLength > selection.location }) else { return nil }
+        } else if !parser.allowsTablePaste(in: source as String, line: row, selection: selection) {
+            return nil
+        }
         let blank = source.substring(with: row).trimmingCharacters(in: .whitespaces).isEmpty
         return insertion(String(text), in: source, range: blank ? row : selection)
     }

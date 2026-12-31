@@ -3172,9 +3172,9 @@ private final class EditorTextView: CurrencyTextView, MarkdownAnnotationHost, Te
         if currentCodeFrame?.continuation.isEmpty == false, let text = sourcePasteboard.string(forType: .string),
            performMarkdownEdit({ $0.insertNestedCode(text) }) { return }
         if canPasteRichMarkdown, let presentation = markdownHistory, let parser = presentation.codeEditor,
-           let layout = presentation.verifiedLayout, let value = sourcePasteboard.string(forType: .string),
+           let value = sourcePasteboard.string(forType: .string),
            let edit = MarkdownTableTransfer.paste(value, at: selectedRange(), in: string as NSString,
-                                                  layout: layout, parser: parser) {
+                                                  layout: presentation.verifiedLayout, parser: parser) {
             applyMarkdownEdit(edit)
             return
         }
